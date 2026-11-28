@@ -27,7 +27,7 @@ export type RoleInput = {
 	texts: TextKind[];
 };
 
-export const HARNESS_SECTIONS = ["Silence"];
+export const HARNESS_SECTIONS = ["Commands in scheduled runs", "Silence"];
 
 // sections of the installation's host.md, and the roles that commit and push
 export const HOST_SECTIONS = ["Commit and publish"];

@@ -145,6 +145,17 @@ describe("precinct and role commands", () => {
 		expect(credits()).toEqual({ a: 0, b: 0 });
 		expect(run(["precinct", "list"]).out).toContain("b\to/b\t7\t0");
 	});
+
+	test("precinct set --repo moves the address and keeps the weight and the credit", () => {
+		addPrecincts({ a: 2, b: 1 });
+		seed((db) => creditVisit(db, ["a", "b"], "a"));
+		const before = credits();
+		expect(run(["precinct", "set", "b", "--repo", "o/moved"]).code).toBe(0);
+		expect(credits()).toEqual(before);
+		expect(run(["precinct", "list"]).out).toContain("b\to/moved\t1\t");
+		expect(run(["precinct", "set", "b", "--repo", "o/a"]).code).toBe(1);
+		expect(run(["precinct", "set", "b"]).code).toBe(1);
+	});
 });
 
 describe("the patrol take", () => {

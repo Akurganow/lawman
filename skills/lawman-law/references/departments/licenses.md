@@ -59,7 +59,7 @@ Run the same search over a statement known to exist.
 
 **No statement.** When the census finds no statement of the project's license,
 nothing can be compared. File nothing, `unlicensed` included. Blockers names the missing statement, and
-the Filed line is the law's INCOMPLETE line.
+Coverage names the comparison as not reached.
 
 **License list:** when the precinct's entry in the host notes names an agreed
 source and `license_precincts` holds `<precinct>=yes`, follow

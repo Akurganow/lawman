@@ -107,6 +107,8 @@ Finds:
 - For the assembly's own label actions, how this machine reads a repository's labels with their descriptions and creates a label with a description. Also how it sets a label's description.
 - The verifier of Lawman's release, by the paragraph above.
 
+**Try the reads.** Try once each recorded host action that only reads, with the chosen tool, against the repository of a precinct. The reads of a pull request's checks, of their runs and of a run's logs are among them. Part Host tries them when the installation has a precinct. Otherwise "Clone and read" in `references/precinct.md` tries them for its repository. A read with nothing to read, such as the logs of a run in a repository with no runs, is not tried, and its row says so. A read that the host refuses goes into the summary, with the host's reply and the data it could not read. A refusal blocks no step and no write. An action that writes is never tried.
+
 An installation made before these actions existed has no record of one of them. The assembly finds how this machine does it, and records it in the approved Apply, as `SKILL.md` says for the merge form. It asks the user only when it cannot find a way.
 
 Proposes, as rows with their source. The rows are the notes, the recorded actions included.
@@ -118,7 +120,7 @@ Proposes, as rows with their source. The rows are the notes, the recorded action
 | Account | the login the host reports, which becomes `acting_login` at install | found, not editable |
 | Credential | the place it lives, never its value | found |
 | Issues and templates | how the host keeps them | found |
-| Host actions | one row for each action, with how this machine does it | found |
+| Host actions | one row for each action, with how this machine does it | tried, refused or not tried for a read; found for a write |
 | Verifier | the verifier, or the refusal | current, found, chosen or declined |
 
 The why line for the login: every role writes as this account, its commits and publishes included, and the journal counts the markers it writes.

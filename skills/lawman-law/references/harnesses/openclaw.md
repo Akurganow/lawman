@@ -479,6 +479,8 @@ none: OpenClaw has no bare mode for a stored job. `--light-context` and `context
 
 A run's tool set is the job's `--tools`. `--tools exec,read` shrinks the surface to `exec` and `read` (see "Scheduling"). That a role needs only these two is (not verified).
 
+What state OpenClaw keeps between runs, such as a memory store that one job's run writes and another job's run reads, is (not checked).
+
 The run prompt tells the agent that it may remove its own job. A run with that grant lists, reads the history of and removes only its own job (read in the harness code, openclaw/src/cron/run-prompt.ts). Whether a scheduled turn can create a job is (not verified).
 
 ## Budget and token

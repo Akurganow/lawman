@@ -126,11 +126,11 @@ journal law-sync --tag <tag> --commit <commit> --installation <folder>
 
 ### Precincts and roles
 
-- `precinct`: adds a precinct with a weight, sets a weight, or lists precincts with repository, weight, credit and last sync. Setting a weight resets the credit of every precinct to 0. A repository path may have more than two segments, such as `group/sub/project` or `owner/.github`.
+- `precinct`: adds a precinct with a weight, sets a weight or the repository, or lists precincts with repository, weight, credit and last sync. Setting a weight resets the credit of every precinct to 0. Setting the repository keeps the precinct's records, for a repository that moved on the host. The name of a precinct never changes. A repository path may have more than two segments, such as `group/sub/project` or `owner/.github`.
 - `role set`: records the interval of a role in minutes. The alarms use the interval.
 
 ```
-journal precinct <add <name> --repo <owner/repo> --weight <n>|set <name> --weight <n>|list>
+journal precinct <add <name> --repo <owner/repo> --weight <n>|set <name> [--weight <n>] [--repo <owner/repo>]|list>
 journal role set <role> --every <minutes>
 ```
 
@@ -440,7 +440,7 @@ The entry runs no command and touches no network. It writes only the check time 
 The role group is the local part of the input. Its blocks come in this order:
 
 1. The sections of the law that the role reads at the start. A line `law <path>` stands before the sections of each file. The path is relative to `lawman/skills/lawman-law/references/`, as in `law LAW.md` and `harness harnesses/hermes.md`.
-2. The section `Silence` of the harness page. The key `harness` of `config.yaml` names the page. A line `harness <path>` stands before it.
+2. The sections `Commands in scheduled runs` and `Silence` of the harness page. The key `harness` of `config.yaml` names the page. A line `harness <path>` stands before it.
 3. For the clerk and the executor, the record `Commit and publish` of the installation's `host.md`. A line `host host.md` stands before it.
 4. One line per order the role can take, up to the number of jobs of the role (`jobs` in `config.yaml`, see [configuration](configuration.md#jobs-and-progress-checks)). Orders nobody took come first, then taken ones. Within each group the oldest order comes first. Patrol lists its orders by weight: the precinct that the credit picks first, then by credit plus weight, then by name. Taking a patrol order moves the credit. Each precinct with an order that can be taken gains its weight, and the precinct taken loses the sum.
 
