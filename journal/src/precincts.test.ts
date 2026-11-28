@@ -207,7 +207,7 @@ describe("the patrol take", () => {
 		expect(tally(frozen)).toEqual({ a: 500, b: 300, c: 200 });
 		rmSync(dbFile);
 		expect(cycles(weights, 1000, UNEVEN_STEP_SECONDS)).toEqual(frozen);
-	}, 60_000);
+	});
 
 	test("a precinct with a taken patrol order is admitted and untaken orders come first", () => {
 		addPrecincts({ a: 3, b: 2, c: 1 });

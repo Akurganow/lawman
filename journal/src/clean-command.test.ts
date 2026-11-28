@@ -9,7 +9,6 @@ const run = (input: string, ...args: string[]) =>
 	cli(["clean", ...args], {}, input);
 
 describe("clean command, both forms", () => {
-	// Two runs over DEEP took over 5 s, the default limit, on a macOS release runner.
 	test("a text the libraries cannot clean prints as the withheld text", () => {
 		expect(run(DEEP)).toEqual({ code: EXIT.OK, out: `${WITHHELD}\n`, err: "" });
 		expect(run(JSON.stringify([DEEP, "ok"]), "--json")).toEqual({
@@ -17,5 +16,5 @@ describe("clean command, both forms", () => {
 			out: `["${WITHHELD}","ok"]\n`,
 			err: "",
 		});
-	}, 30_000);
+	});
 });
