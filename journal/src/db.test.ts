@@ -328,7 +328,7 @@ describe("migration 9", () => {
 });
 
 describe("probe", () => {
-	test("probe prints the version, schema and journal mode and leaves no row", () => {
+	test("probe prints the version, schema and journal mode, leaves no row and refuses an argument", () => {
 		const db = open(dbFile);
 		expect(probeLine(db)).toBe(
 			`journal ${pkg.version} schema ${MIGRATIONS.length} wal`,

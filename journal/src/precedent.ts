@@ -165,13 +165,22 @@ class Folder {
 		}
 	}
 
-	// A new file under `base`. The same file standing there is no change and gives null;
-	// another file there sends the new one to the next free name.
+	// A new file under `base`, else under the next free name. The same file standing
+	// under one of those names is no change and gives null; this call then keeps that
+	// name, so a second item with the same text moves on.
 	place(base: string, text: string): string | null {
-		if (this.stands(base, text)) return null;
-		const name = this.free(base);
-		this.set(name, text);
-		return name;
+		for (let k = 1; ; k++) {
+			const name = k === 1 ? base : `${base}-${k}`;
+			if (this.state.has(name)) continue;
+			if (this.stands(name, text)) {
+				this.set(name, this.disk(name));
+				return null;
+			}
+			if (entryKind(this.path(name)) === "absent") {
+				this.set(name, text);
+				return name;
+			}
+		}
 	}
 
 	// the names whose final text differs from the disk, with both texts

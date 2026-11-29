@@ -1064,10 +1064,11 @@ describe("the request lines of the write", () => {
 			`cancel\t${NAME}`,
 			`entry\t${NAME}-2\tname-taken`,
 		]);
-		// a bad-line file that already stands is no change either
-		await cache([ruling(["- not a line"])]);
+		// bad-line files that already stand, under the base and the next name, are no change either
+		await cache([ruling(["- not a line", "- nor this"])]);
 		expect(linesOf(await record())).toEqual([
 			`entry\t${DATE}-issue-1\tbad-line`,
+			`entry\t${DATE}-issue-1-2\tbad-line`,
 		]);
 		expect(linesOf(await record())).toEqual(["no-entry\tno-change"]);
 	});
