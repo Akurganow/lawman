@@ -122,7 +122,7 @@ The acting login reads and writes data of each precinct's repository on the host
 - It pushes branches, opens pull requests, returns one to draft or marks it ready, replaces a body, and closes and reopens a pull request of Lawman.
 - The assembly also reads whether the repository is private and its labels with their descriptions. It creates labels and sets their descriptions. It merges only its own pull requests, and only when you ask.
 
-The assembly tries each read once when it adds a precinct, and again in part Host and in "re-check a precinct". It names each read that the host refused and goes on. A tick that meets the same refusal stops or fails, as the law names for that step.
+The assembly tries each read once when it adds a precinct, and again in part Host and in "re-check a precinct". A read with nothing to read, such as the logs of a repository with no runs, is not tried, and the assembly says so. It names each read that the host refused and goes on. A tick that meets the same refusal stops or fails, as the law names for that step.
 
 ## Jobs and progress checks
 
