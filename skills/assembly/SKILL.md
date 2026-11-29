@@ -103,8 +103,8 @@ Every mode has five parts, in this order: find, propose, decide, apply and summa
 - **Find.** Read what the harness, the plugin, the repository and the host report. Ask nothing, except the folder, which "Choose the installation" settles.
 - **Propose.** Send one message for each part of the setup. Show every row with its value, its source and at most one line of why. A source is found, current, default, recommended or yours. After each message, ask that part's decisions. Batch the independent ones.
 - **Decide.** Ask only the real decisions.
-- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Two exceptions hold. The first is the throwaway folder of a proof, which `references/commands.md` describes. It lies outside the installation, is made fresh and is removed on every outcome, a stop included. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. A third exception is the sync of the law in "Choose the mode". Every tick runs it unasked. After approval, run the writes in a fixed order.
-- **Summary.** Follow the section "Finish". Add how to change each item later.
+- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Three exceptions hold. The first is a throwaway folder outside the installation, made fresh and removed on every outcome, a stop included. "The throwaway base" of `references/commands.md` is one. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. The third is the sync of the law in "Choose the mode". Every tick runs it unasked. After approval, run the writes in a fixed order.
+- **Summary.** Follow the section "Finish".
 
 Explain a topic only when the developer asks. The explanations sit in `references/explain.md`.
 
@@ -161,6 +161,7 @@ Check for a secret only after the developer chooses the feature that needs it. L
 
 - Each step names the result it needs and what must not happen. It never names a version-control command, a host's command, query or field, or a shell utility. The journal's commands and the harness page's forms are the only exceptions. The installation's host notes record how this machine does each host action. A step may also name what to watch for, such as a list that spans pages.
 - Every clone under `precincts/` carries the settings of the record `Commit and publish` of the host notes. Its commits and publishes then act as the acting login. Set them when you make a clone, and in part Host for every clone. When the notes lack the record, find it as part Host finds other host actions, and record it. Commit and publish a branch only by that record.
+- These hold for every commit and publish of the assembly, in a clone or a working copy. Write each commit message by the commit rules that the repository states, such as in its contributing guide. With no such rules, the message is the title that the step gives its pull request. Never rewrite a published branch: a rewrite erases commits that others pushed to it.
 - Before you run or write anything, here or on the host, tell the user in one line what you are about to do.
 - Write what you say to the user in the user's language.
 - Never ask for, print, read or store a token or key value. A listing, an export, a copy or a test that shows a value counts as reading it. Never print the environment. Never run a command whose output can hold a value. Learn only whether a key is found.
@@ -211,4 +212,4 @@ The command `bin/journal law-sync` writes `law_commit`, `release_tag` and `journ
 
 ## Finish
 
-End each mode with a short summary. List what changed in the installation. List what the developer still must do, one item per line.
+End each mode with a short summary. List what changed in the installation, and how to change each item later. List what the developer still must do, one item per line.

@@ -35,7 +35,7 @@ Amend follows the shape in `SKILL.md`. Step 1 finds the change. Step 2 proposes,
    14. On "Change", follow the change items of "The repository proposal".
    15. On "Open the pull request", run only the section "Commit and open the pull request" of the add path. Then run part two of "Move the old precedents" when the proposal holds its row. After the pull request opens, set the description of the label on the host when the proposal holds that row. Use the way that the host notes record, or that item 4 of Step 1 found. Read the labels back and find the new description. If the write or the read-back fails, tell the developer and go on.
    16. Use the branch lawman/constitution-v<n> in place of lawman/constitution.
-   17. Use "Amend the Lawman constitution to version <n>" as the commit message and the pull request title.
+   17. Use "Amend the Lawman constitution to version <n>" as the pull request title.
    18. On "Skip", write nothing for the precinct, the move included.
 4a. Send a short proposal to a precinct that gets no draft and whose answer in item 2a was "Move". It gets no draft when its version is current or when a pull request from `lawman/constitution-v<n>` is open. It holds only the "Old precedents" row of "The repository proposal". Ask in the question tool with one call for the precinct, and offer "Apply" (recommended) and "Skip". On "Apply", run part two of the section "Move the old precedents". On "Skip", write nothing for the precinct.
 5. Tell the developer that the precinct's ticks end with `skipped-contract-version` until the amendment merges.

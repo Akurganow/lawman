@@ -93,7 +93,7 @@ A law folder with a local change at `law_commit` is no stop here: `law-update` p
 | the host notes name neither a verifier nor a refusal | No `verify` command exists, and the host notes name neither a verifier nor a refusal. | Run the assembly. It runs part Host, where you name a verifier or decline one. |
 | the new binary did not start | The asset did not start on this machine, or the journal cannot make it executable | Check that the machine matches the platform of the asset, and that the journal may change the mode of the files in the release folder. The installation stays as it was. |
 | the new binary did not confirm the update | The new file exited 0 and printed no `synced <tag>` line | `bin/journal` may already hold the new file. Open an issue in Lawman's repository. |
-| the first line of the new binary's error output, or the new binary failed | The new file refused the update, for example because the skills ask for a newer schema than it has | Read the reason. The paragraph on `law-sync` below the table says what a failure leaves. |
+| the first line of the new binary's error output, or the new binary failed | The new file refused the update | Read the reason. The paragraph on `law-sync` below the table says what a failure leaves. |
 
 The start of every tick checks the law folder too, and it has one more reason. See [the check of the law folder](#the-check-of-the-law-folder).
 
@@ -101,7 +101,7 @@ The start of every tick checks the law folder too, and it has one more reason. S
 | :-- | :-- | :-- |
 | the law folder is not at law_commit | The law folder holds another commit than `law_commit` when a tick starts | Nothing, as a rule: the next tick updates first. If the stop repeats, check that the law folder holds the commit that `law_commit` names. When `config.yaml` has no `release_repo`, the update stops with `stopped-law-config`: run the assembly. |
 
-`law-sync` writes the new `config.yaml` beside the old one, renames the new binary over `bin/journal`, and then renames the new `config.yaml` into place. It rewrites the sync keys and renames the keys of an earlier release. A failure before the second rename leaves the installation as it was. A failure of the second rename leaves the new binary on the old `config.yaml`, and the next `law-update` repeats the sync. Until it does, a command that requires a key under its new name refuses and names the key. `law-sync` refuses when the skills ask for a newer schema than the binary has.
+`law-sync` writes the new `config.yaml` beside the old one, renames the new binary over `bin/journal`, and then renames the new `config.yaml` into place. It rewrites the sync keys and renames the keys of an earlier release. A failure before the second rename leaves the installation as it was. A failure of the second rename leaves the new binary on the old `config.yaml`, and the next `law-update` repeats the sync. Until it does, a command that requires a key under its new name refuses and names the key.
 
 Never open the database or run SQL on it. The commands below are the only way in.
 
@@ -112,13 +112,13 @@ The program prints a usage line on stderr when it gets wrong arguments, then exi
 ### Installation and health
 
 - `--version`: prints the version of the binary.
-- `probe`: opens the database, applies pending migrations and tries a write that it rolls back. It prints the version, the schema number and the journal mode. `--schema N` exits 6 when N is above the schema of the binary.
+- `probe`: opens the database, applies pending migrations and tries a write that it rolls back. It prints the version, the schema number and the journal mode.
 - `law-sync`: the checked new binary runs it to swap itself over `bin/journal` and rewrite the sync keys of `config.yaml`. It prints `synced <tag>` and may print an `ALARM contract-changed` line. It does not touch the tracker cache, which `sync` writes.
 - `law-update`: makes one pass of the law update and prints one line from [the table](#what-law-update-prints). It runs the checks, and the `law-sync` of the checked file changes the binary and the keys. See [Updates](#updates).
 
 ```
 journal <--version|probe|precinct|role|dispatch|tick|status|sync|leads|seen|cap|last|case|intake|clean|text|lint-body|lint-page|department-line|precedent|old-precedent|pull|handoff|decider|form|jev|catalog|wake|law-sync|law-update|commands|run|run-installation> [args]
-journal probe [--schema N]
+journal probe
 journal law-sync --tag <tag> --commit <commit> --installation <folder>
 ```
 
@@ -735,7 +735,7 @@ When no record can be shown, the journal prints `catalog none reason=<reason>`:
 | 2 | Duplicate open order |
 | 4 | Invalid sync input |
 | 5 | A command of the installation or of a precinct failed |
-| 6 | Database newer than the binary, or a schema version above the supported one was requested |
+| 6 | Database newer than the binary |
 | 7 | Body check rejection |
 | 8 | Page check rejection |
 
