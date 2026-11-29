@@ -17,7 +17,6 @@ import { cleanCharacters } from "./clean";
 import { precedentDue } from "./clerk-jobs";
 import { consents, jevAllowed, licensesAllowed } from "./consent";
 import { EXIT, Fail, LEAD_ORIGIN_FROM, out, readStdin, withDb } from "./db";
-import { readCheckObject } from "./decider";
 import {
 	departmentNames,
 	departmentPage,
@@ -25,11 +24,7 @@ import {
 	type PageRead,
 } from "./department-page";
 import { dismissalsSince } from "./dismissal";
-import {
-	dismissalFile,
-	needsObject,
-	type ThreadComment,
-} from "./dismissal-file";
+import { dismissalFile } from "./dismissal-file";
 import { readConfig } from "./input-files";
 import { jevNone, replyOf } from "./jev";
 import { utf8 } from "./launch";
@@ -668,11 +663,6 @@ function readCase(
 	);
 	const due = precedentDue(input);
 	if (!due.dismissal) return { due, dismissal: null };
-	const thread = db
-		.query(
-			"SELECT author, at, body FROM comments WHERE precinct = ? AND kind = 'issue' AND number = ? ORDER BY at, rowid",
-		)
-		.all(precinct, issue) as ThreadComment[];
 	const comment = ruling && rulingCommentOf(db, precinct, issue, ruling.ord);
 	return {
 		due,
@@ -683,7 +673,6 @@ function readCase(
 			leadId: origin?.lead_id ?? "",
 			department: origin?.department ?? NO_VALUE,
 			closedAt: row.closed_at ?? "",
-			thread,
 			ruling: ruling
 				? {
 						stage: ruling.stage,
@@ -696,28 +685,12 @@ function readCase(
 	};
 }
 
-// The check object that a dismissal after a decider's close needs, read from standard input.
-function checkObject() {
-	const raw = readStdin();
-	if (raw.trim() === "")
-		throw new Fail(
-			EXIT.USAGE,
-			"a dismissal after a decider's close needs the check object on standard input",
-		);
-	return readCheckObject(raw);
-}
-
 type Closed = NonNullable<ReturnType<typeof readCase>["dismissal"]>;
 
 // The dismissal step: its line, and its file placed in the folder. A file is built
-// from the cache and the object alone, so the step reads before the folder commits.
+// from the cache alone, so the step reads before the folder commits.
 async function dismiss(folder: Folder, closed: Closed) {
-	const built = await dismissalFile({
-		...closed,
-		object: needsObject(closed.ruling) ? checkObject() : null,
-	});
-	if ("reason" in built)
-		return { line: `no-entry\t${built.reason}`, cites: false };
+	const built = await dismissalFile(closed);
 	const name = folder.place(built.base, built.text);
 	return {
 		line: name === null ? "no-entry\tno-change" : `entry\t${name}`,

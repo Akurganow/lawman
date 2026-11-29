@@ -1,11 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { human, issuesJson, type Spec, T } from "./cases-fixture";
+import { human, issuesJson, ruled, type Spec, T } from "./cases-fixture";
 import { inprocAsync, inprocFed } from "./inproc";
 import { CONFIG, lines } from "./input-test-fixture";
 import { command, configs } from "./operations-test-fixture";
-import { ACTING, BASE, caseMark, dir, LEAD_ID, tempDb } from "./test-helpers";
+import {
+	ACTING,
+	acquittal,
+	BASE,
+	caseMark,
+	dir,
+	LEAD_ID,
+	tempDb,
+} from "./test-helpers";
 import {
 	CONSTITUTION,
 	departmentPage,
@@ -158,9 +166,12 @@ describe("the precedents of the tick group", () => {
 	test("a file that the command wrote is handed out as a dismissal with its finding", async () => {
 		setUp(`${CONFIG}dismissals_since: 2026-10-01T00:00:00Z\n`);
 		orderOf("patrol", { department: "fixtures" });
-		const form = JSON.parse(
-			issuesJson({ 3: { body: [leadIn("fixtures")], state: "CLOSED" } }),
-		);
+		const acquitted: Spec = {
+			...ruled(acquittal),
+			body: [leadIn("fixtures")],
+			state: "CLOSED",
+		};
+		const form = JSON.parse(issuesJson({ 3: acquitted }));
 		Object.assign(form.issues[0], {
 			stateReason: "NOT_PLANNED",
 			closedAt: "2026-10-15T08:00:00Z",
@@ -174,11 +185,10 @@ describe("the precedents of the tick group", () => {
 		expect(synced.code).toBe(0);
 		const written = join(dir, "written");
 		mkdirSync(written);
-		const object = JSON.stringify({ lastActor: "owner", writers: ["owner"] });
 		const wrote = await inprocFed(
 			BASE,
 			["precedent", "main", "--issue", "3", "--tree", written],
-			object,
+			"",
 		);
 		expect(wrote.code).toBe(0);
 		const [name] = readdirSync(join(written, ".lawman", "precedents"));
@@ -189,7 +199,7 @@ describe("the precedents of the tick group", () => {
 		expect(text).toContain("issue: 3\n");
 		host({
 			tree: tree({ [name ?? ""]: text }),
-			issues: { 3: { body: [leadIn("fixtures")], state: "CLOSED" } },
+			issues: { 3: acquitted },
 		});
 		expect(precedentLines(await start("patrol"))).toEqual([
 			`precedent ${(name ?? "").replace(/\.md$/, "")} kind=dismissal departments=fixtures finding=${LEAD_ID}`,
