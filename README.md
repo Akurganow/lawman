@@ -117,7 +117,7 @@ After this update, run the assembly. It offers the amendment pull request for ea
 
 After this update, a close of a lead leaves no dismissal. Only a court acquittal that leaves no rule does. An open dismissal pull request stays for you to merge or close.
 
-After an update, the tick that synced the law tells you to run the assembly. You answer the license question for each precinct without an answer. A yes or a no removes that line. The tick also names Host when `host.md` lacks the record `Commit and publish`, and the migrations when records of an older release wait for them. Until Host writes that record, the clerk and the executor stop with `stopped-no-host-record` and commit nothing.
+After an update, the tick that synced the law tells you to run the assembly. You answer the license question for each precinct without an answer. A yes or a no removes that line. The tick also names Host when `host.md` lacks the record `Commit and publish`, and the migrations when records of an older release wait for them. Until the assembly writes that record, the clerk and the executor stop with `stopped-no-host-record` and commit nothing.
 
 An installation that predates the catalog check has no answer to its consent question. Run the assembly. It sees which answers are missing and asks only those. Until you answer, the check does not run and no role stops.
 

@@ -104,7 +104,7 @@ Never do these:
 The list has three entries.
 
 - `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The line reads: `Licenses: run the Lawman assembly and answer the license question for <precinct names>.`
-- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. Part Host of the assembly writes it and removes the entry. The line reads: `Host: run the Lawman assembly and choose Host. Until then the clerk and the executor commit and publish nothing.`
+- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The line reads: `Host: run the Lawman assembly, so that it writes the record Commit and publish. Until then the clerk and the executor commit and publish nothing.`
 - `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The line reads: `Migrations: run the Lawman assembly, so that it brings the records of an older release to the new form.`
 
 ## Sync the law with an older journal

@@ -47,13 +47,13 @@ Moves. Rewrite each old record as item 4 of "Write the commands" in `references/
 
 ## 3. Host notes without the record `Commit and publish`
 
-An installation made before the record existed has none. Without it the clerk and the executor stop with `stopped-no-host-record` before their first commit or publish, because a commit by the machine's settings may name the machine's identity.
+An installation made before the record existed has none. A commit by the machine's own settings may name the machine's identity.
 
-Find. Take `host.md` when it has no section headed `Commit and publish`. Find the record as the item of the clone settings under "Finds" of part Host in `references/install.md` says. The row shows the record and the identity that the host maps to `acting_login`.
+Find. Take `host.md` when it has no section headed `Commit and publish`. Find the whole record as the paragraph of part Host in `references/install.md` defines it: the clone settings and how a role commits and publishes in a tree. The row shows the record and the identity that the host maps to `acting_login`. The add path of `references/precinct.md` skips this entry, because it sets the settings of its own clone.
 
 Moves.
 
-1. Give every clone under `precincts/` the settings of the record, and read back the identity a commit in each would name, as item 1 of "Apply" in `references/install.md` says. A mismatch is a stop.
+1. Give every clone under `precincts/` the settings of the record. Read back the identity a commit in each would name. It must equal the identity that the host maps to `acting_login`, and a mismatch is a stop.
 2. Add the section to `host.md`. Keep every other line, write no credential value, and read the file back.
 
 "Skip" leaves the clerk and the executor stopped until "Host" in the menu writes the record.
