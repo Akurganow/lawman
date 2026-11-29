@@ -27,6 +27,7 @@ const KINDS: [string, () => string][] = [
 	["PRIVATEKEY", privateKey],
 	["NPM", () => join("np", "m_", fill(36))],
 	["SLACK", () => join("xo", "xb-", "123456789012-", fill(24))],
+	["SLACK", () => join("xa", "pp-1-", "A0123456789-1234567890123-", hex(64))],
 	["SENDGRID", () => join("S", "G.", fill(22), ".", fill(43))],
 	["SHOPIFY", () => join("shp", "at_", fill(32))],
 	["STRIPE", () => join("sk", "_live_", fill(24))],
