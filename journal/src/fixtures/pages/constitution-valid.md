@@ -44,4 +44,3 @@ none
 ## Labels
 
 - `needs-human` (owner attention): Lawman cannot decide this issue alone. A person decides on it.
-
