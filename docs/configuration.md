@@ -74,7 +74,7 @@ amended_law_commit: 0123456789abcdef0123456789abcdef01234567
 
 Every value above is a placeholder. `hermes` and `openclaw` are the names of the shipped harness pages. The order follows the assembly skill.
 
-Six more keys are optional: `input_chars`, `jobs`, `progress_checks`, `dismissals_since`, `excluded_authors` and `trusted_authors`. The assembly does not require them. `input_chars` sets the size of one part of a role's input, in Unicode characters. Without it the size is 16 000. The same size is the cut size of a case text longer than one part, and the part size of `text` and `clean`. The harness page names a size that fits its output limit. When the page names one and the key is absent, the assembly writes it, and it never overwrites a key that is there. The assembly shows `jobs` and `progress_checks` with their current values or defaults and writes them only when you change a value. `law-sync` fills a missing one from its defaults. A value outside the whole numbers above zero is asked again. A value of `input_chars` that is not a whole number above zero makes the role's input exit 1 when the role has work, and makes `text` and `clean` exit 1. See [the journal](journal.md#the-role-entry) and [cut texts](journal.md#cut-texts).
+Eight more keys are optional: `input_chars`, `jobs`, `progress_checks`, `dismissals_since`, `excluded_authors`, `trusted_authors`, `user_language` and `precinct_languages`. The assembly does not require them. `input_chars` sets the size of one part of a role's input, in Unicode characters. Without it the size is 16 000. The same size is the cut size of a case text longer than one part, and the part size of `text` and `clean`. The harness page names a size that fits its output limit. When the page names one and the key is absent, the assembly writes it, and it never overwrites a key that is there. The assembly shows `jobs` and `progress_checks` with their current values or defaults and writes them only when you change a value. `law-sync` fills a missing one from its defaults. A value outside the whole numbers above zero is asked again. A value of `input_chars` that is not a whole number above zero makes the role's input exit 1 when the role has work, and makes `text` and `clean` exit 1. See [the journal](journal.md#the-role-entry) and [cut texts](journal.md#cut-texts).
 
 The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. The journal leaves the issues of those authors out of the cache and the input of every role, and counts them as `excluded=` in the output of the issue sync. A precinct with no pair holds no exclusions. The assembly writes the key only for a precinct whose question named authors to exclude.
 
@@ -98,6 +98,12 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 | `dismissals_since` | The UTC time from which the close of an acquitted lead can leave a dismissal, as `YYYY-MM-DDThh:mm:ssZ`. A lead closed earlier leaves none. The journal also reads a time with a zone offset or with fractions of a second. Any other value reads as no key, and then no close leaves a dismissal. | The assembly at install, or `law-sync` as a default |
 | `contract_version` | The constitution contract version that the precinct constitutions stand at. | The assembly at install and at amend |
 | `amended_law_commit` | The law commit at which the precinct constitutions were last brought in line. | The assembly at install and at amend, or `law-sync` as a default |
+
+### Languages
+
+Lawman writes in two languages. The key `user_language` holds a language tag, such as `en`, `ru` or `pt-BR`. The roles write what they say to you in it: the tick report and the answer that reaches you with an alarm or a failure. When the key is absent, the next assembly run writes the language it speaks with you, and asks nothing. Without the key the roles write to you in English.
+
+The key `precinct_languages` holds `<precinct>=<tag>` pairs or `none`. The roles write what they publish in a precinct in its language: issues, pull requests, comments, commits and files. The assembly finds that language in the repository's issues, pull requests and README when it adds a precinct, or re-checks one without a pair, and asks nothing. Without a pair the role finds the language in the same texts itself. Labels, markers and other text that the law gives word for word stay as written. The assembly keeps a value that is there, so edit either key by hand to change it.
 
 ### Trusted authors
 
@@ -231,6 +237,7 @@ Ticks read the keys they need.
 - The assembly reads `deliver` when it creates the scheduled jobs.
 - Every sync of the tracker and of the pull requests reads `trusted_authors`, and so does `old-precedent`. The identity check compares the host's account with `acting_login` alone.
 - The alarms read `progress_checks` every time the journal computes them.
+- Every role reads `user_language` and `precinct_languages` when it writes, as [Languages](#languages) says.
 - The role's input reads `jobs`, `harness` and `input_chars` when it builds its group: at `wake` with work, and at `tick input --role`. The start of a tick that takes an order reads `input_chars` and `acting_login`. `tick input <tick id>` reads `input_chars` when it builds the tick group, and the commands `text` and `clean` read it too. A missing `harness` key, or a value outside `[a-z][a-z0-9-]*`, leaves the harness sections to the role. See [the journal](journal.md#the-role-entry).
 
 See [the pipeline](pipeline.md) for the checks that open every tick.

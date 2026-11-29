@@ -162,7 +162,8 @@ Check for a secret only after the developer chooses the feature that needs it. L
 - Each step names the result it needs and what must not happen. It never names a version-control command, a host's command, query or field, or a shell utility. The journal's commands and the harness page's forms are the only exceptions. The installation's host notes record how this machine does each host action. A step may also name what to watch for, such as a list that spans pages.
 - Every clone under `precincts/` carries the settings of the record `Commit and publish` of the host notes. Its commits and publishes then act as the acting login. Set them when you make a clone, and in part Host for every clone. When the notes lack the record, find it as part Host finds other host actions, and record it. Commit and publish a branch only by that record.
 - Before you run or write anything, here or on the host, tell the user in one line what you are about to do.
-- Write what you say to the user in the user's language.
+- Write what you say to the user in the user's language, the language the user speaks with you.
+- Write what you publish in a precinct in the precinct's language, as `precinct_languages` holds it. A text that a reference gives word for word stays as written.
 - Never ask for, print, read or store a token or key value. A listing, an export, a copy or a test that shows a value counts as reading it. Never print the environment. Never run a command whose output can hold a value. Learn only whether a key is found.
 - Never edit the harness configuration. Show the lines. The developer applies them.
 - A pull request of the assembly is one that the assembly opened from a branch that its references name, such as `lawman/move-precedents` or `lawman/constitution-v<n>`. A commit of the assembly in another pull request does not make it one. Merge a pull request of the assembly only when the user explicitly asks the assembly to merge its pull requests. Never change the draft state of another pull request and never merge it, even on such an ask. Name it to the user: the owner merges it. A merge of a draft of the clerk closes its issues as fixed. When the host notes record no merge form, find it as part Host finds other host actions, and record it. A refused merge leaves the pull request open: say so.
@@ -194,7 +195,7 @@ contract_version: <constitution contract version that the precinct constitutions
 amended_law_commit: <law commit at which the precinct constitutions were last brought in line>
 ```
 
-The fifteen keys above are required. Six more keys are optional:
+The fifteen keys above are required. Eight more keys are optional:
 
 ```
 input_chars: <size of one part of a role's input, in characters>
@@ -203,7 +204,11 @@ progress_checks: <whole number above zero>
 dismissals_since: <UTC time of the install or of the update that brought dismissals>
 excluded_authors: <name>=<login>,<login> ... | none
 trusted_authors: <login>,<login> | none
+user_language: <language tag, such as en, ru or pt-BR>
+precinct_languages: <name>=<language tag> ... | none
 ```
+
+Every assembly run writes `user_language` as the tag of the language it speaks with the developer, when the key is absent. It asks nothing, names the write in the summary and keeps a key that is there. The assembly writes the pair of a precinct in `precinct_languages` when it adds or re-checks the precinct and the pair is absent, as `references/precinct.md` says. It asks nothing there either.
 
 The assembly writes `input_chars` when the harness page names a size and the key is absent. A key that is there is shown as current and is not overwritten. The assembly writes `jobs` and `progress_checks` only when the developer changed the value. `law-sync` fills `jobs` and `progress_checks` with their defaults. The assembly writes `dismissals_since` at install, as the current UTC time. `law-sync` fills it when it is missing. The assembly writes `excluded_authors` only for a precinct whose question named authors to exclude. A trusted author is the acting login or a login that `trusted_authors` names. The assembly never writes `trusted_authors`, and it keeps a key that is there.
 
