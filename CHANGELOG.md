@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.1.1 - 2026-11-29
+#### Bug Fixes
+- (**journal**) apply the reviews of the run folder removal (2cf2210)
+- (**journal**) remove the run folders in the journal, not by the role (7b7f021)
+
+- - -
+
+
 ## v4.1.0 - 2026-11-29
 #### Features
 - (**assembly**) migrate a missing Commit and publish record (ff39261)
