@@ -61,7 +61,7 @@ Read `<installation>/config.yaml`. When it does not exist, go on to the modes be
 
 **The sync of the law.** When the law moved, the sync downloads the release of the new law, checks it, replaces `bin/journal` and rewrites the sync keys of `config.yaml`. It is no tick and no model run of a role. Say that in one line, then run it.
 
-Run `bin/journal law-update assembly`. For each `self` line, do the step as the row of that name in the table of `lawman/skills/lawman-law/references/tick.md#sync-the-law` says. The assembly takes no other row of that table. Where the journal has no such command, it is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal` with `assembly` as the role name. Read its stop as a stop below. The assembly keeps no update list, because mode 4 asks the license question.
+Run `bin/journal law-update assembly`. For each `self` line, do the step as the row of that name in the table of `lawman/skills/lawman-law/references/tick.md#sync-the-law` says. The assembly takes no other row of that table. Where the journal has no such command, it is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal` with `assembly` as the role name. Read its stop as a stop below. The assembly keeps no update list, because the licenses mode asks the license question, the migrations mode runs the migrations and the menu offers Host.
 
 | Last line | Tell the developer | Then |
 | :-- | :-- | :-- |
@@ -74,20 +74,20 @@ Run `bin/journal law-update assembly`. For each `self` line, do the step as the 
 
 When `config.yaml` exists and has no `user_language`, write it as the tag of the language you speak with the developer, and read the file back. Ask nothing, and name the write in one line.
 
-Take the first mode that holds. After amend, catalog, licenses or roles ends with its answers written, take a later mode that holds, and end at the menu job. A mode that ends with a skip or a cancel ends the run.
+Take the first mode that holds. After amend, catalog, licenses, roles or migrations ends with its answers written, take a later mode that holds, and end at the menu job. A mode that ends with a skip or a cancel ends the run.
 
 1. If `config.yaml` is missing, install by reading `references/install.md`.
 2. If `contract_version` is absent from `config.yaml`, or differs from `contract_version` in `lawman/skills/lawman-law/references/constitution.md`, amend by reading `references/amend.md`.
 3. Answer the catalog by reading `references/catalog.md` when one of these holds: `catalog` is absent from `config.yaml`. `catalog` is `yes` and a precinct has no pair in `catalog_precincts`. A precinct that said yes has no reading entry in `host.md`.
 4. If a precinct has no pair in `license_precincts`, answer the license department by reading `references/licenses/questions.md`. Do the same for a precinct that said yes and has no `use` line in the section `## Licenses` at the tip of its default branch. Do the same when it has a fitting row without a recorded answer, as `references/licenses/update.md` says. A precinct whose page `licenses` sits in `.lawman/departments/` or in the installation's `departments/` is not asked, and its pair is written as `no`. A cancel or a constitution that fails its check writes nothing. The run goes on.
 5. If a folder `lawman/skills/<role>/` other than `assembly` and `lawman-law` has no job `[lawman] <role>` in the scheduler's job list, add the roles. This holds when `config.yaml` matches the law. Get the list with the list command the harness page gives. Run `references/roles.md` for those roles only.
-6. Otherwise, run the menu job.
+6. If `record_migrations` in `config.yaml` is behind, as `references/migrations.md` says, migrate by reading that reference.
+7. Otherwise, run the menu job.
     - Find `config.yaml`, the job list, the precincts, the paused jobs and the output of `bin/journal commands`. Propose only what the choice needs.
     - Say in one line each of these cases that an earlier release left behind, with the choice that mends it:
         - A scheduled job that "Translation" in `references/roles.md` would change, found as "Entry mode" there says: "Roles".
         - An installation with every command empty in `bin/journal commands`: "Host".
         - A precinct with every command empty in `bin/journal commands <precinct>`: "Precincts".
-        - A `host.md` with no record `Commit and publish`: "Host". Commits and publishes act as the machine's identity until then.
     - One empty command among others is the person's choice. Offer nothing for it.
     - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a case remains, the choice that mends the first case carries the recommendation in its place. After that part ends, ask again. A case that the part left unmended is said again.
     - For "Keep as is", end the run. Say "Nothing changed" only when this run applied nothing.
@@ -100,12 +100,12 @@ Tell the developer the mode and the reason in one sentence. Then say one line th
 
 ## The shape of every mode
 
-Every mode has five parts, in this order: find, propose, decide, apply and summary. This holds for install, roles, amend, catalog, licenses and each menu job.
+Every mode has five parts, in this order: find, propose, decide, apply and summary. This holds for install, roles, amend, catalog, licenses, migrations and each menu job.
 
 - **Find.** Read what the harness, the plugin, the repository and the host report. Ask nothing, except the folder, which "Choose the installation" settles.
 - **Propose.** Send one message for each part of the setup. Show every row with its value, its source and at most one line of why. A source is found, current, default, recommended or yours. After each message, ask that part's decisions. Batch the independent ones.
 - **Decide.** Ask only the real decisions.
-- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Four exceptions hold. The first is a throwaway folder outside the installation, made fresh and removed on every outcome, a stop included. "The throwaway base" of `references/commands.md` is one. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. The third is the sync of the law in "Choose the mode". Every tick runs it unasked. The fourth is the write of a missing language: `user_language` in "Choose the mode", and the pair of item 2a of "Re-check a precinct" in `references/precinct.md`. After approval, run the writes in a fixed order.
+- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Five exceptions hold. The first is a throwaway folder outside the installation, made fresh and removed on every outcome, a stop included. "The throwaway base" of `references/commands.md` is one. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. The third is the sync of the law in "Choose the mode". Every tick runs it unasked. The fourth is the write of a missing language: `user_language` in "Choose the mode", and the pair of item 2a of "Re-check a precinct" in `references/precinct.md`. The fifth is `record_migrations` when no entry finds an old record, as `references/migrations.md` says. After approval, run the writes in a fixed order.
 - **Summary.** Follow the section "Finish".
 
 Explain a topic only when the developer asks. The explanations sit in `references/explain.md`.
@@ -198,7 +198,7 @@ contract_version: <constitution contract version that the precinct constitutions
 amended_law_commit: <law commit at which the precinct constitutions were last brought in line>
 ```
 
-The fifteen keys above are required. Eight more keys are optional:
+The fifteen keys above are required. Nine more keys are optional:
 
 ```
 input_chars: <size of one part of a role's input, in characters>
@@ -209,9 +209,10 @@ excluded_authors: <name>=<login>,<login> ... | none
 trusted_authors: <login>,<login> | none
 user_language: <language tag, such as en, ru or pt-BR>
 precinct_languages: <name>=<language tag> ... | none
+record_migrations: <number of the last entry of references/migrations.md that the assembly ran>
 ```
 
-The assembly writes `user_language` at install and in "Choose the mode", only when the key is absent. The assembly writes the pair of a precinct in `precinct_languages` when it adds or re-checks the precinct and the pair is absent, as `references/precinct.md` says. It asks nothing there either.
+The assembly writes `user_language` at install and in "Choose the mode", only when the key is absent. The assembly writes the pair of a precinct in `precinct_languages` when it adds or re-checks the precinct and the pair is absent, as `references/precinct.md` says. It asks nothing there either. The migrations write `record_migrations` at the end of each run.
 
 The assembly writes `input_chars` when the harness page names a size and the key is absent. A key that is there is shown as current and is not overwritten. The assembly writes `jobs` and `progress_checks` only when the developer changed the value. `law-sync` fills `jobs` and `progress_checks` with their defaults. The assembly writes `dismissals_since` at install, as the current UTC time. `law-sync` fills it when it is missing. The assembly writes `excluded_authors` only for a precinct whose question named authors to exclude. A trusted author is the acting login or a login that `trusted_authors` names. The assembly never writes `trusted_authors`, and it keeps a key that is there.
 

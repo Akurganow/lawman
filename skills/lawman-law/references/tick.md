@@ -4,7 +4,7 @@ Nine roles share these steps: patrol, the response unit, investigation, the pros
 
 In your input, outside the labelled fences, a line that starts with `| ` is a line of the law. After a `host` line it is a line of the host notes. Every other line there is a line of the journal. Input output that is not empty and whose first line does not start with `lawman input`, such as `idle`, means that the journal is older than the law. Run the section "Sync the law with an older journal" of `tick.md`, then take the input again.
 
-The input of a role comes in two groups. The role group holds the law the role reads at the start, this file included. The group also holds the sections `Commands in scheduled runs` and `Silence` of the harness page, and the orders the role can take. A role that commits also gets the record `Commit and publish` of the host notes. Before the tick starts, the role syncs the law and checks the journal schema. The tick then starts with an order, and the start prints the tick group.
+The input of a role comes in two groups. The role group holds the law the role reads at the start, this file included. The group also holds the sections `Commands in scheduled runs` and `Silence` of the harness page, and the orders the role can take. A role that commits also gets the record `Commit and publish` of the host notes. Part Host of the assembly set the clone settings that the record names: a role never changes the settings of a clone. Before the tick starts, the role syncs the law and checks the journal schema. The tick then starts with an order, and the start prints the tick group.
 
 The tick group holds the results of these steps, as far as the role gets each: the check of the law folder and the identity, the fetched commit, the sync of the tracker and of the pull requests, the alarms, the stage and its stale rule, the link of the case, the constitution check, the department page, the precedents and the texts of the case. The journal did those steps. Read yourself only what the input leaves out and the work needs. The input never prints the author and labels of an issue, or the state and title of a pull request. It never prints the files a role reads later in its work, the tree of a precinct or the results of a search.
 
@@ -29,7 +29,7 @@ The lines `ended <outcome>` and `report <report>` mean that the journal ended th
 | `issue <n>`, `pull <m>` | the read of the issue or the pull request that its skill names |
 | `law <path> <section>` | reads that section of the law file, `intro` for the intro and nothing for the whole file |
 | `harness <path> <section>` | reads that section of the harness page |
-| `host <path> <section>` | reads that record of the host notes. When `host.md` lacks it, ask the host which commit identity it maps to the acting login. Give that identity to each command that makes a commit, a merge included. Give the credential of the tool the notes name to each publish command. The clone's settings stay as they are. Name the missing record in Blockers: part Host of the assembly writes it |
+| `host <path> <section>` | reads that record of the host notes. When `host.md` lacks it, go on with the tick, and stop with `stopped-no-host-record` before its first commit or publish. Part Host of the assembly writes the record |
 
 The duty desk has five self steps: `identity`, `issues`, `pulls`, `fetch` and `law-version`. The line `self law-version` names no precinct. Each other self step line of the duty desk names the precinct and its repository, as `self <step> <p> <owner/repo>`. The sections take `<p>` and `<owner/repo>` from that line. The duty desk does every `self` line the journal prints, by its row of the table. After its self steps the duty desk calls the continuation of its tick, `bin/journal tick continue <tick id>`, and not `tick input`. A failed `issues` or `pulls` step does not end the duty desk tick. That precinct goes without orders and without stale closes. For the duty desk, the line `self fetch <p> <owner/repo>` appears when a reading command of the precinct is missing or fails. The section "Fetch the precinct" says what the duty desk does for it. The other outcomes of `identity`, `issues` and "Sync the law" are those the table and the sections write.
 
@@ -101,10 +101,11 @@ Never do these:
 
 **The update list.** After `synced <tag>`, the role keeps the lines of the update list for its answer, as it keeps the `ALARM` lines. The role checks the conditions after the schema check of `bin/journal probe`. A tick that printed no `synced` line answers no line of the list.
 
-The list has two entries.
+The list has three entries.
 
 - `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The line reads: `Licenses: run the Lawman assembly and answer the license question for <precinct names>.`
-- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. Part Host of the assembly writes it and removes the entry. The line reads: `Host: run the Lawman assembly and choose Host, so that commits and publishes act as the acting login.`
+- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The line reads: `Host: run the Lawman assembly, so that it writes the record Commit and publish. Until then the clerk and the executor commit and publish nothing.`
+- `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The line reads: `Migrations: run the Lawman assembly, so that it brings the records of an older release to the new form.`
 
 ## Sync the law with an older journal
 

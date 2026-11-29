@@ -292,6 +292,7 @@ A slug is `[a-z0-9-]+`. These are the slugs:
 - `stopped-dirty-law`: the law folder has local changes.
 - `stopped-law-config`: `config.yaml` cannot give `law_commit` or `release_repo`.
 - `stopped-no-verifier`: the host notes name neither a verifier nor a refusal of the signature check.
+- `stopped-no-host-record`: the host notes lack a record that the input of the role names, such as `Commit and publish`. Part Host of the assembly writes it.
 - `stopped-identity-changed`: the account the host reports for the tool named in the host notes differs from the acting login.
 - `stopped-host-auth`: the tools that reach the host cannot authenticate.
 - `stopped-git-fetch`: fetching the precinct's clone failed.

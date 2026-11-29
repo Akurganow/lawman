@@ -61,7 +61,6 @@ These actions are forbidden. Each has its boundary:
 These are the only host actions the executor takes. The fixed syncs of the tracker and of the pull requests are the other actions. The `tick.md#sync-the-tracker` and `tick.md#sync-the-pull-requests` sections of the tick file say how they run. `<owner/repo>` is the repository of the order.
 
 - Ask which account the tool in the host notes acts as.
-- With a line `self host` in the role group, ask the host which commit identity it maps to the acting login.
 - Read pull request `<m>`. Its facts are its state, its draft state, its merge state, its base branch, its head branch and its head commit. They also cover whether its head lives in another repository, its title, its body, its conversation comments and its reviews. A read of fewer of these is allowed.
 - Read every page of the inline remarks of pull request `<m>`.
 - Read source issue `<s>`: its title, its body and its comments.
