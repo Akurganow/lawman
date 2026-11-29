@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.1 - 2026-11-29
+#### Miscellaneous Chores
+- (**deps**) update dependency bun to v1.4.5 (526c8bb)
+
+- - -
+
+
 ## v3.1.0 - 2026-11-29
 #### Features
 - give roles the harness's command forms and name the host access (ccf93a9)
