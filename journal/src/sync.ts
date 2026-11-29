@@ -47,7 +47,7 @@ function repliedAt(issue: SyncIssue): string | null {
 				asciiLower(c.author?.login ?? "") === author && !hasMarkerLine(c.body),
 		)
 		.map((c) => c.createdAt);
-	return times.length === 0 ? null : times.reduce((a, b) => (a > b ? a : b));
+	return times.sort().at(-1) ?? null;
 }
 
 type Trust = { trusted: ReadonlySet<string>; writers: Set<string> };
