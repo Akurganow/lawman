@@ -366,8 +366,10 @@ function writeOrders(
 }
 
 // The untaken patrol orders of the precincts read in this tick whose page needs a judging document.
+// A page that fails to read keeps its order and goes to Blockers.
 async function undocumentedOrders(
 	visits: Map<string, Visit>,
+	blockers: string[],
 ): Promise<Set<number>> {
 	const found = new Set<number>();
 	const orders = withDb((db) => takeableOrders(db, PATROL));
@@ -376,6 +378,8 @@ async function undocumentedOrders(
 		const d = o.department;
 		if (reading == null || d === null || !fits("department", d)) continue;
 		const page = await departmentPage(d, hostRead(reading, d));
+		if (page.kind === "failed")
+			blockers.push(`${o.precinct}: department ${d} ${page.why}`);
 		if (
 			page.kind === "page" &&
 			lacksDocument(page.lint, reading.departments, reading.files, d)
@@ -427,7 +431,7 @@ async function finish(
 					);
 		visits.set(p.name, { ...read, department });
 	}
-	const undocumented = await undocumentedOrders(visits);
+	const undocumented = await undocumentedOrders(visits, blockers);
 	const stamp = now();
 	const done = withDb((db) =>
 		inTransaction(db, () => {
