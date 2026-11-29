@@ -1,5 +1,5 @@
 import { lintSource } from "@secretlint/core";
-import { rules as recommended } from "@secretlint/secretlint-rule-preset-recommend";
+import { recommendedRules as recommended } from "@secretlint/core/builtin";
 
 // The character list and the selector rule follow FilterInvisibleCharacters in
 // github-mcp-server pkg/sanitize/sanitize.go at 25f11e6, MIT, Copyright (c) 2025 GitHub.
