@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.2 - 2026-11-29
+#### Bug Fixes
+- (**deps**) update dependency unist-util-visit to v5.2.0 (dad7c37)
+
+- - -
+
+
 ## v3.1.1 - 2026-11-29
 #### Miscellaneous Chores
 - (**deps**) update dependency bun to v1.4.5 (526c8bb)
