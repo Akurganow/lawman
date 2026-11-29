@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.9 - 2026-11-29
+#### Miscellaneous Chores
+- (**deps**) update dependency typescript to v7 (12c8f66)
+
+- - -
+
+
 ## v3.1.8 - 2026-11-29
 #### Miscellaneous Chores
 - (**deps**) update actions/checkout action to v7 (b8bd5c5)
