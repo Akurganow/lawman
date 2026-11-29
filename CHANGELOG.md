@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.10 - 2026-11-29
+#### Bug Fixes
+- (**deps**) update dependency @secretlint/core to v14 (4f905be)
+- (**journal**) take the recommended secretlint rules from the core (70a611d)
+#### Documentation
+- (**notices**) match three entries to the pinned versions (4a20da7)
+
+- - -
+
+
 ## v3.1.9 - 2026-11-29
 #### Miscellaneous Chores
 - (**deps**) update dependency typescript to v7 (12c8f66)
