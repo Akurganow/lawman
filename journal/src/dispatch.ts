@@ -1,6 +1,9 @@
 import type { Database } from "bun:sqlite";
+import { lstatSync, readdirSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { check, count, parseArgs, subcommand, usage } from "./args";
 import {
+	dbPath,
 	EXIT,
 	Fail,
 	inTransaction,
@@ -101,6 +104,66 @@ export function dispatch(args: string[]): void {
 const TICK_USAGE =
 	"tick <start --role <r> [--order <id>]|continue <id>|input (<id> [--part <k>]|--role <r> --part <k>)|end <id> --outcome <token> [--precinct <p>] [--department <d>] [--dispatch <id>]|list (--limit <n>|--id <n>) [--role <r>] [--precinct <p>]>";
 
+const isRealDir = (path: string) => {
+	try {
+		return lstatSync(path).isDirectory();
+	} catch {
+		return false;
+	}
+};
+
+// Removes the folders of runs/ that the pick names. A link is never followed:
+// only a real folder is a target.
+function removeRuns(pick: (names: string[]) => string[]): void {
+	const runs = join(dirname(dbPath()), "runs");
+	if (!isRealDir(runs)) return;
+	let names: string[];
+	try {
+		names = pick(readdirSync(runs));
+	} catch {
+		return;
+	}
+	for (const name of names) {
+		const folder = join(runs, name);
+		try {
+			if (isRealDir(folder)) rmSync(folder, { recursive: true, force: true });
+		} catch {
+			// a folder that stays is no reason to fail the command; the next sweep tries again
+		}
+	}
+}
+
+// the role of the name runs/sync-<role>-<7 hex>, or null for any other name
+const syncRole = (name: string) =>
+	name.match(/^sync-(.+)-[0-9a-f]{7}$/)?.[1] ?? null;
+
+// Removes the folders of runs/ that no run can still need: those of ended
+// ticks, and the sync folders of roles with no open tick except the current one.
+export function sweepRuns(db: Database, current: number): void {
+	try {
+		const open = new Set(
+			db
+				.query<{ role: string }, [number]>(
+					"SELECT DISTINCT role FROM ticks WHERE ended_at IS NULL AND id != ?",
+				)
+				.all(current)
+				.map((r) => r.role),
+		);
+		const ended = db.query<{ id: number }, [number]>(
+			"SELECT id FROM ticks WHERE id = ? AND ended_at IS NOT NULL",
+		);
+		removeRuns((names) =>
+			names.filter((name) => {
+				const role = syncRole(name);
+				if (role !== null) return !open.has(role);
+				return /^[1-9][0-9]*$/.test(name) && ended.get(Number(name)) !== null;
+			}),
+		);
+	} catch {
+		// the sweep only tidies; a failed query is no reason to fail the start
+	}
+}
+
 function tickEnd(db: Database, args: string[]): void {
 	const { pos, opt } = parseArgs(args, 1, ["outcome"], TICK_USAGE, [
 		"precinct",
@@ -116,14 +179,18 @@ function tickEnd(db: Database, args: string[]): void {
 	const order =
 		opt.dispatch === undefined ? null : count(opt.dispatch, "dispatch", 1);
 	const report = readStdin();
-	inTransaction(db, () => {
-		const changed = db.run(
-			`UPDATE ticks SET ended_at = ?, outcome = ?, report = ?, parts = NULL,
+	const role = inTransaction(db, () => {
+		const ended = db
+			.query<
+				{ role: string },
+				[string, string, string, string | null, string | null, number]
+			>(
+				`UPDATE ticks SET ended_at = ?, outcome = ?, report = ?, parts = NULL,
          precinct = COALESCE(?, precinct), department = COALESCE(?, department)
-       WHERE id = ? AND ended_at IS NULL`,
-			[now(), outcome, report, precinctName, department, id],
-		).changes;
-		if (changed === 0) throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
+       WHERE id = ? AND ended_at IS NULL RETURNING role`,
+			)
+			.get(now(), outcome, report, precinctName, department, id);
+		if (!ended) throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
 		if (order !== null) {
 			const closed = db.run(
 				"UPDATE dispatches SET outcome = ?, closed_at = ? WHERE id = ? AND outcome IS NULL",
@@ -132,7 +199,11 @@ function tickEnd(db: Database, args: string[]): void {
 			if (closed === 0)
 				throw new Fail(EXIT.USAGE, `no open order with id ${order}`);
 		}
+		return ended.role;
 	});
+	removeRuns((names) =>
+		names.filter((name) => name === String(id) || syncRole(name) === role),
+	);
 }
 
 type ListedTick = {

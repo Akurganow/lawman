@@ -135,7 +135,7 @@ journal role set <role> --every <minutes>
 ### Orders and ticks
 
 - `dispatch`: `add` writes an order for a role by hand. A repeated open order exits 2. The duty desk writes the other orders.
-- `tick`: `start` opens a tick. With `--order`, it takes that order and prints the tick's input, as [the role entry](#the-role-entry) says. With `--role duty-desk` and no order, it starts the tick of the duty desk, as [the duty desk](#the-duty-desk-tick) says. Another role without `--order` exits 1. `continue` carries on an open tick of the duty desk. `input` prints a part of an input. `end` closes a tick with an outcome and a report from stdin, and closes the order it names. `list` prints ticks newest first with their reports.
+- `tick`: `start` opens a tick. With `--order`, it takes that order and prints the tick's input, as [the role entry](#the-role-entry) says. With `--role duty-desk` and no order, it starts the tick of the duty desk, as [the duty desk](#the-duty-desk-tick) says. Another role without `--order` exits 1. `continue` carries on an open tick of the duty desk. `input` prints a part of an input. `end` closes a tick with an outcome and a report from stdin, and closes the order it names. It then removes the folder `runs/<id>` of the installation and the folders `runs/sync-<role>-<commit>` of the tick's role. The removal follows no link, and a failed removal leaves the folder. The start of a duty desk tick removes what other ends leave, as [the duty desk](#the-duty-desk-tick) says. `list` prints ticks newest first with their reports.
 - `wake`: the role entry. It prints nothing when the role has no takeable order, and the first part of the role's input otherwise. It also records the check, which counts as activity for `role-silent` and, except for the duty desk, toward `no-progress`. See [the role entry](#the-role-entry).
 
 ```
@@ -530,7 +530,7 @@ The journal records the stop of the duty desk as an ended tick. The answer of th
 
 The start runs these steps in order.
 
-1. It writes the tick. It computes the journal's own alarms and prints the open ones again, except those it raised in this start.
+1. It writes the tick. It computes the journal's own alarms and prints the open ones again, except those it raised in this start. It removes the finished folders of `runs/`: the folder `runs/<n>` of every ended tick and every folder `runs/sync-<role>-<commit>` of a role with no other open tick. It follows no link, and a failed removal leaves the folder. Files and other names stay.
 2. It reads `config.yaml`. A missing file or a missing `acting_login` ends the tick `failed`.
 3. It checks the law folder, as [the check of the law folder](#the-check-of-the-law-folder) says. A stop ends the tick here, before any precinct is read.
 4. For each precinct with a weight above zero, by name, it runs the operations `identity`, `issues` and `pulls`, with `acting_login` as the author. A different login ends the tick `stopped-identity-changed`. A failed `issues` or `pulls` sync command is a self step like an empty one, and ends no tick. The start prints the first line of the failure before the self lines. A self step `issues` or `pulls` that failed ends none either. The precinct stays without orders and without stale closes for every role, and the tick goes on with the other precincts.
@@ -685,7 +685,7 @@ The journal cuts the entries it accepts into parts of at most 1000. That is the 
 
 The first request carries the tick id, the precinct and the list on standard input. It prints the body of part 1. Each later request carries the tick id only and prints the body of the first part not yet answered. A request before the answer prints the same part again. A request after the last part is answered, or a request with no list for the tick, exits 1. A list that leaves no entry to send exits 1 with `catalog none entries=<n> refused=<numbers> not-sent=<numbers>`.
 
-The journal keeps the list of the tick in `catalog.json` in `runs/<tick id>/` of the installation, found from the folder of its database file. The role never reads or writes it. The folder belongs to the tick, and the tick's cleanup removes it. The database gets no new table.
+The journal keeps the list of the tick in `catalog.json` in `runs/<tick id>/` of the installation, found from the folder of its database file. The role never reads or writes it. The folder belongs to the tick, and `tick end` removes it. The database gets no new table.
 
 ### The answer
 

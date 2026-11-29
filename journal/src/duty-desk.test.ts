@@ -1,6 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
+	existsSync,
 	mkdirSync,
 	readFileSync,
 	rmSync,
@@ -543,6 +544,39 @@ describe("the self steps", () => {
 			expect(call(BASE, ["tick", "continue", id]).code).toBe(1);
 	});
 
+	test("the start sweeps the run folders of ended ticks and of idle sync roles", () => {
+		setUp({ main: 1 });
+		seed((d) => {
+			d.run(
+				"INSERT INTO ticks (role, started_at, ended_at) VALUES ('patrol', ?, ?)",
+				[BASE, BASE],
+			);
+			d.run("INSERT INTO ticks (role, started_at) VALUES ('court', ?)", [BASE]);
+		});
+		const runs = join(dir, "runs");
+		const folder = (name: string) => {
+			mkdirSync(join(runs, name), { recursive: true });
+			writeFileSync(join(runs, name, "f"), "x");
+		};
+		const gone = ["1", "sync-patrol-abcdef1", "sync-assembly-abcdef1"];
+		const kept = ["2", "9", "sync-court-abcdef1", "sync-court-abcdef1x"];
+		for (const name of [...gone, ...kept]) folder(name);
+		writeFileSync(join(runs, "7"), "x");
+		startDesk();
+		expect(gone.map((n) => existsSync(join(runs, n)))).toEqual([
+			false,
+			false,
+			false,
+		]);
+		expect([...kept, "7"].map((n) => existsSync(join(runs, n)))).toEqual([
+			true,
+			true,
+			true,
+			true,
+			true,
+		]);
+	});
+
 	test("a continuation of an open tick of another role fails", () => {
 		setUp({ main: 1 });
 		hostOf("main", WORK);
@@ -566,7 +600,7 @@ describe("the self steps", () => {
 		});
 		const first = startDesk(later(3));
 		expect(lines(first.out).filter((l) => l.startsWith("ALARM"))).toEqual([
-			`ALARM tick-hung 1 court started ${BASE}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
+			`ALARM tick-hung 1 court started ${BASE}; when its run has stopped: remove its tree, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
 		]);
 		syncBy("main", WAITING, later(3));
 		syncBy("main", WAITING, later(3), true);
@@ -943,7 +977,7 @@ describe("the output of the start", () => {
 describe("the repetition of an open alarm", () => {
 	// a tick with no end record while a later tick of its role exists; the alarm
 	// an earlier call raised is open and was mentioned at the current time
-	const HUNG = `ALARM tick-hung 1 clerk started ${later(-5)}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`;
+	const HUNG = `ALARM tick-hung 1 clerk started ${later(-5)}; when its run has stopped: remove its tree, then end it with bin/journal tick end 1 --outcome stopped-run-killed`;
 	const hungAlarm = () =>
 		seed((d) => {
 			d.run("INSERT INTO ticks (role, started_at) VALUES ('clerk', ?)", [

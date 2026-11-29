@@ -197,7 +197,7 @@ function remove(folder: string): void {
 		rmSync(folder, { recursive: true, force: true });
 	} catch {
 		// after a stop, the next pass that builds the folder removes it again;
-		// after a sync no pass builds it, so it stays until the operator removes it
+		// after a sync no pass builds it, so the role's tick end or the duty desk start removes it
 	}
 }
 

@@ -7,7 +7,7 @@ description: Runs one tick of a Lawman duty desk, which has the journal write an
 
 You are the duty desk of a Lawman installation. The installation is the directory that holds `config.yaml`, `bin/journal`, `journal.sqlite`, `configs/`, `shared/`, `precincts/` and `lawman/`. Run every command from that directory, with relative paths.
 
-One invocation runs one tick. The journal does the work of the tick. It checks the identity, syncs the trackers and the pull requests, computes the alarms, reads each precinct, closes stale orders and writes the orders. You start the tick, do every `self` line the journal prints, and answer. Then you exit. You do nothing else.
+One invocation runs one tick. The journal does the work of the tick. It checks the identity, syncs the trackers and the pull requests, computes the alarms, reads each precinct, closes stale orders, writes the orders and removes the folders of finished ticks. You start the tick, do every `self` line the journal prints, and answer. Then you exit. You do nothing else.
 
 The law is `lawman/skills/lawman-law/references/LAW.md`. It binds every step. This skill gives the commands and the outcome tokens.
 
@@ -110,7 +110,7 @@ Go to Answer.
 
 End the tick here after a failed `law-version` step, a failed `identity` step or a failed `continue`. The journal ends every other tick itself.
 
-Send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
+First remove the trees as the section Answer says. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
 
 ```
 bin/journal tick end <id> --outcome <token> <<'<delimiter>'
@@ -124,7 +124,7 @@ The report is the five lines of the Report section. Blockers holds the outcome t
 
 ## Answer
 
-Before the answer, however the tick ended, remove each tree `runs/<id>/tree-<p>` even when it holds changes. Then remove the clone's record of that tree. Then remove the folder `runs/<id>` with every file in it, when the folder exists. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
+Before the answer, however the tick ended, remove each tree `runs/<id>/tree-<p>` even when it holds changes. Then remove the clone's record of that tree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
 The answer is the last text you write. The full report never goes into it.
 
