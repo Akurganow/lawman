@@ -112,10 +112,10 @@ The lines of the update list are delivered to the owner too. The update list is 
 ## Writing
 
 Write what you say to the user in the user's language: the tag in `user_language` of `config.yaml`, or English without the key.
-That includes the tick report and the answer of the session.
-Write what you publish on the host, such as an issue, a pull request, a comment, a commit or a file of the precinct, in the precinct's language.
-The precinct's language is its tag in `precinct_languages` of `config.yaml`. Without a tag, it is the language of the precinct's own issues, pull requests and README.
-A skill that names another language for a text keeps it.
+That includes the tick report and the prose of an answer.
+Write what you publish on the host, such as an issue, a pull request, a comment, a commit message or a document of the precinct, in the precinct's language.
+The precinct's language is its tag in `precinct_languages` of `config.yaml`. Without a tag, it is the language that most of the precinct's recent issues, pull requests and README use, or English when none of them exists.
+A skill that names another language for a text keeps it, such as the response unit's question in the language of the issue.
 Keep the labels of a report or a body, such as `Coverage:` or `Strongest rejected:`, and any text that the law, a skill or the harness page gives in code form, as written.
 Put one thought in one sentence.
 Name a source by reference and do not retell it.
