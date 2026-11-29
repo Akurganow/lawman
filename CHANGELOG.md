@@ -4,6 +4,19 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.2.0 - 2026-11-29
+#### Features
+- (**journal**) tell "none" from "failed" and leave each missing step to the role (40bd686)
+#### Bug Fixes
+- (**journal**) close the CodeRabbit findings on the tree, the alarm and the docs (bb08ba4)
+- (**journal**) keep the document check to patrol and close the review gaps (90f233b)
+- (**law**) keep the ban on running foreign files at the law sync (30f4034)
+#### Refactoring
+- (**journal**) one page reader per precinct reading, one fence rule (f2e8e67)
+
+- - -
+
+
 ## v3.1.11 - 2026-11-29
 #### Bug Fixes
 - (**journal**) let a cut piece take more than half of the part (a7f26b4)
