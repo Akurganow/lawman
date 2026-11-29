@@ -5,7 +5,7 @@ import { inprocAsync } from "./inproc";
 import { config } from "./input-test-fixture";
 import { cache } from "./precedent-test-fixture";
 import { precedentBody } from "./pull-body";
-import { CLERK_TRACE, readPulls } from "./pulls";
+import { readPulls } from "./pulls";
 import {
 	ACTING,
 	acquittal,
@@ -56,34 +56,6 @@ const sourcesOf = (body: string) =>
 	)[0]?.row.issues;
 
 const call = (...args: string[]) => inprocAsync(BASE, args);
-const pullBody = async (...args: string[]) =>
-	(await call("pull-body", "main", "--issue", "1", ...args)).out;
-
-describe("the body of a conviction", () => {
-	test("links the ruling and holds none of its words", async () => {
-		expect(await pullBody("--source", SOURCE)).toBe(
-			`Closes #1\n\nRuling: ${SOURCE}\n\n${CLERK_TRACE}\n`,
-		);
-	});
-
-	test("is the closing line and the trace with no source", async () => {
-		expect(await pullBody()).toBe(`Closes #1\n\n${CLERK_TRACE}\n`);
-	});
-
-	test("keeps one source in the journal's reading", async () => {
-		expect(sourcesOf(await pullBody("--source", SOURCE))).toBe("1");
-	});
-
-	test.each([
-		[["--issue", "1", "--tree", "x"]],
-		[["--source", SOURCE]],
-		[["--issue", "1", "--source", "file:///etc/passwd"]],
-	])("fails with the arguments %j", async (args) => {
-		const r = await call("pull-body", "main", ...args);
-		expect(r.code).not.toBe(0);
-		expect(r.out).toBe("");
-	});
-});
 
 describe("the body of the precedent pull request", () => {
 	const put = (name: string, rule: string) => {

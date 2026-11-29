@@ -1,16 +1,6 @@
-import { CLERK_TRACE } from "./pulls";
-
 // The lines stand in a fence. Each line starts with its own verb, so no line of
 // them is a run of `~` that ends it.
 const fenced = (lines: string[]) => `~~~\n${lines.join("\n")}\n~~~`;
-
-// The body holds no words of the ruling, only its link.
-export function convictionBody(issue: number, source?: string) {
-	const parts = [`Closes #${issue}`];
-	if (source !== undefined) parts.push(`Ruling: ${source}`);
-	parts.push(CLERK_TRACE);
-	return `${parts.join("\n\n")}\n`;
-}
 
 export type Change = { name: string; was: string | null; now: string | null };
 

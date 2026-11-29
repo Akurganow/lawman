@@ -61,12 +61,10 @@ import {
 	splitPrecedent,
 	withDepartments,
 } from "./precedent-file";
-import { type Change, convictionBody, precedentBody } from "./pull-body";
+import { type Change, precedentBody } from "./pull-body";
 
 const USAGE =
 	"precedent <precinct> --issue <n> [--source <ruling comment URL>] --tree <folder>|precedent <precinct> --issue <n> --tree <folder> --request <name>|precedent <precinct> --issue <n> --tree <folder> --answer <name>";
-const BODY_USAGE =
-	"pull-body <precinct> --issue <n> [--source <ruling comment URL>]";
 const BODY_FILE = "pull-body.md";
 const CONSTITUTION = "LAWMAN.md";
 const SECTION = "Precedent";
@@ -776,17 +774,6 @@ async function writePrecedents(
 	if (allowed)
 		for (const f of applied?.fresh ?? [])
 			if (asksJev(f.original, candidateNames)) out("ask", f.name);
-}
-
-// The body of the clerk's pull request for a conviction: the closing line, the
-// link to the ruling when given, and the trace. It reads no ruling and no cache.
-export function pullBodyCommand(args: string[]): number {
-	const { pos, opt } = parseArgs(args, 1, ["issue"], BODY_USAGE, ["source"]);
-	check("precinct", pos[0]);
-	const issue = Number(check("number", opt.issue));
-	const source = opt.source === undefined ? undefined : checkLink(opt.source);
-	process.stdout.write(convictionBody(issue, source));
-	return EXIT.OK;
 }
 
 export async function precedentCommand(args: string[]): Promise<number> {
