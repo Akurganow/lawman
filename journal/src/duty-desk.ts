@@ -11,7 +11,7 @@ import {
 	listSharedPages,
 	type PageRead,
 } from "./department-page";
-import { PATROL, type Taken, takeableOrders } from "./dispatch";
+import { PATROL, sweepRuns, type Taken, takeableOrders } from "./dispatch";
 import { dueEntries } from "./due";
 import { orderLine, readConfig } from "./input-files";
 import { framed } from "./input-parts";
@@ -501,6 +501,9 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 			),
 		),
 	};
+	// the journal ends a duty desk tick before the role removes its trees, so the
+	// folder of that tick goes here, at the next start
+	withDb((db) => sweepRuns(db, DUTY_DESK));
 	// the journal alarms need no host data: every output of the start carries them first
 	const alarms = withDb((db) =>
 		inTransaction(db, () => reconcileAlarms(db, stamp, true, "journal")),

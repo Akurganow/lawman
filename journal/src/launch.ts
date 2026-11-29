@@ -23,6 +23,12 @@ export const commandFolder = () => resolve(dirname(dbPath()));
 export const precinctPlace = (precinct: string) =>
 	join(commandFolder(), "configs", precinct);
 export const installationPlace = () => join(commandFolder(), "shared");
+// the folder in runs/ where a law sync of the role puts the release files
+export const syncFolder = (role: string, revision: string) =>
+	`sync-${role}-${revision.slice(0, 7)}`;
+export const isSyncFolder = (name: string, role: string) =>
+	name.startsWith(`sync-${role}-`) &&
+	/^[0-9a-f]{7}$/.test(name.slice(`sync-${role}-`.length));
 
 // a folder, a dangling link or a place that is a file holds no command
 export function hasCommand(place: string, operation: string): boolean {

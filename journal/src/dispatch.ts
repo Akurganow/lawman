@@ -1,4 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { lstatSync, readdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { check, count, parseArgs, subcommand, usage } from "./args";
 import {
 	EXIT,
@@ -10,6 +12,7 @@ import {
 	readStdin,
 	withDb,
 } from "./db";
+import { commandFolder, isSyncFolder } from "./launch";
 import { creditVisit } from "./precincts";
 
 const DISPATCH_USAGE =
@@ -101,6 +104,49 @@ export function dispatch(args: string[]): void {
 const TICK_USAGE =
 	"tick <start --role <r> [--order <id>]|continue <id>|input (<id> [--part <k>]|--role <r> --part <k>)|end <id> --outcome <token> [--precinct <p>] [--department <d>] [--dispatch <id>]|list (--limit <n>|--id <n>) [--role <r>] [--precinct <p>]>";
 
+const isRealDir = (path: string) => {
+	try {
+		return lstatSync(path).isDirectory();
+	} catch {
+		return false;
+	}
+};
+
+// Removes the folders of runs/ whose names pass the test. A link is never
+// followed: only a real folder is a target.
+function removeRuns(remove: (name: string) => boolean): void {
+	const runs = join(commandFolder(), "runs");
+	if (!isRealDir(runs)) return;
+	let names: string[];
+	try {
+		names = readdirSync(runs);
+	} catch {
+		return;
+	}
+	for (const name of names.filter(remove)) {
+		const folder = join(runs, name);
+		try {
+			if (isRealDir(folder)) rmSync(folder, { recursive: true, force: true });
+		} catch {
+			// a folder that stays is no reason to fail the command; the next sweep tries again
+		}
+	}
+}
+
+// The duty desk start removes the folders of ended ticks and its own sync
+// folders. The sync folders of other roles stay: their sync runs before their
+// tick opens, so nothing here tells a finished one from a running one.
+export function sweepRuns(db: Database, role: string): void {
+	const ended = db.query<{ id: number }, [number]>(
+		"SELECT id FROM ticks WHERE id = ? AND ended_at IS NOT NULL",
+	);
+	removeRuns(
+		(name) =>
+			isSyncFolder(name, role) ||
+			(/^[1-9][0-9]*$/.test(name) && ended.get(Number(name)) !== null),
+	);
+}
+
 function tickEnd(db: Database, args: string[]): void {
 	const { pos, opt } = parseArgs(args, 1, ["outcome"], TICK_USAGE, [
 		"precinct",
@@ -116,14 +162,18 @@ function tickEnd(db: Database, args: string[]): void {
 	const order =
 		opt.dispatch === undefined ? null : count(opt.dispatch, "dispatch", 1);
 	const report = readStdin();
-	inTransaction(db, () => {
-		const changed = db.run(
-			`UPDATE ticks SET ended_at = ?, outcome = ?, report = ?, parts = NULL,
+	const role = inTransaction(db, () => {
+		const ended = db
+			.query<
+				{ role: string },
+				[string, string, string, string | null, string | null, number]
+			>(
+				`UPDATE ticks SET ended_at = ?, outcome = ?, report = ?, parts = NULL,
          precinct = COALESCE(?, precinct), department = COALESCE(?, department)
-       WHERE id = ? AND ended_at IS NULL`,
-			[now(), outcome, report, precinctName, department, id],
-		).changes;
-		if (changed === 0) throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
+       WHERE id = ? AND ended_at IS NULL RETURNING role`,
+			)
+			.get(now(), outcome, report, precinctName, department, id);
+		if (!ended) throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
 		if (order !== null) {
 			const closed = db.run(
 				"UPDATE dispatches SET outcome = ?, closed_at = ? WHERE id = ? AND outcome IS NULL",
@@ -132,7 +182,9 @@ function tickEnd(db: Database, args: string[]): void {
 			if (closed === 0)
 				throw new Fail(EXIT.USAGE, `no open order with id ${order}`);
 		}
+		return ended.role;
 	});
+	removeRuns((name) => name === String(id) || isSyncFolder(name, role));
 }
 
 type ListedTick = {

@@ -7,6 +7,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { syncFolder } from "./launch";
 import { assetName } from "./law-update";
 import { DIRTY, DRIFT } from "./law-version";
 import { command } from "./operations-test-fixture";
@@ -38,7 +39,7 @@ export const configFile = () => join(dir, "config.yaml");
 export const binaryFile = () => join(dir, "bin", "journal");
 export const runsFolder = () => join(dir, "runs");
 export const releaseFolder = (role = ROLE, revision = REVISION) =>
-	join(runsFolder(), `sync-${role}-${revision.slice(0, 7)}`);
+	join(runsFolder(), syncFolder(role, revision));
 
 export const config = (commit = CONFIG_COMMIT, repo = REPO) =>
 	`harness: hermes\nlaw_commit: ${commit}\nrelease_repo: ${repo}\n`;

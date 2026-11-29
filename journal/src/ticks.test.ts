@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
 import {
 	BASE,
 	call,
@@ -122,6 +129,39 @@ describe("ticks", () => {
 					rows(`SELECT ended_at, outcome, report FROM ticks WHERE id = ${id}`),
 				).toEqual([{ ended_at: null, outcome: null, report: null }]);
 			}
+		});
+
+		test("end removes the run folder and the sync folders of the role, and follows no link", () => {
+			const id = start("clerk");
+			start("patrol");
+			const runs = join(dirname(dbFile), "runs");
+			const outside = join(dirname(dbFile), "outside");
+			const make = (...parts: string[]) => {
+				mkdirSync(join(runs, ...parts), { recursive: true });
+				writeFileSync(join(runs, ...parts, "f"), "x");
+			};
+			make(id, "nested");
+			make("2");
+			make("sync-clerk-abcdef1");
+			make("sync-patrol-abcdef1");
+			make("sync-clerk-desk-abcdef1");
+			mkdirSync(outside);
+			writeFileSync(join(outside, "kept"), "x");
+			symlinkSync(outside, join(runs, id, "link"));
+			symlinkSync(outside, join(runs, "sync-clerk-abcdef2"));
+			expect(
+				call(later(1), ["tick", "end", id, "--outcome", "silent"]),
+			).toMatchObject({ code: 0, out: "" });
+			expect(existsSync(join(runs, id))).toBe(false);
+			expect(existsSync(join(runs, "sync-clerk-abcdef1"))).toBe(false);
+			for (const kept of [
+				"2",
+				"sync-patrol-abcdef1",
+				"sync-clerk-desk-abcdef1",
+				"sync-clerk-abcdef2",
+			])
+				expect(existsSync(join(runs, kept))).toBe(true);
+			expect(readFileSync(join(outside, "kept"), "utf8")).toBe("x");
 		});
 
 		test("an unknown or already ended tick exits 1 and keeps the first end", () => {
