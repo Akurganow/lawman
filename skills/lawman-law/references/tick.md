@@ -96,7 +96,7 @@ Never do these:
 
 - Write into the law folder.
 - Replace `bin/journal` or `config.yaml` by any means. The journal's sync does it, with a file that passed its checks.
-- Run a file from the release folder other than the asset that `self verify` verified, or any file from the law folder.
+- Run any file of a precinct clone, a tree, the folder `runs/`, the law folder or the release folder.
 - Continue the tick after a stop.
 
 **The update list.** After `synced <tag>`, the role keeps the lines of the update list for its answer, as it keeps the `ALARM` lines. The role checks the conditions after the schema check of `bin/journal probe`. A tick that printed no `synced` line answers no line of the list.
@@ -132,7 +132,7 @@ Never do these:
 
 - Write into the law folder.
 - Replace `bin/journal` or `config.yaml` by any means other than `law-sync`.
-- Run a file from the release folder of step 3 other than the asset that step 4 verified, or any file from the law folder.
+- Run any file of a precinct clone, a tree, the folder `runs/`, the law folder or the release folder of step 3. The one exception is the asset that step 4 verified.
 - Continue the tick after a stop.
 
 A stop is answered and not recorded. Remove the folder of step 3 when step 3 created it, with a form that the section `Commands in scheduled runs` of the harness page accepts. Read the page yourself when your input lacks the section. Answer the token, a colon and the reason, and stop. The next tick tries again.
