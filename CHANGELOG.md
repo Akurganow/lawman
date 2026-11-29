@@ -4,6 +4,20 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.0 - 2026-11-29
+#### Features
+- give roles the harness's command forms and name the host access (ccf93a9)
+#### Bug Fixes
+- keep a precinct move to the same repository (55142ca)
+- apply the third review of the harness forms change (de480f3)
+- apply the second review of the harness forms change (0b3818a)
+- apply the review of the harness forms change (d669b29)
+#### Documentation
+- (**journal**) say that precinct set --repo serves the same repository (3b2651c)
+
+- - -
+
+
 ## v3.0.12 - 2026-11-23
 #### Bug Fixes
 - (**assembly**) compare the read-back commit identity with the acting login (b9a8a67)
