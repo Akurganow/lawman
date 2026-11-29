@@ -159,33 +159,13 @@ export function probe(args: string[]): void {
 			"probe refuses LAWMAN_DB and LAWMAN_NOW: unset them",
 		);
 	}
-	const [flag, schema] = args;
-	if (
-		args.length > 0 &&
-		!(
-			args.length === 2 &&
-			flag === "--schema" &&
-			schema !== undefined &&
-			/^\d+$/.test(schema)
-		)
-	) {
-		throw new Fail(EXIT.USAGE, "usage: journal probe [--schema N]");
-	}
-	if (schema !== undefined) requireSchema(Number(schema));
+	if (args.length > 0) throw new Fail(EXIT.USAGE, "usage: journal probe");
 	const db = open();
 	try {
 		out(probeLine(db));
 	} finally {
 		db.close();
 	}
-}
-
-export function requireSchema(needed: number): void {
-	if (needed > MIGRATIONS.length)
-		throw new Fail(
-			EXIT.SCHEMA,
-			`schema ${needed} is newer than this binary's schema (${MIGRATIONS.length})`,
-		);
 }
 
 export function out(...fields: (string | number)[]): void {

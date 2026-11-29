@@ -165,13 +165,22 @@ class Folder {
 		}
 	}
 
-	// A new file under `base`. The same file standing there is no change and gives null;
-	// another file there sends the new one to the next free name. `always` skips the first test.
-	place(base: string, text: string, always = false): string | null {
-		if (!always && this.stands(base, text)) return null;
-		const name = this.free(base);
-		this.set(name, text);
-		return name;
+	// A new file under `base`, else under the next free name. The same file standing
+	// under one of those names is no change and gives null; this call then keeps that
+	// name, so a second item with the same text moves on.
+	place(base: string, text: string): string | null {
+		for (let k = 1; ; k++) {
+			const name = k === 1 ? base : `${base}-${k}`;
+			if (this.state.has(name)) continue;
+			if (this.stands(name, text)) {
+				this.set(name, this.disk(name));
+				return null;
+			}
+			if (entryKind(this.path(name)) === "absent") {
+				this.set(name, text);
+				return name;
+			}
+		}
 	}
 
 	// the names whose final text differs from the disk, with both texts
@@ -312,8 +321,8 @@ function apply(
 			text,
 		);
 		// a precedent that already stands is no change
-		const name = folder.place(base, content, reason !== undefined);
-		if (name === null) return { name: base, original };
+		const name = folder.place(base, content);
+		if (name === null) return { name: null, original };
 		const why = reason ?? (name === base ? undefined : "name-taken");
 		if (why !== undefined) reasons.set(name, why);
 		created.set(name, named);

@@ -328,23 +328,14 @@ describe("migration 9", () => {
 });
 
 describe("probe", () => {
-	test("probe prints the version, schema and journal mode and leaves no row", () => {
+	test("probe prints the version, schema and journal mode, leaves no row and refuses an argument", () => {
 		const db = open(dbFile);
 		expect(probeLine(db)).toBe(
 			`journal ${pkg.version} schema ${MIGRATIONS.length} wal`,
 		);
 		expect(db.query("SELECT count(*) AS n FROM roles").get()).toEqual({ n: 0 });
 		db.close();
-	});
-
-	test("--schema accepts the current and older versions and rejects the next", () => {
-		expect(cli(["probe", "--schema", "14"]).code).toBe(0);
-		expect(cli(["probe", "--schema", "15"]).code).toBe(6);
-	});
-
-	test("--schema that is not a number exits 1", () => {
-		expect(cli(["probe", "--schema", "abc"]).code).toBe(1);
-		expect(cli(["probe", "--schema"]).code).toBe(1);
+		expect(cli(["probe", "extra"]).code).toBe(1);
 	});
 
 	test("exits 1 when LAWMAN_DB is set", () => {

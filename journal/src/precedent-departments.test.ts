@@ -1064,6 +1064,19 @@ describe("the request lines of the write", () => {
 			`cancel\t${NAME}`,
 			`entry\t${NAME}-2\tname-taken`,
 		]);
+		// the same file under the next name is no change, and the cancelled base is asked for nothing
+		writeFileSync(
+			file(),
+			"---\nkind: protects\ndepartments: [tests]\n---\n\nOld.\n",
+		);
+		expect(linesOf(await record())).toEqual([`cancel\t${NAME}`]);
+		// bad-line files that already stand, under the base and the next name, are no change either
+		await cache([ruling(["- not a line", "- nor this"])]);
+		expect(linesOf(await record())).toEqual([
+			`entry\t${DATE}-issue-1\tbad-line`,
+			`entry\t${DATE}-issue-1-2\tbad-line`,
+		]);
+		expect(linesOf(await record())).toEqual(["no-entry\tno-change"]);
 	});
 
 	test("a ruling with two new lines writes both files with their original lists", async () => {

@@ -1,8 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
 	chmodSync,
-	existsSync,
-	readdirSync,
 	readFileSync,
 	renameSync,
 	rmSync,
@@ -11,13 +9,12 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs, usage } from "./args";
-import { EXIT, Fail, now, out, requireSchema } from "./db";
+import { EXIT, Fail, now, out } from "./db";
 import { jobsLine, PROGRESS_CHECKS } from "./settings";
 
 const USAGE = "law-sync --tag <tag> --commit <commit> --installation <folder>";
 const TAG = /^[A-Za-z0-9._-]+$/;
 const COMMIT = /^[0-9a-f]{40}$/;
-const SCHEMA_REFERENCE = /probe --schema (\d+)/g;
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 const CONSTITUTION = join(
 	"lawman",
@@ -96,19 +93,6 @@ function contractVersion(installation: string): string {
 	return version;
 }
 
-function highestSchema(installation: string): number {
-	const skills = join(installation, "lawman", "skills");
-	const numbers = readdirSync(skills)
-		.map((name) => join(skills, name, "SKILL.md"))
-		.filter((file) => existsSync(file))
-		.flatMap((file) =>
-			[...readFileSync(file, "utf8").matchAll(SCHEMA_REFERENCE)].map((m) =>
-				Number(m[1]),
-			),
-		);
-	return Math.max(0, ...numbers);
-}
-
 const contractAlarm = (law: string, config: string | undefined) =>
 	law === config
 		? []
@@ -128,7 +112,6 @@ function sync(opt: Options, execPath: string): string[] {
 	if (configValue(config, "law_commit") === undefined)
 		throw new Fail(EXIT.USAGE, "config.yaml has no law_commit value");
 	const law = contractVersion(root);
-	requireSchema(highestSchema(root));
 	const sum = createHash("sha256").update(readFileSync(execPath)).digest("hex");
 	const next = rewriteConfig(config, { tag: opt.tag, commit: opt.commit, sum });
 	const mode = statSync(configPath).mode & PERMISSION_BITS;

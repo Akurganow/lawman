@@ -51,7 +51,6 @@ contract_version: 1
 export type Layout = {
 	config?: string | null;
 	contract?: string;
-	schemas?: number[];
 };
 
 export function put(root: string, relative: string, text: string): string {
@@ -62,7 +61,7 @@ export function put(root: string, relative: string, text: string): string {
 }
 
 export function lay(root: string, layout: Layout = {}): void {
-	const { config = CONFIG, contract = "4", schemas = [3, 4, 5, 6] } = layout;
+	const { config = CONFIG, contract = "4" } = layout;
 	put(root, "bin/journal", OLD_BINARY);
 	if (config !== null) put(root, "config.yaml", config);
 	put(
@@ -70,13 +69,6 @@ export function lay(root: string, layout: Layout = {}): void {
 		"lawman/skills/lawman-law/references/constitution.md",
 		constitution(contract),
 	);
-	schemas.forEach((n, i) => {
-		put(
-			root,
-			`lawman/skills/role${i}/SKILL.md`,
-			`Step 0.\n\n   bin/journal probe --schema ${n}\n`,
-		);
-	});
 }
 
 export const flags = (root: string) => [

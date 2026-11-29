@@ -280,7 +280,7 @@ At install, also confirm that the verifier rejects a changed copy of the binary.
 5. When the method names a verifier, check `<asset>` against `<provenance>` as the paragraph above says. Show the signer workflow `<release_repo>/.github/workflows/release.yml` that it checked, and stop if it fails.
 6. When the method names a verifier, run its first test as the second paragraph above says.
 7. Copy `runs/install-journal/<asset>` to `bin/journal` and make it executable. Copy it only after the checks of items 4 to 6 passed. The files stay for the proof of `verify`.
-8. Run `bin/journal probe --schema <n>`, and stop if it exits non-zero. Read the number on the lines of `probe --schema` in the skills of the roles, take the largest, and keep no copy of it.
+8. Run `bin/journal probe`, and stop if it exits non-zero.
 9. Compute the SHA-256 digest of `bin/journal`, and record it as `journal_sha256`.
 
 Items 4 to 9 belong to the first install. A run of part Host again does not replace the binary: a new release arrives when a role runs, as `SKILL.md` says. Item 3 runs then only when the four cases of `verify` will run and the folder that `release` built cannot supply the files.

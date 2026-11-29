@@ -58,7 +58,7 @@ bin/journal tick input --role duty-desk --part <k>
 0.3. Check the journal schema. On a non-zero exit, answer `journal unavailable: <stderr>` and stop. No record is possible.
 
 ```
-bin/journal probe --schema 12
+bin/journal probe
 ```
 
 0.4. Only after a `synced <tag>` line, build the update list as the section `tick.md#sync-the-law` says. Keep its lines for the answer. The sync prints none.

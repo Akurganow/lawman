@@ -7,7 +7,6 @@ import {
 	statSync,
 } from "node:fs";
 import { join } from "node:path";
-import { MIGRATIONS } from "./db";
 import type { Result } from "./inproc";
 import {
 	CONFIG,
@@ -190,15 +189,6 @@ export function defineCases(runner: Runner): void {
 			lay(root, { config: `law_commit: ${OLD_COMMIT}\n${line}\n` });
 			synced("tick1");
 			expect(configOf(root)).toContain(`typesafe_key: ${value}\n`);
-		});
-	});
-
-	describe("schema", () => {
-		test("a schema above the binary's exits 6 and changes nothing", () => {
-			lay(root, { schemas: [3, MIGRATIONS.length + 1] });
-			const result = unchanged(runner.exe(root, "tick1"), flags(root), 6);
-			expect(result.err).toContain(`schema ${MIGRATIONS.length + 1}`);
-			expect(leftovers(root)).toEqual([]);
 		});
 	});
 
