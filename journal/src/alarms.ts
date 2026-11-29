@@ -58,7 +58,7 @@ function tickHung(db: Database): Candidate[] {
 	return dead.map((t) => ({
 		kind: "tick-hung",
 		ref: String(t.id),
-		detail: `${t.role} started ${t.started_at}; its run is gone: remove its tree and runs/${t.id}, then end it with bin/journal tick end ${t.id} --outcome stopped-run-killed`,
+		detail: `${t.role} started ${t.started_at}; when its run has stopped: remove its tree and runs/${t.id}, then end it with bin/journal tick end ${t.id} --outcome stopped-run-killed`,
 	}));
 }
 

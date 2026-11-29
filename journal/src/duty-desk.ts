@@ -159,7 +159,12 @@ function readTree(p: string, t: Tick, blockers: string[]): Read {
 	if (lint.reasons.length > 0)
 		return lackedBy(p, blockers)(lackOf(lint.reasons));
 	const page = async (parts: string[]): Promise<PageRead> => {
-		const read = treeFile(tree, parts);
+		let read: PageRead;
+		try {
+			read = treeFile(tree, parts);
+		} catch (e) {
+			return { kind: "failed", why: (e as Error).message };
+		}
 		return read.kind === "failed"
 			? { ...read, why: "is not a plain file in the tree" }
 			: read;

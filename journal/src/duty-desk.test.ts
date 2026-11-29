@@ -566,7 +566,7 @@ describe("the self steps", () => {
 		});
 		const first = startDesk(later(3));
 		expect(lines(first.out).filter((l) => l.startsWith("ALARM"))).toEqual([
-			`ALARM tick-hung 1 court started ${BASE}; its run is gone: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
+			`ALARM tick-hung 1 court started ${BASE}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
 		]);
 		syncBy("main", WAITING, later(3));
 		syncBy("main", WAITING, later(3), true);
@@ -943,7 +943,7 @@ describe("the output of the start", () => {
 describe("the repetition of an open alarm", () => {
 	// a tick with no end record while a later tick of its role exists; the alarm
 	// an earlier call raised is open and was mentioned at the current time
-	const HUNG = `ALARM tick-hung 1 clerk started ${later(-5)}; its run is gone: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`;
+	const HUNG = `ALARM tick-hung 1 clerk started ${later(-5)}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`;
 	const hungAlarm = () =>
 		seed((d) => {
 			d.run("INSERT INTO ticks (role, started_at) VALUES ('clerk', ?)", [

@@ -219,7 +219,7 @@ The column Raised by says who prints each alarm. The `case` and `sweep` alarms n
 | Alarm | Raised by | Raised when |
 | :-- | :-- | :-- |
 | `no-progress` | journal | The entry of a role found a takeable order and the role took none, for `progress_checks` checks in a row. The default is 3. A take, a start that stops before its take, or a check with no takeable order starts the count again. |
-| `tick-hung` | journal | A tick has no end record while a later tick of its role exists. The detail names the step: remove the run's tree and `runs/<tick id>`, then end the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. |
+| `tick-hung` | journal | A tick has no end record while a later tick of its role exists. The detail names the step: once the run has stopped, remove its tree and `runs/<tick id>`, then end the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. |
 | `role-silent` | journal | A role with an ended tick on record shows no tick start and no entry check for three intervals. |
 | `tick-failing` | journal | The last three ticks of a role on a precinct stopped, skipped or failed. Also the last three duty desk ticks could not sync a precinct. That case has the ref `duty-desk/<precinct>` and the detail `last 3 duty desk ticks did not sync it`, and a duty desk tick that syncs the precinct clears it. |
 | `decision-waiting` | journal | A handed pull request has a newest spec with no decider's vote, or finished work that waits for a decider. A precedent pull request waits for a decision. The line of a vote on a spec ends with the link of the newest `Spec` comment. The other forms end with the link of the pull request. |
