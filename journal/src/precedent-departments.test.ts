@@ -1064,6 +1064,12 @@ describe("the request lines of the write", () => {
 			`cancel\t${NAME}`,
 			`entry\t${NAME}-2\tname-taken`,
 		]);
+		// a bad-line file that already stands is no change either
+		await cache([ruling(["- not a line"])]);
+		expect(linesOf(await record())).toEqual([
+			`entry\t${DATE}-issue-1\tbad-line`,
+		]);
+		expect(linesOf(await record())).toEqual(["no-entry\tno-change"]);
 	});
 
 	test("a ruling with two new lines writes both files with their original lists", async () => {
