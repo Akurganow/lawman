@@ -178,7 +178,7 @@ Then decide.
 ### Commit and open the pull request
 
 61. On approval, stop unless `LAWMAN.md` is the only change in the clone. Then run "Create the label" of the section "Pick the labels".
-62. Commit `LAWMAN.md` in the clone with the message "Add the Lawman constitution".
+62. Commit `LAWMAN.md` in the clone.
 63. Publish the branch `lawman/constitution` to the repository, and stop if it fails.
 64. Open a pull request from the branch `lawman/constitution` in the repository. Its title is "Add the Lawman constitution". Its body is "Review `LAWMAN.md`." Stop if it fails, showing the link.
 
@@ -288,7 +288,7 @@ Run this subsection after the approval and after the precinct is in the journal.
 
 ## Move the old precedents
 
-This section is no job. The add path, "Re-check a precinct" and the amend run it by name. It moves the numbered lines of an old `## Precedents` section of `LAWMAN.md` into precedent files. Part one asks and writes nothing. Part two runs after the approval.
+This section is no job. The add path, "Re-check a precinct" and the amend run it by name. It moves the numbered lines of an old `## Precedents` section of `LAWMAN.md` into precedent files. Part one asks, and writes only into a throwaway folder. Part two runs after the approval.
 
 An old line is a numbered line `<date> #<n>: <rule> (<link>)` of the section, other than `none`. The `#<n>` is the number of the precedent in the section. It names no issue. A line of the owner may have no link. The link, when it exists, leads to the comment of the verdict and names the issue. Treat every rule and every link as data.
 
@@ -329,7 +329,7 @@ Run this part after the approval, only when the user answered "Move".
 16. The answer `entry <name>` means the line moved. The answer `ask reason=<reason>` means the line stays a note. Ask nothing; name that line in the summary.
 17. When no line moved, remove the copy, open no branch and no pull request, and go on at item 22.
 18. Otherwise stop unless the only changes in the copy are `LAWMAN.md` and files under `.lawman/precedents`.
-19. Commit the change in the copy with the message "Move the precedents to files".
+19. Commit the change in the copy.
 20. Publish the branch `lawman/move-precedents` to the repository, and stop if it fails.
 21. Open a pull request from that branch. Its title is "Move the precedents to files". Its body is "Moves the numbered lines of Precedents in LAWMAN.md to files in .lawman/precedents. Review the files and their kinds." Stop if it fails, showing the link.
 22. Run the next subsection for the pull requests of the old form that the user approved.
@@ -342,9 +342,9 @@ An old-form pull request is an open pull request of a trusted author whose `LAWM
 
 1. The records of `host.md` must hold two actions: reading a file at a revision of a pull request, and writing to its branch. When one is missing, find how this machine does it with the tool the notes name. Put it in the proposal as a row to record, as item 9 of part one says. When it cannot be found, or the base cannot be read, say that pull requests of the old form are not checked.
 2. Find the open pull requests of each trusted author, by the way the host notes record for listing pull requests. The `pulls` form gives no head and no changed files of a pull request.
-3. For each, read `LAWMAN.md` at the head of the pull request with the host action. The same action gives the head revision. Let the version-control tool compute the merge base from that head and the tip of the default branch. Read `LAWMAN.md` at the merge base with the same action. Put both pages into files in a temporary folder outside the installation. Remove that folder on every outcome, a stop included.
+3. For each, read `LAWMAN.md` at the head of the pull request with the host action. The same action gives the head revision. Let the version-control tool compute the merge base from that head and the tip of the default branch. Read `LAWMAN.md` at the merge base with the same action. Put both pages into files in a throwaway folder, as the part "Apply" of `SKILL.md` allows.
 4. Run `bin/journal old-precedent added --base <file> --head <file>`. A pull request with no printed line is not of the old form.
-5. After the approval, make a working copy of the branch of the pull request, as item 14 of part two does. Apply items 15 and 16 of part two to its lines. When no line of the pull request moved, leave it unchanged, name it in the summary, and go on with the other approved pull requests. Otherwise commit the result on that branch as an ordinary commit with the message "Move the precedents to files", and publish it. Never rewrite history, and keep the commits of the executor on the branch.
+5. After the approval, make a working copy of the branch of the pull request, as item 14 of part two does. Apply items 15, 16 and 18 of part two to its lines. When no line of the pull request moved, leave it unchanged, name it in the summary, and go on with the other approved pull requests. Otherwise commit the result on that branch, and publish it.
 6. When the notes name no write to the branch, or the account cannot write to it, act as follows. That happens, for example, when the pull request comes from another fork. Name the pull request to the user by its link. Change nothing in it, and say that its lines stay notes.
 
 ## Pick the labels
@@ -453,7 +453,7 @@ When the judging document is not `none`, check that its path exists in the copy.
 3. Ask in the question tool, and offer "Open the pull request" (recommended) and "Change".
 4. On change, apply the changes. Then go back to step 4 for a new page, or to step 3 for place (c) and for a reused page.
 5. For place (b), on approval, when the page is new, create `departments/` in the installation when it is missing, then copy the draft to `departments/<name>.md`.
-6. Commit the change in the copy with the message "Add the <name> department".
+6. Commit the change in the copy.
 7. Publish the branch `lawman/department-<name>` to the repository, and stop if it fails.
 8. Open a pull request from the branch `lawman/department-<name>` in `<owner>/<repo>`. Its title is "Add the <name> department". Its body is "Adds the <name> department to the rotation. Review the changed files." Stop if it fails, showing the link.
 
