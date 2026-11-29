@@ -4,6 +4,17 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.6 - 2026-11-29
+#### Bug Fixes
+- (**journal**) pass the Biome 2.6.9 checks (d800875)
+#### Miscellaneous Chores
+- (**deps**) update dependency @biomejs/biome to v2.6.9 (058c20c)
+#### Style
+- (**journal**) keep the inline linter block in biome.json (8e290d5)
+
+- - -
+
+
 ## v3.1.5 - 2026-11-29
 #### Tests
 - lighten the brute-force cut test and give each test 60 seconds (1ac5465)
