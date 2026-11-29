@@ -212,12 +212,11 @@ describe("precedent: the ruling's files and a dismissal together", () => {
 		expect(header(read(DISMISSAL_BASE))).toMatchObject({ kind: "dismissal" });
 		const body = readFileSync(bodyFile(), "utf8");
 		expect(body).toBe(
-			await precedentBody(SOURCE, [
+			precedentBody(SOURCE, [
 				{ name: RULING_BASE, was: null, now: read(RULING_BASE) },
 				{ name: DISMISSAL_BASE, was: null, now: read(DISMISSAL_BASE) },
 			]),
 		);
-		expect(body).toContain(`new ${RULING_BASE}: Keep the rule.`);
 		expect(
 			readdirSync(dirname(tree)).filter((f) => f === "pull-body.md"),
 		).toEqual(["pull-body.md"]);
@@ -337,9 +336,7 @@ describe("precedent: the pull request body of a dismissal", () => {
 		const now = read(DISMISSAL_BASE);
 		expect(now).toContain(COMMENT);
 		expect(readFileSync(bodyFile(), "utf8")).toBe(
-			await precedentBody(undefined, [
-				{ name: DISMISSAL_BASE, was: null, now },
-			]),
+			precedentBody(undefined, [{ name: DISMISSAL_BASE, was: null, now }]),
 		);
 	});
 });

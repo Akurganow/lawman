@@ -66,12 +66,7 @@ import {
 	splitPrecedent,
 	withDepartments,
 } from "./precedent-file";
-import {
-	type Change,
-	convictionBody,
-	plainWords,
-	precedentBody,
-} from "./pull-body";
+import { type Change, convictionBody, precedentBody } from "./pull-body";
 
 const USAGE =
 	"precedent <precinct> --issue <n> [--source <ruling comment URL>] --tree <folder>|precedent <precinct> --issue <n> --tree <folder> --request <name>|precedent <precinct> --issue <n> --tree <folder> --answer <name>";
@@ -369,15 +364,14 @@ function rulingText(
 	precinct: string,
 	issue: number,
 	ord: string,
-	lenient = false,
 ): string {
 	const body = rulingCommentOf(db, precinct, issue, ord)?.body;
-	if (body === undefined && !lenient)
+	if (body === undefined)
 		throw new Fail(
 			EXIT.USAGE,
 			`no cached comment carries the court ruling of ${precinct} #${issue}`,
 		);
-	return body ?? "";
+	return body;
 }
 
 export function actingLogin(): string {
@@ -405,12 +399,12 @@ function summary(sections: Item[][], lines: string[]): string[] {
 	return [...lines, end];
 }
 
-// the newest ruling of the case and its cached comment, an empty text when `lenient` and none is cached
-function rulingOf(precinct: string, issue: number, lenient = false) {
+// the newest ruling of the case and its cached comment
+function rulingOf(precinct: string, issue: number) {
 	actingLogin();
 	const { marker, text } = withDb((db) => {
 		const m = rulingMarker(db, precinct, issue);
-		return { marker: m, text: rulingText(db, precinct, issue, m.ord, lenient) };
+		return { marker: m, text: rulingText(db, precinct, issue, m.ord) };
 	});
 	const at = (JSON.parse(marker.fields) as Record<string, string>).at ?? "";
 	return {
@@ -788,8 +782,7 @@ async function writePrecedents(
 	// the body names the ruling only when it changed a file, or the dismissal quotes its Verdict
 	const cited =
 		applied?.changes.length || dismissed?.cites ? source : undefined;
-	const text =
-		pending.length > 0 ? await precedentBody(cited, pending) : undefined;
+	const text = pending.length > 0 ? precedentBody(cited, pending) : undefined;
 	folder.commit();
 	if (text !== undefined) writeFileSync(body, text);
 	const printed = applied?.lines ?? [];
@@ -813,24 +806,14 @@ async function writePrecedents(
 			if (asksJev(f.original, candidateNames)) out("ask", f.name);
 }
 
-// The body of the clerk's pull request for a conviction, in every case: with no
-// source it is the closing line alone. A ruling that is not a conviction, or is not
-// cached, or whose Disposition is refused, leaves the text out. Other faults fail as in `precedent`.
+// The body of the clerk's pull request for a conviction: the closing line, the
+// link to the ruling when given, and the trace. It reads no ruling and no cache.
 export async function pullBodyCommand(args: string[]): Promise<number> {
 	const { pos, opt } = parseArgs(args, 1, ["issue"], BODY_USAGE, ["source"]);
-	const precinct = check("precinct", pos[0]);
+	check("precinct", pos[0]);
 	const issue = Number(check("number", opt.issue));
 	const source = opt.source === undefined ? undefined : checkLink(opt.source);
-	let disposition: string | null = null;
-	if (source !== undefined) {
-		const ruling = rulingOf(precinct, issue, true);
-		const words =
-			ruling.precedentKind === KIND_OF.get("conviction")
-				? sectionWords(ruling.text, "Disposition")
-				: null;
-		disposition = words === null ? null : await plainWords(words, issue);
-	}
-	process.stdout.write(convictionBody(issue, source, disposition));
+	process.stdout.write(convictionBody(issue, source));
 	return EXIT.OK;
 }
 
