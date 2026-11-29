@@ -121,7 +121,7 @@ Otherwise do these steps in order. A step that fails ends the section with a sto
 4. Lawman's release carries, beside each journal binary, a signed statement of where the binary came from. Before a new binary runs, confirm that it matches the checksum the release publishes. Then, with the verifier the host notes name, confirm three facts. The statement names the file's own digest. The release workflow of `release_repo` signed it. That workflow built the file from the commit the law folder holds. Check the signature against a trusted root from Sigstore, never from the release. When the notes name a verifier, a check that cannot run or that reports anything but success is a stop. Notes that are missing or name neither a verifier nor a refusal are a stop too. When the notes record that the user declined a verifier, skip the signature check. None of this needs an account on the release host.
 
    A failed checksum has the reason "the checksum failed". A signature check that reports anything but success has the reason "the provenance check failed". A check that cannot run has the reason "the check could not run". Missing notes have the reason "the host notes name neither a verifier nor a refusal". So do notes that name neither.
-5. Make the asset file executable and run it with `<path> law-sync --tag <tag> --commit <commit> --installation .`. `<path>` is the asset file in the folder of step 3. The file renames itself over `bin/journal`. Keep every `ALARM` line that it prints for the answer. The line `synced <tag>` confirms the sync. A non-zero exit is a stop, and its standard error is the reason. After the line `synced <tag>`, keep the lines of the update list as the section "Sync the law" says. Remove the folder of step 3 with every file in it, with a form that the section `Commands in scheduled runs` of the harness page accepts. Then take your input again.
+5. Make the asset file executable and run it with `<path> law-sync --tag <tag> --commit <commit> --installation .`. `<path>` is the asset file in the folder of step 3. The file renames itself over `bin/journal`. Keep every `ALARM` line that it prints for the answer. The line `synced <tag>` confirms the sync. A non-zero exit is a stop, and its standard error is the reason. After the line `synced <tag>`, keep the lines of the update list as the section "Sync the law" says. Remove the folder of step 3 with every file in it, with a form that the section `Commands in scheduled runs` of the harness page accepts. Read the page yourself when your input lacks the section. Then take your input again.
 
 The asset is named `journal-bun-<os>-<arch>`. `<os>` is the lower-case operating system name. `<arch>` is `x64` or `arm64`. The provenance file is named `journal-bun-<os>-<arch>.sigstore.json`. The checksum file is named `SHA256SUMS`.
 
@@ -134,7 +134,7 @@ Never do these:
 - Run any file other than the asset that step 4 verified.
 - Continue the tick after a stop.
 
-A stop is answered and not recorded. Remove the folder of step 3 when step 3 created it, with a form that the section `Commands in scheduled runs` of the harness page accepts. Answer the token, a colon and the reason, and stop. The next tick tries again.
+A stop is answered and not recorded. Remove the folder of step 3 when step 3 created it, with a form that the section `Commands in scheduled runs` of the harness page accepts. Read the page yourself when your input lacks the section. Answer the token, a colon and the reason, and stop. The next tick tries again.
 
 ## Working rules
 
