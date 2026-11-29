@@ -40,11 +40,8 @@ type SyncStats = {
 	foreign: number;
 };
 
-const shapedLines = (text: string) =>
-	text.split("\n").filter((l) => l.startsWith(MARKER_PREFIX)).length;
-
-// a foreign line inside a code fence is a quote, as for a trusted author, and counts nowhere
-function foreignLines(text: string): number {
+// a marker-shaped line inside a code fence is a quote, as `extractMarkers` treats it, and counts nowhere
+function shapedLines(text: string): number {
 	const lines = text.split("\n").map(stripCr);
 	const hidden = fencedLines(lines);
 	return lines.filter((l, i) => !hidden[i] && l.startsWith(MARKER_PREFIX))
@@ -61,7 +58,7 @@ function markerShaped(issue: SyncIssue, trusted: ReadonlySet<string>) {
 	for (const { author, body } of carriers)
 		if (isTrusted(trusted, author?.login ?? "")) {
 			count.byTrusted += shapedLines(body);
-		} else count.foreign += foreignLines(body);
+		} else count.foreign += shapedLines(body);
 	return count;
 }
 

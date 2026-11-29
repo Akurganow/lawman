@@ -3,6 +3,7 @@ import {
 	chmodSync,
 	lstatSync,
 	mkdirSync,
+	readdirSync,
 	readFileSync,
 	renameSync,
 	rmdirSync,
@@ -86,7 +87,7 @@ export const KIND_OF = new Map([
 
 type EntryKind = "absent" | "file" | "dir" | "other";
 
-function entryKind(path: string): EntryKind {
+export function entryKind(path: string): EntryKind {
 	try {
 		const stat = lstatSync(path);
 		return stat.isFile() ? "file" : stat.isDirectory() ? "dir" : "other";
@@ -210,6 +211,18 @@ export function treeFile(tree: string, parts: string[]): PageRead {
 		const code = (e as NodeJS.ErrnoException).code ?? "unknown";
 		throw new Error(`cannot read ${parts.join("/")} in the tree: ${code}`);
 	}
+}
+
+// every plain file under the tree as posix relative paths, `.git` out and no link followed
+export function treeFiles(tree: string, at = ""): string[] {
+	const found: string[] = [];
+	for (const e of readdirSync(join(tree, at), { withFileTypes: true })) {
+		if (e.name === ".git" || /[\r\n]/.test(e.name)) continue;
+		const path = at === "" ? e.name : `${at}/${e.name}`;
+		if (e.isDirectory()) found.push(...treeFiles(tree, path));
+		else if (e.isFile()) found.push(path);
+	}
+	return found;
 }
 
 type Line =

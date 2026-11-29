@@ -5,7 +5,12 @@ import { join } from "node:path";
 import { EXIT } from "./db";
 import { formText } from "./form";
 import { inprocAsync } from "./inproc";
-import { collectIssueMarkers, isTrusted } from "./markers";
+import {
+	collectIssueMarkers,
+	fencedLines,
+	isTrusted,
+	stripCr,
+} from "./markers";
 import {
 	ACTING,
 	addPrecincts,
@@ -101,14 +106,18 @@ describe("sync", () => {
 		markers: rows("SELECT * FROM markers ORDER BY issue, ord"),
 		synced: rows("SELECT synced_at FROM precincts"),
 	});
-	// the marker-shaped lines of the fixture, by whether the carrier's author is trusted
+	// the marker-shaped lines of the fixture outside code fences, by whether the carrier's author is trusted
 	const shapedBy = (acting: boolean) =>
 		issues
 			.flatMap((i) => [{ author: i.author, body: i.body }, ...i.comments])
 			.filter(
 				(c) => isTrusted(trustedOnly(ACTING), c.author?.login ?? "") === acting,
 			)
-			.flatMap((c) => c.body.split("\n"))
+			.flatMap((c) => {
+				const lines = c.body.split("\n").map(stripCr);
+				const hidden = fencedLines(lines);
+				return lines.filter((_, i) => !hidden[i]);
+			})
 			.filter((l) => l.startsWith("<!-- lawman:")).length;
 
 	beforeEach(() => addPrecincts({ [PRECINCT]: 1 }));

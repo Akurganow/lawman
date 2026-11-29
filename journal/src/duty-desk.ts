@@ -1,5 +1,4 @@
 import type { Database } from "bun:sqlite";
-import { lstatSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { isFresh, reconcileAlarms } from "./alarms";
 import { check, count, fits, parseArgs, usage } from "./args";
@@ -25,7 +24,7 @@ import { lawCheck, lawVersion } from "./law-version";
 import { lintPage } from "./lint";
 import { asciiLower } from "./markers";
 import { empty, type Operated, operate } from "./operations";
-import { treeFile } from "./precedent";
+import { entryKind, treeFile, treeFiles } from "./precedent";
 import { rotationOrder } from "./rotation";
 import { JOBS } from "./settings";
 import { stageFor } from "./tick-start";
@@ -37,8 +36,6 @@ const CONSTITUTION = "LAWMAN.md";
 const RESPONSE_UNIT = "response-unit";
 // the commands that read the constitution and the pages; a precinct without one is read from a tree
 const READING_COMMANDS = ["fetch", "files", "file"] as const;
-// the revision of a reading from a tree, which no command ever gets
-const TREE_REVISION = "tree";
 // the roles whose orders come from the cases and the pull requests
 const CASE_ROLES = [
 	"investigation",
@@ -58,22 +55,17 @@ type Precinct = {
 	pulls_synced_at: string | null;
 };
 type Reading = {
-	revision: string;
 	files: string;
-	// the folder of the tick's tree of this precinct, which may be absent
-	folder: string;
-	// the reading came from that tree, not from commands
-	fromTree: boolean;
 	// the constitution's Departments lines: name and judging path, or `none`
 	departments: [string, string][];
+	// one page of the precinct at the revision or in the tree; a failed read says why
+	page: (parts: string[]) => Promise<PageRead>;
 };
 // What one read of a precinct found. `cause` is the recorded lack of an unusable constitution.
 // A read that failed before the constitution has neither a reading nor a cause.
 type Read = { reading: Reading | null; cause: Lack | null };
 type Visit = Read & { department: string | null };
 type Written = Taken & { role: string };
-// a reading of the start with the Blockers lines it made
-type Handed = { read: Read; notes: string[] };
 
 const call = (args: string[], author = "") => ({ args, author, reset: false });
 const firstLine = (r: Operated) =>
@@ -124,34 +116,25 @@ const missingCommand = (p: string) =>
 
 const treeFolder = (t: Tick, p: string) => `runs/${t.id}/tree-${p}`;
 const treeAt = (t: Tick, p: string) => join(commandFolder(), treeFolder(t, p));
-
-// every plain file under the tree as posix relative paths, `.git` out and no link followed
-function treeFiles(tree: string, at = ""): string[] {
-	const found: string[] = [];
-	for (const e of readdirSync(join(tree, at), { withFileTypes: true })) {
-		if (e.name === ".git" || /[\r\n]/.test(e.name)) continue;
-		const path = at === "" ? e.name : `${at}/${e.name}`;
-		if (e.isDirectory()) found.push(...treeFiles(tree, path));
-		else if (e.isFile()) found.push(path);
-	}
-	return found;
-}
-
+// a tree that cannot be looked at counts as absent, which Blockers then name
 const isFolder = (path: string) => {
 	try {
-		return lstatSync(path).isDirectory();
+		return entryKind(path) === "dir";
 	} catch {
 		return false;
 	}
 };
 
+// A precinct whose constitution is unusable: the cause goes to Blockers and is recorded.
+const lackedBy =
+	(p: string, blockers: string[]) =>
+	(cause: Lack): Read => {
+		blockers.push(`${p}: ${SLUG[cause]}`);
+		return { reading: null, cause };
+	};
+
 // The constitution of a precinct without a command, from the tree that its self fetch made.
-function readTree(
-	p: string,
-	t: Tick,
-	blockers: string[],
-	lacking: (cause: Lack) => Read,
-): Read {
+function readTree(p: string, t: Tick, blockers: string[]): Read {
 	const unread: Read = { reading: null, cause: null };
 	const tree = treeAt(t, p);
 	if (!isFolder(tree)) {
@@ -162,7 +145,7 @@ function readTree(
 	let file: PageRead;
 	try {
 		files = treeFiles(tree).sort().join("\n");
-		if (!listed(files, CONSTITUTION)) return lacking("missing");
+		if (!listed(files, CONSTITUTION)) return lackedBy(p, blockers)("missing");
 		file = treeFile(tree, [CONSTITUTION]);
 	} catch (e) {
 		blockers.push(`${p}: tree ${(e as Error).message}`);
@@ -173,32 +156,24 @@ function readTree(
 		return unread;
 	}
 	const lint = lintPage("constitution", file.text);
-	if (lint.reasons.length > 0) return lacking(lackOf(lint.reasons));
+	if (lint.reasons.length > 0)
+		return lackedBy(p, blockers)(lackOf(lint.reasons));
+	const page = async (parts: string[]): Promise<PageRead> => {
+		const read = treeFile(tree, parts);
+		return read.kind === "failed"
+			? { ...read, why: "is not a plain file in the tree" }
+			: read;
+	};
 	return {
-		reading: {
-			revision: TREE_REVISION,
-			files,
-			folder: tree,
-			fromTree: true,
-			departments: lint.departments,
-		},
+		reading: { files, departments: lint.departments, page },
 		cause: null,
 	};
 }
-
-// A precinct whose constitution is unusable: the cause goes to Blockers and is recorded.
-const lackedBy =
-	(p: string, blockers: string[]) =>
-	(cause: Lack): Read => {
-		blockers.push(`${p}: ${SLUG[cause]}`);
-		return { reading: null, cause };
-	};
 
 // The fetch and the constitution of one precinct by its commands. The line of the failed
 // command when one fails, which the role then does itself.
 async function readByCommands(
 	p: string,
-	t: Tick,
 	blockers: string[],
 ): Promise<Read | string> {
 	const lacking = lackedBy(p, blockers);
@@ -212,31 +187,16 @@ async function readByCommands(
 	if (file.text === null) return `constitution ${firstLine(file)}`;
 	const lint = lintPage("constitution", file.text);
 	if (lint.reasons.length > 0) return lacking(lackOf(lint.reasons));
+	const page = async (parts: string[]): Promise<PageRead> => {
+		const read = await operate(p, "file", call([revision, parts.join("/")]));
+		return read.text === null
+			? { kind: "failed", why: firstLine(read) }
+			: { kind: "page", text: read.text };
+	};
 	return {
-		reading: {
-			revision,
-			files: files.text,
-			folder: treeAt(t, p),
-			fromTree: false,
-			departments: lint.departments,
-		},
+		reading: { files: files.text, departments: lint.departments, page },
 		cause: null,
 	};
-}
-
-// The start reads each precinct by its commands. Null when one is missing or fails:
-// the role then does the fetch itself and leaves a tree. A failure line goes to `failures`.
-async function readAtStart(
-	p: string,
-	t: Tick,
-	blockers: string[],
-	failures: string[],
-): Promise<Read | null> {
-	if (missingCommand(p)) return null;
-	const read = await readByCommands(p, t, blockers);
-	if (typeof read !== "string") return read;
-	failures.push(`${p}: ${read}`);
-	return null;
 }
 
 // The fetch and the constitution of one precinct. No reading, with the cause in Blockers, when either fails.
@@ -247,28 +207,19 @@ async function readPrecinct(
 	t: Tick,
 	blockers: string[],
 ): Promise<Read> {
-	const lacking = lackedBy(p, blockers);
 	if (isFolder(treeAt(t, p)) || missingCommand(p))
-		return readTree(p, t, blockers, lacking);
-	const read = await readByCommands(p, t, blockers);
+		return readTree(p, t, blockers);
+	const read = await readByCommands(p, blockers);
 	if (typeof read !== "string") return read;
 	blockers.push(`${p}: ${read}`);
 	return { reading: null, cause: null };
 }
 
-// the precinct place through the host operations, or through the tree when the reading came from it
-const hostRead =
-	(p: string, reading: Reading, d: string) => async (): Promise<PageRead> => {
-		const own = `.lawman/departments/${d}.md`;
-		if (!listed(reading.files, own)) return { kind: "none" };
-		const inTree = () =>
-			treeFile(reading.folder, [".lawman", "departments", `${d}.md`]);
-		if (reading.fromTree) return inTree();
-		const file = await operate(p, "file", call([reading.revision, own]));
-		return file.text === null
-			? { kind: "failed", why: firstLine(file) }
-			: { kind: "page", text: file.text };
-	};
+// the precinct place: the page of the department when the reading lists it
+const hostRead = (reading: Reading, d: string) => async (): Promise<PageRead> =>
+	listed(reading.files, `.lawman/departments/${d}.md`)
+		? reading.page([".lawman", "departments", `${d}.md`])
+		: { kind: "none" };
 
 // The department that has waited longest and can take a lead, as the rotation walks it.
 async function chooseDepartment(
@@ -288,11 +239,9 @@ async function chooseDepartment(
 	const turns = withDb((db) => rotationOrder(db, p, PATROL, names));
 	let capped = false;
 	for (const { department: d, cap } of turns) {
-		const found = await departmentPage(d, hostRead(p, reading, d));
+		const found = await departmentPage(d, hostRead(reading, d));
 		if (found.kind === "failed")
-			blockers.push(
-				`${p}: department ${d} ${found.why ?? "is not a plain file in the tree"}`,
-			);
+			blockers.push(`${p}: department ${d} ${found.why}`);
 		if (found.kind === "none")
 			blockers.push(`${p}: department ${d} has no page`);
 		if (found.kind !== "page") continue;
@@ -421,7 +370,7 @@ async function undocumentedOrders(
 		const reading = visits.get(o.precinct)?.reading;
 		const d = o.department;
 		if (reading == null || d === null || !fits("department", d)) continue;
-		const page = await departmentPage(d, hostRead(o.precinct, reading, d));
+		const page = await departmentPage(d, hostRead(reading, d));
 		if (
 			page.kind === "page" &&
 			lacksDocument(page.lint, reading.departments, reading.files, d)
@@ -444,7 +393,7 @@ async function finish(
 	journal: string[],
 	config: string | null,
 	known: string[] = [],
-	handed = new Map<string, Handed>(),
+	handed = new Map<string, Read>(),
 ): Promise<number> {
 	const precincts = weighted();
 	const blockers: string[] = [...known];
@@ -459,9 +408,8 @@ async function finish(
 			continue;
 		}
 		fresh.add(p.name);
-		const given = handed.get(p.name);
-		if (given !== undefined) blockers.push(...given.notes);
-		const read = given?.read ?? (await readPrecinct(p.name, t, blockers));
+		const read =
+			handed.get(p.name) ?? (await readPrecinct(p.name, t, blockers));
 		const department =
 			read.reading === null || openPatrolOrder(p.name)
 				? null
@@ -559,7 +507,8 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 		return ended(t, alarms, law.outcome, law.report);
 	const selfs: string[] = law === "self" ? ["self law-version"] : [];
 	const failures: string[] = [];
-	const handed = new Map<string, Handed>();
+	const handed = new Map<string, Read>();
+	const notes: string[] = [];
 	for (const p of weighted()) {
 		const step = (name: string) =>
 			selfs.push(`self ${name} ${p.name} ${p.repo}`);
@@ -583,13 +532,15 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 			if (!empty(synced)) failures.push(`${p.name}: ${firstLine(synced)}`);
 		}
 		// a reading command that is missing or fails is a fetch of the role, which leaves a tree to read
-		const notes: string[] = [];
-		const read = await readAtStart(p.name, t, notes, failures);
-		if (read === null) step("fetch");
-		else handed.set(p.name, { read, notes });
+		const read = missingCommand(p.name)
+			? null
+			: await readByCommands(p.name, notes);
+		if (typeof read === "string") failures.push(`${p.name}: ${read}`);
+		if (read === null || typeof read === "string") step("fetch");
+		else handed.set(p.name, read);
 	}
 	if (selfs.length > 0) return print(t, [...alarms, ...failures, ...selfs]);
-	return finish(t, alarms, config, [], handed);
+	return finish(t, alarms, config, notes, handed);
 }
 
 type TickRow = { role: string; started_at: string; ended_at: string | null };

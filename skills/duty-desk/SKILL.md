@@ -90,7 +90,7 @@ Do the self steps right after you read the part, before any other work. The line
 | `identity` | the row `identity` of the table of self steps in the intro of `tick.md` | `stopped-host-auth`, or `stopped-identity-changed` for another account |
 | `issues` | the section `tick.md#sync-the-tracker` | none: the tick goes on and the precinct gets no orders |
 | `pulls` | the section `tick.md#sync-the-pull-requests` | none: the tick goes on and the precinct gets no orders |
-| `fetch` | the section `tick.md#fetch-the-precinct`, then the tree that the paragraph after the table of self steps in the intro of `tick.md` names | none: the tick goes on and the precinct gets no patrol and no response-unit orders |
+| `fetch` | the section `tick.md#fetch-the-precinct`, with its tree | none: the tick goes on and the precinct gets no patrol and no response-unit orders |
 
 A failed `law-version` or `identity` step ends the tick. Go to step 3. Write no order and do no later self step.
 
@@ -124,7 +124,7 @@ The report is the five lines of the Report section. Blockers holds the outcome t
 
 ## Answer
 
-Before the answer, however the tick ended, remove each tree `runs/<id>/tree-<p>` even when it holds changes, and leave the precinct's clone with no record of it. Remove the folder `runs/<id>` with every file in it, when the folder exists. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
+Before the answer, however the tick ended, remove each tree `runs/<id>/tree-<p>` even when it holds changes. Then remove the clone's record of that tree. Then remove the folder `runs/<id>` with every file in it, when the folder exists. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
 The answer is the last text you write. The full report never goes into it.
 
