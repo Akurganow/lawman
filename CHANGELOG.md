@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.7 - 2026-11-29
+#### Bug Fixes
+- (**deps**) update secretlint monorepo to v13.1.0 (4fe8d1a)
+
+- - -
+
+
 ## v3.1.6 - 2026-11-29
 #### Bug Fixes
 - (**journal**) pass the Biome 2.6.9 checks (d800875)
