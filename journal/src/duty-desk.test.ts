@@ -544,7 +544,7 @@ describe("the self steps", () => {
 			expect(call(BASE, ["tick", "continue", id]).code).toBe(1);
 	});
 
-	test("the start sweeps the run folders of ended ticks and of idle sync roles", () => {
+	test("the start sweeps the run folders of ended ticks and its own sync folders", () => {
 		setUp({ main: 1 });
 		seed((d) => {
 			d.run(
@@ -558,16 +558,12 @@ describe("the self steps", () => {
 			mkdirSync(join(runs, name), { recursive: true });
 			writeFileSync(join(runs, name, "f"), "x");
 		};
-		const gone = ["1", "sync-patrol-abcdef1", "sync-assembly-abcdef1"];
-		const kept = ["2", "9", "sync-court-abcdef1", "sync-court-abcdef1x"];
+		const gone = ["1", "sync-duty-desk-abcdef1"];
+		const kept = ["2", "9", "sync-patrol-abcdef1", "sync-duty-desk-abcdef1x"];
 		for (const name of [...gone, ...kept]) folder(name);
 		writeFileSync(join(runs, "7"), "x");
 		startDesk();
-		expect(gone.map((n) => existsSync(join(runs, n)))).toEqual([
-			false,
-			false,
-			false,
-		]);
+		expect(gone.map((n) => existsSync(join(runs, n)))).toEqual([false, false]);
 		expect([...kept, "7"].map((n) => existsSync(join(runs, n)))).toEqual([
 			true,
 			true,

@@ -110,7 +110,7 @@ Go to Answer.
 
 End the tick here after a failed `law-version` step, a failed `identity` step or a failed `continue`. The journal ends every other tick itself.
 
-First remove the trees as the section Answer says. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
+First remove each tree and its record in the clone, in the way the section Answer says. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
 
 ```
 bin/journal tick end <id> --outcome <token> <<'<delimiter>'
@@ -124,7 +124,7 @@ The report is the five lines of the Report section. Blockers holds the outcome t
 
 ## Answer
 
-Before the answer, however the tick ended, remove each tree `runs/<id>/tree-<p>` even when it holds changes. Then remove the clone's record of that tree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
+When the journal ended the tick, remove each tree `runs/<id>/tree-<p>` before the answer, even when it holds changes. Then remove the clone's record of that tree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
 The answer is the last text you write. The full report never goes into it.
 

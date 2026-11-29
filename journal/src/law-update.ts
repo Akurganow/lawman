@@ -19,6 +19,7 @@ import {
 	launch,
 	runRelease,
 	runVerify,
+	syncFolder,
 } from "./launch";
 import { configValue } from "./law-sync";
 import {
@@ -197,7 +198,7 @@ function remove(folder: string): void {
 		rmSync(folder, { recursive: true, force: true });
 	} catch {
 		// after a stop, the next pass that builds the folder removes it again;
-		// after a sync no pass builds it, so the role's tick end or the duty desk start removes it
+		// after a sync no pass builds it, so the role's tick end removes it
 	}
 }
 
@@ -214,7 +215,7 @@ async function update(
 	const hasRelease = hasCommand(shared, "release");
 	const hasVerify = hasCommand(shared, "verify");
 	// the self lines name the paths from the installation folder, so no field holds a space
-	const name = join("runs", `sync-${role}-${f.revision.slice(0, 7)}`);
+	const name = join("runs", syncFolder(role, f.revision));
 	const folder = join(commandFolder(), name);
 	const assetPath = join(folder, asset);
 	const provenance = `${assetPath}.sigstore.json`;

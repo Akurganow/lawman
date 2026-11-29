@@ -175,7 +175,7 @@ The duty desk runs first.
 - It writes an order for each issue that waits for the response unit.
 - It writes one patrol order for each precinct whose department it can choose, by rotation and cap. See [departments](departments.md).
 - It closes the stale orders of the precincts it read.
-- It removes the folders that finished ticks left in `runs/`. A role's `tick end` removes the folder of its own tick.
+- It removes the folders of ended ticks in `runs/` and its own law sync folders. A role's `tick end` removes the folder of its own tick and its own law sync folders.
 - It computes the alarms, as [Alarms](#alarms) says.
 
 The response unit gets an order when an issue still waits for a lead, a question or an out. Priority orders the queues of the clerk, the spec writer and the executor, P0 first.

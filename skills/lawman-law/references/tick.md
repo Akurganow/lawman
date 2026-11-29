@@ -331,7 +331,7 @@ The clerk closes an issue only with `declined by the owner`, which closes as not
 ## End the tick
 
 1. When the tree `runs/<tick id>/tree` exists, remove it even when it holds changes, and leave the precinct's clone with no record of it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove goes to Blockers. After that removal, read whether the clone holds any change, and keep what it reports for Blockers. Leave the other files of the folder `runs/<tick id>`.
-2. End the tick. `tick end` removes the folder `runs/<tick id>` and every folder `runs/sync-<role>-<commit>` of your role. Send the report on stdin. Pass the precinct and the order id at every outcome, so the order closes with the same outcome. That includes `silent` for a stale order, every `skipped-*`, every `stopped-*` and `failed`.
+2. End the tick. `tick end` removes the folder `runs/<tick id>`. Send the report on stdin. Pass the precinct and the order id at every outcome, so the order closes with the same outcome. That includes `silent` for a stale order, every `skipped-*`, every `stopped-*` and `failed`.
 
    The order id is the `<id>` of the `order` line of the tick group. If it is lost, `bin/journal status` prints each open order as `order <id> <precinct> <role> …`. Take the id from the line of your role, precinct and issue.
 

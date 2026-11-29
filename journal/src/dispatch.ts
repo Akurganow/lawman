@@ -1,9 +1,8 @@
 import type { Database } from "bun:sqlite";
 import { lstatSync, readdirSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { check, count, parseArgs, subcommand, usage } from "./args";
 import {
-	dbPath,
 	EXIT,
 	Fail,
 	inTransaction,
@@ -13,6 +12,7 @@ import {
 	readStdin,
 	withDb,
 } from "./db";
+import { commandFolder, isSyncFolder } from "./launch";
 import { creditVisit } from "./precincts";
 
 const DISPATCH_USAGE =
@@ -112,18 +112,18 @@ const isRealDir = (path: string) => {
 	}
 };
 
-// Removes the folders of runs/ that the pick names. A link is never followed:
-// only a real folder is a target.
-function removeRuns(pick: (names: string[]) => string[]): void {
-	const runs = join(dirname(dbPath()), "runs");
+// Removes the folders of runs/ whose names pass the test. A link is never
+// followed: only a real folder is a target.
+function removeRuns(remove: (name: string) => boolean): void {
+	const runs = join(commandFolder(), "runs");
 	if (!isRealDir(runs)) return;
 	let names: string[];
 	try {
-		names = pick(readdirSync(runs));
+		names = readdirSync(runs);
 	} catch {
 		return;
 	}
-	for (const name of names) {
+	for (const name of names.filter(remove)) {
 		const folder = join(runs, name);
 		try {
 			if (isRealDir(folder)) rmSync(folder, { recursive: true, force: true });
@@ -133,35 +133,18 @@ function removeRuns(pick: (names: string[]) => string[]): void {
 	}
 }
 
-// the role of the name runs/sync-<role>-<7 hex>, or null for any other name
-const syncRole = (name: string) =>
-	name.match(/^sync-(.+)-[0-9a-f]{7}$/)?.[1] ?? null;
-
-// Removes the folders of runs/ that no run can still need: those of ended
-// ticks, and the sync folders of roles with no open tick except the current one.
-export function sweepRuns(db: Database, current: number): void {
-	try {
-		const open = new Set(
-			db
-				.query<{ role: string }, [number]>(
-					"SELECT DISTINCT role FROM ticks WHERE ended_at IS NULL AND id != ?",
-				)
-				.all(current)
-				.map((r) => r.role),
-		);
-		const ended = db.query<{ id: number }, [number]>(
-			"SELECT id FROM ticks WHERE id = ? AND ended_at IS NOT NULL",
-		);
-		removeRuns((names) =>
-			names.filter((name) => {
-				const role = syncRole(name);
-				if (role !== null) return !open.has(role);
-				return /^[1-9][0-9]*$/.test(name) && ended.get(Number(name)) !== null;
-			}),
-		);
-	} catch {
-		// the sweep only tidies; a failed query is no reason to fail the start
-	}
+// The duty desk start removes the folders of ended ticks and its own sync
+// folders. The sync folders of other roles stay: their sync runs before their
+// tick opens, so nothing here tells a finished one from a running one.
+export function sweepRuns(db: Database, role: string): void {
+	const ended = db.query<{ id: number }, [number]>(
+		"SELECT id FROM ticks WHERE id = ? AND ended_at IS NOT NULL",
+	);
+	removeRuns(
+		(name) =>
+			isSyncFolder(name, role) ||
+			(/^[1-9][0-9]*$/.test(name) && ended.get(Number(name)) !== null),
+	);
 }
 
 function tickEnd(db: Database, args: string[]): void {
@@ -201,9 +184,7 @@ function tickEnd(db: Database, args: string[]): void {
 		}
 		return ended.role;
 	});
-	removeRuns((names) =>
-		names.filter((name) => name === String(id) || syncRole(name) === role),
-	);
+	removeRuns((name) => name === String(id) || isSyncFolder(name, role));
 }
 
 type ListedTick = {
