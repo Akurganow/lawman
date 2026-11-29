@@ -98,7 +98,7 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 | `dismissals_since` | The UTC time from which the close of an acquitted lead can leave a dismissal, as `YYYY-MM-DDThh:mm:ssZ`. A lead closed earlier leaves none. The journal also reads a time with a zone offset or with fractions of a second. Any other value reads as no key, and then no close leaves a dismissal. | The assembly at install, or `law-sync` as a default |
 | `contract_version` | The constitution contract version that the precinct constitutions stand at. | The assembly at install and at amend |
 | `amended_law_commit` | The law commit at which the precinct constitutions were last brought in line. | The assembly at install and at amend, or `law-sync` as a default |
-| `record_migrations` | The number of the last migration of records outside the database that the assembly ran, from `skills/assembly/references/migrations.md`. An absent key reads as 0. | The assembly at install and when it migrates |
+| `record_migrations` | The number of the last migration of records outside the database that the assembly ran, from `skills/assembly/references/migrations.md`. An absent key reads as 0. | The assembly when it migrates |
 
 ### Languages
 

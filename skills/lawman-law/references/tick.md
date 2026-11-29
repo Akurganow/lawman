@@ -29,7 +29,7 @@ The lines `ended <outcome>` and `report <report>` mean that the journal ended th
 | `issue <n>`, `pull <m>` | the read of the issue or the pull request that its skill names |
 | `law <path> <section>` | reads that section of the law file, `intro` for the intro and nothing for the whole file |
 | `harness <path> <section>` | reads that section of the harness page |
-| `host <path> <section>` | reads that record of the host notes. When `host.md` lacks it, stop with `stopped-no-host-record`, before any write. Part Host of the assembly writes the record |
+| `host <path> <section>` | reads that record of the host notes. When `host.md` lacks it, go on with the tick, and stop with `stopped-no-host-record` before its first commit or publish. Part Host of the assembly writes the record |
 
 The duty desk has five self steps: `identity`, `issues`, `pulls`, `fetch` and `law-version`. The line `self law-version` names no precinct. Each other self step line of the duty desk names the precinct and its repository, as `self <step> <p> <owner/repo>`. The sections take `<p>` and `<owner/repo>` from that line. The duty desk does every `self` line the journal prints, by its row of the table. After its self steps the duty desk calls the continuation of its tick, `bin/journal tick continue <tick id>`, and not `tick input`. A failed `issues` or `pulls` step does not end the duty desk tick. That precinct goes without orders and without stale closes. For the duty desk, the line `self fetch <p> <owner/repo>` appears when a reading command of the precinct is missing or fails. The section "Fetch the precinct" says what the duty desk does for it. The other outcomes of `identity`, `issues` and "Sync the law" are those the table and the sections write.
 
@@ -104,8 +104,8 @@ Never do these:
 The list has three entries.
 
 - `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The line reads: `Licenses: run the Lawman assembly and answer the license question for <precinct names>.`
-- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. Part Host of the assembly writes it and removes the entry. The line reads: `Host: run the Lawman assembly and choose Host, so that commits and publishes act as the acting login.`
-- `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last entry of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The line reads: `Migrations: run the Lawman assembly, so that it brings the records of an older release to the new form.`
+- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. Part Host of the assembly writes it and removes the entry. The line reads: `Host: run the Lawman assembly and choose Host. Until then the clerk and the executor commit and publish nothing.`
+- `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The line reads: `Migrations: run the Lawman assembly, so that it brings the records of an older release to the new form.`
 
 ## Sync the law with an older journal
 

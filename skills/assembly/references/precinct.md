@@ -210,6 +210,7 @@ Run this section once for a precinct, when its catalog consent is "Yes" or its l
 79. Create the section when `host.md` lacks it, replace an existing line of that name, keep every other line, and read the file back. Never write the entry into the repository.
 79a. Add to `host.md` the host actions that the approval named as found, such as these. One turns a link into an issue number. One reads a file at the revision of a pull request. One writes to its branch. Keep every other line, write no credential value, and read the file back.
 79b. When the user answered "Move", run part two of the section "Move the old precedents".
+79c. Run the finds of every entry of `references/migrations.md` for this precinct, and follow that reference for what they find. It writes no `record_migrations`.
 80. When `<w>` is above zero, run steps 9 to 14 of "Raise a weight".
 81. When the job opened a pull request, tell the developer to choose "Precincts", then "raise a weight", after it merges.
 82. Tell the developer that the job "add a department" also follows the merge, for a department of the repository's own.
@@ -231,8 +232,8 @@ Ask in the question tool.
 7. Run the section "Commands of the precinct" for both screens. Prove the commands that exist again, as "Prove a command" in `references/commands.md` says, and show each result. A command that was proven without `url` (see "Prove a command") is offered a rewrite once, so that the owner's alarms carry links. A `pulls` command without the `url` of a comment is offered one too. So is a command whose copy of a fact, such as the acting login or the logins of `trusted_authors`, does not match its line in `config.yaml` or `host.md`. So is a command whose repository differs from the new address of item 1a, or without one from the address that `bin/journal precinct list` prints. A command that lacks the fact does not match. A command that fails again keeps its file until the user chooses "Change" in the approval. The proof state "not proven in the tick environment" of a command stays visible. Ask the consent to paid proof runs by "Consent to paid runs" in `references/commands.md`.
 7a. Try the reads of the host notes against this repository, as "Try the reads" in `references/install.md` says. Tell the developer each refusal.
 8. Run part one of the section "Move the old precedents" only when the user asked to move the old precedents now. It asks when the repository still holds old lines or has open pull requests of the old form, and asks nothing otherwise.
-9. Show one proposal. Its rows are the lint result and the notes. It also holds the commands of version control, the commands of the tracker, the facts to copy and the old precedents. The section "The repository proposal" describes these rows. Add a row for each host action that the section "Move the old precedents" found and that `host.md` lacks. Add a row for a move of item 1a, with the old and the new address and each command that still names the old one. Add a row for each record of `Host actions` in `host.md` that a changed command rewrites, as "Write the commands" says.
-10. When the proposal holds a write, ask in the question tool and offer "Apply" (recommended), "Change" and "Skip". A write is a command to write, change or remove, a fact to copy, a host action to record, a record of `Host actions` to rewrite or a move. A skip, an empty answer or a cancel writes nothing more than the pair of item 2a. On "Change", follow the change items of "The repository proposal".
+9. Show one proposal. Its rows are the lint result and the notes. It also holds the commands of version control, the commands of the tracker, the facts to copy and the old precedents. The section "The repository proposal" describes these rows. Add a row for each host action that the section "Move the old precedents" found and that `host.md` lacks. Add a row for a move of item 1a, with the old and the new address and each command that still names the old one. Add a row for each record of the action record of `host.md` that a changed command rewrites, as "Write the commands" says.
+10. When the proposal holds a write, ask in the question tool and offer "Apply" (recommended), "Change" and "Skip". A write is a command to write, change or remove, a fact to copy, a host action to record, an action record to rewrite or a move. A skip, an empty answer or a cancel writes nothing more than the pair of item 2a. On "Change", follow the change items of "The repository proposal".
 11. After the approval, apply a move of item 1a: run `bin/journal precinct set <precinct name> --repo <owner/repo>` and point the clone at the new address. Then run the subsection "Write the commands" and add the found host actions to `host.md` as item 79a says. Then run part two of "Move the old precedents" when the user answered "Move".
 12. Report the result, each read that the host refused included, and change no weight. For a precinct whose pair in `typesafe_precincts` is yes, say in one line that the yes covers the court's brief and the clerk's request. The consent question now says so. Ask nothing and block nothing for it.
 
@@ -278,7 +279,7 @@ Write `issues`, `pulls` and `decider` for any choice. For a source that has no a
 
 - A command only reads. It never writes to the host and holds no key or token value. Neither does a proposal row.
 - A command must not send the host a request beyond the host's limits. A request that the host refuses for size, limit or complexity fails the proof. Never assume a limit that the tool or the host did not report.
-- A command carries the facts it reads, such as the repository on the host, the tool, the place of the tracker and the account. Keep the lines of `host.md` and `config.yaml` where they are, because roles and the journal read them. A record of `Host actions` that hands the journal the form of a rewritten command follows the new form, as "Write the commands" says. When the precinct already exists and only a command of this precinct reads a line, put the line in the proposal row "Facts to copy".
+- A command carries the facts it reads, such as the repository on the host, the tool, the place of the tracker and the account. Keep the lines of `host.md` and `config.yaml` where they are, because roles and the journal read them. When the precinct already exists and only a command of this precinct reads a line, put the line in the proposal row "Facts to copy".
 - Nothing reaches the installation before the approval. The proof folder lies outside the installation. "The throwaway base" in `references/commands.md` says when it is removed.
 
 ### Write the commands
@@ -288,7 +289,7 @@ Run this subsection after the approval and after the precinct is in the journal.
 1. Copy each proved command, unchanged and executable, with the files it needs, from the throwaway base of its proof into `configs/<precinct name>/`. "The throwaway base" in `references/commands.md` keeps them there until this copy. Create the folder when it is missing. A changed command replaces the old file.
 2. Remove the file of each operation that the user left empty over an existing command.
 3. Run `bin/journal commands <precinct name>` and check that each written operation reads `command` and each emptied one reads `empty`. Stop and show the difference when they do not match.
-4. When a changed command hands the journal another form than the record of its operation under `Host actions` in `host.md`, rewrite that record to the new form. Keep the other lines of the record and every other line of `host.md`. Put no fact of one precinct into it, write no credential value, and read the file back.
+4. When a changed command hands the journal a form, compare the record of its operation in the action record of `host.md` with the output of `bin/journal form <kind>` for that form. When the record lacks a field of the form, or hands a field the form no longer has, rewrite it to the form. Keep the other lines of the record and every other line of `host.md`. Put no fact of one precinct into it, write no credential value, and read the file back.
 
 ## Move the old precedents
 
@@ -304,7 +305,7 @@ An old line is a numbered line `<date> #<n>: <rule> (<link>)` of the section, ot
 4. End the section for this precinct when there is no old line and no such pull request.
 5. Tell the user the facts once for the pass, before the first question, in the user's language. For each later precinct tell only the two numbers and the links.
    - Precedents are files in `.lawman/precedents` now, and the roles are bound by those files. The numbered lines of `## Precedents` become a note in the margin that binds no role.
-   - "Move" turns the lines whose kind is known into files. The owner merges the pull request. Open pull requests of the old form get the files by a commit. The issue of each moved line gets a comment, so that the clerk does not write that precedent again.
+   - "Move" turns the lines whose kind is known into files. The owner merges the pull request. Open pull requests of the old form get the files by a commit. The issue of each moved line gets a comment, so that the clerk does not write that precedent again. A close of the pull request without a merge leaves those rulings without a binding precedent.
    - Each open pull request of the old form with its link, or none.
 6. Ask one question for the precinct: move the old precedents? Put the two numbers in the question: old lines at the tip of the default branch, and open pull requests of the old form. Offer "Move" (recommended) and "Keep as notes". The label of "Keep as notes" says what follows. Nothing is written. The lines stay notes that bind no role, and the open pull requests stay as they are.
 7. Treat a skip, an empty answer or a cancel as "Keep as notes". Write nothing and touch no pull request on "Keep as notes".
@@ -358,9 +359,9 @@ An old-form pull request is an open pull request of a trusted author whose `LAWM
 
 The journal counts the precedent of a ruling as written when a clerk marker `entry` or `no-entry` follows the ruling on its issue. A moved file has no such marker, and without it the clerk would write the precedent a second time.
 
-1. Take each moved file whose line has an issue. Read the comments of that issue.
-2. Skip the issue when the ruling that the line's link names is not its newest ruling, or when a clerk marker `entry` or `no-entry` follows that ruling.
-3. Otherwise write a comment on the issue, by the way the host notes record for a comment on an issue. Its first line says, in the precinct's language, that the precedent of this ruling stands in `.lawman/precedents/<name>`. Its last line is the marker, with the state of the issue, `open` or `closed`, and the time of the write in UTC:
+1. Take each moved file with its issue: the issue of its line, or the issue that its `ruling` link names. Read the comments of that issue.
+2. Skip the issue when the ruling that the link names is not its newest ruling, or when a clerk marker `entry` or `no-entry` follows that ruling.
+3. Otherwise write one comment on the issue, by the way the host notes record for a comment on an issue. Its first line says, in the precinct's language, that the precedent of this ruling stands in each moved file of that ruling, named as `.lawman/precedents/<name>`. Its last line is the marker, at the start of the line, with the state of the issue, `open` or `closed`, and the time of the write in UTC:
    ```
    <!-- lawman: role=clerk stage=no-entry issue=<open|closed> at=<YYYY-MM-DDThh:mm:ssZ> -->
    ```
