@@ -815,7 +815,8 @@ describe("a tilde line and the search for the pieces", () => {
 				continue;
 			}
 			let best = -1;
-			for (let room = 2; room <= cost(block.lines); room++)
+			// a room above `size` gives a piece above `size`, or the same pieces as `size`
+			for (let room = 2; room <= Math.min(size, cost(block.lines)); room++)
 				if (cost(cutBlock(block, room, full, countSecretMarks)) <= size)
 					best = room;
 			if (best < 0) expect(got).toBe(block);
