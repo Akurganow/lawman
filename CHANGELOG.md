@@ -4,6 +4,15 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.2.1 - 2026-11-29
+#### Bug Fixes
+- (**journal**) name a failed page read of an open patrol order in Blockers (dd2183d)
+#### Tests
+- (**journal**) cover the Blockers line of a failed page read of an open patrol order (98c834c)
+
+- - -
+
+
 ## v3.2.0 - 2026-11-29
 #### Features
 - (**journal**) tell "none" from "failed" and leave each missing step to the role (40bd686)
