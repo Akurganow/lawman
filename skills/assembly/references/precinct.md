@@ -365,7 +365,7 @@ The journal counts the precedent of a ruling as written when a clerk marker `ent
    ```
    <!-- lawman: role=clerk stage=no-entry issue=<open|closed> at=<YYYY-MM-DDThh:mm:ssZ> -->
    ```
-4. Read the comment back. Name a failed write or read-back in the summary, and go on with the next issue.
+4. Read the comment back. Name a failed write or read-back in the summary, and go on with the next issue. After a failure, set `record_migrations` in `config.yaml` to 0 and read it back, so that entry 1 of `references/migrations.md` finds the file again at the next start.
 
 ## Pick the labels
 
