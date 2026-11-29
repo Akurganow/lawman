@@ -184,7 +184,7 @@ describe("the precedents of the tick group", () => {
 		);
 		expect(synced.code).toBe(0);
 		const written = join(dir, "written");
-		mkdirSync(written);
+		mkdirSync(join(written, ".git"), { recursive: true });
 		const wrote = await inprocAsync(BASE, [
 			"precedent",
 			"main",

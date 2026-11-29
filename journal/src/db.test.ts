@@ -263,6 +263,7 @@ describe("open", () => {
 				pulls_synced_at: null,
 				constitution_cause: null,
 				sync_failures: 0,
+				foreign_markers: 0,
 			},
 			roles: { checks: 0 },
 		};
@@ -309,6 +310,7 @@ describe("migration 9", () => {
 				pulls_synced_at: null,
 				constitution_cause: null,
 				sync_failures: 0,
+				foreign_markers: 0,
 			},
 			roles: { checks: 0 },
 			issues: { url: null, raw_sha: null, withheld: 0 },
@@ -336,8 +338,8 @@ describe("probe", () => {
 	});
 
 	test("--schema accepts the current and older versions and rejects the next", () => {
-		expect(cli(["probe", "--schema", "13"]).code).toBe(0);
-		expect(cli(["probe", "--schema", "14"]).code).toBe(6);
+		expect(cli(["probe", "--schema", "14"]).code).toBe(0);
+		expect(cli(["probe", "--schema", "15"]).code).toBe(6);
 	});
 
 	test("--schema that is not a number exits 1", () => {

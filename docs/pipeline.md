@@ -39,7 +39,7 @@ A live secret raises an alarm instead of a lead. Patrol prints an `ALARM sweep` 
 
 The department `vulnerabilities` works differently, because the finding is a match and not a guess. Patrol takes the list of the precinct's pinned dependencies by the way that the assembly agreed with you and hands it to the journal. The journal cuts the list into parts and prints each request. Patrol sends it with the send form of the harness page and hands each reply back unread. The journal compares every match with its cache and prints which matches are new. Patrol files them within the cap and raises no alarm. The check runs at every visit, because the catalog changes without a commit. See [the journal](journal.md#the-catalog-check).
 
-- It runs only for a precinct that gave consent and has an agreed way. Otherwise the tick ends with an ordinary outcome, and the report says that the check did not run.
+- It runs only for a precinct that gave consent and does not list `none`. With no agreed way, the patrol finds the dependency lists in the tree as data. Otherwise the tick ends with an ordinary outcome, and the report says that the check did not run.
 - A reply that cannot be read, or that is partial, is a failed read and never an empty result. The matches of the other parts still count. The failure goes to Blockers.
 - The report gives the number of entries sent. It names the entries that were not sent because no version was resolved.
 
@@ -169,7 +169,7 @@ No daemon runs. The harness scheduler starts a role, the role does one unit of w
 
 The duty desk runs first.
 
-- It checks the identity and syncs the tracker and the pull requests of each precinct with a weight above zero. A step that it cannot do comes back as a self step. The duty desk does it, then calls `bin/journal tick continue <id>` and not a second start.
+- It checks the identity and syncs the tracker and the pull requests of each precinct with a weight above zero. A step that it cannot do comes back as a self step. A precinct without a command to read its files comes back as `self fetch`, and the duty desk leaves a tree of the clone for the journal to read. The duty desk does it, then calls `bin/journal tick continue <id>` and not a second start.
 - A failed sync stops no tick. It leaves that precinct without orders and without stale closes. The other precincts go on.
 - For every other precinct it writes an order for each case or pull request that a role is due on.
 - It writes an order for each issue that waits for the response unit.
@@ -218,19 +218,20 @@ The column Raised by says who prints each alarm. The `case` and `sweep` alarms n
 
 | Alarm | Raised by | Raised when |
 | :-- | :-- | :-- |
-| `no-progress` | journal | The entry of a role found a takeable order and the role took none, for `progress_checks` checks in a row. The default is 3. A take, or a check with no takeable order, starts the count again. |
-| `tick-hung` | journal | A tick has no end record while a later tick of its role exists. |
+| `no-progress` | journal | The entry of a role found a takeable order and the role took none, for `progress_checks` checks in a row. The default is 3. A take, a start that stops before its take, or a check with no takeable order starts the count again. |
+| `tick-hung` | journal | A tick has no end record while a later tick of its role exists. The detail names the step: once the run has stopped, remove its tree and `runs/<tick id>`, then end the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. |
 | `role-silent` | journal | A role with an ended tick on record shows no tick start and no entry check for three intervals. |
 | `tick-failing` | journal | The last three ticks of a role on a precinct stopped, skipped or failed. Also the last three duty desk ticks could not sync a precinct. That case has the ref `duty-desk/<precinct>` and the detail `last 3 duty desk ticks did not sync it`, and a duty desk tick that syncs the precinct clears it. |
 | `decision-waiting` | journal | A handed pull request has a newest spec with no decider's vote, or finished work that waits for a decider. A precedent pull request waits for a decision. The line of a vote on a spec ends with the link of the newest `Spec` comment. The other forms end with the link of the pull request. |
 | `no-constitution` | journal | A precinct has no constitution on its main branch, or its constitution fails the page check. The line names the precinct and the cause. The roles that need the constitution get no new orders there, an order already taken ends itself, and the clerk goes on. The alarm clears when the constitution is usable. |
 | `withheld-text` | journal | The sync could not clean a text, or the cleaning of a text did not finish in time. The line names the precinct, the count and the first three texts with their links. The role reads a fixed line in place of each. The alarm clears when no text of the precinct is withheld. |
+| `foreign-markers` | journal | The last issue sync found marker lines by authors outside `acting_login` and `trusted_authors`. The line names the precinct and the count. A line inside a code fence counts nowhere. Only a former acting login of this installation belongs in `trusted_authors`. The alarm clears when a sync finds none. |
 | `contract-changed` | [law update](journal.md#updates) | The update prints it while the new law's constitution contract differs from the version in `config.yaml`. It is not stored, and the duty desk does not repeat it. Run the assembly to amend. |
 | `case` | a role | A role meets a live secret, a vulnerability or a serious violation in a case. A match with a catalog record is not a critical condition by itself. Only the court's P0 raises an alarm for it. |
 | `sweep` | a role | Patrol finds a live secret in the tree or the history. |
 | `referral` | a role | The court refers a requirement to a decider. |
 
-The alarms `decision-waiting`, `withheld-text` and `no-constitution` come from host data. A precinct is fresh in a tick when the tick synced both its tracker and its pull requests after the tick began. A tick computes these alarms only for a fresh precinct. The duty desk does it for every fresh precinct, and a working role for its own. A host alarm of another precinct stays open and unchanged, and that role does not print it. The alarms `no-progress`, `tick-hung`, `role-silent` and `tick-failing` come from the journal's own records. Every tick computes them at its start.
+The alarms `decision-waiting`, `withheld-text`, `foreign-markers` and `no-constitution` come from host data. A precinct is fresh in a tick when the tick synced both its tracker and its pull requests after the tick began. A tick computes these alarms only for a fresh precinct. The duty desk does it for every fresh precinct, and a working role for its own. A host alarm of another precinct stays open and unchanged, and that role does not print it. The alarms `no-progress`, `tick-hung`, `role-silent` and `tick-failing` come from the journal's own records. Every tick computes them at its start.
 
 The tick that finds an alarm prints it first in its reply. The `case`, `sweep` and `referral` lines read `ALARM case <precinct>#<issue> <one line> <link>`. They also read `ALARM sweep <precinct> <path>:<line> <one line>` and `ALARM referral <precinct>#<issue> <one line> <link>`. An alarm about an issue or a pull request ends with the link to it: `case`, `referral` and `decision-waiting` do. The link is the address that the host reports. The alarm `decision-waiting` for a vote on a spec ends with the link of the newest `Spec` comment. Without that link in the cache, it ends with the link of the pull request. An installation gets the comment links after its assembly rewrites the `pulls` command. When the cache holds no link, the alarm has none, and a role never looks one up. An alarm line defeats the silence form, so the reply is delivered.
 

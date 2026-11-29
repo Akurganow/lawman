@@ -99,7 +99,7 @@ A department may have a document in the precinct that tries its findings. The pa
 - `- <name>: judged by <path>` names the document.
 - `- <name>: judged by none` says no document judges the department yet.
 
-A department with no line is judged by none. Its page then judges by its own words. A page that cannot work without the document starts its Judged by section with `Required:`, as `privacy` does. Such a department gets a patrol order only when a Departments line names a path that the tree holds. A judging document is evidence. It can protect a shape. It never convicts.
+A department with no line is judged by none. Its page then judges by its own words. A page that cannot work without the document starts its Judged by section with `Required:`, as `privacy` does. Such a department gets a patrol order only when a Departments line names a path that the tree holds. An order already written ends silent when the tree no longer holds the path. A judging document is evidence. It can protect a shape. It never convicts.
 
 ## Add a department
 

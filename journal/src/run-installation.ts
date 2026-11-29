@@ -22,7 +22,7 @@ import {
 	UNSAFE,
 	UNSAFE_TAG,
 } from "./law-version";
-import { Refused, ranOutput, refusal } from "./operations";
+import { emptyLine, Refused, ranOutput, refusal } from "./operations";
 
 type Installation = (typeof INSTALLATION_OPERATIONS)[number];
 type Platform = { os: string; arch: string };
@@ -119,7 +119,7 @@ export async function runInstallationCommand(
 		if (!CLASSES[operation].every((fit, i) => fit(rest[i] ?? "")))
 			throw new Refused("argument", EXIT.COMMAND);
 		if (!hasCommand(installationPlace(), operation)) {
-			out(`${operation} empty`);
+			out(emptyLine(operation));
 			return EXIT.OK;
 		}
 		for (const line of await ran(operation, rest, platform)) out(line);

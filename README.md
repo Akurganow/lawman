@@ -97,7 +97,7 @@ At the end of the install the assembly offers a delivery check, when a route del
 
 TypeSafe Jev is off by default. See [configuration](docs/configuration.md).
 
-The catalog check is off by default, and the assembly asks for your consent at install and again for each repository. When you say yes, the names and versions of the pinned packages of that repository, a private one too, go to the OSV service at every visit, and the service sees the installation's address. The check works on any harness whose page carries a send form. The Hermes page carries one today. On a harness without one, the patrol sends nothing and reports that the check did not run. See [configuration](docs/configuration.md#what-leaves-the-machine).
+The catalog check is off by default, and the assembly asks for your consent at install and again for each repository. When you say yes, the names and versions of the pinned packages of that repository, a private one too, go to the OSV service at every visit, and the service sees the installation's address. The Hermes page carries a send form today. On a harness without one, the patrol finds its own way to send the same request. See [configuration](docs/configuration.md#what-leaves-the-machine).
 
 The license department is off by default. The assembly asks once for each repository. It reads the repository first. It asks how people get the project and what it earns only when the repository does not show the answer. An answer taken from the repository shows in the approval with its path and line, and "Change" asks both questions. A license source gets data only after a separate yes for that source. The assembly sends nothing to a source. The patrol finds the way to read it. See [configuration](docs/configuration.md#what-leaves-the-machine).
 
@@ -147,7 +147,7 @@ OpenClaw runs each role as a scheduled job with an entry script. It needs its ga
    openclaw agents add <agent id> --workspace "<installation>" --non-interactive
    ```
 
-The assembly then goes on as it does on Hermes Agent. The OpenClaw page has no send form for the catalog check, so that check cannot run on OpenClaw. The assembly writes one paused job for each role, with the entry script of that role and the model you chose. A job holds a copy of its script. A change to the script reaches a job only when the assembly writes the job again.
+The assembly then goes on as it does on Hermes Agent. The OpenClaw page has no send form for the catalog check, so the patrol finds its own way to send it. The assembly writes one paused job for each role, with the entry script of that role and the model you chose. A job holds a copy of its script. A change to the script reaches a job only when the assembly writes the job again.
 
 #### Update
 

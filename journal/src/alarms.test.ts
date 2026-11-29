@@ -159,7 +159,7 @@ describe("alarms and status", () => {
 				tick(db, "clerk", BASE, null, null);
 				tick(db, "clerk", later(1), null, null);
 			});
-		const HUNG = `ALARM tick-hung 1 clerk started ${BASE}\n`;
+		const HUNG = `ALARM tick-hung 1 clerk started ${BASE}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed\n`;
 
 		test("a new alarm prints once and is silent without --repeat", () => {
 			dead();
@@ -273,6 +273,36 @@ describe("alarms and status", () => {
 			expect(r.out).toContain("leads 0");
 			expect(call(BASE, ["status", "x"]).code).toBe(1);
 		});
+	});
+});
+
+describe("foreign-markers", () => {
+	beforeEach(() => addPrecincts({ main: 1, other: 1 }));
+	const setCount = (name: string, n: number) =>
+		seed((db) =>
+			db.run("UPDATE precincts SET foreign_markers = ? WHERE name = ?", [
+				n,
+				name,
+			]),
+		);
+	const detail =
+		"marker lines by authors outside acting_login and trusted_authors, which the journal ignores; only a former acting login of this installation belongs in trusted_authors";
+
+	test("a precinct with a stored count alarms, and the alarm clears at zero or weight 0", () => {
+		setCount("main", 3);
+		expect(alarm(BASE).out).toBe(`ALARM foreign-markers main 3 ${detail}\n`);
+		setCount("main", 0);
+		expect(alarm(later(1)).out).toBe("");
+		setCount("main", 2);
+		expect(alarm(later(2)).out).toBe(
+			`ALARM foreign-markers main 2 ${detail}\n`,
+		);
+		call(later(3), ["precinct", "set", "main", "--weight", "0"]);
+		expect(alarm(later(3)).out).toBe("");
+		expect(rows("SELECT ref, cleared_at FROM alarms ORDER BY id")).toEqual([
+			{ ref: "main", cleared_at: later(1) },
+			{ ref: "main", cleared_at: later(3) },
+		]);
 	});
 });
 

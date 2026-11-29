@@ -125,7 +125,7 @@ describe("each example passes its reader", () => {
 	test("pulls", () => {
 		const input = exampleOf("pulls");
 		expect(
-			readPulls(input, trustedOnly("lawman-bot")).map((p) => p.row),
+			readPulls(input, trustedOnly("lawman-bot")).read.map((p) => p.row),
 		).toEqual([
 			{
 				number: 7,

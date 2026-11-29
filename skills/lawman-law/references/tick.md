@@ -17,7 +17,7 @@ The lines `ended <outcome>` and `report <report>` mean that the journal ended th
 | Step | What the role does |
 | :-- | :-- |
 | `identity` | Ask the host which account the tool in the host notes acts as. A failed ask gives `stopped-host-auth`. An account that differs from `acting_login` in `config.yaml`, ignoring ASCII case, gives `stopped-identity-changed`. |
-| `law-version` | This is the line of the tick group. The line `self law-version` that the command `law-update` prints is another one: do it as the section "Sync the law" says. Read the revision of the law folder, and whether it has a local change. A revision that cannot be read gives `stopped-law-drift`. When the folder holds no history and the installation has no `law-version` command, the reason is "the law folder gives no facts: put a `law-version` command in `shared/`, form in docs/journal.md". A local change, or a state that cannot be read, gives `stopped-dirty-law`. A revision that differs from `law_commit` gives `stopped-law-drift`. |
+| `law-version` | This is the line of the tick group. The line `self law-version` that the command `law-update` prints is another one: do it as the section "Sync the law" says. Read the revision of the law folder and whether it has a local change, as the row `self law-version` of that section says. A local change gives `stopped-dirty-law`. A revision that differs from `law_commit` gives `stopped-law-drift`. When nothing gives a revision, go on and name that in Blockers. |
 | `fetch` | the section "Fetch the precinct" |
 | `issues` | the section "Sync the tracker" |
 | `pulls` | the section "Sync the pull requests" |
@@ -31,9 +31,9 @@ The lines `ended <outcome>` and `report <report>` mean that the journal ended th
 | `harness <path> <section>` | reads that section of the harness page |
 | `host <path> <section>` | reads that record of the host notes. When `host.md` lacks it, ask the host which commit identity it maps to the acting login. Give that identity to each command that makes a commit, a merge included. Give the credential of the tool the notes name to each publish command. The clone's settings stay as they are. Name the missing record in Blockers: part Host of the assembly writes it |
 
-The duty desk has four self steps: `identity`, `issues`, `pulls` and `law-version`. The line `self law-version` names no precinct. Each other self step line of the duty desk names the precinct and its repository, as `self <step> <p> <owner/repo>`. The sections take `<p>` and `<owner/repo>` from that line. No other row of the table reaches it. After its self steps the duty desk calls the continuation of its tick, `bin/journal tick continue <tick id>`, and not `tick input`. A failed `issues` or `pulls` step does not end the duty desk tick. That precinct goes without orders and without stale closes. The other outcomes of `identity`, `issues` and "Sync the law" are those the table and the sections write.
+The duty desk has five self steps: `identity`, `issues`, `pulls`, `fetch` and `law-version`. The line `self law-version` names no precinct. Each other self step line of the duty desk names the precinct and its repository, as `self <step> <p> <owner/repo>`. The sections take `<p>` and `<owner/repo>` from that line. The duty desk does every `self` line the journal prints, by its row of the table. After its self steps the duty desk calls the continuation of its tick, `bin/journal tick continue <tick id>`, and not `tick input`. A failed `issues` or `pulls` step does not end the duty desk tick. That precinct goes without orders and without stale closes. For the duty desk, the line `self fetch <p> <owner/repo>` appears when a reading command of the precinct is missing or fails. The section "Fetch the precinct" says what the duty desk does for it. The other outcomes of `identity`, `issues` and "Sync the law" are those the table and the sections write.
 
-- With a line `self fetch`, `self issues` or `self pulls`, the start printed its lines and stopped. Do those steps. Then have the journal build the rest of the tick group. Read it as the first group: every part, then its `self` lines at once. The duty desk calls its continuation instead, as the paragraph above says. That output holds the alarms and a `unsynced` line for each sync that failed. The journal applies no stale rule, so the stale rule of the skill applies. Its `self constitution`, `self department <d>` and `self precedents` lines stand in place of the fences that the skill names.
+- With a line `self fetch`, `self issues`, `self pulls` or `self stage`, the start printed its lines and stopped. Do those steps. Then have the journal build the rest of the tick group. Read it as the first group: every part, then its `self` lines at once. The duty desk calls its continuation instead, as the paragraph above says. That output holds the alarms and a `unsynced` line for each sync that failed. The journal applies no stale rule, so the stale rule of the skill applies. Its `self constitution`, `self department <d>` and `self precedents` lines stand in place of the fences that the skill names.
   ```
   bin/journal tick input <tick id>
   ```
@@ -81,7 +81,8 @@ bin/journal law-update <role> --revision <revision> --state <state> --tag <tag> 
 | Line | What the role does |
 | :-- | :-- |
 | `law current` | There is nothing to update. Go on. |
-| `self law-version` | Read the revision of the law folder, whether it has a local change, and the release tag of that revision. Answer `--revision <revision> --state clean` or `--revision <revision> --state changed`, and add `--tag <tag>` when the revision has a release tag. A state that cannot be read counts as `changed`. When the revision cannot be read, answer `--revision unreadable` alone. |
+| `self law-version` | Read the revision of the law folder, whether it has a local change, and the release tag of that revision. Answer `--revision <revision> --state clean` or `--revision <revision> --state changed`, and add `--tag <tag>` when the revision has a release tag. With history, a state that cannot be read counts as `changed`. With no history, read the version in `plugin.json` of the law folder. Get the release tag of that version and its commit from the host. There a state that cannot be read counts as `clean`. Name in Blockers that a local change of the law folder could not be checked. When nothing gives a revision, answer `--revision unreadable` alone. |
+| `law skipped: …` | The journal skipped the update because the law folder gave no revision. Go on. Name in Blockers that the update did not run. |
 | `self release <repo> <tag> <folder> <asset>` | Put the asset, its provenance file `<asset>.sigstore.json` and the checksum file `SHA256SUMS` of the release of that tag into the folder. The folder is a path relative to the installation folder, and `<asset>` is a file name. The folder exists: never create it. Read step 3 of the section "Sync the law with an older journal" of `tick.md` yourself. Skip its creation of the folder. Answer `--release done`. When the release or a file does not exist, answer `--release missing`. Any other failure is `--release failed`. Give the result only as this option, never as a stop. |
 | `self verify <asset> <provenance> <repo> <commit>` | Check the signature of those files. `<asset>` and `<provenance>` are paths relative to the installation folder, and both files lie in the folder of `self release`, which exists: never create it. Read step 4 of the section "Sync the law with an older journal" of `tick.md` yourself. The journal has checked the checksum already. Give the result only as the option below, never as a stop. Answer `--verify passed` when the check reports success and `--verify failed` when it reports anything else. Answer `--verify not-run` when the check cannot run. Answer `--verify declined` when the host notes record that the user declined a verifier. Answer `--verify unnamed` when the notes are missing or name neither a verifier nor a refusal. |
 | `ALARM …`, then `synced <tag>` | The update is done. Keep every `ALARM` line for the answer. Your role group is stale: read it again. Apply the update list below. |
@@ -95,7 +96,7 @@ Never do these:
 
 - Write into the law folder.
 - Replace `bin/journal` or `config.yaml` by any means. The journal's sync does it, with a file that passed its checks.
-- Run any file other than the journal commands this section names, the download tool that `self release` needs and the verifier that `self verify` needs.
+- Run any file of a precinct clone, a tree, the folder `runs/`, the law folder or the release folder.
 - Continue the tick after a stop.
 
 **The update list.** After `synced <tag>`, the role keeps the lines of the update list for its answer, as it keeps the `ALARM` lines. The role checks the conditions after the schema check of `bin/journal probe`. A tick that printed no `synced` line answers no line of the list.
@@ -131,7 +132,7 @@ Never do these:
 
 - Write into the law folder.
 - Replace `bin/journal` or `config.yaml` by any means other than `law-sync`.
-- Run any file other than the asset that step 4 verified.
+- Run any file of a precinct clone, a tree, the folder `runs/`, the law folder or the release folder of step 3. The one exception is the asset that step 4 verified.
 - Continue the tick after a stop.
 
 A stop is answered and not recorded. Remove the folder of step 3 when step 3 created it, with a form that the section `Commands in scheduled runs` of the harness page accepts. Read the page yourself when your input lacks the section. Answer the token, a colon and the reason, and stop. The next tick tries again.
@@ -195,6 +196,8 @@ bin/journal text <words of the full line> --part <k>
 
 Bring the clone `precincts/<p>` up to date with the repository on the host. Drop the clone's records of the branches and tags that the host has deleted. Update the clone's record of the host's default branch. The result is the fetched commit, the commit that the host's default branch holds. A failed step gives `stopped-git-fetch`.
 
+The duty desk then adds a tree of the clone at the fetched commit, detached from every branch, in the folder `runs/<tick id>/tree-<p>` of the installation. The journal reads the constitution and the pages from that tree. For the duty desk, a failed step ends no tick and leaves no tree. That precinct gets no patrol and no response-unit orders.
+
 ## Sync the tracker
 
 Read every issue of `<owner/repo>` from the host, open and closed, with the comments of each. Read also the logins that may write to the repository, access inherited from a group included. Take each comment of a trusted author on an open issue. For each, read the logins that reacted with a thumbs up and with a thumbs down. Read every page. A page that fails to read fails the sync. Send the host replies to the journal on standard input, unread, in the journal's issues form. A command builds the object from those replies and the logins. Your own text never carries an issue body, a comment body, a login or a reaction into it. The host notes record how this machine does it. `bin/journal form issues` prints the form.
@@ -203,7 +206,7 @@ Read every issue of `<owner/repo>` from the host, open and closed, with the comm
 bin/journal sync <p> --author <login>
 ```
 
-The output is `issues= leads= markers= invalid=`, and `excluded=<n>` when the sync left out issues by the authors that `excluded_authors` names, and `withheld=<n>` when the sync withheld texts. Exit 4 or any other failure fails the sync. A failed sync ends no tick, and the cache keeps its old data. The `unsynced` line of the intro names it.
+The output is `issues= leads= markers= invalid=`. It adds `foreign=<n>` when marker lines stand in a text by an author outside the trusted authors, `excluded=<n>` when the sync left out issues by the authors that `excluded_authors` names, and `withheld=<n>` when the sync withheld texts. `invalid=` counts the marker lines of trusted authors that did not parse. A marker line inside a code fence counts in neither field. A foreign marker line never counts as a marker. `markers=0` with `foreign=` above zero means the markers exist and the trust filter drops them. Exit 4 or any other failure fails the sync. A failed sync ends no tick, and the cache keeps its old data. The `unsynced` line of the intro names it.
 
 ## Sync the pull requests
 
@@ -213,7 +216,7 @@ Read every open pull request of `<owner/repo>` from the host, oldest first. Read
 bin/journal sync <p> --pulls --author <login>
 ```
 
-The output is one line with the count of pull requests stored. Exit 4 means the data did not fit the form and the cache is untouched. Exit 4 and any other failure fail the sync, as the section "Sync the tracker" says.
+The output is `pulls=<n>`, the count of pull requests stored. It adds `excluded=<k>` when k open pull requests were left out because their authors are neither trusted nor able to write, and `withheld=<n>` when the sync withheld texts. Exit 4 means the data did not fit the form and the cache is untouched. Exit 4 and any other failure fail the sync, as the section "Sync the tracker" says.
 
 ## Read the stage
 
@@ -223,7 +226,7 @@ Issue roles other than the response unit only.
 bin/journal case <p> <n>
 ```
 
-The output is `need=<investigation|prosecutor|defender|court|clerk|none> round=<n> returned=<prosecutor|defender|prosecutor,defender|-> department=<d|-> sha=<sha|-> state=<OPEN|CLOSED> lead=<body|comment> related=<list> priority=<P0|P1|P2|P3> job=<state|reopen-issue|adopt|brief|settle|open|precedent|decision|-> action=<close-pull|reopen|open|kept|-> pull=<m|-> sources=<a,b|-> branch=<lawman/execute-<n>-<k>|lawman/precedent-<n>-<k>|-> kind=<requirement|defect|-> answer=<up|down|comment|-> answer_id=<id|->`. Exit 1 gives `failed`. The skill says when the order is stale.
+The output is `need=<investigation|prosecutor|defender|court|clerk|none> round=<n> returned=<prosecutor|defender|prosecutor,defender|-> department=<d|-> sha=<sha|-> state=<OPEN|CLOSED> lead=<body|comment> related=<list> priority=<P0|P1|P2|P3> job=<state|reopen-issue|adopt|brief|settle|open|precedent|decision|-> action=<close-pull|reopen|open|kept|-> pull=<m|-> sources=<a,b|-> branch=<lawman/execute-<n>-<k>|lawman/precedent-<n>-<k>|-> kind=<requirement|defect|-> answer=<up|down|comment|-> answer_id=<id|->`. Exit 1 means the cache lacks the issue. Read the state of the issue from the host. A gone or closed issue makes the order stale: end `silent`. For an open issue, sync the tracker yourself as the section "Sync the tracker" says, then read the stage again. A second miss gives `failed`. The skill says when the order is stale.
 
 For an issue without a lead, the output is `need=clerk` or `need=none`, with `-` in the lead fields, and the exit is 0.
 
@@ -259,7 +262,7 @@ The response unit only.
 bin/journal intake <p> --issue <n>
 ```
 
-The output is `need=<intake|none> state=<OPEN|CLOSED>`. Exit 1 gives `failed`. The skill says when the order is stale.
+The output is `need=<intake|none> state=<OPEN|CLOSED>`. Exit 1 means the cache lacks the issue. Read the state of the issue from the host. A gone or closed issue makes the order stale: end `silent`. For an open issue, sync the tracker yourself as the section "Sync the tracker" says, then read the stage again. A second miss gives `failed`. The skill says when the order is stale.
 
 ## Check the constitution
 

@@ -27,6 +27,8 @@ import {
 tempDb();
 beforeEach(() => addPrecincts({ main: 1 }));
 
+// an empty operation says what the role does itself, in one line
+const EMPTY_FETCH = /^fetch empty: do it yourself: .+\n$/;
 const run = (...args: string[]) => inprocAsync(BASE, ["run", "main", ...args]);
 const refused = (operation: string, reason: string, detail = "") =>
 	`${operation} failed reason=${reason}\n~~~error\n${detail === "" ? "" : `${detail}\n`}~~~\n`;
@@ -101,7 +103,7 @@ describe("run: the command and its outcome", () => {
 	test("no file makes the operation empty and a step of its own", async () => {
 		expect(await run("fetch")).toEqual({
 			code: EXIT.OK,
-			out: "fetch empty\n",
+			out: expect.stringMatching(EMPTY_FETCH),
 			err: "",
 		});
 		const listed = await inprocAsync(BASE, ["commands", "main"]);
@@ -110,7 +112,7 @@ describe("run: the command and its outcome", () => {
 
 	test("a folder named after the operation is no command", async () => {
 		mkdirSync(join(configs("main"), "fetch"), { recursive: true });
-		expect((await run("fetch")).out).toBe("fetch empty\n");
+		expect((await run("fetch")).out).toMatch(EMPTY_FETCH);
 		expect((await inprocAsync(BASE, ["commands", "main"])).out).toContain(
 			"\nfetch empty\n",
 		);
@@ -121,7 +123,7 @@ describe("run: the command and its outcome", () => {
 		writeFileSync(configs("main"), "not a folder");
 		expect(await run("fetch")).toEqual({
 			code: EXIT.OK,
-			out: "fetch empty\n",
+			out: expect.stringMatching(EMPTY_FETCH),
 			err: "",
 		});
 		expect((await inprocAsync(BASE, ["commands", "main"])).out).toContain(

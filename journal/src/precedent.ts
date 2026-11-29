@@ -3,6 +3,7 @@ import {
 	chmodSync,
 	lstatSync,
 	mkdirSync,
+	readdirSync,
 	readFileSync,
 	renameSync,
 	rmdirSync,
@@ -86,7 +87,7 @@ export const KIND_OF = new Map([
 
 type EntryKind = "absent" | "file" | "dir" | "other";
 
-function entryKind(path: string): EntryKind {
+export function entryKind(path: string): EntryKind {
 	try {
 		const stat = lstatSync(path);
 		return stat.isFile() ? "file" : stat.isDirectory() ? "dir" : "other";
@@ -101,6 +102,19 @@ const unsafe = (path: string) =>
 		EXIT.USAGE,
 		`not a plain file or folder, nothing written: ${JSON.stringify(path)}`,
 	);
+
+// The tree is a clone that exists: a folder with a `.git` entry, a file or a folder.
+// Nothing reads it before this check, and git is not run.
+function checkTree(tree: string): void {
+	if (
+		entryKind(tree) !== "dir" ||
+		!["file", "dir"].includes(entryKind(join(tree, ".git")))
+	)
+		throw new Fail(
+			EXIT.USAGE,
+			`not a folder that holds .git, nothing written: ${JSON.stringify(tree)}`,
+		);
+}
 
 // The precinct clone is foreign: no link is followed, and nothing is written
 // until every path checks out.
@@ -182,7 +196,7 @@ class Folder {
 // A file of the clone, read without following a link. A path that is no plain
 // file or folder is a failed read, which is data. A plain file that cannot be
 // read is a fault of the journal and throws.
-function treeFile(tree: string, parts: string[]): PageRead {
+export function treeFile(tree: string, parts: string[]): PageRead {
 	let at = tree;
 	for (const [i, part] of parts.entries()) {
 		at = join(at, part);
@@ -197,6 +211,18 @@ function treeFile(tree: string, parts: string[]): PageRead {
 		const code = (e as NodeJS.ErrnoException).code ?? "unknown";
 		throw new Error(`cannot read ${parts.join("/")} in the tree: ${code}`);
 	}
+}
+
+// every plain file under the tree as posix relative paths, `.git` out and no link followed
+export function treeFiles(tree: string, at = ""): string[] {
+	const found: string[] = [];
+	for (const e of readdirSync(join(tree, at), { withFileTypes: true })) {
+		if (e.name === ".git" || /[\r\n]/.test(e.name)) continue;
+		const path = at === "" ? e.name : `${at}/${e.name}`;
+		if (e.isDirectory()) found.push(...treeFiles(tree, path));
+		else if (e.isFile()) found.push(path);
+	}
+	return found;
 }
 
 type Line =
@@ -785,6 +811,7 @@ export async function precedentCommand(args: string[]): Promise<number> {
 	const precinct = check("precinct", pos[0]);
 	const issue = Number(check("number", opt.issue));
 	const { source, request, answer } = opt;
+	checkTree(opt.tree);
 	// a source names the ruling of the write call, so a mode that is no write call refuses it
 	if (
 		(request !== undefined && answer !== undefined) ||
@@ -950,6 +977,7 @@ export function oldLineToFile(o: OldLine): string {
 		throw new Fail(EXIT.USAGE, `invalid gist: ${JSON.stringify(o.gist)}`);
 	if (!PRECEDENT_KINDS.includes(o.kind))
 		throw new Fail(EXIT.USAGE, `invalid kind: ${JSON.stringify(o.kind)}`);
+	checkTree(o.tree);
 	const path = join(o.tree, CONSTITUTION);
 	if (treeFile(o.tree, [CONSTITUTION]).kind !== "page") throw unsafe(path);
 	const text = utf8(readFileSync(path));

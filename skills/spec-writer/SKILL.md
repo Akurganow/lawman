@@ -15,7 +15,7 @@ The spec writer reads and writes comments. It runs no code and creates no worktr
 - Never write a file, record or publish a change, or alter a clone in any other way.
 - Never edit or delete a comment. A Spec is never edited. A new version is a new comment.
 - Never add or remove a reaction.
-- Never read an issue other than the sources of its pull request.
+- Use no issue other than the sources of its pull request as evidence. The tracker sync reads every issue.
 - Never wait for a vote. A pull request waiting for a vote blocks nothing. The next tick takes the next due pull request.
 - An empty tick is a success. Silence is the default.
 

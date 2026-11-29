@@ -87,12 +87,12 @@ describe("run-installation: the call", () => {
 	test("an operation with no file prints empty and exits 0", async () => {
 		expect(await run("release", REPO, TAG)).toEqual({
 			code: EXIT.OK,
-			out: "release empty\n",
+			out: expect.stringMatching(/^release empty: do it yourself: .+\n$/),
 			err: "",
 		});
 		expect(await run("law-version")).toEqual({
 			code: EXIT.OK,
-			out: "law-version empty\n",
+			out: expect.stringMatching(/^law-version empty: do it yourself: .+\n$/),
 			err: "",
 		});
 	});

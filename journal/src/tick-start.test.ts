@@ -306,7 +306,9 @@ describe("tick start with an order", () => {
 		orderOf("investigation", { issue: 3 });
 		CASES.investigation?.setup();
 		const r = start("investigation", 1, later(0, 30));
-		expect(lines(r.out)[1]).toBe(`ALARM tick-hung 1 court started ${BASE}`);
+		expect(lines(r.out)[1]).toBe(
+			`ALARM tick-hung 1 court started ${BASE}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
+		);
 	});
 
 	test("the issue title prints in its own fence after the character layer", () => {
@@ -573,15 +575,6 @@ const ENDINGS: Ending[] = [
 		setup: () => host(),
 		outcome: "failed",
 		report: "The patrol order has an issue number or no department",
-		taken: true,
-	},
-	{
-		name: "a failed stage check",
-		role: "investigation",
-		order: { issue: 9 },
-		setup: () => host(),
-		outcome: "failed",
-		report: "The stage check failed",
 		taken: true,
 	},
 	{
@@ -881,12 +874,14 @@ describe("an operation that is empty or fails", () => {
 				if (failing) {
 					expect(own).toContain(`${operation} failed reason=exit`);
 					expect(r.out).toContain("\n~~~error\nbroken\n~~~\n");
-				} else expect(own).toContain(`${operation} empty`);
-				// a failed sync is no self step: the unsynced line prints only past the stop on self steps
-				if (failing && SYNCED.includes(operation)) {
-					expect(own).not.toContain(`self ${step}`);
-					expect(own).toContain(`unsynced main ${operation} synced=never`);
-				} else expect(own).toContain(`self ${step}`);
+				} else
+					expect(
+						own.some((l) =>
+							l.startsWith(`${operation} empty: do it yourself: `),
+						),
+					).toBe(true);
+				// a missing or failing command is the role's step, sync commands included
+				expect(own).toContain(`self ${step}`);
 				rmSync(dir, { recursive: true, force: true });
 				mkdirSync(dir);
 			}
@@ -939,7 +934,7 @@ describe("an operation that is empty or fails", () => {
 			HEAD("defender"),
 			...RAN,
 			...ORDER(),
-			"fetch empty",
+			expect.stringMatching(/^fetch empty: do it yourself: /),
 			...SYNCED,
 			"self fetch",
 			END,
@@ -960,6 +955,17 @@ describe("an operation that is empty or fails", () => {
 			END,
 		]);
 		expect(input("1", "--part", "1").out).toBe(again.out);
+	});
+
+	test("a cache that cannot give the stage stands as the self step stage, and tick input repeats it", () => {
+		setUp();
+		orderOf("investigation", { issue: 9 });
+		host();
+		const r = start("investigation");
+		expect(r.code).toBe(0);
+		expect(lines(r.out).slice(-2)).toEqual(["self stage", END]);
+		expect(ticks()[0]).toMatchObject({ outcome: null });
+		expect(lines(input("1").out)).toContain("self stage");
 	});
 
 	test("an empty files never moves on to the installation's page", () => {
@@ -999,6 +1005,80 @@ describe("an operation that is empty or fails", () => {
 		const r = start("patrol");
 		expect(lines(r.out).slice(-2)).toEqual(["self department fixtures", END]);
 		expect(r.out).not.toContain("place=");
+	});
+});
+
+describe("a patrol order whose page needs a judging document", () => {
+	const REQUIRING = departmentPage("abstraction").replace(
+		"## Judged by\n\nThe role",
+		"## Judged by\n\nRequired: the role",
+	);
+	const tree = (extra: Record<string, string> = {}) => ({
+		tree: {
+			"LAWMAN.md": CONSTITUTION,
+			".lawman/departments/abstraction.md": REQUIRING,
+			...extra,
+		},
+	});
+
+	test("the constitution names no document in the tree: the tick ends silent and closes the order", () => {
+		setUp();
+		orderOf("patrol", { department: "abstraction" });
+		host(tree());
+		const r = start("patrol");
+		expect(lines(r.out).slice(-3)).toEqual([
+			"ended silent",
+			"report Order not needed: department abstraction needs a judging document that the constitution does not name",
+			END,
+		]);
+		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: "silent" }]);
+		expect(ticks()[0]).toMatchObject({ outcome: "silent", parts: null });
+	});
+
+	test("the tree holds the document: the tick goes on", () => {
+		setUp();
+		orderOf("patrol", { department: "abstraction" });
+		host(tree({ "docs/review/abstractions.md": "# Abstractions\n" }));
+		const r = start("patrol");
+		expect(lines(r.out)).not.toContain("ended silent");
+		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
+	});
+
+	test("without the file list the role checks by words and the tick goes on", () => {
+		setUp();
+		orderOf("patrol", { department: "abstraction" });
+		host(tree());
+		rmSync(join(configs("main"), "files"));
+		const r = start("patrol");
+		expect(lines(r.out)).toContain("self constitution");
+		expect(lines(r.out)).not.toContain("ended silent");
+		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
+	});
+
+	test.each([
+		["defender", [caseMark(), charge()]],
+		["court", [caseMark(), charge(), defence()]],
+	] as const)(
+		"a %s order of such a department goes on: the check is patrol's",
+		(role, marks) => {
+			setUp();
+			orderOf(role, { issue: 3 });
+			host({ ...tree(), issues: { 3: withLead("abstraction", ...marks) } });
+			const r = start(role);
+			expect(lines(r.out)).not.toContain("ended silent");
+			expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
+		},
+	);
+
+	test("with the file list and the constitution left to the role, the tick goes on", () => {
+		setUp();
+		orderOf("patrol", { department: "abstraction" });
+		host(tree());
+		rmSync(join(configs("main"), "file"));
+		const r = start("patrol");
+		expect(lines(r.out)).toContain("self constitution");
+		expect(lines(r.out)).not.toContain("ended silent");
+		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
 	});
 });
 
@@ -1050,8 +1130,10 @@ describe("the link of the case", () => {
 	test("a pull request role gets the link of its pull request", () => {
 		setUp();
 		orderOf("spec-writer", { issue: 7 });
-		put({ 3: handed(7) });
-		host({ pulls: [{ number: 7, author: ACTING, closes: [3] }] });
+		host({
+			issues: { 3: handed(7) },
+			pulls: [{ number: 7, author: ACTING, closes: [3] }],
+		});
 		withUrl(
 			"pulls.json",
 			"pulls",

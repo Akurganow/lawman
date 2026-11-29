@@ -125,4 +125,5 @@ export const MIGRATIONS: string[] = [
 	`
   ALTER TABLE pulls ADD COLUMN traced INTEGER NOT NULL DEFAULT 0;
   `,
+	"ALTER TABLE precincts ADD COLUMN foreign_markers INTEGER NOT NULL DEFAULT 0",
 ];

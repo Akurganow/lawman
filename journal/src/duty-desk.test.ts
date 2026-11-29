@@ -1,7 +1,13 @@
 import type { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import {
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { convicted, handed, human, T } from "./cases-fixture";
 import { open } from "./db";
 import { dueEntries } from "./due";
@@ -45,6 +51,7 @@ import {
 	tempDb,
 	WAITS_WORK,
 } from "./test-helpers";
+import { CONSTITUTION, departmentPage } from "./tick-start-test-fixture";
 
 tempDb();
 
@@ -292,7 +299,7 @@ const WAITING = {
 };
 
 describe("the sync", () => {
-	test("a failed tracker stops no tick: the other precinct gets its orders, Blockers names the failed one, its host alarms stay as they were", () => {
+	test("a failed tracker command is a self step and stops no tick: the other precinct gets its orders, Blockers names the failed one, its host alarms stay as they were", () => {
 		setUp({ alpha: 1, main: 1 });
 		hostOf("alpha", WORK);
 		hostOf("main", WORK);
@@ -307,7 +314,13 @@ describe("the sync", () => {
 				"UPDATE precincts SET constitution_cause = 'missing' WHERE name = 'alpha'",
 			);
 		});
-		const r = startDesk(later(1));
+		const first = startDesk(later(1));
+		expect(lines(first.out).slice(1, -1)).toEqual([
+			"alpha: issues failed reason=exit",
+			"self issues alpha o/alpha",
+		]);
+		// the role's own sync fails too, so it does nothing before the continuation
+		const r = proceed(1, later(1));
 		expect(r.code).toBe(0);
 		expect(lines(r.out)).not.toContain("ended stopped-sync");
 		expect(lines(r.out)).toContain("ended ordered");
@@ -315,7 +328,7 @@ describe("the sync", () => {
 			new Set(["main"]),
 		);
 		expect(reportOf(r.out, "Blockers")).toBe(
-			`Blockers: alpha: not synced in this tick, issues never, pulls ${later(1)}: issues failed reason=exit`,
+			`Blockers: alpha: not synced in this tick, issues never, pulls ${later(1)}`,
 		);
 		expect(r.out).not.toContain("ALARM");
 		expect(rows("SELECT ref, detail, cleared_at FROM alarms")).toEqual([
@@ -378,13 +391,17 @@ describe("the sync", () => {
 		hostOf("alpha", WORK);
 		hostOf("main", WORK);
 		failing("alpha", "pulls");
-		const r = startDesk();
+		expect(lines(startDesk().out).slice(1, -1)).toEqual([
+			"alpha: pulls failed reason=exit",
+			"self pulls alpha o/alpha",
+		]);
+		const r = proceed(1);
 		expect(r.code).toBe(0);
 		expect(new Set(openOrders().map((o) => o.precinct))).toEqual(
 			new Set(["main"]),
 		);
 		expect(reportOf(r.out, "Blockers")).toBe(
-			`Blockers: alpha: not synced in this tick, issues ${BASE}, pulls never: pulls failed reason=exit`,
+			`Blockers: alpha: not synced in this tick, issues ${BASE}, pulls never`,
 		);
 		expect(reportOf(r.out, "Coverage")).toContain("precincts: main");
 		expect(lines(r.out)).toContain("ended ordered");
@@ -403,6 +420,7 @@ describe("the sync", () => {
 				);
 		});
 		startDesk();
+		proceed(1);
 		const court = dispatches().filter(
 			(o) => o.role === "court" && o.issue === 3,
 		);
@@ -416,7 +434,8 @@ describe("the sync", () => {
 		setUp({ main: 1 });
 		hostOf("main", WORK);
 		failing("main", "pulls");
-		const r = startDesk();
+		startDesk();
+		const r = proceed(1);
 		expect(lines(r.out)).toContain("ended silent");
 		expect(reportOf(r.out, "Coverage")).toContain("precincts: none");
 		expect(dispatches()).toEqual([]);
@@ -424,7 +443,7 @@ describe("the sync", () => {
 });
 
 describe("the self steps", () => {
-	test("the start prints each with its precinct, stops without orders and reads no host for the tree", () => {
+	test("the start prints each with its precinct and stops without orders", () => {
 		setUp({ alpha: 1, main: 1 });
 		hostOf("alpha", { ...WORK, record: true });
 		hostOf("main", { ...WORK, record: true });
@@ -440,13 +459,9 @@ describe("the self steps", () => {
 		expect(out[0]).toBe("lawman input 1 role=duty-desk tick=1 part 1 of 1");
 		expect(dispatches()).toEqual([]);
 		expect(ticks()[0]?.outcome).toBeNull();
-		for (const p of ["alpha", "main"])
-			expect(
-				started(p).filter((o) => ["fetch", "files", "file"].includes(o)),
-			).toEqual([]);
 	});
 
-	test("the continuation after the model synced writes the orders and reads the host once", () => {
+	test("the continuation after the model synced writes the orders", () => {
 		setUp({ alpha: 1, main: 1 });
 		hostOf("alpha", { ...WORK, record: true });
 		hostOf("main", { ...WORK, record: true });
@@ -456,7 +471,6 @@ describe("the self steps", () => {
 			"self issues main o/main",
 			"self pulls main o/main",
 		]);
-		expect(started("main").filter((o) => o === "fetch")).toEqual([]);
 		expect(syncBy("main", WORK).code).toBe(0);
 		expect(syncBy("main", WORK, BASE, true).code).toBe(0);
 		const r = proceed(1);
@@ -466,8 +480,6 @@ describe("the self steps", () => {
 			new Set(["alpha", "main"]),
 		);
 		expect(ticks()).toMatchObject([{ id: 1, outcome: "ordered" }]);
-		for (const p of ["alpha", "main"])
-			expect(started(p).filter((o) => o === "fetch").length).toBe(1);
 	});
 
 	test("a pull request sync the model left undone leaves that precinct without orders and without a stale close", () => {
@@ -554,7 +566,7 @@ describe("the self steps", () => {
 		});
 		const first = startDesk(later(3));
 		expect(lines(first.out).filter((l) => l.startsWith("ALARM"))).toEqual([
-			`ALARM tick-hung 1 court started ${BASE}`,
+			`ALARM tick-hung 1 court started ${BASE}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
 		]);
 		syncBy("main", WAITING, later(3));
 		syncBy("main", WAITING, later(3), true);
@@ -563,6 +575,121 @@ describe("the self steps", () => {
 			`ALARM decision-waiting main#7 ${WAITS_WORK}`,
 		]);
 		expect(lines(r.out)).toContain("ended ordered");
+	});
+});
+
+describe("a precinct without a reading command", () => {
+	// the tree that the self fetch of tick 1 leaves for the precinct main
+	const grow = (tree: Record<string, string>, tick = 1) => {
+		const root = join(dir, "runs", String(tick), "tree-main");
+		for (const [path, text] of Object.entries(tree)) {
+			mkdirSync(dirname(join(root, path)), { recursive: true });
+			writeFileSync(join(root, path), text);
+		}
+		return root;
+	};
+	const TREE = { "LAWMAN.md": CONSTITUTION };
+	const READING = ["fetch", "files", "file"];
+	const mainOrders = () => openOrders().filter((o) => o.precinct === "main");
+
+	test.each(READING)(
+		"the start asks for the self fetch when %s has no command",
+		(op) => {
+			setUp({ main: 1 });
+			hostOf("main", { ...WORK, record: true });
+			without("main", op);
+			const r = startDesk();
+			expect(lines(r.out).slice(1, -1)).toEqual(["self fetch main o/main"]);
+			expect(dispatches()).toEqual([]);
+			expect(ticks()[0]?.outcome).toBeNull();
+		},
+	);
+
+	test("the continuation reads the tree, runs no reading command and gives the patrol and response-unit orders", () => {
+		setUp({ main: 1 });
+		hostOf("main", { ...WORK, record: true });
+		without("main", "fetch");
+		startDesk();
+		grow({
+			...TREE,
+			".lawman/departments/abstraction.md": departmentPage("abstraction"),
+		});
+		const r = proceed(1);
+		expect(reportOf(r.out, "Blockers")).toBe("Blockers: none");
+		const roles = new Set(mainOrders().map((o) => o.role));
+		expect(roles).toContain("patrol");
+		expect(roles).toContain("response-unit");
+		expect(started("main").filter((o) => READING.includes(o))).toEqual([]);
+	});
+
+	test("a reading command that fails is a self fetch: the continuation reads the tree when it stands and runs no command, and without it Blockers name the failure", () => {
+		setUp({ main: 1 });
+		hostOf("main", { ...WORK, record: true });
+		failing("main", "fetch");
+		expect(lines(startDesk().out).slice(1, -1)).toEqual([
+			"main: fetch failed reason=exit",
+			"self fetch main o/main",
+		]);
+		const bare = proceed(1);
+		expect(reportOf(bare.out, "Blockers")).toBe(
+			"Blockers: main: fetch failed reason=exit",
+		);
+		expect(mainOrders().some((o) => o.role === "patrol")).toBe(false);
+		expect(startDesk(later(1)).out).toContain("self fetch main o/main");
+		grow(
+			{
+				...TREE,
+				".lawman/departments/abstraction.md": departmentPage("abstraction"),
+			},
+			2,
+		);
+		const fetches = () => started("main").filter((o) => o === "fetch").length;
+		const before = fetches();
+		const r = proceed(2, later(1));
+		expect(reportOf(r.out, "Blockers")).toBe("Blockers: none");
+		expect(mainOrders().some((o) => o.role === "patrol")).toBe(true);
+		expect(fetches()).toBe(before);
+	});
+
+	test("a department page of the tree is read from the tree", () => {
+		setUp({ main: 1 });
+		hostOf("main", WORK);
+		without("main", "fetch");
+		startDesk();
+		grow({ ...TREE, ".lawman/departments/abstraction.md": "not a page" });
+		const r = proceed(1);
+		expect(reportOf(r.out, "Blockers")).toBe(
+			"Blockers: main: department abstraction page check failed",
+		);
+	});
+
+	test("a link and the .git folder of the tree are no files", () => {
+		setUp({ main: 1 });
+		hostOf("main", WORK);
+		without("main", "fetch");
+		startDesk();
+		const root = grow({ ".git/LAWMAN.md": CONSTITUTION });
+		writeFileSync(join(dir, "outside.md"), CONSTITUTION);
+		symlinkSync(join(dir, "outside.md"), join(root, "LAWMAN.md"));
+		const r = proceed(1);
+		expect(reportOf(r.out, "Blockers")).toBe(
+			"Blockers: main: skipped-no-constitution",
+		);
+		expect(mainOrders().some((o) => o.role === "court")).toBe(false);
+	});
+
+	test("a tree that is missing leaves the precinct without patrol and response-unit orders", () => {
+		setUp({ main: 1 });
+		hostOf("main", WORK);
+		without("main", "files");
+		startDesk();
+		const r = proceed(1);
+		expect(reportOf(r.out, "Blockers")).toBe(
+			"Blockers: main: no tree at runs/1/tree-main for the self fetch",
+		);
+		const roles = new Set(mainOrders().map((o) => o.role));
+		expect(roles.has("patrol")).toBe(false);
+		expect(roles.has("response-unit")).toBe(false);
 	});
 });
 
@@ -690,7 +817,11 @@ describe("the failures of the start", () => {
 			hostOf("alpha", WORK);
 			hostOf("main", WORK);
 			break_();
-			const r = startDesk();
+			expect(lines(startDesk().out).slice(1, -1)).toEqual([
+				blocker,
+				"self fetch main o/main",
+			]);
+			const r = proceed(1);
 			expect(lines(r.out)).toContain("ended ordered");
 			const main = openOrders().filter((o) => o.precinct === "main");
 			expect(main.some((o) => patrolOrResponse(String(o.role)))).toBe(false);
@@ -812,7 +943,7 @@ describe("the output of the start", () => {
 describe("the repetition of an open alarm", () => {
 	// a tick with no end record while a later tick of its role exists; the alarm
 	// an earlier call raised is open and was mentioned at the current time
-	const HUNG = `ALARM tick-hung 1 clerk started ${later(-5)}`;
+	const HUNG = `ALARM tick-hung 1 clerk started ${later(-5)}; when its run has stopped: remove its tree and runs/1, then end it with bin/journal tick end 1 --outcome stopped-run-killed`;
 	const hungAlarm = () =>
 		seed((d) => {
 			d.run("INSERT INTO ticks (role, started_at) VALUES ('clerk', ?)", [
@@ -823,7 +954,7 @@ describe("the repetition of an open alarm", () => {
 			]);
 			d.run(
 				"INSERT INTO alarms (kind, ref, detail, raised_at, notified_at) VALUES ('tick-hung', '1', ?, ?, ?)",
-				[`clerk started ${later(-5)}`, later(-48), BASE],
+				[HUNG.slice("ALARM tick-hung 1 ".length), later(-48), BASE],
 			);
 		});
 

@@ -7,7 +7,7 @@ description: Runs one tick of a Lawman duty desk, which has the journal write an
 
 You are the duty desk of a Lawman installation. The installation is the directory that holds `config.yaml`, `bin/journal`, `journal.sqlite`, `configs/`, `shared/`, `precincts/` and `lawman/`. Run every command from that directory, with relative paths.
 
-One invocation runs one tick. The journal does the work of the tick. It checks the identity, syncs the trackers and the pull requests, computes the alarms, reads each precinct, closes stale orders and writes the orders. You start the tick, do the steps the journal hands back, and answer. Then you exit. You do nothing else.
+One invocation runs one tick. The journal does the work of the tick. It checks the identity, syncs the trackers and the pull requests, computes the alarms, reads each precinct, closes stale orders and writes the orders. You start the tick, do every `self` line the journal prints, and answer. Then you exit. You do nothing else.
 
 The law is `lawman/skills/lawman-law/references/LAW.md`. It binds every step. This skill gives the commands and the outcome tokens.
 
@@ -82,7 +82,7 @@ With a line `ended <outcome>`, the tick is over. Go to Answer. With `self` lines
 
 ### Step 2: Do the self steps
 
-Do the self steps right after you read the part, before any other work. The line `self law-version` names no precinct. Every other line names the precinct and its repository. Do each step for that precinct, as the section of `tick.md` that the step names says, in the order of the lines. Take `<login>` from `acting_login` in `config.yaml`; the start has checked that it is there.
+Do the self steps right after you read the part, before any other work. The line `self law-version` names no precinct. Every other line names the precinct and its repository. Do each step for that precinct, as the section of `tick.md` that the step names says, in the order of the lines. A line whose step the table lacks is done by its row in the table of self steps in the intro of `tick.md`. Take `<login>` from `acting_login` in `config.yaml`; the start has checked that it is there.
 
 | Step | Where it stands | A failure |
 | :-- | :-- | :-- |
@@ -90,6 +90,7 @@ Do the self steps right after you read the part, before any other work. The line
 | `identity` | the row `identity` of the table of self steps in the intro of `tick.md` | `stopped-host-auth`, or `stopped-identity-changed` for another account |
 | `issues` | the section `tick.md#sync-the-tracker` | none: the tick goes on and the precinct gets no orders |
 | `pulls` | the section `tick.md#sync-the-pull-requests` | none: the tick goes on and the precinct gets no orders |
+| `fetch` | the section `tick.md#fetch-the-precinct`, with its tree | none: the tick goes on and the precinct gets no patrol and no response-unit orders |
 
 A failed `law-version` or `identity` step ends the tick. Go to step 3. Write no order and do no later self step.
 
@@ -101,7 +102,9 @@ bin/journal tick continue <id>
 
 On a non-zero exit, end the tick with `failed` by step 3, with the first line of the message as the reason.
 
-The output is one part, framed like the start. It holds the `ALARM` lines, the `order` lines, `ended <outcome>` and the lines `report <line>`. The tick is over. Go to Answer.
+The output is one part, framed like the start. It holds the `ALARM` lines, the `order` lines, `ended <outcome>` and the lines `report <line>`. The tick is over.
+
+Go to Answer.
 
 ### Step 3: End the tick yourself
 
@@ -120,6 +123,8 @@ If `tick end` itself fails, answer `journal unavailable: tick <id>: <stderr>` an
 The report is the five lines of the Report section. Blockers holds the outcome token, the precinct and the reason.
 
 ## Answer
+
+Before the answer, however the tick ended, remove each tree `runs/<id>/tree-<p>` even when it holds changes. Then remove the clone's record of that tree. Then remove the folder `runs/<id>` with every file in it, when the folder exists. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
 The answer is the last text you write. The full report never goes into it.
 

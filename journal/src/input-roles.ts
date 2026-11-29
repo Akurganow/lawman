@@ -357,6 +357,7 @@ const DUTY_DESK_LAW: Read[] = [
 			INTRO,
 			"Parts",
 			"Sync the law",
+			"Fetch the precinct",
 			"Sync the tracker",
 			"Sync the pull requests",
 		],
