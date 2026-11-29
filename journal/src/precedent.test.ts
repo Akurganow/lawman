@@ -47,7 +47,7 @@ beforeEach(() => {
 	seed((db) => precinct(db, "main"));
 	config(`acting_login: ${ACTING}\n`);
 	tree = join(dir, "tree");
-	mkdirSync(tree);
+	mkdirSync(join(tree, ".git"), { recursive: true });
 });
 
 const folder = () => join(tree, ".lawman", "precedents");
@@ -508,6 +508,50 @@ describe("precedent: a write into the clone follows no link", () => {
 	});
 });
 
+describe("a tree that is no clone", () => {
+	const refused = async (at: string) => {
+		await cache([ruling(precedentSection("- new x: Rule."))]);
+		const r = await record(1, at);
+		expect(r.code).toBe(EXIT.USAGE);
+		expect(r.err).toContain("nothing written");
+		expect(r.out).toBe("");
+	};
+
+	test("a missing path, a plain file and a folder with no .git write nothing", async () => {
+		const bare = join(dir, "bare");
+		mkdirSync(bare);
+		const plain = join(dir, "plain");
+		writeFileSync(plain, "x\n");
+		for (const at of [join(dir, "missing"), plain, bare]) await refused(at);
+		expect(existsSync(join(dir, "missing"))).toBe(false);
+		expect(readdirSync(bare)).toEqual([]);
+	});
+
+	test("a .git file, as a worktree has it, is a clone", async () => {
+		fs.rmSync(join(tree, ".git"), { recursive: true });
+		writeFileSync(join(tree, ".git"), "gitdir: elsewhere\n");
+		expect(await written(precedentSection("- new x: Rule."))).toEqual([
+			`entry\t${DATE}-x`,
+		]);
+	});
+
+	test("the request and answer modes refuse it too", async () => {
+		for (const mode of ["--request", "--answer"]) {
+			const r = await inprocAsync(BASE, [
+				"precedent",
+				"main",
+				"--issue",
+				"1",
+				"--tree",
+				join(dir, "missing"),
+				mode,
+				`${DATE}-x`,
+			]);
+			expect(r.code).toBe(EXIT.USAGE);
+		}
+	});
+});
+
 describe("oldLineToFile", () => {
 	const PAGE = [
 		"# Constitution",
@@ -656,7 +700,7 @@ describe("oldLineToFile", () => {
 			spy.mockRestore();
 		}
 		expect(existsSync(join(tree, ".lawman"))).toBe(false);
-		expect(readdirSync(tree)).toEqual(["LAWMAN.md"]);
+		expect(readdirSync(tree).sort()).toEqual([".git", "LAWMAN.md"]);
 		expect(readFileSync(page(), "utf8")).toBe(PAGE);
 	});
 

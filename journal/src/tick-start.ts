@@ -19,12 +19,13 @@ import { inputChars, orderLine, readConfig } from "./input-files";
 import { type Block, fencedBlock, framed, pack, render } from "./input-parts";
 import { inputOf, type RoleInput, type StageFields } from "./input-roles";
 import { intakeStage } from "./intake";
+import { lacksDocument, listed } from "./judging-document";
 import { configValue } from "./law-sync";
 import { lawCheck } from "./law-version";
 import { urlOf } from "./link";
-import { lintPage, type PageKind, pageLines } from "./lint";
+import { lintPage, type PageKind, type PageLint, pageLines } from "./lint";
 import { asciiLower, stripCr } from "./markers";
-import { empty, operate } from "./operations";
+import { operate } from "./operations";
 import {
 	DISMISSAL,
 	departmentsField,
@@ -271,16 +272,17 @@ function fieldsFailure(input: RoleInput, order: Taken): string | null {
 	return null;
 }
 
-const listed = (files: string, path: string) =>
-	files.split("\n").map(stripCr).includes(path);
-
 // The lint lines go in a fence of their own. Null when the cleaning failed.
 async function lintedPage(
 	o: Output,
 	kind: PageKind,
 	page: string,
 	name?: string,
-): Promise<{ passed: boolean; reasons: string[] } | null> {
+): Promise<{
+	passed: boolean;
+	reasons: string[];
+	lint: PageLint;
+} | null> {
 	const lint = lintPage(kind, page, name);
 	const passed = lint.reasons.length === 0;
 	const lines = await characters(pageLines(lint).join("\n"));
@@ -288,7 +290,7 @@ async function lintedPage(
 	if (lines === null || text === null) return null;
 	o.add(fencedBlock("lint", lines));
 	if (passed) o.add(fencedBlock(kind, text));
-	return { passed, reasons: lint.reasons };
+	return { passed, reasons: lint.reasons, lint };
 }
 
 // the department of the order or of the stage, `-` for any other source
@@ -407,14 +409,19 @@ export async function tickStart(args: string[]): Promise<number> {
 	};
 	const o = new Output();
 	// The journal alarms need no host data: every output of the start carries them first.
-	// They are judged once, in the take transaction or at a stop before it,
-	// so a take never raises no-progress against itself.
+	// They are judged once, in the take transaction or at a stop before it. A take or a
+	// stop ends the count of no-progress first, so a repeated wake of this run never counts.
 	const judge = (db: Database) =>
 		o.blocks.unshift(
 			...reconcileAlarms(db, now(), false, "journal").map((line) => ({ line })),
 		);
 	const stop = (outcome: string, report: string) => {
-		withDb((db) => inTransaction(db, () => judge(db)));
+		withDb((db) =>
+			inTransaction(db, () => {
+				db.run("UPDATE roles SET checks = 0 WHERE name = ?", [role]);
+				judge(db);
+			}),
+		);
 		return ended(t, o, outcome, report, null);
 	};
 	if (config === null) return stop("failed", "config.yaml is missing");
@@ -449,35 +456,41 @@ export async function tickStart(args: string[]): Promise<number> {
 	const fetched = await operate(p, "fetch", call([]));
 	o.add(...fetched.blocks);
 	if (fetched.text === null) o.selfs.push("fetch");
-	// a failed sync leaves the cache as it was, and only a command the host lacks is a self step
+	// a command that is missing or fails leaves its step to the role
 	for (const kind of CACHES) {
 		const synced = await operate(p, kind, call([], login));
 		o.add(...synced.blocks);
-		if (empty(synced)) o.selfs.push(kind);
+		if (synced.text === null) o.selfs.push(kind);
 	}
 	const head = withDb((db) => inTransaction(db, () => cacheHead(db, p, stamp)));
 	for (const line of head.alarms) o.line(line);
 	// the role does these steps itself, then `tick input` builds the group from the cache
-	if (o.selfs.some((s) => SYNC_STEPS.includes(s))) {
+	const handOver = () => {
 		out(
 			framed([o.all().flatMap(render)], () => `role=${role} tick=${t.id}`)[0] ??
 				"",
 		);
 		return EXIT.OK;
-	}
-	for (const line of head.stale) o.line(line);
+	};
+	if (o.selfs.some((s) => SYNC_STEPS.includes(s))) return handOver();
 	const revision = (fetched.text ?? "").replace(/\r?\n$/, "");
 	const stage =
 		input.stage === null ? null : withDb((db) => stageFor(db, input, order));
-	if (input.stage !== null) {
-		if (stage === null)
-			return ended(t, o, "failed", "The stage check failed", id);
+	// a cache that cannot give the stage leaves it to the role, as `tick input` does
+	if (input.stage !== null && stage === null) {
+		o.selfs.push("stage");
+		return handOver();
+	}
+	for (const line of head.stale) o.line(line);
+	if (stage !== null) {
 		for (const line of withDb((db) => caseLines(db, input, order, stage)))
 			o.line(line);
 		if (input.stale?.(stage))
 			return ended(t, o, "silent", `Order stale: ${stage.line}`, id);
 	}
 	let files: string | null = null;
+	// the Departments lines of the constitution that passed its check; null when the role reads it
+	let departments: [string, string][] | null = null;
 	if (input.constitution) {
 		const listedFiles = await operate(p, "files", call([revision]));
 		if (listedFiles.text === null) {
@@ -502,7 +515,7 @@ export async function tickStart(args: string[]): Promise<number> {
 						`Constitution check failed at ${revision}`,
 						id,
 					);
-				}
+				} else departments = lint.lint.departments;
 			}
 		}
 	}
@@ -541,6 +554,19 @@ export async function tickStart(args: string[]): Promise<number> {
 				o,
 				"stopped-bad-department",
 				`Department page check failed: ${d}`,
+				id,
+			);
+		// with the file list in hand, the page needs a document that no constitution line names
+		else if (
+			files !== null &&
+			departments !== null &&
+			lacksDocument(lint.lint, departments, files, d)
+		)
+			return ended(
+				t,
+				o,
+				"silent",
+				`Order not needed: department ${d} needs a judging document that the constitution does not name`,
 				id,
 			);
 	}

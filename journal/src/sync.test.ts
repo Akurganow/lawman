@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { EXIT } from "./db";
 import { formText } from "./form";
 import { inprocAsync } from "./inproc";
-import { collectIssueMarkers } from "./markers";
+import { collectIssueMarkers, isTrusted } from "./markers";
 import {
 	ACTING,
 	addPrecincts,
@@ -20,6 +20,7 @@ import {
 	must,
 	rows,
 	run,
+	seed,
 	tempDb,
 	trustedOnly,
 } from "./test-helpers";
@@ -100,8 +101,15 @@ describe("sync", () => {
 		markers: rows("SELECT * FROM markers ORDER BY issue, ord"),
 		synced: rows("SELECT synced_at FROM precincts"),
 	});
-	const lines = (i: (typeof issues)[number]) =>
-		[i.body, ...i.comments.map((c) => c.body)].flatMap((t) => t.split("\n"));
+	// the marker-shaped lines of the fixture, by whether the carrier's author is trusted
+	const shapedBy = (acting: boolean) =>
+		issues
+			.flatMap((i) => [{ author: i.author, body: i.body }, ...i.comments])
+			.filter(
+				(c) => isTrusted(trustedOnly(ACTING), c.author?.login ?? "") === acting,
+			)
+			.flatMap((c) => c.body.split("\n"))
+			.filter((l) => l.startsWith("<!-- lawman:")).length;
 
 	beforeEach(() => addPrecincts({ [PRECINCT]: 1 }));
 
@@ -113,13 +121,12 @@ describe("sync", () => {
 		const legacy = found
 			.flatMap((f) => f.markers)
 			.filter((m) => m.marker.fields.legacy !== undefined).length;
-		const shaped = issues
-			.flatMap(lines)
-			.filter((l) => l.startsWith("<!-- lawman:")).length;
+		const foreign = shapedBy(false);
+		const shaped = shapedBy(true);
 		const r = sync(issues);
 		expect(r.code).toBe(0);
 		expect(r.out.trim()).toBe(
-			`issues=${issues.length} leads=${found.filter((f) => f.leadOrigin).length} markers=${markers} invalid=${shaped - (markers - legacy)}`,
+			`issues=${issues.length} leads=${found.filter((f) => f.leadOrigin).length} markers=${markers} invalid=${shaped - (markers - legacy)}${foreign > 0 ? ` foreign=${foreign}` : ""}`,
 		);
 		expect(rows("SELECT count(*) AS n FROM issues")).toEqual([
 			{ n: issues.length },
@@ -388,7 +395,7 @@ describe("sync", () => {
 			comments: [],
 		};
 		const r = sync([issues[0], foreign]);
-		expect(r.out.trim()).toBe("issues=2 leads=1 markers=2 invalid=1");
+		expect(r.out.trim()).toBe("issues=2 leads=1 markers=2 invalid=0 foreign=1");
 		expect(rows("SELECT issue FROM issues ORDER BY issue")).toEqual([
 			{ issue: 1 },
 			{ issue: 50 },
@@ -458,6 +465,62 @@ describe("sync", () => {
 		]);
 	});
 
+	test("foreign marker lines are counted apart from unparsed lines of trusted authors, and are stored for the alarm", () => {
+		const issue = (over: Record<string, unknown>) => ({
+			number: 1,
+			state: "OPEN",
+			title: "x",
+			createdAt: CREATED,
+			author: { login: ACTING },
+			body: "",
+			comments: [],
+			...over,
+		});
+		const broken = "<!-- lawman: role=patrol -->";
+		const r = sync([
+			issue({
+				body: `${broken}\n${lead()}`,
+				comments: [
+					{
+						id: "IC_f",
+						author: { login: "former" },
+						createdAt: CREATED,
+						body: `${lead()}\n${lead()}`,
+					},
+				],
+			}),
+			issue({ number: 2, author: { login: "former" }, body: lead() }),
+		]);
+		expect(r.out.trim()).toBe("issues=2 leads=1 markers=1 invalid=1 foreign=3");
+		expect(rows("SELECT foreign_markers AS n FROM precincts")).toEqual([
+			{ n: 3 },
+		]);
+	});
+
+	test("foreign markers of an excluded author count in neither field, and a later sync resets the stored count", () => {
+		writeFileSync(
+			join(dir, "config.yaml"),
+			`excluded_authors: ${PRECINCT}=dependabot\n`,
+		);
+		const bot = {
+			number: 7,
+			state: "OPEN",
+			title: "x",
+			createdAt: CREATED,
+			author: { login: "dependabot" },
+			body: lead(),
+			comments: [],
+		};
+		const r = sync([issues[0], bot]);
+		expect(r.out).not.toContain("foreign=");
+		expect(r.out).toContain("excluded=1");
+		seed((db) => db.run("UPDATE precincts SET foreign_markers = 5"));
+		sync([issues[0]]);
+		expect(rows("SELECT foreign_markers AS n FROM precincts")).toEqual([
+			{ n: 0 },
+		]);
+	});
+
 	test("a marker by a login of trusted_authors counts as the acting login's", () => {
 		writeFileSync(
 			join(dir, "config.yaml"),
@@ -483,7 +546,7 @@ describe("sync", () => {
 				comments: [],
 			},
 		]);
-		expect(r.out.trim()).toBe("issues=2 leads=1 markers=1 invalid=1");
+		expect(r.out.trim()).toBe("issues=2 leads=1 markers=1 invalid=0 foreign=1");
 		expect(rows("SELECT issue FROM markers")).toEqual([{ issue: 60 }]);
 	});
 

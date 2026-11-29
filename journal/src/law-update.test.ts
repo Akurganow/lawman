@@ -319,13 +319,15 @@ describe("law-update: a law folder without .git", () => {
 		expect((await run(...answer(REVISION))).out).toBe(synced);
 	});
 
-	test("a revision that cannot be read stops with the way to update", async () => {
+	test("a revision that cannot be read skips the update and stops nothing", async () => {
 		lay();
 		releaseCommand();
-		expectStop(
-			await run("--revision", "unreadable"),
-			"the law folder gives no facts: put a `law-version` command in `shared/`, form in docs/journal.md",
-		);
+		expect(await run("--revision", "unreadable")).toEqual({
+			code: EXIT.OK,
+			out: "law skipped: the law folder gives no revision\n",
+			err: "",
+		});
+		expect(calls()).toEqual([]);
 	});
 });
 
@@ -448,12 +450,16 @@ describe("law-update: classes before any use", () => {
 		["no break at the end", `revision=${REVISION}\nchanged=no\ntag=${TAG}`],
 		["a missing line", `revision=${REVISION}\nchanged=no\n`],
 		["no output", ""],
-	])("output with %s is outside the form", async (_, output) => {
-		ready();
-		versionCommand(output);
-		await unchanged(run(...answer(REVISION)), "the law-version command failed");
-		expect(calls()).toEqual([versionCall()]);
-	});
+	])(
+		"output with %s counts as no command: the role gives the facts",
+		async (_, output) => {
+			ready();
+			versionCommand(output);
+			expect((await run()).out).toBe("self law-version\n");
+			expect((await run(...answer(REVISION))).out).toBe(synced);
+			expect(calls("law-version")).toEqual([versionCall(), versionCall()]);
+		},
+	);
 });
 
 describe("law-update: the steps the role does, the answers and the folder", () => {
@@ -595,15 +601,12 @@ describe("law-update: the steps the role does, the answers and the folder", () =
 		["exits with a code", "exit 3", 0o755, facts()],
 		["has no right to run", "", 0o644, facts()],
 	])(
-		"a law-version that %s gives the law-version command failed, the answer is not counted",
+		"a law-version that %s counts as no command: the answer of the role is used",
 		async (_, tail, mode, output) => {
 			ready();
 			versionCommand(output, tail, mode);
-			expectStop(
-				await run(...answer(REVISION)),
-				"the law-version command failed",
-			);
-			expect(calls("release")).toEqual([]);
+			expect((await run()).out).toBe("self law-version\n");
+			expect((await run(...answer(REVISION))).out).toBe(synced);
 		},
 	);
 

@@ -22,7 +22,6 @@ import {
 } from "./launch";
 import { configValue } from "./law-sync";
 import {
-	COMMAND_FAILED,
 	COMMIT,
 	DIRTY,
 	DIRTY_REASON,
@@ -56,8 +55,7 @@ const DID_NOT_START = "the new binary did not start";
 const ALARM = "ALARM contract-changed";
 // exit 2 of the release command: the release or one of its files is missing
 const MISSING = 2;
-const NO_FACTS =
-	"the law folder gives no facts: put a `law-version` command in `shared/`, form in docs/journal.md";
+const SKIPPED = "law skipped: the law folder gives no revision";
 const VERIFY_STOPS: Record<string, string> = {
 	failed: CHECK_FAILED,
 	"not-run": CHECK_NOT_RUN,
@@ -95,13 +93,13 @@ function parse(args: string[]): { role: string; opt: Options } {
 	return { role: check("role", pos[0]), opt };
 }
 
-// the facts of the law folder, or the line that asks the role for them
-async function facts(opt: Options): Promise<LawFacts | "self"> {
+// The facts of the law folder, or the line that asks the role for them. A command that
+// is absent or fails leaves the facts to the role.
+async function facts(opt: Options): Promise<LawFacts | "self" | "unreadable"> {
 	const got = await lawVersion();
-	if (got === "failed") throw new Stopped(COMMAND_FAILED);
-	if (got !== "absent") return got;
+	if (got !== "absent" && got !== "failed") return got;
 	if (opt.revision === undefined) return "self";
-	if (opt.revision === UNREADABLE) throw new Stopped(NO_FACTS);
+	if (opt.revision === UNREADABLE) return "unreadable";
 	return {
 		revision: opt.revision,
 		changed: opt.state === "changed",
@@ -287,6 +285,7 @@ async function pass(
 		);
 	const f = await facts(opt);
 	if (f === "self") return ["self law-version"];
+	if (f === "unreadable") return [SKIPPED];
 	if (!COMMIT.test(f.revision) || !COMMIT.test(commit))
 		throw new Stopped(UNSAFE);
 	if (f.revision === commit) return ["law current"];

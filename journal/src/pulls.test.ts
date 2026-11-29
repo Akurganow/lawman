@@ -11,7 +11,7 @@ import {
 import { mark, trustedOnly } from "./test-helpers";
 
 const rowsOf = (input: string) =>
-	readPulls(input, trustedOnly(BOT)).map((p) => p.row);
+	readPulls(input, trustedOnly(BOT)).read.map((p) => p.row);
 const read = (input: unknown) => rowsOf(JSON.stringify(input));
 const readOf = (pulls: Pull[], writers?: string[]) =>
 	read(hostPulls(pulls, writers));
@@ -140,7 +140,7 @@ describe("readPulls rows", () => {
 		const pulls: Pull[] = bodies.map((body, number) => ({ number, body }));
 		pulls.push({ number: 9, body: CLERK_TRACE, author: "alice" });
 		const input = hostPulls(pulls, ["alice"]);
-		const read = readPulls(JSON.stringify(input), trustedOnly(BOT));
+		const { read } = readPulls(JSON.stringify(input), trustedOnly(BOT));
 		expect(read.map((p) => p.traced)).toEqual([
 			true,
 			true,

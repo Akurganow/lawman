@@ -177,6 +177,45 @@ describe("a department page that requires a judging document", () => {
 	);
 });
 
+describe("an untaken patrol order whose page needs a judging document", () => {
+	const onlyPrivacy = () => {
+		setUp({ main: 1 });
+		for (const f of readdirSync(references("departments")))
+			if (f !== "privacy.md" && f.endsWith(".md"))
+				rmSync(references("departments", f));
+	};
+	const WITH = (line: string) =>
+		CONSTITUTION.replace(
+			/## Departments\n\n(- .*\n)+/,
+			`## Departments\n\n${line}`,
+		);
+
+	test.each([
+		[
+			"names no document in the tree",
+			"- privacy: judged by docs/PRIVACY.md\n",
+			{},
+			"silent",
+		],
+		[
+			"names a document that the tree holds",
+			"- privacy: judged by docs/PRIVACY.md\n",
+			{ "docs/PRIVACY.md": "# Privacy\n" },
+			null,
+		],
+	])("the tree %s", (_, line, extra, outcome) => {
+		onlyPrivacy();
+		hostOf("main", { ...WORK, tree: { "LAWMAN.md": WITH(line), ...extra } });
+		seed((d) => order(d, "main", "patrol", { department: "privacy" }));
+		startDesk();
+		expect(
+			dispatches()
+				.filter((o) => o.role === "patrol")
+				.map((o) => [o.department, o.outcome]),
+		).toEqual([["privacy", outcome]]);
+	});
+});
+
 // the stale rule of each role reads the cached stage: the cache below gives a closed issue and a pull request without work
 const STALE = {
 	issues: {

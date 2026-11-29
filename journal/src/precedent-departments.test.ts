@@ -134,7 +134,7 @@ beforeEach(() => {
 	seed((db) => precinct(db, "main"));
 	config(ALLOWED);
 	tree = join(dir, "tree");
-	mkdirSync(tree);
+	mkdirSync(join(tree, ".git"), { recursive: true });
 	shared("alpha");
 	shared("beta");
 	put(tree, "LAWMAN.md", constitution("- gamma: judged by none"));

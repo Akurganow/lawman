@@ -20,7 +20,7 @@ import {
 	withDb,
 } from "./db";
 import { excludedAuthors, readConfig, trustedAuthors } from "./input-files";
-import { asciiLower, collectIssueMarkers } from "./markers";
+import { asciiLower, collectIssueMarkers, isTrusted } from "./markers";
 import { syncPulls } from "./pulls";
 import { readIssues, type SyncIssue, syncInput } from "./sync-issues";
 
@@ -31,12 +31,25 @@ type SyncStats = {
 	leads: number;
 	markers: number;
 	invalid: number;
+	foreign: number;
 };
 
-const markerShaped = (issue: SyncIssue) =>
-	[issue.body, ...issue.comments.map((c) => c.body)]
-		.flatMap((t) => t.split("\n"))
-		.filter((l) => l.startsWith(MARKER_PREFIX)).length;
+const shapedLines = (text: string) =>
+	text.split("\n").filter((l) => l.startsWith(MARKER_PREFIX)).length;
+
+// Marker-shaped lines of the issue, split by whether their carrier's author is trusted.
+function markerShaped(issue: SyncIssue, trusted: ReadonlySet<string>) {
+	const carriers = [
+		{ author: issue.author, body: issue.body },
+		...issue.comments,
+	];
+	const count = { byTrusted: 0, foreign: 0 };
+	for (const { author, body } of carriers)
+		if (isTrusted(trusted, author?.login ?? "")) {
+			count.byTrusted += shapedLines(body);
+		} else count.foreign += shapedLines(body);
+	return count;
+}
 
 // The newest comment by the issue author that carries no marker line.
 function repliedAt(issue: SyncIssue): string | null {
@@ -79,9 +92,11 @@ function storeMarkers(
 	}
 	stats.leads += leadOrigin ? 1 : 0;
 	stats.markers += markers.length;
+	const shaped = markerShaped(issue, trusted);
 	stats.invalid +=
-		markerShaped(issue) -
+		shaped.byTrusted -
 		markers.filter((m) => m.marker.fields.legacy === undefined).length;
+	stats.foreign += shaped.foreign;
 }
 
 const issueText = (issue: SyncIssue): HostText => ({
@@ -140,6 +155,7 @@ function replaceCache(
 		leads: 0,
 		markers: 0,
 		invalid: 0,
+		foreign: 0,
 	};
 	if (!db.query("SELECT 1 FROM precincts WHERE name = ?").get(name))
 		throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
@@ -153,7 +169,10 @@ function replaceCache(
 	dropComments(db, name, "issue");
 	for (const [issue, text] of texts)
 		storeIssue(db, name, issue, text, trust, stats);
-	db.run("UPDATE precincts SET synced_at = ? WHERE name = ?", [now(), name]);
+	db.run(
+		"UPDATE precincts SET synced_at = ?, foreign_markers = ? WHERE name = ?",
+		[now(), stats.foreign, name],
+	);
 	return stats;
 }
 
@@ -205,7 +224,7 @@ export async function syncIssues(
 		}
 		const held = withheldCount(cleaned);
 		const excluded = issues.length - kept.length;
-		return `issues=${stats.issues} leads=${stats.leads} markers=${stats.markers} invalid=${stats.invalid}${excluded > 0 ? ` excluded=${excluded}` : ""}${held > 0 ? ` withheld=${held}` : ""}`;
+		return `issues=${stats.issues} leads=${stats.leads} markers=${stats.markers} invalid=${stats.invalid}${stats.foreign > 0 ? ` foreign=${stats.foreign}` : ""}${excluded > 0 ? ` excluded=${excluded}` : ""}${held > 0 ? ` withheld=${held}` : ""}`;
 	});
 }
 

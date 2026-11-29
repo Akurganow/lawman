@@ -171,7 +171,7 @@ Ruling: <ruling URL>
 3. Create the tree.
 4. Record one commit with no change and the message `Open execution of #<n>`.
 5. Publish the commit from the tree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
-6. Open a draft pull request from `<branch>` on the host, with the title of step 2 and that body. The title and the body reach the host only as data, as Working rules says. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. There is no read-back of the pull request.
+6. Open a draft pull request from `<branch>` on the host, with the title of step 2 and that body. The title and the body reach the host only as data, as Working rules says. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. Read the pull request back by `<m>`. When its author is not `<login>`, ignoring ASCII case, Blockers names `<m>` and that author, and the job goes on.
 7. Write the hand-off comment on `<m>` with `--sources <n>`. When `pull` of the line is not `-`, that pull request was merged. Add `--merged <pull>`.
 8. Write the marker `handed` with `pull=<m>` and `issue=open` on the issue `<n>`.
 
@@ -222,7 +222,7 @@ The title is `Precedents of #<n>: ` and the names of the files the `precedent` o
 3. Write the precedent files. With a `none` or `no-entry` line in the output, go to step 7.
 4. Record the precedent files.
 5. Publish the commit from the tree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
-6. Open a pull request that is not a draft from `<branch>` on the host, with that title and that body. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. There is no read-back of the pull request.
+6. Open a pull request that is not a draft from `<branch>` on the host, with that title and that body. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. Read the pull request back by `<m>`. When its author is not `<login>`, ignoring ASCII case, Blockers names `<m>` and that author, and the job goes on.
 7. Write the comment on the issue `<n>`, whether it is open or closed. Use the entry form with `pull=<m>` after step 6 and the no-entry form after a `none` or `no-entry` line. Both forms carry `issue=<state>`.
 
 When the publish or the pull request landed and the comment did not, the tick ends with the token of the failed step. `need` stays `clerk`. The next tick fails at the publish. Blockers names two remedies. One deletes the remote branch, which closes its pull request. The other writes a comment whose last line is the `entry` marker, by hand.

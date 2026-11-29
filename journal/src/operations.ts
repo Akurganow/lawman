@@ -46,6 +46,29 @@ export class Refused {
 	) {}
 }
 
+// what a role does itself where an operation has no command, and said in one line
+export const SELF_TASK: Record<
+	Operation | (typeof INSTALLATION_OPERATIONS)[number],
+	string
+> = {
+	fetch:
+		"bring the clone up to date with the host and take the commit of its default branch",
+	identity: "ask the host which account its tool acts as",
+	issues:
+		"read every issue with its comments from the host and send the replies to bin/journal sync",
+	pulls:
+		"read every open pull request from the host and send the replies to bin/journal sync --pulls",
+	decider: "read from the host who last closed or merged it",
+	files: "list the files of the clone at that commit",
+	file: "read that file of the clone at that commit",
+	release: "put the release files of that tag into that folder",
+	verify: "check the signature of the release asset",
+	"law-version":
+		"read the revision of the law folder and whether it has a local change",
+};
+export const emptyLine = (operation: keyof typeof SELF_TASK) =>
+	`${operation} empty: do it yourself: ${SELF_TASK[operation]}`;
+
 const formRefused = (why: string) => new Refused("form", EXIT.SYNC_INPUT, why);
 
 export function registered(name: string): void {
@@ -193,7 +216,7 @@ export async function operate(
 		if (!hasCommand(precinctPlace(name), operation))
 			return {
 				code: EXIT.OK,
-				blocks: [{ line: `${operation} empty` }],
+				blocks: [{ line: emptyLine(operation) }],
 				text: null,
 			};
 		const text = await output(precinctPlace(name), operation, call.args);

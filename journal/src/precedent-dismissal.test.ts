@@ -66,7 +66,7 @@ beforeEach(() => {
 	seed((db) => precinct(db, "main"));
 	config(`acting_login: ${ACTING}\ndismissals_since: ${SINCE}\n`);
 	tree = join(dir, "tree");
-	mkdirSync(tree);
+	mkdirSync(join(tree, ".git"), { recursive: true });
 });
 
 // the cached issue 1, closed as not planned after the key

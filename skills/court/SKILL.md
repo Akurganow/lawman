@@ -91,7 +91,7 @@ The case is the newest comment by a trusted author, ignoring ASCII case, whose l
 - The decision of the prosecutor is the newest comment whose last line is a marker with `role=prosecutor`, `stage=charge` or `stage=decline`.
 - After a charge, the decision of the defender is the newest comment newer than the charge. Its last line is a marker with `role=defender`, `stage=defence` or `stage=refute`.
 
-A missing case, or a missing decision that the kind of the case needs, ends the tick with `failed`. After a return, the court never takes an older charge. The decisions give the kind of the case:
+When the case, or a decision that the kind of the case needs, is missing, sync the tracker yourself, as the `issues` row of the self steps in `tick.md` says, and read the group again with `bin/journal tick input <tick id>`. One missing there too ends the tick with `failed`. After a return, the court never takes an older charge. The decisions give the kind of the case:
 
 | Kind | Decisions | What the court weighs |
 | :-- | :-- | :-- |

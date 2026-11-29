@@ -47,7 +47,7 @@ beforeEach(() => {
 	addPrecincts({ main: 1 });
 	config(`acting_login: ${ACTING}\n`);
 	tree = join(dir, "tree");
-	mkdirSync(tree);
+	mkdirSync(join(tree, ".git"), { recursive: true });
 	writeFileSync(join(tree, "LAWMAN.md"), PAGE);
 });
 

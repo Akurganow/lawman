@@ -147,7 +147,7 @@ In `full`, the default mode, no form is refused. Under `allowlist`, `ask` and `a
 
 ## Sending to the catalog
 
-none: this page gives no send form for the catalog check. The patrol then sends nothing and reports that the check did not run.
+none: this page gives no send form for the catalog check. The patrol finds the way. It sends the journal's request body unchanged, as data, in a way the harness allows. It hands the reply unread to the journal.
 
 - No OpenClaw restriction on `curl` from `exec` was found in `full` mode (not verified).
 - A form needs the body on standard input, through a heredoc or a pipe. That `exec` passes standard input to the command is (not verified).

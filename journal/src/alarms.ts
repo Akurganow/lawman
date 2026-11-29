@@ -58,7 +58,7 @@ function tickHung(db: Database): Candidate[] {
 	return dead.map((t) => ({
 		kind: "tick-hung",
 		ref: String(t.id),
-		detail: `${t.role} started ${t.started_at}`,
+		detail: `${t.role} started ${t.started_at}; its run is gone: remove its tree and runs/${t.id}, then end it with bin/journal tick end ${t.id} --outcome stopped-run-killed`,
 	}));
 }
 
@@ -186,6 +186,20 @@ function withheldTexts(db: Database): Candidate[] {
 	});
 }
 
+// Marker lines by authors outside the trust, counted by the last issue sync.
+function foreignMarkers(db: Database): Candidate[] {
+	const rows = db
+		.query(
+			"SELECT name, foreign_markers AS n FROM precincts WHERE weight > 0 AND foreign_markers > 0 ORDER BY name",
+		)
+		.all() as { name: string; n: number }[];
+	return rows.map((r) => ({
+		kind: "foreign-markers",
+		ref: r.name,
+		detail: `${r.n} marker lines by authors outside acting_login and trusted_authors; a former acting login belongs in trusted_authors`,
+	}));
+}
+
 const WAITS_FOR_REVIEW = "pull request waits for a review of its finished work";
 const WAITS_FOR_VOTE = "pull request waits for a vote on its newest spec";
 const WAITS_FOR_PRECEDENT =
@@ -264,6 +278,7 @@ const JOURNAL: Detector[] = [noProgress, tickHung, roleSilent, tickFailing];
 const HOST: Record<string, Detector> = {
 	"decision-waiting": decisionWaiting,
 	"withheld-text": withheldTexts,
+	"foreign-markers": foreignMarkers,
 	"no-constitution": noConstitution,
 };
 

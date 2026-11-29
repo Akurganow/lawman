@@ -104,6 +104,23 @@ describe("the no-progress alarm", () => {
 		expect(rows("SELECT id FROM alarms")).toEqual([]);
 	});
 
+	test("a start that stops before the take resets the count and raises no alarm", async () => {
+		setUp();
+		await wakes(3);
+		config(CONFIG.replace(/^acting_login: .*\n/m, ""));
+		const stopped = await inprocAsync(BASE, [
+			"tick",
+			"start",
+			"--role",
+			"clerk",
+			"--order",
+			"1",
+		]);
+		expect(stopped.out).toContain("ended failed");
+		expect(rows(OPEN)).toEqual([{ checks: 0 }]);
+		expect(stopped.out).not.toContain("no-progress");
+	});
+
 	test("a progress_checks value that is not a number falls back to 3", async () => {
 		setUp("progress_checks: many\n");
 		await wakes(2);

@@ -127,7 +127,7 @@ describe("syncPulls in process", () => {
 
 	test("stores the rows and prints the count", async () => {
 		const r = await sync("main", JSON.stringify(fixture));
-		expect(r).toMatchObject({ code: 0, out: "pulls=2\n" });
+		expect(r).toMatchObject({ code: 0, out: "pulls=2 excluded=1\n" });
 		expect(
 			rows(
 				"SELECT number, issues, spec, work, spec_id FROM pulls ORDER BY number",

@@ -28,7 +28,7 @@ beforeEach(() => {
 	seed((db) => precinct(db, "main"));
 	config(`acting_login: ${ACTING}\n`);
 	tree = join(dir, "tree");
-	mkdirSync(tree);
+	mkdirSync(join(tree, ".git"), { recursive: true });
 });
 
 const section = (name: string, ...lines: string[]) =>
@@ -53,7 +53,7 @@ const sourcesOf = (body: string) =>
 			],
 		}),
 		trustedOnly(ACTING),
-	)[0]?.row.issues;
+	).read[0]?.row.issues;
 
 const call = (...args: string[]) => inprocAsync(BASE, args);
 

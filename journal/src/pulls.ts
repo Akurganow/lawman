@@ -207,15 +207,19 @@ const pullText = (pull: Pull): HostText => ({
 export function readPulls(
 	input: string,
 	trusted: ReadonlySet<string>,
-): ReadPull[] {
+): { read: ReadPull[]; skipped: number } {
 	const { writers, pulls } = readForm(input);
 	const read: ReadPull[] = [];
+	let skipped = 0;
 	for (const raw of pulls) {
 		if (!isRecord(raw) || !Number.isInteger(raw.number))
 			throw reject("every pull request needs an integer number");
 		const author = authorLogin(raw.author, "an author", reject);
 		const byTrusted = isTrusted(trusted, author);
-		if (!byTrusted && !isTrusted(writers, author)) continue;
+		if (!byTrusted && !isTrusted(writers, author)) {
+			skipped++;
+			continue;
+		}
 		const pull = readPull(raw);
 		const spec = newestMarker(pull, trusted, SPEC);
 		read.push({
@@ -236,7 +240,7 @@ export function readPulls(
 			url: pull.url,
 		});
 	}
-	return read;
+	return { read, skipped };
 }
 
 function replacePulls(db: Database, name: string, read: StoredPull[]): void {
@@ -273,7 +277,10 @@ export async function syncPulls(
 		if (!db.query("SELECT 1 FROM precincts WHERE name = ?").get(name))
 			throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
 	});
-	const parsed = readPulls(input, trustedAuthors(readConfig(), login));
+	const { read: parsed, skipped } = readPulls(
+		input,
+		trustedAuthors(readConfig(), login),
+	);
 	const cleaned = await cleanTexts(
 		name,
 		parsed.map((p) => ({ item: p, text: p.text })),
@@ -293,6 +300,6 @@ export async function syncPulls(
 			throw reject("a pull request number repeats");
 		}
 		const held = withheldCount(cleaned);
-		return `pulls=${read.length}${held > 0 ? ` withheld=${held}` : ""}`;
+		return `pulls=${read.length}${skipped > 0 ? ` excluded=${skipped}` : ""}${held > 0 ? ` withheld=${held}` : ""}`;
 	});
 }
