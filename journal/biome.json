@@ -7,17 +7,10 @@
 		"root": ".."
 	},
 	"linter": {
-		"rules": {
-			"preset": "recommended"
-		},
-		"domains": {
-			"project": "recommended",
-			"types": "recommended"
-		}
+		"rules": { "preset": "recommended" },
+		"domains": { "project": "recommended", "types": "recommended" }
 	},
 	"markdown": {
-		"parser": {
-			"frontmatter": true
-		}
+		"parser": { "frontmatter": true }
 	}
 }
