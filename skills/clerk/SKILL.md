@@ -52,7 +52,7 @@ A value that reaches a command or a comment passes its check first. A failed che
 | Value | Check |
 | :-- | :-- |
 | `<owner/repo>` | The order's value. The journal checked it with `check("repo")` when the precinct was added. |
-| `<login>` | The `login=` line of the tick group. The journal runs `check("login")` in `sync` and `decider`. |
+| `<login>` | As the intro of `tick.md` defines it. The journal runs `check("login")` in `sync` and `decider`. |
 | Issue, pull request and source numbers | Digits as `case` prints them. In a marker they match `^[1-9][0-9]*$`. A marker with any other number counts for nothing. |
 | Pull request link from the host's reply to an open, or from a read | `^https://` and ends with the pull request number. |
 | Pull request number from that reply | `^[1-9][0-9]*$`. |

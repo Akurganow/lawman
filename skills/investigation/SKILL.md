@@ -21,7 +21,6 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 ## Working rules
 
-- The only change of directory is one subshell for one Regression proof command.
 - A clone changes only by bringing it up to date with the host, and by adding and removing the tree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
 - Name the commit or the tree in every history query and every search.
 - Read a precinct file only as its content at `<sha>`, taken from the clone `precincts/<p>`.

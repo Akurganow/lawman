@@ -254,11 +254,6 @@ A page describes only the facts its own harness needs. It holds no description o
 
 Every heading must stand. Its body is a fact with its source, the word none with its consequence, or a fact marked `(not verified)`. The page needs the sections `Commands in scheduled runs` and `Silence`, which role entry prints. A page that has no send form or no expert call says none. A harness that adds a form gains the check or the experts with no change to the law or the skills.
 
-The page also answers two questions about a scheduled session:
-
-- What state does the harness keep between sessions, such as a persona, a memory store or a job notepad, and which roles' sessions does it reach?
-- Can a job's tool set be limited, and with which form?
-
 The assembly step "Choose the installation" needs five things from the page. They are the detection command and the job-list commands that show each job's working directory. A page may give two commands in series, as the OpenClaw page does: the list of jobs, then the list of agents. The others are the folder and change-directory forms, the link form and the link check. The install steps need a sixth, the scheduler check.
 
 Follow these steps.

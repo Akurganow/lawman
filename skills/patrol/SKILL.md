@@ -225,6 +225,6 @@ Filed nothing. Catalog check did not run.
 - For the catalog check, Coverage gives the number of entries sent. It names the entries not sent and the entries outside a class by number, as the journal printed them.
 - For the license reading, Coverage follows `reading.md`.
 
-- A hidden class that the page lists is no check. In Coverage, name each class you could not check.
+- In Coverage, name each hidden class that the page lists and that you could not check.
 - A check does not apply when its subject is absent from the tree. A census with a positive control shows that.
 - A capped tick writes one line: `cap=<n> open=<k> at <sha>. No sweep.` When the page has an alarm check, add `Alarm check: ran.` or `Alarm check: not run, <reason>.`

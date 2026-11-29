@@ -113,14 +113,14 @@ Do three things for the key to work:
 
 ### The access of the identity
 
-The acting login reads and writes this data of each precinct's repository on the host. Give it that access before the first tick.
+The acting login reads and writes data of each precinct's repository on the host, such as the data below. Give it that access before the first tick.
 
 - It reads every issue, open and closed, with its comments, its reactions and its labels, and who closed or reopened it last.
 - It reads the pull requests with their bodies, comments, reviews, inline remarks, merge state and checks. It reads the runs of a check and the logs of a failed run. The executor needs those to judge its work.
 - It reads the repository's contents with their history, branches and tags, and the logins that may write to the repository.
 - It writes issues and comments, closes and reopens issues, and adds and removes the owner-attention label.
 - It pushes branches, opens pull requests, returns one to draft or marks it ready, replaces a body, and closes and reopens a pull request of Lawman.
-- The assembly also creates labels and sets their descriptions. It merges only its own pull requests, and only when you ask.
+- The assembly also reads whether the repository is private and its labels with their descriptions. It creates labels and sets their descriptions. It merges only its own pull requests, and only when you ask.
 
 The assembly tries each read once when it adds a precinct, and again in part Host and in "re-check a precinct". It names each read that the host refused and goes on. A tick that meets the same refusal stops or fails, as the law names for that step.
 

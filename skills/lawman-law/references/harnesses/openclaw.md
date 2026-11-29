@@ -469,7 +469,7 @@ Not established: whether a scheduled session finds `openclaw`, `jq` and `gh` on 
 
 The working folder of every job is the installation. It is never a precinct clone. The folder comes from the agent's workspace, and the prompt cannot set it (read in the harness code, openclaw/src/cron/isolated-agent/run-workspace.ts). A call of `exec` may pass `workdir`. A relative `workdir` starts at the workspace, and `~` is not expanded (stated by the docs, https://docs.openclaw.ai/tools/exec.md; not verified).
 
-The harness injects the files of the workspace into the system prompt, where they exist (stated by the docs, https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap.md; not verified). The files are `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md` and `BOOTSTRAP.md`. They are the installation's files, never a precinct's. Roles reach a precinct by path, through the journal's commands, and never by changing directory into it.
+The harness injects the files of the workspace into the system prompt, where they exist (stated by the docs, https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap.md; not verified). The files are `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md` and `BOOTSTRAP.md`. They are the installation's files, never a precinct's.
 
 - `--light-context` keeps the start context empty for the run. It applies to isolated agent-turn jobs only (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). The code drops these files from the run (read in the harness code, openclaw/src/cron/isolated-agent/run-prompt-executor.ts and openclaw/src/agents/bootstrap-files.ts).
 - `agents.defaults.contextInjection: "never"` stops the injection for the whole agent (stated by the docs, https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap.md; not verified).
@@ -478,8 +478,6 @@ The harness injects the files of the workspace into the system prompt, where the
 none: OpenClaw has no bare mode for a stored job. `--light-context` and `contextInjection` are the closest. Isolation rests on the working folder and the light context.
 
 A run's tool set is the job's `--tools`. `--tools exec,read` shrinks the surface to `exec` and `read` (see "Scheduling"). That a role needs only these two is (not verified).
-
-What state OpenClaw keeps between runs, such as a memory store that one job's run writes and another job's run reads, is (not checked).
 
 The run prompt tells the agent that it may remove its own job. A run with that grant lists, reads the history of and removes only its own job (read in the harness code, openclaw/src/cron/run-prompt.ts). Whether a scheduled turn can create a job is (not verified).
 

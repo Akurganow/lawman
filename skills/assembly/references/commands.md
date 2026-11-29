@@ -45,7 +45,7 @@ Compare what the command printed with a value that you get from the host separat
 
 - Judge a run by the first line that the journal printed. It is the outcome line, such as `revision=<revision>`, `login=<login>`, the counts of `issues` and `pulls`, `verify passed` or `<operation> failed reason=<reason>`. A failure line is followed by its `error` fence. In the tick environment the harness page gives that output as the record of the run, with the surrounding whitespace trimmed.
 - `fetch` and `identity` carry no count. Their comparison with the host's answer is the whole check.
-- A count of zero is compared with the host's count, as any other count is. An operation is recorded as "value not checked" only when the host shows no case to compare, such as a precinct without a closed issue or an empty repository. That is no failure.
+- A count of zero is compared with the host's count, as any other count is. An operation with no count is recorded as "value not checked" only when the host shows no case to compare, such as `decider` for a precinct without a closed issue. That is no failure.
 
 ### Where the proof runs
 
