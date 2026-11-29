@@ -163,10 +163,8 @@ function tableRow(
 		return job("open");
 	const due = precedentDue(i);
 	if (!due.ruling && !due.dismissal) return NO_JOB;
-	const left =
-		base === "shut" &&
-		!i.pulls.some((p) => p.number === Number(k?.fields.pull));
-	return { ...job("precedent"), pull: left ? (k?.fields.pull ?? NONE) : NONE };
+	// the serializer would fill an absent pull from the pair marker
+	return { ...job("precedent"), pull: NONE };
 }
 
 // whether the issue holds a brief marker for the pull request newer than the ruling

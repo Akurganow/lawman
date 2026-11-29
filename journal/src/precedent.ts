@@ -17,7 +17,6 @@ import { cleanCharacters } from "./clean";
 import { precedentDue } from "./clerk-jobs";
 import { consents, jevAllowed, licensesAllowed } from "./consent";
 import { EXIT, Fail, LEAD_ORIGIN_FROM, out, readStdin, withDb } from "./db";
-import { readCheckObject } from "./decider";
 import {
 	departmentNames,
 	departmentPage,
@@ -25,11 +24,7 @@ import {
 	type PageRead,
 } from "./department-page";
 import { dismissalsSince } from "./dismissal";
-import {
-	dismissalFile,
-	needsObject,
-	type ThreadComment,
-} from "./dismissal-file";
+import { dismissalFile } from "./dismissal-file";
 import { readConfig } from "./input-files";
 import { jevNone, replyOf } from "./jev";
 import { utf8 } from "./launch";
@@ -66,17 +61,10 @@ import {
 	splitPrecedent,
 	withDepartments,
 } from "./precedent-file";
-import {
-	type Change,
-	convictionBody,
-	plainWords,
-	precedentBody,
-} from "./pull-body";
+import { type Change, precedentBody } from "./pull-body";
 
 const USAGE =
 	"precedent <precinct> --issue <n> [--source <ruling comment URL>] --tree <folder>|precedent <precinct> --issue <n> --tree <folder> --request <name>|precedent <precinct> --issue <n> --tree <folder> --answer <name>";
-const BODY_USAGE =
-	"pull-body <precinct> --issue <n> [--source <ruling comment URL>]";
 const BODY_FILE = "pull-body.md";
 const CONSTITUTION = "LAWMAN.md";
 const SECTION = "Precedent";
@@ -369,15 +357,14 @@ function rulingText(
 	precinct: string,
 	issue: number,
 	ord: string,
-	lenient = false,
 ): string {
 	const body = rulingCommentOf(db, precinct, issue, ord)?.body;
-	if (body === undefined && !lenient)
+	if (body === undefined)
 		throw new Fail(
 			EXIT.USAGE,
 			`no cached comment carries the court ruling of ${precinct} #${issue}`,
 		);
-	return body ?? "";
+	return body;
 }
 
 export function actingLogin(): string {
@@ -405,12 +392,12 @@ function summary(sections: Item[][], lines: string[]): string[] {
 	return [...lines, end];
 }
 
-// the newest ruling of the case and its cached comment, an empty text when `lenient` and none is cached
-function rulingOf(precinct: string, issue: number, lenient = false) {
+// the newest ruling of the case and its cached comment
+function rulingOf(precinct: string, issue: number) {
 	actingLogin();
 	const { marker, text } = withDb((db) => {
 		const m = rulingMarker(db, precinct, issue);
-		return { marker: m, text: rulingText(db, precinct, issue, m.ord, lenient) };
+		return { marker: m, text: rulingText(db, precinct, issue, m.ord) };
 	});
 	const at = (JSON.parse(marker.fields) as Record<string, string>).at ?? "";
 	return {
@@ -674,11 +661,6 @@ function readCase(
 	);
 	const due = precedentDue(input);
 	if (!due.dismissal) return { due, dismissal: null };
-	const thread = db
-		.query(
-			"SELECT author, at, body FROM comments WHERE precinct = ? AND kind = 'issue' AND number = ? ORDER BY at, rowid",
-		)
-		.all(precinct, issue) as ThreadComment[];
 	const comment = ruling && rulingCommentOf(db, precinct, issue, ruling.ord);
 	return {
 		due,
@@ -689,10 +671,8 @@ function readCase(
 			leadId: origin?.lead_id ?? "",
 			department: origin?.department ?? NO_VALUE,
 			closedAt: row.closed_at ?? "",
-			thread,
 			ruling: ruling
 				? {
-						stage: ruling.stage,
 						text: comment?.body ?? "",
 						at: comment?.at ?? "",
 						url: source ?? null,
@@ -702,28 +682,12 @@ function readCase(
 	};
 }
 
-// The check object that a dismissal after a decider's close needs, read from standard input.
-function checkObject() {
-	const raw = readStdin();
-	if (raw.trim() === "")
-		throw new Fail(
-			EXIT.USAGE,
-			"a dismissal after a decider's close needs the check object on standard input",
-		);
-	return readCheckObject(raw);
-}
-
 type Closed = NonNullable<ReturnType<typeof readCase>["dismissal"]>;
 
 // The dismissal step: its line, and its file placed in the folder. A file is built
-// from the cache and the object alone, so the step reads before the folder commits.
+// from the cache alone, so the step reads before the folder commits.
 async function dismiss(folder: Folder, closed: Closed) {
-	const built = await dismissalFile({
-		...closed,
-		object: needsObject(closed.ruling) ? checkObject() : null,
-	});
-	if ("reason" in built)
-		return { line: `no-entry\t${built.reason}`, cites: false };
+	const built = await dismissalFile(closed);
 	const name = folder.place(built.base, built.text);
 	return {
 		line: name === null ? "no-entry\tno-change" : `entry\t${name}`,
@@ -788,8 +752,7 @@ async function writePrecedents(
 	// the body names the ruling only when it changed a file, or the dismissal quotes its Verdict
 	const cited =
 		applied?.changes.length || dismissed?.cites ? source : undefined;
-	const text =
-		pending.length > 0 ? await precedentBody(cited, pending) : undefined;
+	const text = pending.length > 0 ? precedentBody(cited, pending) : undefined;
 	folder.commit();
 	if (text !== undefined) writeFileSync(body, text);
 	const printed = applied?.lines ?? [];
@@ -811,27 +774,6 @@ async function writePrecedents(
 	if (allowed)
 		for (const f of applied?.fresh ?? [])
 			if (asksJev(f.original, candidateNames)) out("ask", f.name);
-}
-
-// The body of the clerk's pull request for a conviction, in every case: with no
-// source it is the closing line alone. A ruling that is not a conviction, or is not
-// cached, or whose Disposition is refused, leaves the text out. Other faults fail as in `precedent`.
-export async function pullBodyCommand(args: string[]): Promise<number> {
-	const { pos, opt } = parseArgs(args, 1, ["issue"], BODY_USAGE, ["source"]);
-	const precinct = check("precinct", pos[0]);
-	const issue = Number(check("number", opt.issue));
-	const source = opt.source === undefined ? undefined : checkLink(opt.source);
-	let disposition: string | null = null;
-	if (source !== undefined) {
-		const ruling = rulingOf(precinct, issue, true);
-		const words =
-			ruling.precedentKind === KIND_OF.get("conviction")
-				? sectionWords(ruling.text, "Disposition")
-				: null;
-		disposition = words === null ? null : await plainWords(words, issue);
-	}
-	process.stdout.write(convictionBody(issue, source, disposition));
-	return EXIT.OK;
 }
 
 export async function precedentCommand(args: string[]): Promise<number> {

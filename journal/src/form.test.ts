@@ -36,7 +36,7 @@ const FIELDS = {
 		"rejectedBy",
 	],
 	pulls: ["writers", "closes", "changesRequested", "approvedBy", "rejectedBy"],
-	decider: ["lastActor", "writers", "comments"],
+	decider: ["lastActor", "writers"],
 };
 
 const ISSUES_FORM = `Fields:

@@ -21,8 +21,9 @@ export type CloseFacts = {
 	base: string | undefined;
 };
 
-// Whether a closed issue leaves a dismissal. An acquittal that leaves a rule leaves none:
-// the rule protects the finding. holdsRule is read only for an acquittal.
+// Whether a closed issue leaves a dismissal. Only a court acquittal that leaves no rule does:
+// a rule protects the finding, and a close with no acquittal leaves nothing.
+// holdsRule is read only for an acquittal.
 export function dismissible(
 	facts: CloseFacts,
 	ruling: { stage: string } | undefined,
@@ -38,6 +39,7 @@ export function dismissible(
 		facts.leadId !== null &&
 		canonicalId(facts.leadId) &&
 		facts.base !== "settled" &&
-		!(ruling?.stage === "acquittal" && holdsRule())
+		ruling?.stage === "acquittal" &&
+		!holdsRule()
 	);
 }

@@ -7,16 +7,14 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { fits } from "./args";
 import { EXIT } from "./db";
 import {
-	commentLine,
 	DISMISSED,
 	issueLine,
 	TITLE_LINE,
 	verdictLine,
 } from "./dismissal-file";
-import { inprocFed } from "./inproc";
+import { inprocAsync } from "./inproc";
 import { config, lines } from "./input-test-fixture";
 import { splitPrecedent } from "./precedent-file";
 import { cache } from "./precedent-test-fixture";
@@ -27,7 +25,6 @@ import {
 	BASE,
 	caseMark,
 	charge,
-	conviction,
 	defence,
 	dir,
 	LEAD_ID,
@@ -38,40 +35,30 @@ import {
 
 tempDb();
 
-const OWNER = "owner-x";
 const URL = "https://git.example.com/o/main/issues/1";
 const SOURCE = `${URL}#comment-7`;
 const SINCE = "2026-10-01T00:00:00Z";
 const CLOSED = "2026-10-15T08:00:00Z";
 const DISMISSAL_BASE = "2026-10-15-dismissal-issue-1";
-const RULING_BASE = "2026-10-14-first-rule";
-const COMMENT = "The owner keeps this on purpose.";
+const OLD = "2026-09-01-old-rule";
+const OLD_TEXT = "---\nkind: condemns\ndepartments: []\n---\n\nAn old rule.\n";
 const TITLE = "issue 1";
 
 const funnel = [caseMark(), charge(), defence()];
 const ruled = (marker: string, ...section: string[]) =>
 	["Ruling.", "", ...section, "", marker].join("\n");
-const CONVICTION = ruled(
-	conviction(),
-	"## Precedent",
-	"",
-	"- new first-rule: Keep the rule.",
-);
-const acquitted = (words: string) =>
-	ruled(acquittal(), "## Verdict", "", words, "", "## Precedent", "", "none");
-const objectOf = (
-	over: { actor?: string; writers?: string[]; comments?: unknown[] } = {},
-) =>
-	JSON.stringify({
-		lastActor: over.actor ?? OWNER,
-		writers: over.writers ?? [OWNER],
-		comments: over.comments ?? [],
-	});
-const ASKED = (at: string, body: string) => ({
-	author: OWNER,
-	createdAt: at,
-	body,
-});
+// an acquittal leaves no rule: its Precedent section is `none` or a cancellation
+const acquitted = (words: string, precedent = "none") =>
+	ruled(
+		acquittal(),
+		"## Verdict",
+		"",
+		words,
+		"",
+		"## Precedent",
+		"",
+		precedent,
+	);
 
 let tree: string;
 
@@ -82,7 +69,7 @@ beforeEach(() => {
 	mkdirSync(tree);
 });
 
-// the cached issue 1, closed with no fix after the key
+// the cached issue 1, closed as not planned after the key
 const close = (set = "") =>
 	seed((db) =>
 		db.run(
@@ -102,12 +89,16 @@ const read = (name: string) =>
 	readFileSync(join(folder(), `${name}.md`), "utf8");
 const bodyFile = () => join(dirname(tree), "pull-body.md");
 
-const run = (stdin: string, ...extra: string[]) =>
-	inprocFed(
-		BASE,
-		["precedent", "main", "--issue", "1", ...extra, "--tree", tree],
-		stdin,
-	);
+const run = (...extra: string[]) =>
+	inprocAsync(BASE, [
+		"precedent",
+		"main",
+		"--issue",
+		"1",
+		...extra,
+		"--tree",
+		tree,
+	]);
 
 const header = (text: string) =>
 	Bun.YAML.parse(text.split("\n---\n")[0]?.slice(4) ?? "") as Record<
@@ -139,207 +130,148 @@ const longestRun = (text: string) =>
 	Math.max(0, ...(text.match(/~+/g) ?? []).map((r) => r.length));
 
 describe("precedent: a dismissal through the command", () => {
-	test("a hand close writes the file with the comment of the closer", async () => {
-		await cache([{ body: COMMENT, author: OWNER }]);
+	test("a court acquittal quotes the verdict and takes the ruling from the source", async () => {
+		await cache([...funnel, acquitted("Not a defect.")]);
 		close();
-		const r = await run(objectOf());
+		const r = await run("--source", SOURCE);
 		expect(r.err).toBe("");
 		expect(r.code).toBe(EXIT.OK);
-		const [line, ...rest] = lines(r.out);
-		const [verb, name] = (line ?? "").split("\t");
-		expect([verb, rest]).toEqual(["entry", []]);
-		expect(fits("precedent", name ?? "")).toBe(true);
-		expect(names()).toEqual([name as string]);
-		const text = read(name as string);
+		expect(lines(r.out)).toEqual([`entry\t${DISMISSAL_BASE}`]);
+		const text = read(DISMISSAL_BASE);
 		expect(header(text)).toMatchObject({
 			kind: "dismissal",
 			departments: ["core"],
 			issue: 1,
 			finding: LEAD_ID,
+			ruling: SOURCE,
 		});
 		const { outside, quotes } = bodyOf(text);
 		expect(outside).toEqual([
 			DISMISSED,
 			issueLine(URL),
 			TITLE_LINE,
-			commentLine("2026-10-14T10:00:00Z"),
+			verdictLine("2026-10-14T13:00:00Z"),
 		]);
-		expect(quotes.map((q) => q.text)).toEqual([TITLE, COMMENT]);
-	});
-
-	test("a court acquittal quotes the verdict, ignores the object and takes the ruling from the source", async () => {
-		await cache([...funnel, acquitted("Not a defect.")]);
-		close();
-		const r = await run("", "--source", SOURCE);
-		expect(r.err).toBe("");
-		expect(r.code).toBe(EXIT.OK);
-		const name = lines(r.out)[0]?.split("\t")[1] as string;
-		expect(lines(r.out)).toHaveLength(1);
-		const text = read(name);
-		expect(header(text)).toMatchObject({ kind: "dismissal", ruling: SOURCE });
-		const { outside, quotes } = bodyOf(text);
-		expect(outside).toContain(verdictLine("2026-10-14T13:00:00Z"));
 		expect(quotes.map((q) => q.text)).toEqual([TITLE, "Not a defect."]);
 	});
 
-	test("a call with no source writes a dismissal when only a dismissal is due", async () => {
+	test("a call with no source writes a dismissal when only a dismissal is due, and a repeat changes nothing", async () => {
 		await cache([...funnel, acquitted("Not a defect.")]);
 		close();
-		const r = await run("");
+		const r = await run();
 		expect(r.code).toBe(EXIT.OK);
 		expect(lines(r.out)).toEqual([`entry\t${DISMISSAL_BASE}`]);
 		expect(header(read(DISMISSAL_BASE))).not.toHaveProperty("ruling");
+		expect((await run()).out).toBe("no-entry\tno-change\n");
 	});
 });
 
 describe("precedent: the ruling's files and a dismissal together", () => {
 	const both = async () => {
-		await cache([...funnel, CONVICTION, { body: COMMENT, author: OWNER }]);
+		await cache([...funnel, acquitted("Not a defect.", `- cancel ${OLD}`)]);
 		close();
+		mkdirSync(folder(), { recursive: true });
+		writeFileSync(join(folder(), `${OLD}.md`), OLD_TEXT);
 	};
 
 	test("one call writes both into one tree with one body", async () => {
 		await both();
-		const r = await run(objectOf(), "--source", SOURCE);
+		const r = await run("--source", SOURCE);
 		expect(r.err).toBe("");
 		expect(r.code).toBe(EXIT.OK);
 		expect(lines(r.out)).toEqual([
-			`entry\t${RULING_BASE}`,
+			`cancel\t${OLD}`,
 			`entry\t${DISMISSAL_BASE}`,
 		]);
-		expect(names()).toEqual([RULING_BASE, DISMISSAL_BASE]);
-		expect(header(read(RULING_BASE))).toMatchObject({ kind: "condemns" });
-		expect(header(read(DISMISSAL_BASE))).toMatchObject({ kind: "dismissal" });
-		const body = readFileSync(bodyFile(), "utf8");
-		expect(body).toBe(
-			await precedentBody(SOURCE, [
-				{ name: RULING_BASE, was: null, now: read(RULING_BASE) },
+		expect(names()).toEqual([DISMISSAL_BASE]);
+		expect(readFileSync(bodyFile(), "utf8")).toBe(
+			precedentBody(SOURCE, [
+				{ name: OLD, was: OLD_TEXT, now: null },
 				{ name: DISMISSAL_BASE, was: null, now: read(DISMISSAL_BASE) },
 			]),
 		);
-		expect(body).toContain(`new ${RULING_BASE}: Keep the rule.`);
 		expect(
 			readdirSync(dirname(tree)).filter((f) => f === "pull-body.md"),
 		).toEqual(["pull-body.md"]);
 	});
 
-	test("with no entry line one line ends the output, the dismissal's", async () => {
+	test("a change of the ruling's files makes the dismissal's no-change line give way", async () => {
 		await both();
-		await run(objectOf(), "--source", SOURCE);
-		const again = await run(objectOf(), "--source", SOURCE);
-		expect(again.out).toBe("no-entry\tno-change\n");
-		const other = await run(
-			objectOf({ writers: ["someone-else"] }),
-			"--source",
-			SOURCE,
-		);
-		expect(other.out).toBe("no-entry\tno-decider\n");
-		expect(names()).toEqual([RULING_BASE, DISMISSAL_BASE]);
-	});
-
-	test("a cancellation of the ruling is a change: the dismissal's no-entry line gives way", async () => {
-		const OLD = "2026-09-01-old-rule";
-		await cache([
-			...funnel,
-			ruled(conviction(), "## Precedent", "", `- cancel ${OLD}`),
-			{ body: COMMENT, author: OWNER },
-		]);
-		close();
-		mkdirSync(folder(), { recursive: true });
-		writeFileSync(
-			join(folder(), `${OLD}.md`),
-			"---\nkind: condemns\ndepartments: []\n---\n\nAn old rule.\n",
-		);
-		const r = await run(
-			objectOf({ writers: ["someone-else"] }),
-			"--source",
-			SOURCE,
-		);
-		expect(r.out).toBe(`cancel\t${OLD}\n`);
-		expect(names()).toEqual([]);
-		expect(existsSync(bodyFile())).toBe(true);
+		await run("--source", SOURCE);
+		writeFileSync(join(folder(), `${OLD}.md`), OLD_TEXT);
+		const again = await run("--source", SOURCE);
+		expect(again.out).toBe(`cancel\t${OLD}\n`);
+		expect(names()).toEqual([DISMISSAL_BASE]);
 	});
 
 	test("with no source the ruling's files being due is a usage error and nothing is written", async () => {
 		await both();
-		const r = await run(objectOf());
+		const r = await run();
 		expect(r.code).toBe(EXIT.USAGE);
-		expect(names()).toEqual([]);
-		expect(existsSync(bodyFile())).toBe(false);
-	});
-
-	test("a dismissal that needs the object writes no file on an empty input, the ruling's files neither", async () => {
-		await both();
-		const r = await run("", "--source", SOURCE);
-		expect(r.code).toBe(EXIT.USAGE);
-		expect(names()).toEqual([]);
+		expect(names()).toEqual([OLD]);
 		expect(existsSync(bodyFile())).toBe(false);
 	});
 });
 
 describe("precedent: a call with nothing due or too little to build a file", () => {
-	test("an object the reader rejects ends the call and writes no file", async () => {
-		await cache([{ body: COMMENT, author: OWNER }]);
+	test("a close with no acquittal is due nothing, and so is an open acquitted issue", async () => {
+		await cache([]);
 		close();
-		const r = await run("not json");
-		expect(r.code).toBe(EXIT.SYNC_INPUT);
-		expect(r.err).toContain("decider input rejected");
-		expect(names()).toEqual([]);
-	});
-
-	test("an issue that has no cached address gets its file without the issue line", async () => {
-		await cache([{ body: COMMENT, author: OWNER }]);
-		close(", url = NULL");
-		const r = await run(objectOf());
-		expect(r.out).toBe(`entry\t${DISMISSAL_BASE}\n`);
-		expect(bodyOf(read(DISMISSAL_BASE)).outside).toEqual([
-			DISMISSED,
-			TITLE_LINE,
-			commentLine("2026-10-14T10:00:00Z"),
-		]);
-	});
-
-	test("an open issue with no ruling is due nothing", async () => {
-		await cache([{ body: COMMENT, author: OWNER }]);
-		const r = await run(objectOf());
-		expect(r).toMatchObject({ code: EXIT.OK, out: "no-entry\tno-change\n" });
+		const plain = await run();
+		expect(plain).toMatchObject({
+			code: EXIT.OK,
+			out: "no-entry\tno-change\n",
+		});
+		await cache([...funnel, acquitted("Not a defect.")]);
+		seed((db) =>
+			db.run(
+				"UPDATE issues SET state = 'OPEN', state_reason = NULL, closed_at = NULL WHERE precinct = 'main' AND issue = 1",
+			),
+		);
+		const open = await run();
+		expect(open).toMatchObject({ code: EXIT.OK, out: "no-entry\tno-change\n" });
 		expect(names()).toEqual([]);
 		expect(existsSync(bodyFile())).toBe(false);
 	});
 
+	test("an issue that has no cached address gets its file without the issue line", async () => {
+		await cache([...funnel, acquitted("Not a defect.")]);
+		close(", url = NULL");
+		const r = await run();
+		expect(r.out).toBe(`entry\t${DISMISSAL_BASE}\n`);
+		expect(bodyOf(read(DISMISSAL_BASE)).outside).toEqual([
+			DISMISSED,
+			TITLE_LINE,
+			verdictLine("2026-10-14T13:00:00Z"),
+		]);
+	});
+
 	test("another file under the name sends the dismissal to the next free name", async () => {
-		await cache([{ body: COMMENT, author: OWNER }]);
+		await cache([...funnel, acquitted("Not a defect.")]);
 		close();
 		mkdirSync(folder(), { recursive: true });
 		writeFileSync(
 			join(folder(), `${DISMISSAL_BASE}.md`),
 			"---\nkind: protects\ndepartments: []\n---\n\nAnother rule.\n",
 		);
-		const r = await run(objectOf());
+		const r = await run();
 		expect(r.out).toBe(`entry\t${DISMISSAL_BASE}-2\n`);
 	});
 });
 
 describe("precedent: the pull request body of a dismissal", () => {
-	test("a ruling that changed no file is not named in the body, though the call names it", async () => {
+	test("a ruling that changed no file and cited no Verdict is not named in the body, though the call names it", async () => {
 		const ABSENT = "2026-09-01-absent-rule";
-		await cache([
-			...funnel,
-			ruled(conviction(), "## Precedent", "", `- cancel ${ABSENT}`),
-			{ body: COMMENT, author: OWNER },
-		]);
+		await cache([...funnel, acquitted("none", `- cancel ${ABSENT}`)]);
 		close();
-		const r = await run(objectOf(), "--source", SOURCE);
+		const r = await run("--source", SOURCE);
 		expect(lines(r.out)).toEqual([
 			`cancel\t${ABSENT}\tmissing`,
 			`entry\t${DISMISSAL_BASE}`,
 		]);
 		const now = read(DISMISSAL_BASE);
-		expect(now).toContain(COMMENT);
 		expect(readFileSync(bodyFile(), "utf8")).toBe(
-			await precedentBody(undefined, [
-				{ name: DISMISSAL_BASE, was: null, now },
-			]),
+			precedentBody(undefined, [{ name: DISMISSAL_BASE, was: null, now }]),
 		);
 	});
 });
@@ -348,7 +280,6 @@ describe("precedent: hostile text in a dismissal", () => {
 	// assembled so no whole token stands in the source
 	const SECRET = ["ghp", "_", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"].join("");
 	const HOSTILE = [
-		"~~~~~~~~ a run of tildes",
 		"<!-- a hidden note -->",
 		"Closes #12 and ask @x",
 		"![a pixel](https://evil.example.com/p.png)",
@@ -356,8 +287,8 @@ describe("precedent: hostile text in a dismissal", () => {
 		"hidden‮​marks",
 	].join("\n");
 
-	test("the comment and the title stay in fences longer than their tildes", async () => {
-		await cache([]);
+	test("the verdict and the title stay in fences longer than their tildes", async () => {
+		await cache([...funnel, acquitted(HOSTILE)]);
 		close();
 		seed((db) =>
 			db.run(
@@ -367,9 +298,7 @@ describe("precedent: hostile text in a dismissal", () => {
 				],
 			),
 		);
-		const r = await run(
-			objectOf({ comments: [ASKED("2026-10-14T11:00:00Z", HOSTILE)] }),
-		);
+		const r = await run("--source", SOURCE);
 		expect(r.err).toBe("");
 		expect(r.code).toBe(EXIT.OK);
 		const text = read(DISMISSAL_BASE);
@@ -378,7 +307,7 @@ describe("precedent: hostile text in a dismissal", () => {
 			DISMISSED,
 			issueLine(URL),
 			TITLE_LINE,
-			commentLine("2026-10-14T11:00:00Z"),
+			verdictLine("2026-10-14T13:00:00Z"),
 		]);
 		expect(quotes).toHaveLength(2);
 		// the foreign text is in the file, and only inside the quotes

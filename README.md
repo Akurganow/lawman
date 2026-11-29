@@ -115,7 +115,7 @@ The next tick of any role completes the update, and so does the assembly when yo
 
 After this update, run the assembly. It offers the amendment pull request for each precinct that is behind, and asks about old precedents there. After the run, merge each pull request that the assembly opened. An older pull request that got precedent files from the assembly keeps its path, and the assembly never merges it, as [the constitution page](docs/constitution.md#how-it-changes) says. The run then asks what is still unanswered and ends at the menu, unless you skip or cancel a part. The menu names what the earlier release left behind and recommends the choice that mends it, again after each part. Then choose Host once: it rewrites `host.md`, which the menu does not check.
 
-After this update, a lead that you close as not planned leaves a dismissal: a small precedent file that the clerk offers in a pull request. A lead closed before the update leaves none, so patrol may file its finding again.
+After this update, a close of a lead leaves no dismissal. Only a court acquittal that leaves no rule does. An open dismissal pull request stays for you to merge or close.
 
 After an update, the tick that synced the law tells you to run the assembly. You answer the license question for each precinct without an answer. A yes or a no removes that line.
 
