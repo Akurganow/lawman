@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.11 - 2026-11-29
+#### Bug Fixes
+- (**journal**) let a cut piece take more than half of the part (a7f26b4)
+
+- - -
+
+
 ## v3.1.10 - 2026-11-29
 #### Bug Fixes
 - (**deps**) update dependency @secretlint/core to v14 (4f905be)
