@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.0.1 - 2026-11-29
+#### Bug Fixes
+- (**assembly**) keep a hand-written precinct language when a precinct is added (c46fa36)
+- (**assembly**) give the write of user_language a step and keep skip honest (d452117)
+- (**law**) explain alarms in the user's language and name the 2a write (7c83642)
+- (**law**) name the source of the user's and the precinct's language (ecf6bff)
+
+- - -
+
+
 ## v4.0.0 - 2026-11-29
 #### Features
 - BREAKING: (**journal**) drop the copied schema number from the skills and probe (d13a299)
