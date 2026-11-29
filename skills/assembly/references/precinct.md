@@ -202,7 +202,7 @@ Run this section once for a precinct, when its catalog consent is "Yes" or its l
 74. When the call asked the TypeSafe consent, set `<precinct name>=<answer>` in `typesafe_precincts`.
 75. When the call asked the catalog consent, set `<precinct name>=<answer>` in `catalog_precincts`.
 75a. When the answer excluded authors, set `<precinct name>=<login>,<login>` in `excluded_authors`, creating the key below the other keys when it is absent.
-75b. When item 13a noted a language, set `<precinct name>=<tag>` in `precinct_languages`, creating the key below the other keys when it is absent.
+75b. When item 13a noted a language and `precinct_languages` holds no pair for the precinct, set `<precinct name>=<tag>` there, creating the key below the other keys when it is absent. Keep a pair that is there.
 76. In each, replace `none`, replace an existing pair for that name, and never append a second one.
 77. Read `config.yaml` again, so the pairs of the license questions stay. Write it, and read it back.
 77a. Run the subsection "Write the commands" of "Commands of the precinct". The precinct is in the journal now.
