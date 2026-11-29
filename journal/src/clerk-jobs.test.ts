@@ -477,6 +477,11 @@ describe("dismissal rows", () => {
 		).toEqual({ ruling: false, dismissal: true });
 	});
 
+	test("a precedent row names no pull request, not even a shut pair's", () => {
+		const row = run({ ...closed, markers: pairs(["shut", "7", "closed"]) });
+		expect(row).toMatchObject({ job: "precedent", pull: "-" });
+	});
+
 	test("an unanswered rule and a close at once give one row, and both answers are due", () => {
 		const scene = { ...closed, ruling: conviction() };
 		expect(run(scene)).toMatchObject({ job: "precedent" });
