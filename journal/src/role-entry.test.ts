@@ -134,7 +134,8 @@ function expected(role: string): Expected[] {
 		),
 		{
 			head: "harness harnesses/hermes.md",
-			headings: named(HARNESS_SECTIONS, "### "),
+			// the page's commands are a section, its silence a subsection
+			headings: [`## ${HARNESS_SECTIONS[0]}`, `### ${HARNESS_SECTIONS[1]}`],
 		},
 		...(HOST_READERS.includes(role)
 			? [{ head: "self host host.md Commit and publish" }]
@@ -407,22 +408,34 @@ describe("a block the journal cannot give", () => {
 		[
 			"config.yaml",
 			() => rmSync(join(dir, "config.yaml")),
-			["self harness harnesses/<harness>.md Silence"],
+			[
+				"self harness harnesses/<harness>.md Commands in scheduled runs",
+				"self harness harnesses/<harness>.md Silence",
+			],
 		],
 		[
 			"the harness key",
 			() => config("acting_login: x\n"),
-			["self harness harnesses/<harness>.md Silence"],
+			[
+				"self harness harnesses/<harness>.md Commands in scheduled runs",
+				"self harness harnesses/<harness>.md Silence",
+			],
 		],
 		[
 			"a harness outside the class",
 			() => config("harness: ../hermes\n"),
-			["self harness harnesses/<harness>.md Silence"],
+			[
+				"self harness harnesses/<harness>.md Commands in scheduled runs",
+				"self harness harnesses/<harness>.md Silence",
+			],
 		],
 		[
 			"the harness page",
 			() => rmSync(references("harnesses", "hermes.md")),
-			["self harness harnesses/hermes.md Silence"],
+			[
+				"self harness harnesses/hermes.md Commands in scheduled runs",
+				"self harness harnesses/hermes.md Silence",
+			],
 		],
 	])(
 		"stands as a self line in place of %s, the other blocks stay",
@@ -433,7 +446,9 @@ describe("a block the journal cannot give", () => {
 			const all = await parts("response-unit");
 			const got = all.flatMap((p) => selfs(p));
 			for (const line of wanted) expect(got).toContain(line);
-			expect(got.filter((l) => l.startsWith("self "))).toHaveLength(1);
+			expect(got.filter((l) => l.startsWith("self "))).toHaveLength(
+				wanted.filter((l) => l.startsWith("self ")).length,
+			);
 			expect(got).toContain("law LAW.md");
 			expect(got).toContain("order 1 main o/main - 3");
 		},

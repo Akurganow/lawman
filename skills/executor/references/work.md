@@ -2,7 +2,7 @@
 
 Read this file at step 6 of the executor skill. It holds the recipes of steps 6 to 8.
 
-`<delimiter>` is the heredoc delimiter of the tick file. Every host action names `<owner/repo>`. `<default>` is the default branch from step 2. A failed action ends the tick with `failed`, unless a step names another token.
+`<delimiter>` is the heredoc delimiter that the Working rules of `tick.md` describe. Every host action names `<owner/repo>`. `<default>` is the default branch from step 2. A failed action ends the tick with `failed`, unless a step names another token.
 
 ## Tree
 

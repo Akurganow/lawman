@@ -50,6 +50,7 @@ Ask in the question tool.
 14. Find whether `LAWMAN.md` is absent, passes lint, or fails lint.
 15. For an existing file, run the lint step of "Re-check a precinct".
 16. Find whether the repository is private, as the host reports it for the account.
+16a. Try the reads of the host notes against this repository, as "Try the reads" in `references/install.md` says. Tell the developer each refusal, and stop nothing.
 17. When the file fails lint, show its reasons.
 18. Tell the developer to fix the file by pull request, then add the precinct again.
 19. End the pass for this repository, and overwrite nothing.
@@ -210,25 +211,27 @@ Run this section once for a precinct, when its catalog consent is "Yes" or its l
 80. When `<w>` is above zero, run steps 9 to 14 of "Raise a weight".
 81. When the job opened a pull request, tell the developer to choose "Precincts", then "raise a weight", after it merges.
 82. Tell the developer that the job "add a department" also follows the merge, for a department of the repository's own.
-83. Name the commands that were written, the ones left empty and the ones that are not proven in the tick environment. Name the pull request of the move, if one opened, and the lines that stayed notes.
+83. Name the commands that were written, the ones left empty and the ones that are not proven in the tick environment. Name the pull request of the move, if one opened, and the lines that stayed notes. Name each read that the host refused, with its reply.
 
 ## Re-check a precinct
 
 Ask in the question tool.
 
 1. Choose the precinct from `bin/journal precinct list`.
-2. Fetch the repository's latest state into `precincts/<precinct name>`, and stop if it fails.
+1a. When the host reports that the repository moved, or the user names its new address, show the old and the new address and ask in the question tool. Confirm on the host that the new address holds the same repository. Another repository is no move: add it as a precinct. On a yes, keep the new address for this pass. The precinct's name stays.
+2. Fetch the repository's latest state into `precincts/<precinct name>`, from the new address of item 1a when there is one, and stop if it fails.
 3. Run `bin/journal lint-page constitution` with `LAWMAN.md` as it is at the tip of the default branch on stdin, and show the reasons on exit 8. On exit 0, show the count of printed lines that start with `#` as one note row (found), except the note about the section `## Licenses`. A note changes nothing.
 4. Run the line check on each department line that the previous step printed, and skip a line that starts with `#`. Use the tip of the default branch as the ref.
 5. Run the Issue templates section of the add path, using the tip of the default branch in place of `HEAD`.
 6. For a precinct with `yes` in `license_precincts` and without its own page `licenses`, run `references/licenses/update.md` at the tip of the default branch.
 6a. Offer to ask the use and source questions again, with the original first sentences. The answers replace the entry and the `use` value, and a changed section opens a pull request. This withdraws a consent.
-7. Run the section "Commands of the precinct" for both screens. Prove the commands that exist again, as "Prove a command" in `references/commands.md` says, and show each result. A command that was proven without `url` (see "Prove a command") is offered a rewrite once, so that the owner's alarms carry links. A `pulls` command without the `url` of a comment is offered one too. So is a command whose copy of a fact, such as the acting login or the logins of `trusted_authors`, does not match its line in `config.yaml` or `host.md`. A command that lacks the fact does not match. A command that fails again keeps its file until the user chooses "Change" in the approval. The proof state "not proven in the tick environment" of a command stays visible. Ask the consent to paid proof runs by "Consent to paid runs" in `references/commands.md`.
+7. Run the section "Commands of the precinct" for both screens. Prove the commands that exist again, as "Prove a command" in `references/commands.md` says, and show each result. A command that was proven without `url` (see "Prove a command") is offered a rewrite once, so that the owner's alarms carry links. A `pulls` command without the `url` of a comment is offered one too. So is a command whose copy of a fact, such as the acting login or the logins of `trusted_authors`, does not match its line in `config.yaml` or `host.md`. So is a command whose repository differs from the new address of item 1a, or without one from the address that `bin/journal precinct list` prints. A command that lacks the fact does not match. A command that fails again keeps its file until the user chooses "Change" in the approval. The proof state "not proven in the tick environment" of a command stays visible. Ask the consent to paid proof runs by "Consent to paid runs" in `references/commands.md`.
+7a. Try the reads of the host notes against this repository, as "Try the reads" in `references/install.md` says. Tell the developer each refusal.
 8. Run part one of the section "Move the old precedents" only when the user asked to move the old precedents now. It asks when the repository still holds old lines or has open pull requests of the old form, and asks nothing otherwise.
-9. Show one proposal. Its rows are the lint result and the notes. It also holds the commands of version control, the commands of the tracker, the facts to copy and the old precedents. The section "The repository proposal" describes these rows. Add a row for each host action that the section "Move the old precedents" found and that `host.md` lacks.
+9. Show one proposal. Its rows are the lint result and the notes. It also holds the commands of version control, the commands of the tracker, the facts to copy and the old precedents. The section "The repository proposal" describes these rows. Add a row for each host action that the section "Move the old precedents" found and that `host.md` lacks. Add a row for a move of item 1a, with the old and the new address and each command that still names the old one.
 10. When the proposal holds a write, ask in the question tool and offer "Apply" (recommended), "Change" and "Skip". A write is a command to write, change or remove, a fact to copy, a host action to record or a move. A skip, an empty answer or a cancel writes nothing. On "Change", follow the change items of "The repository proposal".
-11. After the approval, run the subsection "Write the commands" and add the found host actions to `host.md` as item 79a says. Then run part two of "Move the old precedents" when the user answered "Move".
-12. Report the result, and change no weight. For a precinct whose pair in `typesafe_precincts` is yes, say in one line that the yes covers the court's brief and the clerk's request. The consent question now says so. Ask nothing and block nothing for it.
+11. After the approval, apply a move of item 1a: run `bin/journal precinct set <precinct name> --repo <owner/repo>` and point the clone at the new address. Then run the subsection "Write the commands" and add the found host actions to `host.md` as item 79a says. Then run part two of "Move the old precedents" when the user answered "Move".
+12. Report the result, each read that the host refused included, and change no weight. For a precinct whose pair in `typesafe_precincts` is yes, say in one line that the yes covers the court's brief and the clerk's request. The consent question now says so. Ask nothing and block nothing for it.
 
 ### Line check
 

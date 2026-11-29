@@ -111,6 +111,19 @@ Do three things for the key to work:
 - Give the acting login the host's right to change the open pull requests of those accounts. The clerk and the pull request roles write to them.
 - Run the job "re-check a precinct" for each precinct after every change of the key or of `acting_login`. A command of a precinct holds its own copy of these logins, and the job offers to write a stale command again.
 
+### The access of the identity
+
+The acting login reads and writes data of each precinct's repository on the host, such as the data below. Give it that access before the first tick.
+
+- It reads every issue, open and closed, with its comments, its reactions and its labels, and who closed or reopened it last.
+- It reads the pull requests with their bodies, comments, reviews, inline remarks, merge state and checks. It reads the runs of a check and the logs of a failed run. The executor needs those to judge its work.
+- It reads the repository's contents with their history, branches and tags, and the logins that may write to the repository.
+- It writes issues and comments, closes and reopens issues, and adds and removes the owner-attention label.
+- It pushes branches, opens pull requests, returns one to draft or marks it ready, replaces a body, and closes and reopens a pull request of Lawman.
+- The assembly also reads whether the repository is private and its labels with their descriptions. It creates labels and sets their descriptions. It merges only its own pull requests, and only when you ask.
+
+The assembly tries each read once when it adds a precinct, and again in part Host and in "re-check a precinct". A read with nothing to read, such as the logs of a repository with no runs, is not tried, and the assembly says so. It names each read that the host refused and goes on. A tick that meets the same refusal stops or fails, as the law names for that step.
+
 ## Jobs and progress checks
 
 The key `jobs` sets how many orders a session of a role takes, one tick for each order. Its value is a list of `<role>=<n>` pairs separated by spaces. The role entry lists at most that many orders, and the role runs one tick for each.
@@ -218,7 +231,7 @@ Ticks read the keys they need.
 - The assembly reads `deliver` when it creates the scheduled jobs.
 - Every sync of the tracker and of the pull requests reads `trusted_authors`, and so does `old-precedent`. The identity check compares the host's account with `acting_login` alone.
 - The alarms read `progress_checks` every time the journal computes them.
-- The role's input reads `jobs`, `harness` and `input_chars` when it builds its group: at `wake` with work, and at `tick input --role`. The start of a tick that takes an order reads `input_chars` and `acting_login`. `tick input <tick id>` reads `input_chars` when it builds the tick group, and the commands `text` and `clean` read it too. A missing `harness` key, or a value outside `[a-z][a-z0-9-]*`, leaves the harness section to the role. See [the journal](journal.md#the-role-entry).
+- The role's input reads `jobs`, `harness` and `input_chars` when it builds its group: at `wake` with work, and at `tick input --role`. The start of a tick that takes an order reads `input_chars` and `acting_login`. `tick input <tick id>` reads `input_chars` when it builds the tick group, and the commands `text` and `clean` read it too. A missing `harness` key, or a value outside `[a-z][a-z0-9-]*`, leaves the harness sections to the role. See [the journal](journal.md#the-role-entry).
 
 See [the pipeline](pipeline.md) for the checks that open every tick.
 
