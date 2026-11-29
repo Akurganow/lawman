@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.5 - 2026-11-29
+#### Tests
+- lighten the brute-force cut test and give each test 60 seconds (1ac5465)
+
+- - -
+
+
 ## v3.1.4 - 2026-11-29
 #### Bug Fixes
 - (**clerk**) give the precedent row pull=- even beside a shut pair (a2fdbdf)
