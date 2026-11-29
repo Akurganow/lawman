@@ -120,7 +120,7 @@ Proposes, as rows with their source. The rows are the notes, the recorded action
 | Account | the login the host reports, which becomes `acting_login` at install | found, not editable |
 | Credential | the place it lives, never its value | found |
 | Issues and templates | how the host keeps them | found |
-| Host actions | one row for each action, with how this machine does it | tried, refused or not tried for a read; found for a write |
+| Host actions | one row for each action, with how this machine does it, and for a read the result of its try: read, refused or not tried | found |
 | Verifier | the verifier, or the refusal | current, found, chosen or declined |
 
 The why line for the login: every role writes as this account, its commits and publishes included, and the journal counts the markers it writes.

@@ -232,7 +232,7 @@ Ask the service for its judgment once, with the brief. `<p0|grade|requirement>` 
 4. Send the body as JSON by POST to `https://api.typesafe.ai/v1/systemone`. Use the key as a bearer token. Make the HTTP status code appear on its own last line after the response body.
 5. Run `bin/journal jev answer --kind <p0|grade|requirement>`. Give it the response body and the status line on standard input. It prints one `jev` line.
 
-The brief enters a command by the rule for multi-line text in the `tick.md#working-rules` section. A task text that names a delimiter uses that one. Check that no line of the brief equals the delimiter.
+The brief enters a command by the rule for multi-line text in the `tick.md#working-rules` section.
 
 A `jev none` line has the reason `no-key`, `brief`, `no-reply`, `status-<code>`, `bad-answer` or `failed`.
 

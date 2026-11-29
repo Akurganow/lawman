@@ -157,7 +157,7 @@ Run the `tick.md#end-the-tick` section. Add `--department <d>` to `tick end`.
 Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. A page without it has no alarm check, and nothing here applies. The cap does not stop it.
 
 1. Run the paragraph's searches, on the tree at `<sha>` and on the history, as the paragraph states them. Every search that can show a value keeps only the path and the line, and drops the matched text. No literal from the precinct tree enters a command. Patterns come only from the page.
-2. Run the positive control. It is the same search over the department page itself in the law folder, at the commit that the folder holds. The page's placeholder example must match. The search yields only the path and the line. A search with no match proves nothing, so the check did not run. It counts as a check not run.
+2. Run the positive control. It is the same search over the department page itself in the law folder, at the commit that the folder holds. The page's placeholder example must match. The search yields only the path and the line. A search with no match proves nothing, so the check did not run. Coverage names it as not reached.
 3. A live secret is a credential in the tree at `<sha>` or in the history of `<sha>`. A placeholder is never a live secret. Print this line first in the reply, with any other `ALARM` line:
    ```
    ALARM sweep <p> <path>:<line> <one line>
@@ -226,5 +226,4 @@ Filed nothing. Catalog check did not run.
 - For the license reading, Coverage follows `reading.md`.
 
 - In Coverage, name each hidden class that the page lists and that you could not check.
-- A check does not apply when its subject is absent from the tree. A census with a positive control shows that.
 - A capped tick writes one line: `cap=<n> open=<k> at <sha>. No sweep.` When the page has an alarm check, add `Alarm check: ran.` or `Alarm check: not run, <reason>.`

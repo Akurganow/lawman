@@ -440,8 +440,6 @@ Every patrol tick that analyses ends with a report in this shape, so reports com
 4. Strongest rejected: up to three of the best unfiled candidates, each with the reason it was not filed. This is the most useful part of a quiet tick.
 5. Blockers: missing tools, unreadable sources, tracker errors, and the state of the precinct's clone at the end of the tick. A state the law calls normal is no blocker. Examples are a department with no line in the constitution and a note about a section the contract does not list, among others.
 
-A check does not apply when its subject is absent from the tree. A census with a positive control shows that.
-
 ## Three-line report
 
 Every response unit, investigation, prosecutor, defender, court, clerk, spec writer and executor tick that took an order ends with a three-line report:

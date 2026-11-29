@@ -26,7 +26,6 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 ## Working rules
 
-- Run every command from the installation directory. A tool of the tree runs with the tree as its working directory for that one command only.
 - In a clone, run only these actions:
   - Fetch from the host. Update the clone's record of the host's default branch.
   - Read a ref, list a tree at a ref, read a file at a ref, read the history, and search a ref.

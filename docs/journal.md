@@ -440,7 +440,7 @@ The entry runs no command and touches no network. It writes only the check time 
 The role group is the local part of the input. Its blocks come in this order:
 
 1. The sections of the law that the role reads at the start. A line `law <path>` stands before the sections of each file. The path is relative to `lawman/skills/lawman-law/references/`, as in `law LAW.md` and `harness harnesses/hermes.md`.
-2. The sections `Commands in scheduled runs` and `Silence` of the harness page. The key `harness` of `config.yaml` names the page. A line `harness <path>` stands before it.
+2. The sections `Commands in scheduled runs` and `Silence` of the harness page. The key `harness` of `config.yaml` names the page. A line `harness <path>` stands before them.
 3. For the clerk and the executor, the record `Commit and publish` of the installation's `host.md`. A line `host host.md` stands before it.
 4. One line per order the role can take, up to the number of jobs of the role (`jobs` in `config.yaml`, see [configuration](configuration.md#jobs-and-progress-checks)). Orders nobody took come first, then taken ones. Within each group the oldest order comes first. Patrol lists its orders by weight: the precinct that the credit picks first, then by credit plus weight, then by name. Taking a patrol order moves the credit. Each precinct with an order that can be taken gains its weight, and the precinct taken loses the sum.
 

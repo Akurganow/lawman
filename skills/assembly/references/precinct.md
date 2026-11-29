@@ -211,14 +211,14 @@ Run this section once for a precinct, when its catalog consent is "Yes" or its l
 80. When `<w>` is above zero, run steps 9 to 14 of "Raise a weight".
 81. When the job opened a pull request, tell the developer to choose "Precincts", then "raise a weight", after it merges.
 82. Tell the developer that the job "add a department" also follows the merge, for a department of the repository's own.
-83. Name the commands that were written, the ones left empty and the ones that are not proven in the tick environment. Name the pull request of the move, if one opened, and the lines that stayed notes.
+83. Name the commands that were written, the ones left empty and the ones that are not proven in the tick environment. Name the pull request of the move, if one opened, and the lines that stayed notes. Name each read that the host refused, with its reply.
 
 ## Re-check a precinct
 
 Ask in the question tool.
 
 1. Choose the precinct from `bin/journal precinct list`.
-1a. When the host reports that the repository moved, or the user names its new address, show the old and the new address and ask in the question tool. On a yes, run `bin/journal precinct set <precinct name> --repo <owner/repo>`, and point the clone `precincts/<precinct name>` at the new address. The precinct's name stays.
+1a. When the host reports that the repository moved, or the user names its new address, show the old and the new address and ask in the question tool. On a yes, point the clone `precincts/<precinct name>` at the new address. The proposal of item 9 holds the move as a write. The precinct's name stays.
 2. Fetch the repository's latest state into `precincts/<precinct name>`, and stop if it fails.
 3. Run `bin/journal lint-page constitution` with `LAWMAN.md` as it is at the tip of the default branch on stdin, and show the reasons on exit 8. On exit 0, show the count of printed lines that start with `#` as one note row (found), except the note about the section `## Licenses`. A note changes nothing.
 4. Run the line check on each department line that the previous step printed, and skip a line that starts with `#`. Use the tip of the default branch as the ref.
@@ -230,8 +230,8 @@ Ask in the question tool.
 8. Run part one of the section "Move the old precedents" only when the user asked to move the old precedents now. It asks when the repository still holds old lines or has open pull requests of the old form, and asks nothing otherwise.
 9. Show one proposal. Its rows are the lint result and the notes. It also holds the commands of version control, the commands of the tracker, the facts to copy and the old precedents. The section "The repository proposal" describes these rows. Add a row for each host action that the section "Move the old precedents" found and that `host.md` lacks.
 10. When the proposal holds a write, ask in the question tool and offer "Apply" (recommended), "Change" and "Skip". A write is a command to write, change or remove, a fact to copy, a host action to record or a move. A skip, an empty answer or a cancel writes nothing. On "Change", follow the change items of "The repository proposal".
-11. After the approval, run the subsection "Write the commands" and add the found host actions to `host.md` as item 79a says. Then run part two of "Move the old precedents" when the user answered "Move".
-12. Report the result, and change no weight. For a precinct whose pair in `typesafe_precincts` is yes, say in one line that the yes covers the court's brief and the clerk's request. The consent question now says so. Ask nothing and block nothing for it.
+11. After the approval, run `bin/journal precinct set <precinct name> --repo <owner/repo>` when the proposal holds a move. Then run the subsection "Write the commands" and add the found host actions to `host.md` as item 79a says. Then run part two of "Move the old precedents" when the user answered "Move".
+12. Report the result, each read that the host refused included, and change no weight. For a precinct whose pair in `typesafe_precincts` is yes, say in one line that the yes covers the court's brief and the clerk's request. The consent question now says so. Ask nothing and block nothing for it.
 
 ### Line check
 

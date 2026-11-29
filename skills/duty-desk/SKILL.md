@@ -115,7 +115,7 @@ bin/journal tick end <id> --outcome <token> <<'<delimiter>'
 <delimiter>
 ```
 
-If `tick end` itself fails, answer `journal unavailable: tick <id>: <stderr>` and stop. The tick stays open until the operator ends it with `stopped-run-killed`, as the harness page says for a killed run.
+If `tick end` itself fails, answer `journal unavailable: tick <id>: <stderr>` and stop. The operator ends a tick left open with `stopped-run-killed`, as the harness page says for a killed run.
 
 The report is the five lines of the Report section. Blockers holds the outcome token, the precinct and the reason.
 
