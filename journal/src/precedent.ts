@@ -123,7 +123,6 @@ class Folder {
 	private readonly state = new Map<string, string | null>();
 
 	constructor(tree: string) {
-		checkTree(tree);
 		const lawman = join(tree, ".lawman");
 		this.dir = join(lawman, "precedents");
 		for (const path of [lawman, this.dir])

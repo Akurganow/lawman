@@ -14,7 +14,7 @@ import { cleanCharacters } from "./clean";
 import { lackOf, SLUG } from "./constitution";
 import { EXIT, Fail, inTransaction, now, open, out, withDb } from "./db";
 import { type PageRead, pageAt, placeNumber } from "./department-page";
-import { type Taken, takeableOrders, takeOrder } from "./dispatch";
+import { PATROL, type Taken, takeableOrders, takeOrder } from "./dispatch";
 import { inputChars, orderLine, readConfig } from "./input-files";
 import { type Block, fencedBlock, framed, pack, render } from "./input-parts";
 import { inputOf, type RoleInput, type StageFields } from "./input-roles";
@@ -556,8 +556,9 @@ export async function tickStart(args: string[]): Promise<number> {
 				`Department page check failed: ${d}`,
 				id,
 			);
-		// with the file list in hand, the page needs a document that no constitution line names
+		// a patrol visit is not needed where its page needs a document that no constitution line names
 		else if (
+			role === PATROL &&
 			files !== null &&
 			departments !== null &&
 			lacksDocument(lint.lint, departments, files, d)

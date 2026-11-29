@@ -256,8 +256,7 @@ async function readPrecinct(
 	return { reading: null, cause: null };
 }
 
-// the precinct place through the host operations, or through the tree when the reading came from
-// it or the command failed and the tree stands
+// the precinct place through the host operations, or through the tree when the reading came from it
 const hostRead =
 	(p: string, reading: Reading, d: string) => async (): Promise<PageRead> => {
 		const own = `.lawman/departments/${d}.md`;
@@ -266,10 +265,9 @@ const hostRead =
 			treeFile(reading.folder, [".lawman", "departments", `${d}.md`]);
 		if (reading.fromTree) return inTree();
 		const file = await operate(p, "file", call([reading.revision, own]));
-		if (file.text !== null) return { kind: "page", text: file.text };
-		return isFolder(reading.folder)
-			? inTree()
-			: { kind: "failed", why: firstLine(file) };
+		return file.text === null
+			? { kind: "failed", why: firstLine(file) }
+			: { kind: "page", text: file.text };
 	};
 
 // The department that has waited longest and can take a lead, as the rotation walks it.

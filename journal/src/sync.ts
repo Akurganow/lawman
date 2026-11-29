@@ -20,7 +20,13 @@ import {
 	withDb,
 } from "./db";
 import { excludedAuthors, readConfig, trustedAuthors } from "./input-files";
-import { asciiLower, collectIssueMarkers, isTrusted } from "./markers";
+import {
+	asciiLower,
+	collectIssueMarkers,
+	fencedLines,
+	isTrusted,
+	stripCr,
+} from "./markers";
 import { syncPulls } from "./pulls";
 import { readIssues, type SyncIssue, syncInput } from "./sync-issues";
 
@@ -37,6 +43,14 @@ type SyncStats = {
 const shapedLines = (text: string) =>
 	text.split("\n").filter((l) => l.startsWith(MARKER_PREFIX)).length;
 
+// a foreign line inside a code fence is a quote, as for a trusted author, and counts nowhere
+function foreignLines(text: string): number {
+	const lines = text.split("\n").map(stripCr);
+	const hidden = fencedLines(lines);
+	return lines.filter((l, i) => !hidden[i] && l.startsWith(MARKER_PREFIX))
+		.length;
+}
+
 // Marker-shaped lines of the issue, split by whether their carrier's author is trusted.
 function markerShaped(issue: SyncIssue, trusted: ReadonlySet<string>) {
 	const carriers = [
@@ -47,7 +61,7 @@ function markerShaped(issue: SyncIssue, trusted: ReadonlySet<string>) {
 	for (const { author, body } of carriers)
 		if (isTrusted(trusted, author?.login ?? "")) {
 			count.byTrusted += shapedLines(body);
-		} else count.foreign += shapedLines(body);
+		} else count.foreign += foreignLines(body);
 	return count;
 }
 

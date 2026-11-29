@@ -1055,6 +1055,21 @@ describe("a patrol order whose page needs a judging document", () => {
 		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
 	});
 
+	test.each([
+		["defender", [caseMark(), charge()]],
+		["court", [caseMark(), charge(), defence()]],
+	] as const)(
+		"a %s order of such a department goes on: the check is patrol's",
+		(role, marks) => {
+			setUp();
+			orderOf(role, { issue: 3 });
+			host({ ...tree(), issues: { 3: withLead("abstraction", ...marks) } });
+			const r = start(role);
+			expect(lines(r.out)).not.toContain("ended silent");
+			expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
+		},
+	);
+
 	test("with the file list and the constitution left to the role, the tick goes on", () => {
 		setUp();
 		orderOf("patrol", { department: "abstraction" });

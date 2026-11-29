@@ -196,7 +196,7 @@ function foreignMarkers(db: Database): Candidate[] {
 	return rows.map((r) => ({
 		kind: "foreign-markers",
 		ref: r.name,
-		detail: `${r.n} marker lines by authors outside acting_login and trusted_authors; a former acting login belongs in trusted_authors`,
+		detail: `${r.n} marker lines by authors outside acting_login and trusted_authors, which the journal ignores; only a former acting login of this installation belongs in trusted_authors`,
 	}));
 }
 

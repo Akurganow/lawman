@@ -286,7 +286,7 @@ describe("foreign-markers", () => {
 			]),
 		);
 	const detail =
-		"marker lines by authors outside acting_login and trusted_authors; a former acting login belongs in trusted_authors";
+		"marker lines by authors outside acting_login and trusted_authors, which the journal ignores; only a former acting login of this installation belongs in trusted_authors";
 
 	test("a precinct with a stored count alarms, and the alarm clears at zero or weight 0", () => {
 		setCount("main", 3);

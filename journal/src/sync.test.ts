@@ -485,12 +485,13 @@ describe("sync", () => {
 						id: "IC_f",
 						author: { login: "former" },
 						createdAt: CREATED,
-						body: `${lead()}\n${lead()}`,
+						body: `${lead()}\n${lead()}\n\`\`\`\n${lead()}\n\`\`\``,
 					},
 				],
 			}),
 			issue({ number: 2, author: { login: "former" }, body: lead() }),
 		]);
+		// the foreign line inside the code fence is a quote and counts nowhere
 		expect(r.out.trim()).toBe("issues=2 leads=1 markers=1 invalid=1 foreign=3");
 		expect(rows("SELECT foreign_markers AS n FROM precincts")).toEqual([
 			{ n: 3 },
