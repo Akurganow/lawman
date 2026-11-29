@@ -88,7 +88,6 @@ Take the first mode that holds. After amend, catalog, licenses, roles or migrati
         - A scheduled job that "Translation" in `references/roles.md` would change, found as "Entry mode" there says: "Roles".
         - An installation with every command empty in `bin/journal commands`: "Host".
         - A precinct with every command empty in `bin/journal commands <precinct>`: "Precincts".
-        - A `host.md` with no record `Commit and publish`: "Host". The clerk and the executor stop with `stopped-no-host-record` until then.
     - One empty command among others is the person's choice. Offer nothing for it.
     - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a case remains, the choice that mends the first case carries the recommendation in its place. After that part ends, ask again. A case that the part left unmended is said again.
     - For "Keep as is", end the run. Say "Nothing changed" only when this run applied nothing.

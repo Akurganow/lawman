@@ -1,6 +1,6 @@
 # Migrations
 
-The journal migrates its own database. Records outside it are migrated here. Such records are the host notes, the command files, the markers on the host, the precedent files of a precinct and the precinct name. A release that changes the form of such a record adds an entry at the end, numbered from 1 without gaps. The entry holds the reason, a find, the moves and the consequence of "Skip", as the entries below do. A case that the present state alone shows, and that the user may mend at any time, stays in the menu of `SKILL.md` instead. A missing record `Commit and publish` is one.
+The journal migrates its own database. Records outside it are migrated here. Such records are the host notes, the command files, the markers on the host, the precedent files of a precinct and the precinct name. A release that changes the form of such a record adds an entry at the end, numbered from 1 without gaps. The entry holds the reason, a find, the moves and the consequence of "Skip", as the entries below do. A case that the present state alone shows, and that the user may mend at any time, stays in the menu of `SKILL.md` instead. An empty command is one.
 
 `record_migrations` in `config.yaml` is behind when it is absent or lower than the number of the last `## <n>.` heading below. An absent key reads as 0.
 
@@ -44,3 +44,16 @@ Find. Take each action of the action record of `host.md` that hands the journal 
 Moves. Rewrite each old record as item 4 of "Write the commands" in `references/precinct.md` says.
 
 "Skip" keeps the old records. A role that does such an action itself, for a precinct without its command, follows the old form.
+
+## 3. Host notes without the record `Commit and publish`
+
+An installation made before the record existed has none. Without it the clerk and the executor stop with `stopped-no-host-record` before their first commit or publish, because a commit by the machine's settings may name the machine's identity.
+
+Find. Take `host.md` when it has no section headed `Commit and publish`. Find the record as the item of the clone settings under "Finds" of part Host in `references/install.md` says. The row shows the record and the identity that the host maps to `acting_login`.
+
+Moves.
+
+1. Give every clone under `precincts/` the settings of the record, and read back the identity a commit in each would name, as item 1 of "Apply" in `references/install.md` says. A mismatch is a stop.
+2. Add the section to `host.md`. Keep every other line, write no credential value, and read the file back.
+
+"Skip" leaves the clerk and the executor stopped until "Host" in the menu writes the record.
