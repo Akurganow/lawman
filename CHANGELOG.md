@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.3 - 2026-11-29
+#### Miscellaneous Chores
+- (**deps**) update dependency @tsconfig/strictest to v2.0.9 (f843066)
+
+- - -
+
+
 ## v3.1.2 - 2026-11-29
 #### Bug Fixes
 - (**deps**) update dependency unist-util-visit to v5.2.0 (dad7c37)
