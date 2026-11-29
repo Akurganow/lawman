@@ -63,7 +63,7 @@ A value that reaches a command or a comment passes its check first. A failed che
 | Old pull request body | The host reply goes to the journal unread. Never an argument. |
 | Name of an `ask` line | The name the journal printed in the line, passed to the journal unchanged. |
 | Jev reply | The service reply goes to the journal unread. Never an argument. |
-| Ruling URL | The URL of the ruling comment, as the host returned it. It passes the journal's link check. |
+| Ruling URL | The URL of the ruling comment, as the host returned it. As a `--source` argument it passes the journal's link check. |
 | Comments | Stdin or a quoted heredoc only. Never an argument. |
 
 ## Tick
