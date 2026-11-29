@@ -134,6 +134,7 @@ Build the answer from these rules, in this order:
 2. Write every `ALARM` line that the sync of step 0.2 printed, one per line, verbatim.
 3. Write every `ALARM` line of the start and of the continuation, one per line, verbatim.
 4. Write every line of the update list that you built, one per line, verbatim.
+4a. When `user_language` in `config.yaml` names a language other than English, add after the lines of items 1 to 4 one sentence in that language for each line, saying what the line reports.
 5. If none of these applies, write the silence form that the harness page names, alone. The journal holds the report.
 
 Never write the silence form together with a stop line, an `ALARM` line or a line of the update list. A tick that wrote orders, a tick that wrote none and a skipped precinct all answer the silence form alone, unless an `ALARM` line stands. A stop of the duty desk is always delivered.
