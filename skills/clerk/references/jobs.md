@@ -57,10 +57,8 @@ Add the tree `runs/<tick id>/tree` to the clone `precincts/<p>`, at `<tip>` and 
 The journal reads the case from its own cache and writes the precedent files into the tree. They are the files of the ruling and the dismissal of an acquittal with no rule. The journal picks them. `<ruling URL>` is the URL that the "Read the ruling" section gave.
 
 ```
-bin/journal precedent <p> --issue <n> [--source <ruling URL>] --tree runs/<tick id>/tree
+bin/journal precedent <p> --issue <n> --source <ruling URL> --tree runs/<tick id>/tree
 ```
-
-Leave out `--source` when the issue has no ruling.
 
 A non-zero exit ends the tick with `failed`. The output has one line per change:
 
@@ -213,7 +211,7 @@ Taken up by the clerk as a draft that counts as not started.
 
 The title is `Precedents of #<n>: ` and the names of the files the `precedent` output wrote or cancelled, separated by commas. Take them from each `entry` line and from each `cancel` line that holds a name and no `missing`. The journal holds each of these names to a fixed class, so the title needs no body check. The body is the file `runs/<tick id>/pull-body.md`, left by the write call.
 
-1. Read the ruling when the issue has one. Without one, go on.
+1. Read the ruling.
 2. Create the tree.
 3. Write the precedent files. With a `none` or `no-entry` line in the output, go to step 7.
 4. Record the precedent files.

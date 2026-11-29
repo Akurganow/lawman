@@ -14,7 +14,7 @@ import {
 	TITLE_LINE,
 	verdictLine,
 } from "./dismissal-file";
-import { inprocFed } from "./inproc";
+import { inprocAsync } from "./inproc";
 import { config, lines } from "./input-test-fixture";
 import { splitPrecedent } from "./precedent-file";
 import { cache } from "./precedent-test-fixture";
@@ -90,11 +90,15 @@ const read = (name: string) =>
 const bodyFile = () => join(dirname(tree), "pull-body.md");
 
 const run = (...extra: string[]) =>
-	inprocFed(
-		BASE,
-		["precedent", "main", "--issue", "1", ...extra, "--tree", tree],
-		"",
-	);
+	inprocAsync(BASE, [
+		"precedent",
+		"main",
+		"--issue",
+		"1",
+		...extra,
+		"--tree",
+		tree,
+	]);
 
 const header = (text: string) =>
 	Bun.YAML.parse(text.split("\n---\n")[0]?.slice(4) ?? "") as Record<

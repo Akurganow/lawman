@@ -19,7 +19,6 @@ const ACQUITTAL = (words: string) =>
 	`## Verdict\n\n${words}\n\n## Rule\n\nnone\n`;
 
 const acquittal = (words: string, url: string | null = RULING_URL) => ({
-	stage: "acquittal",
 	text: ACQUITTAL(words),
 	at: VERDICT_AT,
 	url,
@@ -153,7 +152,6 @@ describe("the verdict", () => {
 	test("an acquittal with no Verdict words has no verdict part and no ruling field", async () => {
 		const { text, cites } = await written({
 			ruling: {
-				stage: "acquittal",
 				text: "## Verdict\n\nnone\n",
 				at: VERDICT_AT,
 				url: RULING_URL,

@@ -140,8 +140,8 @@ describe("the body of the precedent pull request", () => {
 	});
 
 	test("opens without a source when none is given", async () => {
-		expect(precedentBody(undefined, [])).toBe(
-			"Records the changes of the precedents. Merge them to make them binding.\n\n~~~\n\n~~~\n",
+		expect(precedentBody(undefined, [{ name: "x", was: null, now: "t" }])).toBe(
+			"Records the changes of the precedents. Merge them to make them binding.\n\n~~~\nnew x\n~~~\n",
 		);
 	});
 

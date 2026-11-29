@@ -26,10 +26,10 @@ function readCommon(raw: string) {
 	if (!isRecord(root)) throw reject("the input is not an object");
 	const { lastActor, writers } = root;
 	const allowed = loginList(writers, "writers", reject);
-	if (lastActor === null) return { root, actor: null, allowed };
+	if (lastActor === null) return { actor: null, allowed };
 	if (typeof lastActor !== "string")
 		throw reject("lastActor is neither a login nor null");
-	return { root, actor: classChecked(lastActor), allowed };
+	return { actor: classChecked(lastActor), allowed };
 }
 
 export function decide(raw: string): string {

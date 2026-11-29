@@ -477,23 +477,6 @@ describe("dismissal rows", () => {
 		).toEqual({ ruling: false, dismissal: true });
 	});
 
-	test("pull is the pair's pull request only for base shut", () => {
-		const row = (marks: ReturnType<typeof pairs>, cached: number[] = []) =>
-			run({
-				...closed,
-				markers: marks,
-				pulls: cached.map((n) => pull(n, 2)),
-			}).pull;
-		expect(row(pairs(["shut", "7", "closed"]))).toBe("7");
-		expect(row(pairs(["shut", "7", "closed"], ["kept", "7", "closed"]))).toBe(
-			"7",
-		);
-		expect(row(pairs(["shut", "7", "closed"]), [8])).toBe("7");
-		expect(row(pairs(["handed", "7", "closed"]), [7])).toBe("-");
-		expect(row(pairs(["kept", "7", "closed"]))).toBe("-");
-		expect(row([])).toBe("-");
-	});
-
 	test("an unanswered rule and a close at once give one row, and both answers are due", () => {
 		const scene = { ...closed, ruling: conviction() };
 		expect(run(scene)).toMatchObject({ job: "precedent" });

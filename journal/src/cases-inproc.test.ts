@@ -6,6 +6,7 @@ import {
 	acquittal,
 	addPrecincts,
 	BASE,
+	conviction,
 	lead,
 	mark,
 	seed,
@@ -62,10 +63,15 @@ describe("case in process: the dismissal job", () => {
 		);
 	});
 
-	test.each(["NOT_PLANNED", null])(
-		"a decider's close with reason %s and no acquittal is due no dismissal",
-		(reason) => {
-			put({ 1: { body: [lead()] } });
+	test.each([
+		["NOT_PLANNED", () => ({ body: [lead()] })],
+		[null, () => ({ body: [lead()] })],
+		// the clerk closed the sources after a decider closed the execution pull request
+		["NOT_PLANNED", () => ruled(conviction, pairMark("shut", 7, "closed"))],
+	])(
+		"a close with reason %s and no acquittal is due no dismissal",
+		(reason, spec) => {
+			put({ 1: spec() });
 			since();
 			closeAs(reason);
 			expect(job()).toBe("-");

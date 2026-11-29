@@ -185,11 +185,14 @@ describe("the precedents of the tick group", () => {
 		expect(synced.code).toBe(0);
 		const written = join(dir, "written");
 		mkdirSync(written);
-		const wrote = await inprocFed(
-			BASE,
-			["precedent", "main", "--issue", "3", "--tree", written],
-			"",
-		);
+		const wrote = await inprocAsync(BASE, [
+			"precedent",
+			"main",
+			"--issue",
+			"3",
+			"--tree",
+			written,
+		]);
 		expect(wrote.code).toBe(0);
 		const [name] = readdirSync(join(written, ".lawman", "precedents"));
 		const text = readFileSync(

@@ -675,7 +675,6 @@ function readCase(
 			closedAt: row.closed_at ?? "",
 			ruling: ruling
 				? {
-						stage: ruling.stage,
 						text: comment?.body ?? "",
 						at: comment?.at ?? "",
 						url: source ?? null,
@@ -781,7 +780,7 @@ async function writePrecedents(
 
 // The body of the clerk's pull request for a conviction: the closing line, the
 // link to the ruling when given, and the trace. It reads no ruling and no cache.
-export async function pullBodyCommand(args: string[]): Promise<number> {
+export function pullBodyCommand(args: string[]): number {
 	const { pos, opt } = parseArgs(args, 1, ["issue"], BODY_USAGE, ["source"]);
 	check("precinct", pos[0]);
 	const issue = Number(check("number", opt.issue));

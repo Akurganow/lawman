@@ -11,8 +11,6 @@ export const issueLine = (url: string) => `Issue: ${url}`;
 export const verdictLine = (at: string) =>
 	`The court's verdict, written ${at}:`;
 
-const ACQUITTAL = "acquittal";
-
 export type DismissalFacts = {
 	issue: number;
 	// null when the host gives no address
@@ -23,7 +21,6 @@ export type DismissalFacts = {
 	closedAt: string;
 	// the counted ruling: the creation time and text of its comment, and the ruling URL when given
 	ruling: {
-		stage: string;
 		text: string;
 		at: string;
 		url: string | null;
@@ -48,8 +45,7 @@ function dateOf(closedAt: string): string {
 export async function dismissalFile(facts: DismissalFacts): Promise<Dismissal> {
 	const { ruling } = facts;
 	const date = dateOf(facts.closedAt);
-	const verdict =
-		ruling?.stage === ACQUITTAL ? sectionWords(ruling.text, "Verdict") : null;
+	const verdict = ruling === null ? null : sectionWords(ruling.text, "Verdict");
 	const fields: Fields = {
 		kind: DISMISSAL,
 		departments: fits("department", facts.department) ? [facts.department] : [],
