@@ -4,6 +4,18 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.0.0 - 2026-11-29
+#### Features
+- BREAKING: (**journal**) drop the copied schema number from the skills and probe (d13a299)
+#### Bug Fixes
+- (**assembly**) state each copied rule once (ba2e02a)
+- (**journal**) a no-change under the next name keeps the base out of the asks (89a2ca8)
+- (**journal**) a reason line that already stands is no change (4f39a7f)
+- apply the reviews of the copies change (cbf8c59)
+
+- - -
+
+
 ## v3.2.1 - 2026-11-29
 #### Bug Fixes
 - (**journal**) name a failed page read of an open patrol order in Blockers (dd2183d)
