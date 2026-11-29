@@ -72,6 +72,8 @@ Run `bin/journal law-update assembly`. For each `self` line, do the step as the 
 | any other `stop` | The reason, and the action of its row under "The stops" in `lawman/docs/journal.md`. | End the assembly run. |
 | a non-zero exit | `journal unavailable: <stderr>` | End the assembly run. |
 
+When `config.yaml` exists and has no `user_language`, write it as the tag of the language you speak with the developer, and read the file back. Ask nothing, and name the write in one line.
+
 Take the first mode that holds. After amend, catalog, licenses or roles ends with its answers written, take a later mode that holds, and end at the menu job. A mode that ends with a skip or a cancel ends the run.
 
 1. If `config.yaml` is missing, install by reading `references/install.md`.
@@ -103,7 +105,7 @@ Every mode has five parts, in this order: find, propose, decide, apply and summa
 - **Find.** Read what the harness, the plugin, the repository and the host report. Ask nothing, except the folder, which "Choose the installation" settles.
 - **Propose.** Send one message for each part of the setup. Show every row with its value, its source and at most one line of why. A source is found, current, default, recommended or yours. After each message, ask that part's decisions. Batch the independent ones.
 - **Decide.** Ask only the real decisions.
-- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Three exceptions hold. The first is a throwaway folder outside the installation, made fresh and removed on every outcome, a stop included. "The throwaway base" of `references/commands.md` is one. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. The third is the sync of the law in "Choose the mode". Every tick runs it unasked. After approval, run the writes in a fixed order.
+- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Four exceptions hold. The first is a throwaway folder outside the installation, made fresh and removed on every outcome, a stop included. "The throwaway base" of `references/commands.md` is one. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. The third is the sync of the law in "Choose the mode". Every tick runs it unasked. The fourth is the write of a missing language: `user_language` in "Choose the mode", and the pair of item 2a of "Re-check a precinct" in `references/precinct.md`. After approval, run the writes in a fixed order.
 - **Summary.** Follow the section "Finish".
 
 Explain a topic only when the developer asks. The explanations sit in `references/explain.md`.
@@ -163,7 +165,8 @@ Check for a secret only after the developer chooses the feature that needs it. L
 - Every clone under `precincts/` carries the settings of the record `Commit and publish` of the host notes. Its commits and publishes then act as the acting login. Set them when you make a clone, and in part Host for every clone. When the notes lack the record, find it as part Host finds other host actions, and record it. Commit and publish a branch only by that record.
 - These hold for every commit and publish of the assembly, in a clone or a working copy. Write each commit message by the commit rules that the repository states, such as in its contributing guide. With no such rules, the message is the title that the step gives its pull request. Never rewrite a published branch: a rewrite erases commits that others pushed to it.
 - Before you run or write anything, here or on the host, tell the user in one line what you are about to do.
-- Write what you say to the user in the user's language.
+- Write what you say to the user in the language the user speaks with you.
+- Write what you publish in a precinct in the precinct's language: its pair in `precinct_languages`, or, before the pair is written, the language that item 13a of `references/precinct.md` noted. A text that a reference gives word for word stays as written.
 - Never ask for, print, read or store a token or key value. A listing, an export, a copy or a test that shows a value counts as reading it. Never print the environment. Never run a command whose output can hold a value. Learn only whether a key is found.
 - Never edit the harness configuration. Show the lines. The developer applies them.
 - A pull request of the assembly is one that the assembly opened from a branch that its references name, such as `lawman/move-precedents` or `lawman/constitution-v<n>`. A commit of the assembly in another pull request does not make it one. Merge a pull request of the assembly only when the user explicitly asks the assembly to merge its pull requests. Never change the draft state of another pull request and never merge it, even on such an ask. Name it to the user: the owner merges it. A merge of a draft of the clerk closes its issues as fixed. When the host notes record no merge form, find it as part Host finds other host actions, and record it. A refused merge leaves the pull request open: say so.
@@ -195,7 +198,7 @@ contract_version: <constitution contract version that the precinct constitutions
 amended_law_commit: <law commit at which the precinct constitutions were last brought in line>
 ```
 
-The fifteen keys above are required. Six more keys are optional:
+The fifteen keys above are required. Eight more keys are optional:
 
 ```
 input_chars: <size of one part of a role's input, in characters>
@@ -204,7 +207,11 @@ progress_checks: <whole number above zero>
 dismissals_since: <UTC time of the install or of the update that brought dismissals>
 excluded_authors: <name>=<login>,<login> ... | none
 trusted_authors: <login>,<login> | none
+user_language: <language tag, such as en, ru or pt-BR>
+precinct_languages: <name>=<language tag> ... | none
 ```
+
+The assembly writes `user_language` at install and in "Choose the mode", only when the key is absent. The assembly writes the pair of a precinct in `precinct_languages` when it adds or re-checks the precinct and the pair is absent, as `references/precinct.md` says. It asks nothing there either.
 
 The assembly writes `input_chars` when the harness page names a size and the key is absent. A key that is there is shown as current and is not overwritten. The assembly writes `jobs` and `progress_checks` only when the developer changed the value. `law-sync` fills `jobs` and `progress_checks` with their defaults. The assembly writes `dismissals_since` at install, as the current UTC time. `law-sync` fills it when it is missing. The assembly writes `excluded_authors` only for a precinct whose question named authors to exclude. A trusted author is the acting login or a login that `trusted_authors` names. The assembly never writes `trusted_authors`, and it keeps a key that is there.
 
