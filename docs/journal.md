@@ -126,7 +126,7 @@ journal law-sync --tag <tag> --commit <commit> --installation <folder>
 
 ### Precincts and roles
 
-- `precinct`: adds a precinct with a weight, sets a weight or the repository, or lists precincts with repository, weight, credit and last sync. Setting a weight resets the credit of every precinct to 0. Setting the repository keeps the precinct's records, for a repository that moved on the host. The name of a precinct never changes. A repository path may have more than two segments, such as `group/sub/project` or `owner/.github`.
+- `precinct`: adds a precinct with a weight, sets a weight or the repository, or lists precincts with repository, weight, credit and last sync. Setting a weight resets the credit of every precinct to 0. Setting the repository keeps the precinct's records. It serves the same repository at a new address on the host, and it does not check that. Another repository is a new precinct. The name of a precinct never changes. A repository path may have more than two segments, such as `group/sub/project` or `owner/.github`.
 - `role set`: records the interval of a role in minutes. The alarms use the interval.
 
 ```
