@@ -4,6 +4,18 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.1.0 - 2026-11-29
+#### Features
+- (**assembly**) migrate a missing Commit and publish record (ff39261)
+- (**assembly**) migrate the records outside the database at each release (7d8d20d)
+#### Bug Fixes
+- (**assembly**) apply the CodeRabbit review of the record migrations (9a9f81a)
+- (**assembly**) apply the review of the Commit and publish migration (ac23905)
+- (**assembly**) apply the four reviews of the record migrations (3046d89)
+
+- - -
+
+
 ## v4.0.1 - 2026-11-29
 #### Bug Fixes
 - (**assembly**) keep a hand-written precinct language when a precinct is added (c46fa36)
