@@ -28,7 +28,6 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 - Send one Jev request to TypeSafe for each `ask` line of the precedent output, as the `jobs.md#write-the-precedent-files` section says. Send no other.
 - Take only these host actions. Each acts on `<owner/repo>`. Each number comes from the order or from `case`.
   - Ask the host which account the tool in the host notes acts as.
-  - With a line `self host` in the role group, ask the host which commit identity it maps to the acting login.
   - Read the issues, the pull requests, the writers and the last actor as the `tick.md#sync-the-tracker`, `tick.md#sync-the-pull-requests` and `tick.md#check-the-decider` sections say.
   - Read the comments of an issue, the state of an issue and the time of its newest reopen.
   - Read one comment by its id, for the read-back.
