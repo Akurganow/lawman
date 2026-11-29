@@ -13,6 +13,7 @@ import {
 	WORK,
 } from "./duty-desk-fixture";
 import { CONFIG, lines, references } from "./input-test-fixture";
+import { command, configs } from "./operations-test-fixture";
 import { BASE, later, order, seed, tempDb } from "./test-helpers";
 import { CONSTITUTION, departmentPage } from "./tick-start-test-fixture";
 
@@ -66,6 +67,23 @@ describe("the patrol department", () => {
 		const r = startDesk();
 		expect(reportOf(r.out, "Blockers")).toBe(
 			"Blockers: main: a department name outside its class",
+		);
+		expect(patrolOn("main").map((o) => o.department)).toEqual(["abstraction"]);
+	});
+
+	test("a page of an open patrol order that fails to read keeps the order and names the failure", () => {
+		setUp({ main: 1 });
+		hostOf("main", WORK);
+		// only the department page fails to read; the constitution reads
+		command(
+			configs("main"),
+			"file",
+			'case "$2" in .lawman/departments/*) exit 1;; esac; cat "tree/$2"',
+		);
+		seed((d) => order(d, "main", "patrol", { department: "abstraction" }));
+		const r = startDesk();
+		expect(reportOf(r.out, "Blockers")).toContain(
+			"main: department abstraction file failed reason=exit",
 		);
 		expect(patrolOn("main").map((o) => o.department)).toEqual(["abstraction"]);
 	});
