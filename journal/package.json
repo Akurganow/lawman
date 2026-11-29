@@ -9,7 +9,7 @@
 		"fix": "biome check --write ."
 	},
 	"dependencies": {
-		"@secretlint/core": "13.1.0",
+		"@secretlint/core": "14.1.0",
 		"@secretlint/secretlint-rule-preset-recommend": "13.1.0",
 		"rehype-raw": "7.0.0",
 		"rehype-remark": "10.0.1",
