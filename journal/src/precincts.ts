@@ -3,7 +3,7 @@ import { check, count, parseArgs, subcommand, usage } from "./args";
 import { EXIT, Fail, inTransaction, isConstraint, out, withDb } from "./db";
 
 const PRECINCT_USAGE =
-	"precinct <add <name> --repo <owner/repo> --weight <n>|set <name> --weight <n>|list>";
+	"precinct <add <name> --repo <owner/repo> --weight <n>|set <name> [--weight <n>] [--repo <owner/repo>]|list>";
 
 function precinctAdd(db: Database, args: string[]): void {
 	const { pos, opt } = parseArgs(args, 1, ["repo", "weight"], PRECINCT_USAGE);
@@ -25,18 +25,33 @@ function precinctAdd(db: Database, args: string[]): void {
 	}
 }
 
+// the name stays: it keys the records of the precinct, so only the weight and the address change
 function precinctSet(db: Database, args: string[]): void {
-	const { pos, opt } = parseArgs(args, 1, ["weight"], PRECINCT_USAGE);
+	const { pos, opt } = parseArgs(args, 1, [], PRECINCT_USAGE, [
+		"weight",
+		"repo",
+	]);
 	const name = check("precinct", pos[0]);
-	const weight = count(opt.weight, "weight", 0);
+	if (opt.weight === undefined && opt.repo === undefined)
+		throw usage(PRECINCT_USAGE);
+	const weight =
+		opt.weight === undefined ? undefined : count(opt.weight, "weight", 0);
+	const repo = opt.repo === undefined ? undefined : check("repo", opt.repo);
 	inTransaction(db, () => {
-		if (
-			db.run("UPDATE precincts SET weight = ? WHERE name = ?", [weight, name])
-				.changes === 0
-		) {
+		if (db.query("SELECT 1 FROM precincts WHERE name = ?").get(name) === null)
 			throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
+		if (repo !== undefined) {
+			try {
+				db.run("UPDATE precincts SET repo = ? WHERE name = ?", [repo, name]);
+			} catch (e) {
+				if (!isConstraint(e)) throw e;
+				throw new Fail(EXIT.USAGE, `repo already registered: ${repo}`);
+			}
 		}
-		db.run("UPDATE precincts SET credit = 0");
+		if (weight !== undefined) {
+			db.run("UPDATE precincts SET weight = ? WHERE name = ?", [weight, name]);
+			db.run("UPDATE precincts SET credit = 0");
+		}
 	});
 }
 

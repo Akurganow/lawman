@@ -74,6 +74,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > A line of the text equal to the delimiter would end the heredoc early and run the rest as commands.
 
+> A text can quote a command of the same tick with its heredoc. A fresh word for each heredoc keeps that quote from ending the new one.
+
+> A relative path that a tool resolves from a clone lands inside the clone, such as a tree added there.
+
 > A cut output loses the lines after the cut, and the alarms and the orders can stand there.
 
 ## skills/clerk/SKILL.md

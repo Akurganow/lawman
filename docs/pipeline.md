@@ -200,7 +200,7 @@ The duty desk starts first. The other roles start after it. Late stages run firs
 The role entry tells a harness whether a role has work. The harness runs a small file before the job. The file runs `bin/journal wake --role <role>`.
 
 - With no order the role can take, the journal prints nothing. A harness that can skip the model on empty output skips the session.
-- With work, it prints the first part of the role's input. That holds the law sections the role reads at the start and the harness section. It also holds the orders it can take, up to its number of jobs. The first line carries the check time, so the output changes at every check.
+- With work, it prints the first part of the role's input. That holds the law sections the role reads at the start and the harness sections. It also holds the orders it can take, up to its number of jobs. The first line carries the check time, so the output changes at every check.
 
 The entry reads only local files and runs no command. The duty desk always has work, so its entry is never empty. A check counts as activity for the `role-silent` alarm. The assembly writes the files. See [the journal](journal.md#the-role-entry).
 

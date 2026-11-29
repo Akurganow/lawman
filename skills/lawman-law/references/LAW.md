@@ -297,7 +297,7 @@ A slug is `[a-z0-9-]+`. These are the slugs:
 - `stopped-rate-limit`: a write met 403 or 429.
 - `stopped-readback`: a write, a body, a comment or a draft flag, did not read back as sent.
 - `stopped-lint`: the body check rejected a title, a body, a comment or a commit message.
-- `stopped-run-killed`: the run ended before the role could end the tick. The operator ends the tick with this outcome. No role uses it.
+- `stopped-run-killed`: the run ended, or the command that ends the tick failed, before the role could end the tick. The operator ends the tick with this outcome. No role uses it.
 
 A new slug is added to this list before any role uses it.
 
@@ -434,15 +434,11 @@ This table is the only place in the law that states the cap. The journal's cap c
 
 Every patrol tick that analyses ends with a report in this shape, so reports compare across ticks. The tick end record stores it. Roles never read it back, except through a source command of a department page.
 
-1. Coverage: the analysed commit, what was swept, and what was not reached, so the next tick can start there.
+1. Coverage: the analysed commit, what was swept, and what was not reached, each with the reason it was not reached.
 2. Candidates: how many were found, how many the analyst cut and how many dedupe dropped. Then how many a precedent kept out, each named with its precedent, and how many were handed to filing.
-3. Filed: the issues with links. When nothing was filed, exactly one line:
-   - `Filed nothing. CLEAN at <sha>.` when every check the department names ran or does not apply.
-   - `Filed nothing. INCOMPLETE at <sha>, <n> checks not run.` when any check that applies did not run.
+3. Filed: the issues with links. When nothing was filed, exactly one line: `Filed nothing at <sha>.`
 4. Strongest rejected: up to three of the best unfiled candidates, each with the reason it was not filed. This is the most useful part of a quiet tick.
 5. Blockers: missing tools, unreadable sources, tracker errors, and the state of the precinct's clone at the end of the tick. A state the law calls normal is no blocker. Examples are a department with no line in the constitution and a note about a section the contract does not list, among others.
-
-A check does not apply when its subject is absent from the tree. A census with a positive control shows that.
 
 ## Three-line report
 

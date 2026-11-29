@@ -79,8 +79,7 @@ Run items 1 to 3 of step 0 once per session. Then run one tick for each order of
    - A non-zero exit: answer `journal unavailable: <stderr>` and stop.
    - Otherwise the tick has started, and the first part of the tick group printed. Its first line is `lawman input <form> role=patrol tick=<tick id> part 1 of <n>`. Keep the tick id. The sections of `tick.md` in the role group govern the whole tick.
    - The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Keep its `ALARM` lines for the answer, and its report for a `failed` outcome. After a `stopped-*` outcome the session is over: give the answer. Otherwise go on with the next order.
-5. Read `acting_login` from `config.yaml`. It is one `key: value` line. A missing file or key ends the tick with `failed`.
-6. Read the tick group to its last part, as item 2 says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro of `tick.md` say.
+5. Read the tick group to its last part, as item 2 says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro of `tick.md` say.
    ```
    bin/journal tick input <tick id> --part <k>
    ```
@@ -158,7 +157,7 @@ Run the `tick.md#end-the-tick` section. Add `--department <d>` to `tick end`.
 Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. A page without it has no alarm check, and nothing here applies. The cap does not stop it.
 
 1. Run the paragraph's searches, on the tree at `<sha>` and on the history, as the paragraph states them. Every search that can show a value keeps only the path and the line, and drops the matched text. No literal from the precinct tree enters a command. Patterns come only from the page.
-2. Run the positive control. It is the same search over the department page itself in the law folder, at the commit that the folder holds. The page's placeholder example must match. The search yields only the path and the line. A search with no match proves nothing, so the check did not run. It counts as a check not run.
+2. Run the positive control. It is the same search over the department page itself in the law folder, at the commit that the folder holds. The page's placeholder example must match. The search yields only the path and the line. A search with no match proves nothing, so the check did not run. Coverage names it as not reached.
 3. A live secret is a credential in the tree at `<sha>` or in the history of `<sha>`. A placeholder is never a live secret. Print this line first in the reply, with any other `ALARM` line:
    ```
    ALARM sweep <p> <path>:<line> <one line>
@@ -177,7 +176,7 @@ Run it when the page's Proof says that a list sent through the journal replaces 
 5. Read the `exhibits.md#send` section once. Run `bin/journal catalog request --kind batch`, the send and `bin/journal catalog answer --kind batch` in the order that the section "Sending to the catalog" of the harness page shows. The first request takes the tick id, the precinct and the list. Each later request takes the tick id only. Repeat while the journal prints `catalog next`. Stop when it prints the result.
 6. The Proof of the page governs the sweep. The journal's match against its own cache replaces the per-candidate check with `bin/journal seen`. Each line is its own candidate, and item 10 of step 4 joins none.
 7. Apply item 12 of step 4 to each `new` and `fixed #<n>` line. The identity of the line is the id of the candidate. File the remaining lines in the journal's order, not by value, within the cap. Use the identity and the `Source:` line as the journal printed them. The filing steps of step 5 stay as they are.
-8. A failed part goes to Blockers, with the reason the journal printed. So does a pass that produced no entry for a tree that names dependencies. The INCOMPLETE line of the law applies when nothing was filed.
+8. A failed part goes to Blockers, with the reason the journal printed. So does a pass that produced no entry for a tree that names dependencies. Coverage names that part as not reached.
 
 ## Lead format
 
@@ -218,16 +217,13 @@ Identity: `<id>` is `<path>::<symbol>::<kind>`. The page says what the path and 
 Write the five parts that the law names under `LAW.md#five-part-report`, in that order. Keep each part short. When nothing was filed, the Filed part is exactly one of these lines:
 
 ```
-Filed nothing. CLEAN at <sha>.
-Filed nothing. INCOMPLETE at <sha>, <n> checks not run.
+Filed nothing at <sha>.
 Filed nothing. Catalog check did not run.
 ```
 
-- The third line belongs to a tick that ended at item 2 of "The catalog check".
+- The second line belongs to a tick that ended at item 2 of "The catalog check".
 - For the catalog check, Coverage gives the number of entries sent. It names the entries not sent and the entries outside a class by number, as the journal printed them.
 - For the license reading, Coverage follows `reading.md`.
 
-- A check is one measurement that the page's Kinds or Proof names. CLEAN needs every one to run, the positive control included, or not to apply.
-- A hidden class that the page lists is no check. In Coverage, name each class you could not check.
-- A check does not apply when its subject is absent from the tree. A census with a positive control shows that.
+- In Coverage, name each hidden class that the page lists and that you could not check.
 - A capped tick writes one line: `cap=<n> open=<k> at <sha>. No sweep.` When the page has an alarm check, add `Alarm check: ran.` or `Alarm check: not run, <reason>.`

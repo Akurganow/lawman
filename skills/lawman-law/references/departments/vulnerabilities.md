@@ -35,9 +35,9 @@ recorded answer or Not judged. A precedent keeps a candidate out only as the
 law's Precedents section says, and the lead names the precedents that fit it.
 
 An empty list for a tree that names dependencies proves nothing. Report it in
-Blockers. It is never clean.
+Blockers, and Coverage names the tree as not reached.
 
-CLEAN counts two checks: the list was sent, and the empty-list rule above held.
+Coverage says whether the list was sent and whether the empty-list rule above held.
 A dependency that the recorded reading did not name is beyond this check. State
 the class you could not check.
 
