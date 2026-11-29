@@ -322,7 +322,7 @@ function apply(
 		);
 		// a precedent that already stands is no change
 		const name = folder.place(base, content);
-		if (name === null) return { name: base, original };
+		if (name === null) return { name: null, original };
 		const why = reason ?? (name === base ? undefined : "name-taken");
 		if (why !== undefined) reasons.set(name, why);
 		created.set(name, named);
