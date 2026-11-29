@@ -459,7 +459,7 @@ Skills cite these codes by number.
 | 2 | duplicate open order |
 | 4 | invalid sync input |
 | 5 | a command of the installation or of a precinct failed |
-| 6 | database newer than the binary, or a schema version above the supported one was requested |
+| 6 | database newer than the binary |
 | 7 | body check rejection |
 | 8 | page check rejection |
 

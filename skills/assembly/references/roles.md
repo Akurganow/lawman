@@ -237,7 +237,7 @@ Translate with the page's translation form for one job id, in one call. A job wi
 
 Run step 1 whenever a file is new or different, or a job will be translated. Run steps 2 and 3 only when a file is new or different. An entry file asks the journal whether the role has an order it can take now, and it fails when the journal fails.
 
-1. Run `bin/journal probe --schema <n>`. Read the number on the lines of `probe --schema` in the skills of the roles, take the largest, and keep no copy of it. Stop if it exits non-zero, and tell the developer to run one role once, then run the assembly again. Change no job.
+1. Run `bin/journal probe`. Stop if it exits non-zero, and tell the developer to run one role once, then run the assembly again. Change no job.
 2. For each new or different file, write and run the entry file by the form that the harness page gives under "Role entry". Replace the placeholders. Where the page has the job hold the entry as text, write that text to a temporary file in `runs/` of the installation. Never use a heredoc to a shell. Then run the journal command that the text calls. The file stays until "Create or edit" has used it.
 3. Stop at the first non-zero exit, name the file, and show its output. Remove each temporary entry file before you stop.
 
