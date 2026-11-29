@@ -825,4 +825,17 @@ describe("a tilde line and the search for the pieces", () => {
 				);
 		}
 	});
+
+	test("a head or a tail of whole lines above half the size is kept whole", () => {
+		const lines = ["a".repeat(899), "b".repeat(2000), "c".repeat(74)];
+		for (const [order, kept] of [
+			[lines, "cut kept=900+75 "],
+			[lines.toReversed(), "cut kept=75+900 "],
+		] as const) {
+			const block = fencedBlock("comment", order.join("\n"));
+			const got = render(cutToFit(block, 1500, "full", countSecretMarks));
+			expect(cost(got)).toBeLessThanOrEqual(1500);
+			expect(got.some((l) => l.startsWith(kept))).toBe(true);
+		}
+	});
 });

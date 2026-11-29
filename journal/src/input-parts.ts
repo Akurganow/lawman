@@ -143,7 +143,8 @@ export function cutToFit(
 	const build = (room: number) =>
 		cutBlock(block, room, full, secretsIn, secretsInBlock);
 	let lo = MIN_ROOM;
-	let hi = Math.floor(Math.min(size, cost(block.lines)) / 2);
+	// a room above `size` gives a piece above `size`, or the same pieces as `size`
+	let hi = Math.min(size, cost(block.lines));
 	if (hi < lo || cost(build(lo)) > size) return block;
 	while (lo < hi) {
 		const mid = Math.ceil((lo + hi) / 2);
