@@ -4,6 +4,20 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v3.1.4 - 2026-11-29
+#### Bug Fixes
+- (**clerk**) give the precedent row pull=- even beside a shut pair (a2fdbdf)
+- (**clerk**) drop what only the decider-close dismissal used (ae2cff5)
+- (**clerk**) leave no dismissal on the close of a lead (fd34b17)
+- (**clerk**) link the ruling in a pull request body instead of its words (c76cf3f)
+#### Documentation
+- (**clerk**) say that only a --source ruling URL passes the link check (4fd94a7)
+#### Refactoring
+- (**clerk**) let the clerk write the execution pull request body (50ab773)
+
+- - -
+
+
 ## v3.1.3 - 2026-11-29
 #### Miscellaneous Chores
 - (**deps**) update dependency @tsconfig/strictest to v2.0.9 (f843066)
