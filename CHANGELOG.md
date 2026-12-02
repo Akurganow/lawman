@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.2.0 - 2026-12-02
+#### Features
+- (**law**) name a pull request by the change it makes (bb13a56)
+#### Bug Fixes
+- (**law**) apply the CodeRabbit review of the title rule (59fb04f)
+- (**law**) apply the reviews of the pull request title rule (9b781bd)
+
+- - -
+
+
 ## v4.1.1 - 2026-11-29
 #### Bug Fixes
 - (**journal**) apply the reviews of the run folder removal (2cf2210)
