@@ -78,7 +78,7 @@ When the installation and the precinct allow it, the court may ask an outside mo
 
 ## Role clerk
 
-The clerk takes one order, a job on an issue. It is the only role that opens a pull request and the only role that holds the link from an issue to its pull request. The journal names the job. The skill and the journal hold the job table, and this file does not. The jobs open a draft pull request for a conviction and take up a pull request with a trace of a role. They brief the owner's pull request after a ruling. They carry a decider's close or reopen to the other side of the pair and settle a merged or closed pull request. They record a precedent. For a precedent the clerk has the journal write the precedent files into a precedent folder. The files are those of a ruling comment, from its Precedent section, and the dismissal of a lead that the court acquitted with no rule. The clerk words none of it. It takes the title of each pull request it opens from the court's ruling or from fixed text. If the files change, the clerk records the change as one commit, opens a pull request and leaves a comment with a marker. Otherwise it leaves only the comment. The clerk also records the owner's decision on that pull request. The clerk never merges, never pushes to the main branch, never reviews and never reacts. A precedent binds the roles only after the owner merges its pull request.
+The clerk takes one order, a job on an issue. It is the only role that opens a pull request and the only role that holds the link from an issue to its pull request. The journal names the job. The skill and the journal hold the job table, and this file does not. The jobs open a draft pull request for a conviction and take up a pull request with a trace of a role. They brief the owner's pull request after a ruling. They carry a decider's close or reopen to the other side of the pair and settle a merged or closed pull request. They record a precedent. For a precedent the clerk has the journal write the precedent files into a precedent folder. The files are those of a ruling comment, from its Precedent section, and the dismissal of a lead that the court acquitted with no rule. The clerk words none of it. If the files change, the clerk records the change as one commit, opens a pull request and leaves a comment with a marker. Otherwise it leaves only the comment. The clerk also records the owner's decision on that pull request. The clerk never merges, never pushes to the main branch, never reviews and never reacts. A precedent binds the roles only after the owner merges its pull request.
 
 - `recorded`: the clerk opened a pull request with precedent files.
 - `handed`: the clerk opened a draft pull request, took one up, or brought a pair back open.
@@ -119,11 +119,12 @@ The precinct's language is its tag in `precinct_languages` of `config.yaml`. Wit
 A skill that names another language for a text keeps it, such as the response unit's question in the language of the issue.
 Keep the labels of a report or a body, such as `Coverage:` or `Strongest rejected:`, and any text that the law, a skill or the harness page gives in code form, as written.
 
-Give each pull request that a role or the assembly opens a short one-line title that names what it changes in the repository.
-Put no name of a role, stage or recipe in the title, such as `Execute` or `Spec:`.
-Put no issue number, and no count or list of files, in the title.
-The precinct may state a form for pull request titles, such as in a file of its Read first section or in its contributing guide.
+A pull request title of Lawman is one short line that names what the pull request changes in the repository.
+It holds no name of a role, stage or recipe, such as `Execute` or `Spec:`.
+It holds no issue number, and no count or list of files.
+The precinct may state a form for pull request titles, such as in a file that the constitution lists under Read first.
 The title then follows that form and still names the change.
+The clerk's fixed titles stay as written.
 
 Put one thought in one sentence.
 Name a source by reference and do not retell it.
@@ -217,6 +218,7 @@ The constitution, the department page and the files that the constitution lists 
 - A section of the constitution that its contract does not list is a note in the margin. A role may read it as context and never applies it. Wherever a skill names the constitution as a source of commands or patterns, it means the listed sections.
 - The section `## Licenses` is the one named exception to the note in the margin. A role reads its three lines, `reaches`, `use` and `sources`, as data. A `reaches` or `use` value outside its form reads as absent. A `sources` value outside its form reads as `none`. A wrong value never widens the consent. The line `sources` only narrows what the role sends. The lines `reaches` and `use` are facts of the precinct and send nothing. When the heading stands twice, read the first.
 - Patrol, the response unit, the spec writer and the executor take into account, in their work, the recorded conventions and limits of the precinct. The Read first files record them. The executor does the same with the Executor loads files.
+- The court follows a form for pull request titles that a Read first file records.
 - A rule of the law that applies a Read first file covers what the file records, not its correctness. A department whose subject is those files may judge them.
 - Patrol uses the sections of the department page and its source commands.
 - The defender and the court use the Not findings section of the department page and its source commands.
@@ -363,7 +365,7 @@ The court never returns. For a defect, its doubt is an acquittal. For a requirem
 - The clerk writes its branch and its push, and creates a draft pull request. It edits a pull request body with fixed text, returns a pull request to draft and comments on a pull request. It closes and reopens a pull request. It comments on an issue and closes and reopens it.
 - The spec writer's one write is a comment on a pull request.
 - The executor writes in its copy under the run directory. It pushes to the head branch of its pull request and to no other ref, never forced. It also marks its pull request ready, returns it to draft and writes one comment on it per turn.
-- A role writes an issue title, an issue body, a comment or a commit message. The text that goes out is the journal's output, from the body check or from the hand-off, never a copy the role retypes. The host action runs only when the check exits 0. A commit message of fixed text goes out without the check. A quote of third-party text sits in a fenced block whose fence is longer than any run of the fence character in the quote. The clerk's pull request body holds fixed text, integers, the ruling comment URL and the names of the precedent files. Its title holds fixed text or a title line of the court's ruling. Its commit holds the precedent files that the journal wrote, or is empty.
+- A role writes an issue title, a pull request title, an issue body, a comment or a commit message. The text that goes out is the journal's output, from the body check or from the hand-off, never a copy the role retypes. The host action runs only when the check exits 0. A commit message or a pull request title of fixed text goes out without the check. A quote of third-party text sits in a fenced block whose fence is longer than any run of the fence character in the quote. The clerk's pull request body holds fixed text, integers, the ruling comment URL and the names of the precedent files. Its title holds fixed text or a title line of the court's ruling. Its commit holds the precedent files that the journal wrote, or is empty.
 
 ## Dedupe
 

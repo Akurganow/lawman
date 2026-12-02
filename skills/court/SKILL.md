@@ -149,7 +149,7 @@ A tip that differs from `<sha>` is one line of fact in the ruling.
 
 ### Step 6: write the ruling
 
-Compose the comment from the Ruling format section. Write it as the `tick.md#write-a-comment` section says, with the heading `Ruling`.
+Compose the comment from the Ruling format section. For a conviction or an acquittal, look for a form of pull request titles in the Read first files of the constitution, at `<tip>`. Write it as the `tick.md#write-a-comment` section says, with the heading `Ruling`.
 
 For a referral, apply the owner-attention label before the comment. Read the labels of the issue. Apply the label of the constitution's Labels section that carries the mark `(owner attention)`, as the host notes record, unless it is present. Read the labels back as the law says. Pass the label name to the host only as data. Apply nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes gives `failed`. Then write the comment. After its read-back, keep the line `ALARM referral <p>#<n> <one line> <link>` for the answer. The line says in your words which part is undecided and quotes no text of the issue.
 
@@ -288,7 +288,7 @@ Closing the issue ends the case, whoever closes it.
 <only for a conviction or an acquittal: one line per precedent, in a form of the "Precedent" section of `markers.md`. `new <gist> for <departments>: <rule>` when the verdict settles a question of a shape for the future. `<departments>` names each department whose findings the rule decides, separated by commas: the `department` of the case and the departments of the `lint` fence. Name no other department, and leave out a department the rule does not touch. Write `all` instead when the rule decides the findings of every department. `refine <name>: <rule>` or `cancel <name>` when the court departs from a precedent: a party showed a difference, or a request to cancel convinced the court. `<name>` comes from a `precedent <name>` line of the input. Build each line from Verdict and Grounds only, with no quoted third-party text. Write no date and no kind. The single line `none` when the ruling settles no question of a shape for the future.>
 
 ## Titles
-<only for a conviction or an acquittal: the titles of the pull requests that follow from the ruling, each as the law's `LAW.md#writing` section says. Write `Change: <title>` for a conviction only. It names the change that the Disposition orders. Write `Precedent: <title>`, except for a conviction whose Precedent section is `none`. It names what the precedent files record: the rules of the ruling, or the dismissal of the lead. Build each line from Verdict, Grounds and Disposition only, with no quoted third-party text.>
+<only for a conviction or an acquittal: one list item per title, each as the law's `LAW.md#writing` section says. `- Change: <title>` for a conviction only, naming the change that the Disposition orders. `- Precedent: <title>`, naming what the ruling settles for later cases, or what it decided when Precedent is `none`. Put each name of a file, a symbol or an option in a code span. Write no `@`. Build each line from Verdict, Grounds and Disposition only, with no quoted third-party text.>
 <marker>
 ````
 
@@ -332,8 +332,8 @@ jev model=jev-1.13.0 kind=grade P1=0.12 P2=0.31 P3=0.57 harm_users=0.08 harm_mai
 - new help-names-unaccepted-option for claims: A help text that names an option the parser does not accept is a violation.
 
 ## Titles
-Change: Correct the spelling of the retries option in the help text
-Precedent: Record that a help text may name only options the parser accepts
+- Change: Correct the spelling of the `--retries` option in the help text
+- Precedent: Record that a help text may name only options the parser accepts
 
 <!-- lawman: role=court stage=conviction sha=c81e4f27a9d305b6e1f20c7a3d85b94e6f10a2c7 priority=P3 at=2026-10-16T10:20:00Z -->
 ````

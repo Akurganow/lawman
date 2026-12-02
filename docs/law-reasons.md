@@ -100,6 +100,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 ## skills/court/SKILL.md
 
+### Ruling format
+
+> The clerk reads the ruling cleaned, and the cleaning escapes Markdown characters outside a code span.
+
 ### Step 0: the input and the order
 
 > Read the role group to its last part, because the orders stand at the end.
