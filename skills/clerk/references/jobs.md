@@ -48,7 +48,7 @@ The output is the comment. Write it unchanged as a conversation comment on pull 
 
 The tick group prints the comments of the issue `<n>`, cleaned, each with its id. The ruling is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `role=court` and stage `conviction` or `acquittal`. Its URL is not in the group. Read the comments of the issue from the host and send the reply through `bin/journal clean --json`. Take the URL field of that id from the cleaned output. A failed read gives `stopped-issue-read`. Keep the URL with the id.
 
-A title line, such as `Change`, is the rest of the first line that starts with `- Change: ` in the `## Titles` section. That heading stands outside any fenced block. An empty rest counts as no title line.
+A title line, such as `Change`, is the rest of the first line that starts with `- Change: ` in the `## Titles` section. That heading and that line stand outside any fenced block. An empty rest counts as no title line.
 
 ### Create the tree
 

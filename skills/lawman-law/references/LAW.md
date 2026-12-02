@@ -123,7 +123,7 @@ A pull request title of Lawman is one short line that names what the pull reques
 It holds no name of a role, stage or recipe, such as `Execute` or `Spec:`.
 It holds no issue number, and no count or list of files.
 The precinct may state a form for pull request titles, such as in a file that the constitution lists under Read first.
-The title then follows that form and still names the change.
+The title then follows that form, even where the form asks for what this paragraph forbids, and still names the change.
 The clerk's fixed titles stay as written.
 
 Put one thought in one sentence.
