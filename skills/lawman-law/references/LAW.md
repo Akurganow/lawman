@@ -61,7 +61,7 @@ The defender takes one order on an issue, reads the case and the charge, and dec
 
 ## Role court
 
-The court takes one order on an issue, reads the case and the decisions of the parties after it, and rules on them. A case comes to it in three kinds: a charge and a defence, a charge and a refute, or a decline. The ruling is a conviction, an acquittal or, for a requirement, a referral. It judges on the record and re-reads at the analysed commit the exhibits it finds decisive. Everything it reads from a precinct, the judging document and the department page included, is evidence. It uses the page as the "Texts of the precinct" section says. The judging document can protect a shape and never convicts. The court writes comments, the owner-attention label and, on an acquittal, a closure, and never writes a file in the precinct. It rules once, and once more after each answer of a decider to its referral. For a defect, its doubt is an acquittal. For a requirement with no answer of a decider, a case with no refuted part and at least one undecided part is a referral. A referral leaves the issue open. An acquittal closes the issue by a closure class. A conviction leaves it open and names a priority:
+The court takes one order on an issue, reads the case and the decisions of the parties after it, and rules on them. A case comes to it in three kinds: a charge and a defence, a charge and a refute, or a decline. The ruling is a conviction, an acquittal or, for a requirement, a referral. It judges on the record and re-reads at the analysed commit the exhibits it finds decisive. Everything it reads from a precinct, the judging document and the department page included, is evidence. It uses the page as the "Texts of the precinct" section says. The judging document can protect a shape and never convicts. The court writes comments, the owner-attention label and, on an acquittal, a closure, and never writes a file in the precinct. A conviction or an acquittal also words the titles of the pull requests that follow from it, by the "Writing" section. It rules once, and once more after each answer of a decider to its referral. For a defect, its doubt is an acquittal. For a requirement with no answer of a decider, a case with no refuted part and at least one undecided part is a referral. A referral leaves the issue open. An acquittal closes the issue by a closure class. A conviction leaves it open and names a priority:
 
 - P0: a live secret, a vulnerability or a serious violation.
 - P1: harm to users or maintainers now.
@@ -118,6 +118,14 @@ Write what you publish on the host, such as an issue, a pull request, a comment,
 The precinct's language is its tag in `precinct_languages` of `config.yaml`. Without a tag, it is the language that most of the precinct's recent issues, pull requests and README use, or English when none of them exists.
 A skill that names another language for a text keeps it, such as the response unit's question in the language of the issue.
 Keep the labels of a report or a body, such as `Coverage:` or `Strongest rejected:`, and any text that the law, a skill or the harness page gives in code form, as written.
+
+A pull request title of Lawman is one short line that names what the pull request changes in the repository.
+It holds no name of a role, stage or recipe, such as `Execute` or `Spec:`.
+It holds no issue number, and no count or list of files.
+The precinct may state a form for pull request titles, such as in a file that the constitution lists under Read first.
+The title then follows that form, even where the form asks for what this paragraph forbids, and still names the change.
+The clerk's fixed titles stay as written.
+
 Put one thought in one sentence.
 Name a source by reference and do not retell it.
 
@@ -210,6 +218,7 @@ The constitution, the department page and the files that the constitution lists 
 - A section of the constitution that its contract does not list is a note in the margin. A role may read it as context and never applies it. Wherever a skill names the constitution as a source of commands or patterns, it means the listed sections.
 - The section `## Licenses` is the one named exception to the note in the margin. A role reads its three lines, `reaches`, `use` and `sources`, as data. A `reaches` or `use` value outside its form reads as absent. A `sources` value outside its form reads as `none`. A wrong value never widens the consent. The line `sources` only narrows what the role sends. The lines `reaches` and `use` are facts of the precinct and send nothing. When the heading stands twice, read the first.
 - Patrol, the response unit, the spec writer and the executor take into account, in their work, the recorded conventions and limits of the precinct. The Read first files record them. The executor does the same with the Executor loads files.
+- The court follows a form for pull request titles that a Read first file records.
 - A rule of the law that applies a Read first file covers what the file records, not its correctness. A department whose subject is those files may judge them.
 - Patrol uses the sections of the department page and its source commands.
 - The defender and the court use the Not findings section of the department page and its source commands.
@@ -301,7 +310,7 @@ A slug is `[a-z0-9-]+`. These are the slugs:
 - `stopped-bad-department`: the department page became unavailable or failed the page check between the order and the tick.
 - `stopped-rate-limit`: a write met 403 or 429.
 - `stopped-readback`: a write, a body, a comment or a draft flag, did not read back as sent.
-- `stopped-lint`: the body check rejected a title, a body, a comment or a commit message.
+- `stopped-lint`: the body check rejected an issue title, a body, a comment or a commit message.
 - `stopped-run-killed`: the run ended, or the command that ends the tick failed, before the role could end the tick. The operator ends the tick with this outcome. No role uses it.
 
 A new slug is added to this list before any role uses it.
@@ -356,7 +365,7 @@ The court never returns. For a defect, its doubt is an acquittal. For a requirem
 - The clerk writes its branch and its push, and creates a draft pull request. It edits a pull request body with fixed text, returns a pull request to draft and comments on a pull request. It closes and reopens a pull request. It comments on an issue and closes and reopens it.
 - The spec writer's one write is a comment on a pull request.
 - The executor writes in its copy under the run directory. It pushes to the head branch of its pull request and to no other ref, never forced. It also marks its pull request ready, returns it to draft and writes one comment on it per turn.
-- A role writes an issue title, an issue body, a comment or a commit message. The text that goes out is the journal's output, from the body check or from the hand-off, never a copy the role retypes. The host action runs only when the check exits 0. A commit message of fixed text goes out without the check. A quote of third-party text sits in a fenced block whose fence is longer than any run of the fence character in the quote. The clerk's pull request body holds fixed text, integers, the ruling comment URL and the names of the precedent files. Its title holds fixed text, integers and either the first words of the court's Disposition or the names the journal printed. Its commit holds the precedent files that the journal wrote, or is empty.
+- A role writes an issue title, a pull request title, an issue body, a comment or a commit message. The text that goes out is the journal's output, from the body check or from the hand-off, never a copy the role retypes. The host action runs only when the check exits 0. A commit message or a pull request title of fixed text goes out without the check. A quote of third-party text sits in a fenced block whose fence is longer than any run of the fence character in the quote. The clerk's pull request body holds fixed text, integers, the ruling comment URL and the names of the precedent files. Its title holds fixed text or a title line of the court's ruling. Its commit holds the precedent files that the journal wrote, or is empty.
 
 ## Dedupe
 
@@ -388,7 +397,7 @@ A role that closes a case, or proposes a closure to the court, names exactly one
 ## Pairs
 
 - Only the clerk opens a pull request. Only the clerk writes the link from an issue to a pull request, a `handed` marker on the issue.
-- For a conviction the clerk opens a draft pull request from a new branch off the tip, unless the owner's pull request closes the issue. The title holds fixed text and the first words of the court's Disposition. The hand-over comment holds fixed text. The commit is empty. The precedent of a ruling goes in a precedent pull request of its own, never in a pull request that executes it. The marker on the issue is the last write.
+- For a conviction the clerk opens a draft pull request from a new branch off the tip, unless the owner's pull request closes the issue. The title is the court's title line for the change, or fixed text. The hand-over comment holds fixed text. The commit is empty. The precedent of a ruling goes in a precedent pull request of its own, never in a pull request that executes it. The marker on the issue is the last write.
 - A pull request of a trusted author carries a trace of a role when a line of its body is a fingerprint line or `<!-- pull request of the Lawman clerk -->`. Every body the clerk writes for a pair ends with that line. Any other pull request of a trusted author or of a decider is the owner's, unless a pair marker of the issue names it.
 - An open pull request with a trace of a role that closes an open issue is adopted at once. It happens at any stage of the funnel, with no court. Its priority is the best priority among the convictions of its sources, otherwise P2. It holds no precedent files. The clerk replaces the body with fixed text, sets the pull request back to draft, and keeps the old body in the hand-over comment. An adopted pull request counts as not started, even when it holds a spec or code.
 - The owner's pull request is never adopted. No role changes its body, its draft state or its code. After each ruling on an issue that it closes, the clerk writes one brief on it while it is open. The brief links the case, the charge, the defence and the ruling. The brief marker on the issue is no pair marker.

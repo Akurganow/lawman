@@ -84,7 +84,7 @@ The court takes an order on a case after the parties and rules in a `Ruling` com
 - An acquittal carries `stage=acquittal` and closes the issue with a closure class.
 - A referral carries `stage=referral` and the commit `sha`. The issue stays open. Only a requirement is referred.
 
-The court never returns a case. For a defect, its doubt is an acquittal.
+The court never returns a case. For a defect, its doubt is an acquittal. A conviction or an acquittal also gives the titles of the pull requests that follow from it.
 
 For a requirement, the court judges three parts. The fact is that the tree shows the absence or the shape that the request names. The need is that the change is needed. The safety is that the change breaks nothing and opens no vulnerability or defect. Each part is established, refuted or undecided. A part that nobody examined is undecided.
 
@@ -98,7 +98,7 @@ The court names one priority. P0 is a live secret, a vulnerability or a serious 
 
 The clerk takes an order for one job on an issue. The journal names the job. The clerk is the only role that opens a pull request and the only role that links an issue to its pull request.
 
-- For a conviction it opens a draft pull request from a new branch.
+- For a conviction it opens a draft pull request from a new branch, under the title that the court gave, or under `Fix a finding` when that title is missing or the body check refuses it.
 - It takes up an open pull request of a [trusted author](configuration.md#trusted-authors) that a role left behind. A line of its body is a fingerprint line of the old pipeline or `<!-- pull request of the Lawman clerk -->`, which ends every body the clerk writes for a pair.
 - It never changes your own pull request. After a ruling on an issue that your pull request closes, it writes one brief there instead. The brief links the case, the charge, the defence and the ruling. It opens no pull request of its own for that issue.
 - It carries a decider's close or reopen to the other side of the pair.

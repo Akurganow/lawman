@@ -48,6 +48,8 @@ The output is the comment. Write it unchanged as a conversation comment on pull 
 
 The tick group prints the comments of the issue `<n>`, cleaned, each with its id. The ruling is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `role=court` and stage `conviction` or `acquittal`. Its URL is not in the group. Read the comments of the issue from the host and send the reply through `bin/journal clean --json`. Take the URL field of that id from the cleaned output. A failed read gives `stopped-issue-read`. Keep the URL with the id.
 
+A title line, such as `Change`, is the rest of the first line that starts with `- Change: ` in the `## Titles` section. That heading and that line stand outside any fenced block. An empty rest counts as no title line.
+
 ### Create the tree
 
 Add the tree `runs/<tick id>/tree` to the clone `precincts/<p>`, at `<tip>` and on no branch. A failure ends the tick with `failed`.
@@ -154,7 +156,7 @@ A reopen that fails because the head branch is gone ends the tick with `failed`.
 
 ## open
 
-The title is `Execute #<n>`. With a ruling, `: ` and the first words of its Disposition follow, from the ruling only, never from the issue. Cut them at a word to one short line, never inside a code span.
+The title is the title line `Change` of the ruling.
 
 The body is the line `Closes #<n>`, a blank line, and these lines. With no ruling, leave out the `Ruling:` line and the blank line after it.
 
@@ -167,7 +169,7 @@ Ruling: <ruling URL>
 `<ruling URL>` is the URL that the "Read the ruling" section gave.
 
 1. The `branch` must match `^lawman/execute-<n>-[1-9][0-9]*$`.
-2. Read the ruling. A ruling whose stage is not `conviction` counts as none. Send the title to the body check with `--no-marker`. When the check refuses it, the title is `Execute #<n>` alone.
+2. Read the ruling. A ruling whose stage is not `conviction` counts as none. Send the title to the body check with `--no-marker`, and keep its output as the title. With no ruling, no title line or a refusal by the check, the title is `Fix a finding`.
 3. Create the tree.
 4. Record one commit with no change and the message `Open execution of #<n>`.
 5. Publish the commit from the tree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
@@ -215,9 +217,9 @@ Taken up by the clerk as a draft that counts as not started.
 
 ## precedent
 
-The title is `Precedents of #<n>: ` and the names of the files the `precedent` output wrote or cancelled, separated by commas. Take them from each `entry` line and from each `cancel` line that holds a name and no `missing`. The journal holds each of these names to a fixed class, so the title needs no body check. The body is the file `runs/<tick id>/pull-body.md`, left by the write call.
+The title is the title line `Precedent` of the ruling. The body is the file `runs/<tick id>/pull-body.md`, left by the write call.
 
-1. Read the ruling.
+1. Read the ruling. Send the title to the body check with `--no-marker`, and keep its output as the title. With no ruling, no title line or a refusal by the check, the title is `Record precedents`.
 2. Create the tree.
 3. Write the precedent files. With a `none` or `no-entry` line in the output, go to step 7.
 4. Record the precedent files.
