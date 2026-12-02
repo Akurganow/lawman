@@ -286,6 +286,9 @@ Closing the issue ends the case, whoever closes it.
 
 ## Precedent
 <only for a conviction or an acquittal: one line per precedent, in a form of the "Precedent" section of `markers.md`. `new <gist> for <departments>: <rule>` when the verdict settles a question of a shape for the future. `<departments>` names each department whose findings the rule decides, separated by commas: the `department` of the case and the departments of the `lint` fence. Name no other department, and leave out a department the rule does not touch. Write `all` instead when the rule decides the findings of every department. `refine <name>: <rule>` or `cancel <name>` when the court departs from a precedent: a party showed a difference, or a request to cancel convinced the court. `<name>` comes from a `precedent <name>` line of the input. Build each line from Verdict and Grounds only, with no quoted third-party text. Write no date and no kind. The single line `none` when the ruling settles no question of a shape for the future.>
+
+## Titles
+<only for a conviction or an acquittal: the titles of the pull requests that follow from the ruling, each as the law's `LAW.md#writing` section says. Write `Change: <title>` for a conviction only. It names the change that the Disposition orders. Write `Precedent: <title>`, except for a conviction whose Precedent section is `none`. It names what the precedent files record: the rules of the ruling, or the dismissal of the lead. Build each line from Verdict, Grounds and Disposition only, with no quoted third-party text.>
 <marker>
 ````
 
@@ -328,12 +331,16 @@ jev model=jev-1.13.0 kind=grade P1=0.12 P2=0.31 P3=0.57 harm_users=0.08 harm_mai
 ## Precedent
 - new help-names-unaccepted-option for claims: A help text that names an option the parser does not accept is a violation.
 
+## Titles
+Change: Correct the spelling of the retries option in the help text
+Precedent: Record that a help text may name only options the parser accepts
+
 <!-- lawman: role=court stage=conviction sha=c81e4f27a9d305b6e1f20c7a3d85b94e6f10a2c7 priority=P3 at=2026-10-16T10:20:00Z -->
 ````
 
 Rules:
 
-- A section with nothing to say holds the single word `none`. Four sections are exceptions. Write `## Jev` only when a `jev model=` line exists. Write `## Expert` only when an expert was called. Write `## For the owner` only for a referral. Write `## Precedent` only for a conviction or an acquittal. Leave each out otherwise. None of the first three is ever `none`.
+- A section with nothing to say holds the single word `none`. Five sections are exceptions. Write `## Jev` only when a `jev model=` line exists. Write `## Expert` only when an expert was called. Write `## For the owner` only for a referral. Write `## Precedent` and `## Titles` only for a conviction or an acquittal. Leave each out otherwise. None of the first three is ever `none`.
 - Quote only the lines a ground needs.
 - Put every `@` and every quote of third-party text inside a fenced block, commit subjects included.
 - Name the department page by its department name, never by a path.

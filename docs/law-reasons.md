@@ -8,6 +8,14 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > Each stage costs more per case and sees fewer cases than the one before it.
 
+### Role court
+
+> The court decides the change, and the clerk words no text. So the court words the title of each pull request that follows from its ruling.
+
+### Writing
+
+> A title that names the change tells a reader what the pull request does without opening it. A role name, an issue number or a list of files does not.
+
 ### Exhibits
 
 > A search that fails can read like a clean tree.
@@ -193,6 +201,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 > The card copies each line of the path word for word, so that it cannot drift from its source.
 
 ## skills/clerk/references/jobs.md
+
+### open
+
+> A ruling with no title line, or with a line that the body check refuses, gets a fixed title, so the work does not stop.
 
 ### precedent
 

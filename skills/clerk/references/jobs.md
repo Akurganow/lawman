@@ -154,7 +154,7 @@ A reopen that fails because the head branch is gone ends the tick with `failed`.
 
 ## open
 
-The title is `Execute #<n>`. With a ruling, `: ` and the first words of its Disposition follow, from the ruling only, never from the issue. Cut them at a word to one short line, never inside a code span.
+The title is the text after `Change: ` in the `## Titles` section of the ruling, from the ruling only, never from the issue.
 
 The body is the line `Closes #<n>`, a blank line, and these lines. With no ruling, leave out the `Ruling:` line and the blank line after it.
 
@@ -167,7 +167,7 @@ Ruling: <ruling URL>
 `<ruling URL>` is the URL that the "Read the ruling" section gave.
 
 1. The `branch` must match `^lawman/execute-<n>-[1-9][0-9]*$`.
-2. Read the ruling. A ruling whose stage is not `conviction` counts as none. Send the title to the body check with `--no-marker`. When the check refuses it, the title is `Execute #<n>` alone.
+2. Read the ruling. A ruling whose stage is not `conviction` counts as none. Send the title to the body check with `--no-marker`. With no ruling, no such line or a refusal by the check, the title is `Fix a convicted finding`.
 3. Create the tree.
 4. Record one commit with no change and the message `Open execution of #<n>`.
 5. Publish the commit from the tree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
@@ -215,9 +215,9 @@ Taken up by the clerk as a draft that counts as not started.
 
 ## precedent
 
-The title is `Precedents of #<n>: ` and the names of the files the `precedent` output wrote or cancelled, separated by commas. Take them from each `entry` line and from each `cancel` line that holds a name and no `missing`. The journal holds each of these names to a fixed class, so the title needs no body check. The body is the file `runs/<tick id>/pull-body.md`, left by the write call.
+The title is the text after `Precedent: ` in the `## Titles` section of the ruling that the "Read the ruling" section gave. The body is the file `runs/<tick id>/pull-body.md`, left by the write call.
 
-1. Read the ruling.
+1. Read the ruling. Send the title to the body check with `--no-marker`. With no ruling, no such line or a refusal by the check, the title is `Record precedents`.
 2. Create the tree.
 3. Write the precedent files. With a `none` or `no-entry` line in the output, go to step 7.
 4. Record the precedent files.
