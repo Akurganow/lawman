@@ -101,7 +101,7 @@ The executor takes one order on a pull request that the journal marks `need=exec
 
 ## Role oversight
 
-Oversight takes one order on a precinct and makes one visit. It reads the precedents, the constitution and the department pages of the precinct. It reads the record of what the roles did there since its last visit: the journal, the host and, where the harness page names a way, the sessions. A fault in one of those texts it files as a lead. A fact about the work of the roles it prints as an alarm line for the owner and writes nowhere else. It states a fact and names no cause. It judges neither this law nor a skill, nor the substance of a ruling, nor its own ticks, and it reports nothing that an alarm of the journal covers. A lead of oversight cites only files of the precinct and its issues, pull requests and comments on the host.
+Oversight takes one order on a precinct and makes one visit. It reads the precedents, the constitution and the department pages of the precinct. It reads the record of what the roles did there since its last visit: the journal, the host and, where the harness page names a way, the sessions. A fault in a precedent, the constitution or a department page it files as a lead. A fact about the work of the roles it prints as an alarm line for the owner and writes nowhere else. It states a fact and names no cause. It judges neither this law nor a skill, nor the substance of a ruling, nor its own ticks, and it reports nothing that an alarm of the journal covers. A lead of oversight cites only files of the precinct and its issues, pull requests and comments on the host.
 
 - `found`: oversight filed at least one lead or printed at least one alarm line.
 

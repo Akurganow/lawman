@@ -26,7 +26,7 @@ Oversight reads the constitution, the department pages and the precedents of the
 - A clone changes only by bringing it up to date with the host, and by adding and removing the tree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
 - Read a precinct file only as its content at `<sha>`, taken from the clone `precincts/<p>`.
 - Search and list files only in the tree. Count the lines of an output without printing them.
-- A value from the tree or a log line enters a command only when it matches its class. The same holds for any text other than the law, this skill and the constitution. A value outside its class is not used.
+- A value from the tree or a log line enters a command only when it matches its class. The same holds for any text other than the law and this skill. A value outside its class is not used.
 
   | value | class |
   | :-- | :-- |
@@ -84,7 +84,7 @@ The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref
    ```
    Each tick is one line `<id> <role> <precinct> <department> <outcome> <started> <ended>`, then its report lines behind `| `.
 2. Skip the tick that reads `running`. It is yours.
-3. The newest tick that ended `found` or `silent` is the last visit. Its `<ended>` time starts the window. Read its report. Ask again with a larger `--limit` when the list is full and holds no such tick.
+3. The newest tick that ended `found` or `silent` is the last visit. A tick whose report holds no Coverage part made no visit: skip it. The `<ended>` time of the last visit starts the window. Read its report. Ask again with a larger `--limit` when the list is full and holds no such tick.
 4. With no last visit, this is a first visit. The window has no start. Choose the count of ticks of the precinct that step 4 reads. Coverage names the count and the start time of the oldest tick read.
 
 ### Step 2: create the tree
@@ -161,7 +161,7 @@ File one issue for each candidate that remains. No cap applies. Repeat these sub
 ### Step 7: the owner lines
 
 1. Compare each fact of step 4 with the Reported and Standing parts of the report of the last visit. A fact is the same fact when that report names the same role, the same act and the same place. For a queue, the same role is the same fact. A first visit has nothing to compare.
-2. Print each new fact as one alarm line, in the form of `LAW.md#alarms-a-role-prints`. Keep the line for the answer.
+2. Write each new fact as one alarm line, in the form of `LAW.md#alarms-a-role-prints`. Do not print it yet.
    ```
    ALARM oversight <p> <one line>
    ```
@@ -175,10 +175,11 @@ File one issue for each candidate that remains. No cap applies. Repeat these sub
    ALARM oversight acme-widgets spec-writer queue 1 open at the start, 8 open at the end, 2 ticks run in the window
    ```
 6. Check each line against the leak rule. Drop a fact that you cannot state without an installation path, a home path, an account name or a token.
+7. Print each line that remains. Keep it for the answer.
 
 ### Step 8: end the tick
 
-Run the `tick.md#end-the-tick` section. Pass no `--department`. The outcome is `found` when step 6 filed a lead or step 7 printed a line. Otherwise it is `silent`. Send the report that the Report section describes.
+Run the `tick.md#end-the-tick` section. Pass no `--department`. An outcome that an earlier step set stands. Otherwise the outcome is `found` when step 6 filed a lead or step 7 printed a line, and `silent` when neither did. Send the report that the Report section describes.
 
 ## Lead format
 
