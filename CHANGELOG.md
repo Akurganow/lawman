@@ -4,6 +4,22 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.0 - 2026-12-03
+#### Features
+- (**assembly**) switch oversight on or off (3fe68c5)
+- (**hermes**) name the form of a job that only a hand run starts (cb9eb64)
+- (**journal**) give the role oversight its orders and input (ca795b3)
+- (**law**) add the role oversight (29b8a24)
+#### Bug Fixes
+- (**law**) name no section the readers of Precedents lack (cec50ac)
+- (**oversight**) record the state last and file one lead for one identity (c45eb05)
+- (**oversight**) check the constitution's values and print alarm lines after the leak check (38b2480)
+#### Refactoring
+- (**journal**) share the oversight role name and key tests on the visit kind (87bfd01)
+
+- - -
+
+
 ## v4.2.0 - 2026-12-02
 #### Features
 - (**law**) name a pull request by the change it makes (bb13a56)
