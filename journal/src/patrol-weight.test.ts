@@ -126,7 +126,7 @@ describe("patrol takes by credit plus weight", () => {
 	});
 });
 
-describe("a patrol order of a precinct whose weight became 0", () => {
+describe("an order of a precinct whose weight became 0", () => {
 	function weightless() {
 		setUp({ main: 1 });
 		seed((d) => {

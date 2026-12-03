@@ -14,6 +14,7 @@ export type StageFields = { need: string; state: string };
 
 export type RoleInput = {
 	law: Read[];
+	// what an order names: an issue, a pull request, a department, or nothing for a visit
 	number: "issue" | "pull" | "department" | "visit";
 	stage: StageKind | null;
 	// absent for a role without a stage

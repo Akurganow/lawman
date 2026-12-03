@@ -12,6 +12,7 @@ import {
 	HARNESS_SECTIONS,
 	HOST_READERS,
 	INTRO,
+	inputOf,
 	lawOf,
 	lawSections,
 	WHOLE,
@@ -55,10 +56,10 @@ const wake = (role: string, clock = BASE) =>
 const part = (role: string, k: number) =>
 	call(BASE, ["tick", "input", "--role", role, "--part", String(k)]);
 const sized = (n: number) => config(`${CONFIG}input_chars: ${n}\n`);
+// a visit order names no issue
+const visit = (role: string) => inputOf(role)?.number === "visit";
 const orderFor = (role: string, at = BASE) =>
-	seed((d) =>
-		order(d, "main", role, role === "oversight" ? { at } : { at, issue: 3 }),
-	);
+	seed((d) => order(d, "main", role, visit(role) ? { at } : { at, issue: 3 }));
 const total = (out: string) =>
 	Number(/ of (\d+)$/.exec(lines(out)[0] ?? "")?.[1]);
 
@@ -144,9 +145,7 @@ function expected(role: string): Expected[] {
 			: []),
 		...(role === "duty-desk"
 			? []
-			: [
-					{ head: `order 1 main o/main - ${role === "oversight" ? "-" : "3"}` },
-				]),
+			: [{ head: `order 1 main o/main - ${visit(role) ? "-" : "3"}` }]),
 	];
 }
 

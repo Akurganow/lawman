@@ -11,7 +11,13 @@ import {
 	listSharedPages,
 	type PageRead,
 } from "./department-page";
-import { PATROL, sweepRuns, type Taken, takeableOrders } from "./dispatch";
+import {
+	OVERSIGHT,
+	PATROL,
+	sweepRuns,
+	type Taken,
+	takeableOrders,
+} from "./dispatch";
 import { dueEntries } from "./due";
 import { orderLine, readConfig } from "./input-files";
 import { framed } from "./input-parts";
@@ -34,7 +40,6 @@ const START_USAGE =
 const CONTINUE_USAGE = "tick continue <id>";
 const CONSTITUTION = "LAWMAN.md";
 const RESPONSE_UNIT = "response-unit";
-const OVERSIGHT = "oversight";
 // the commands that read the constitution and the pages; a precinct without one is read from a tree
 const READING_COMMANDS = ["fetch", "files", "file"] as const;
 // the roles whose orders come from the cases and the pull requests

@@ -18,7 +18,7 @@ import { creditVisit } from "./precincts";
 const DISPATCH_USAGE =
 	"dispatch add --precinct <p> --role <r> [--department <d>] [--issue <n>]";
 export const PATROL = "patrol";
-const OVERSIGHT = "oversight";
+export const OVERSIGHT = "oversight";
 
 function dispatchAdd(db: Database, args: string[]): void {
 	const { opt } = parseArgs(args, 0, ["precinct", "role"], DISPATCH_USAGE, [
