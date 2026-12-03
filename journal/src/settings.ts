@@ -11,6 +11,7 @@ export const JOBS: Record<string, number> = {
 	clerk: 3,
 	"spec-writer": 1,
 	executor: 1,
+	oversight: 1,
 };
 
 export const PROGRESS_CHECKS = 3;
@@ -22,7 +23,7 @@ export const jobsLine = () =>
 		.map(([role, n]) => `${role}=${n}`)
 		.join(" ");
 
-// `<role>=<n>` pairs split on spaces; a pair outside the nine roles or the class is not read,
+// `<role>=<n>` pairs split on spaces; a pair outside the ten roles or the class is not read,
 // and the first readable pair of a role wins
 export function jobsOf(value: string | undefined, role: string): number {
 	const fallback = Object.hasOwn(JOBS, role) ? (JOBS[role] ?? 1) : 1;

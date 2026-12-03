@@ -141,6 +141,22 @@ describe("the orders of the duty desk start", () => {
 		]);
 	});
 
+	test("oversight gets one visit order for each fresh precinct of weight above zero", () => {
+		setUp({ main: 2, beta: 1, idle: 1 });
+		hostOf("main", WORK);
+		hostOf("beta", WORK);
+		idle("idle");
+		startDesk();
+		expect(
+			openOrders()
+				.filter((o) => o.role === "oversight")
+				.map((o) => [o.precinct, o.department, o.issue]),
+		).toEqual([
+			["beta", null, null],
+			["main", null, null],
+		]);
+	});
+
 	test("a repeat start writes no second order for the same precinct, role and issue", () => {
 		setUp({ main: 1 });
 		hostOf("main", WORK);
@@ -855,7 +871,9 @@ describe("the failures of the start", () => {
 			expect(lines(r.out)).toContain("ended ordered");
 			const main = openOrders().filter((o) => o.precinct === "main");
 			expect(main.some((o) => patrolOrResponse(String(o.role)))).toBe(false);
-			expect(new Set(main.map((o) => o.role))).toEqual(new Set(CASE_ROLES));
+			expect(new Set(main.map((o) => o.role))).toEqual(
+				new Set([...CASE_ROLES, "oversight"]),
+			);
 			expect(
 				openOrders().some((o) => o.precinct === "alpha" && o.role === "patrol"),
 			).toBe(true);

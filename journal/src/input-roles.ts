@@ -14,7 +14,7 @@ export type StageFields = { need: string; state: string };
 
 export type RoleInput = {
 	law: Read[];
-	number: "issue" | "pull" | "department";
+	number: "issue" | "pull" | "department" | "visit";
 	stage: StageKind | null;
 	// absent for a role without a stage
 	stale?: (s: StageFields) => boolean;
@@ -35,7 +35,7 @@ export const HOST_READERS = ["clerk", "executor"];
 
 export const DUTY_DESK = "duty-desk";
 
-// the ten roles; the first nine hold a case or a pull, the duty desk wakes them
+// the eleven roles; the first nine hold a case or a pull, oversight a visit, the duty desk wakes them
 const WORKING_ROLES = [
 	"patrol",
 	"response-unit",
@@ -46,6 +46,7 @@ const WORKING_ROLES = [
 	"clerk",
 	"spec-writer",
 	"executor",
+	"oversight",
 ];
 const LAW_ROLES = [...WORKING_ROLES, DUTY_DESK];
 
@@ -81,9 +82,10 @@ export const LAW_MAP = lawMap([
 	["Role clerk", ["clerk"]],
 	["Role spec writer", ["spec-writer"]],
 	["Role executor", ["executor"]],
+	["Role oversight", ["oversight"]],
 	["Silence is the default", WORKING],
 	["Writing", WORKING],
-	["The lead body", ["patrol", "response-unit"]],
+	["The lead body", ["patrol", "response-unit", "oversight"]],
 	[
 		"Exhibits",
 		[
@@ -94,6 +96,7 @@ export const LAW_MAP = lawMap([
 			"defender",
 			"court",
 			"spec-writer",
+			"oversight",
 		],
 	],
 	["Third-party text", WORKING],
@@ -118,21 +121,23 @@ export const LAW_MAP = lawMap([
 			"defender",
 			"court",
 			"clerk",
+			"oversight",
 		],
 	],
-	["Alarms the journal computes", []],
+	["Alarms the journal computes", ["oversight"]],
 	[
 		"Returns instead of stops",
 		["patrol", "investigation", "prosecutor", "defender", "court"],
 	],
 	["Write discipline", WORKING],
-	["Dedupe", ["patrol"]],
+	["Dedupe", ["patrol", "oversight"]],
 	["Closure classes", ["prosecutor", "defender", "court", "clerk"]],
 	["Terms", WORKING],
 	["Pairs", ["clerk"]],
 	["Votes and work", ["clerk", "spec-writer", "executor"]],
 	["The cap table", ["patrol"]],
 	["Five-part report", ["patrol"]],
+	["Oversight report", ["oversight"]],
 	["Three-line report", WORKING.filter((r) => r !== "patrol")],
 	["Journal exit codes", WORKING],
 	["The leak rule", WORKING],
@@ -201,6 +206,11 @@ const EXHIBITS: Read = [
 	"exhibits.md",
 	[INTRO, "Read numbered lines", "Quote a claim of absence"],
 ];
+// the sections behind the step that writes a lead marker
+const LEAD_MARKERS: Read = [
+	"markers.md",
+	["Line shape", "Fields", "The `id` value", "Defined markers"],
+];
 const ON_CASE: Read[] = [
 	[
 		"exhibits.md",
@@ -266,14 +276,7 @@ export const ROLES: Record<string, RoleInput> = {
 		law: law(
 			"patrol",
 			["Check the constitution", "Resolve the department page", "Alarm"],
-			[
-				// the sections behind the step that writes a lead marker
-				[
-					"markers.md",
-					["Line shape", "Fields", "The `id` value", "Defined markers"],
-				],
-				["departments.md", [WHOLE]],
-			],
+			[LEAD_MARKERS, ["departments.md", [WHOLE]]],
 		),
 		number: "department",
 		stage: null,
@@ -347,6 +350,16 @@ export const ROLES: Record<string, RoleInput> = {
 		...PULL_ROLE,
 		law: law("executor", PULL_STEPS),
 		stale: needNot("executor"),
+	},
+	oversight: {
+		law: law("oversight", ["Check the constitution", "Alarm"], [LEAD_MARKERS]),
+		number: "visit",
+		stage: null,
+		constitution: true,
+		department: null,
+		precedents: "all",
+		dismissals: true,
+		texts: [],
 	},
 };
 

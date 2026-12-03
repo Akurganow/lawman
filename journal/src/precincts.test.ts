@@ -3,15 +3,21 @@ import { describe, expect, test } from "bun:test";
 import { rmSync } from "node:fs";
 import { open } from "./db";
 import { takeableOrders, takeOrder } from "./dispatch";
+import { inproc } from "./inproc";
 import { creditVisit } from "./precincts";
 import {
 	addPrecincts,
+	alarm,
+	BASE,
 	dbFile,
+	later,
 	must,
 	order,
+	rows,
 	run,
 	seed,
 	tempDb,
+	tick,
 } from "./test-helpers";
 
 tempDb();
@@ -120,6 +126,10 @@ describe("precinct and role commands", () => {
 			["role", "set", "patrol", "--every", "1.5"],
 			["role", "set", "Patrol", "--every", "5"],
 			["role", "set", "patrol"],
+			["role", "unset"],
+			["role", "unset", "Patrol"],
+			["role", "unset", "patrol", "--every", "5"],
+			["role", "unset", "a", "b"],
 		];
 		for (const args of bad) expect([args, run(args).code]).toEqual([args, 1]);
 	});
@@ -135,6 +145,37 @@ describe("precinct and role commands", () => {
 			after.query("SELECT every_minutes, checked_at FROM roles").all(),
 		).toEqual([{ every_minutes: 45, checked_at: "2026-05-01T00:00:00Z" }]);
 		after.close();
+	});
+
+	test("role unset deletes the row of one role and leaves the ticks", () => {
+		run(["role", "set", "patrol", "--every", "30"]);
+		run(["role", "set", "oversight", "--every", "10"]);
+		seed((db) => tick(db, "oversight", BASE, later(0, 60), "found"));
+		const unset = run(["role", "unset", "oversight"]);
+		expect([unset.code, unset.out, unset.err]).toEqual([0, "", ""]);
+		const state = () => ({
+			roles: rows("SELECT name, every_minutes FROM roles"),
+			ticks: rows("SELECT role FROM ticks"),
+		});
+		const after = state();
+		expect(after).toEqual({
+			roles: [{ name: "patrol", every_minutes: 30 }],
+			ticks: [{ role: "oversight" }],
+		});
+		for (const role of ["oversight", "ghost"]) {
+			const again = run(["role", "unset", role]);
+			expect([again.code, again.out, again.err]).toEqual([0, "", ""]);
+			expect(state()).toEqual(after);
+		}
+	});
+
+	test("role unset ends the silence alarm of the role", () => {
+		run(["role", "set", "oversight", "--every", "10"]);
+		seed((db) => tick(db, "oversight", BASE, BASE, "found"));
+		expect(alarm(later(1)).out).toMatch(/^ALARM role-silent oversight /);
+		const unset = inproc(later(1), ["role", "unset", "oversight"]);
+		expect([unset.code, unset.out]).toEqual([0, ""]);
+		expect(alarm(later(1)).out).toBe("");
 	});
 
 	test("precinct set updates weight and resets every credit to 0", () => {

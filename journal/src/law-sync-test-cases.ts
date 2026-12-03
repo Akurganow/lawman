@@ -35,7 +35,7 @@ const GROUP_WRITABLE = 0o664;
 const ALL_WRITABLE = 0o755;
 const PERMISSION_BITS = 0o777;
 const JOBS =
-	"jobs: patrol=1 response-unit=2 investigation=1 prosecutor=1 defender=1 court=1 clerk=3 spec-writer=1 executor=1\nprogress_checks: 3\n";
+	"jobs: patrol=1 response-unit=2 investigation=1 prosecutor=1 defender=1 court=1 clerk=3 spec-writer=1 executor=1 oversight=1\nprogress_checks: 3\n";
 const alarmLine = (law: string, config: string) =>
 	`ALARM contract-changed installation constitution contract ${law}, precincts at ${config}, run the assembly to amend\n`;
 

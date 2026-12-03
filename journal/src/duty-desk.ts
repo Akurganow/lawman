@@ -34,6 +34,7 @@ const START_USAGE =
 const CONTINUE_USAGE = "tick continue <id>";
 const CONSTITUTION = "LAWMAN.md";
 const RESPONSE_UNIT = "response-unit";
+const OVERSIGHT = "oversight";
 // the commands that read the constitution and the pages; a precinct without one is read from a tree
 const READING_COMMANDS = ["fetch", "files", "file"] as const;
 // the roles whose orders come from the cases and the pull requests
@@ -318,7 +319,7 @@ function closeUnneeded(
 	return closed;
 }
 
-// One order per case, pull request, waiting issue and patrol visit that needs a role.
+// One order per case, pull request, waiting issue, patrol visit and oversight visit that needs a role.
 // The open-order index is the only bar: a repeat writes nothing.
 function writeOrders(
 	db: Database,
@@ -362,6 +363,8 @@ function writeOrders(
 			for (const n of intakeWaiting(db, p)) add(p, RESPONSE_UNIT, null, n);
 	for (const [p, v] of visits)
 		if (v.department !== null) add(p, PATROL, v.department, null);
+	for (const p of visits.keys())
+		if (mayOrder(OVERSIGHT, p)) add(p, OVERSIGHT, null, null);
 	return written;
 }
 

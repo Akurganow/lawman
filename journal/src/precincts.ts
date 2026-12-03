@@ -88,7 +88,15 @@ export function precinct(args: string[]): void {
 }
 
 export function role(args: string[]): void {
-	const text = "role set <role> --every <minutes>";
+	const text = "role <set <role> --every <minutes>|unset <role>>";
+	if (args[0] === "unset") {
+		const { pos } = parseArgs(args.slice(1), 1, [], text);
+		const name = check("role", pos[0]);
+		withDb((db) => {
+			db.run("DELETE FROM roles WHERE name = ?", [name]);
+		});
+		return;
+	}
 	if (args[0] !== "set") throw usage(text);
 	const { pos, opt } = parseArgs(args.slice(1), 1, ["every"], text);
 	const name = check("role", pos[0]);

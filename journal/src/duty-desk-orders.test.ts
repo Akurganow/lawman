@@ -253,6 +253,7 @@ const CLOSED_ROLES = [
 	"clerk",
 	"spec-writer",
 	"executor",
+	"oversight",
 ];
 const ISSUE_ROLES = ["investigation"];
 const PULL_ROLES = ["executor"];

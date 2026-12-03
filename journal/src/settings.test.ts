@@ -11,6 +11,7 @@ const DEFAULT_JOBS: Record<string, number> = {
 	clerk: 3,
 	"spec-writer": 1,
 	executor: 1,
+	oversight: 1,
 };
 
 describe("jobsOf", () => {
@@ -50,7 +51,7 @@ describe("jobsOf", () => {
 		expect(jobsOf(value, "clerk")).toBe(3);
 	});
 
-	test("a role outside the nine and __proto__ are not read", () => {
+	test("a role outside the ten and __proto__ are not read", () => {
 		expect(jobsOf("duty-desk=4 bogus=3 __proto__=5", "duty-desk")).toBe(1);
 		expect(jobsOf("bogus=3", "bogus")).toBe(1);
 		expect(jobsOf("__proto__=5 constructor=5", "__proto__")).toBe(1);

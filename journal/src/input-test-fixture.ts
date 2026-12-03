@@ -25,6 +25,7 @@ export const ROLE_NAMES = [
 	"clerk",
 	"spec-writer",
 	"executor",
+	"oversight",
 	"duty-desk",
 ];
 

@@ -68,6 +68,25 @@ const kindOf = (n: number) =>
 		.split(" ")
 		.find((f) => f.startsWith("kind="));
 
+describe("case: lead of oversight", () => {
+	test("an oversight lead with department - starts an investigation as a defect", () => {
+		put({
+			1: {
+				body: [
+					lead("", "src/a.rs::f::dead-code")
+						.replace("role=patrol", "role=oversight")
+						.replace("department=core", "department=-"),
+				],
+			},
+		});
+		const n = need(1);
+		expect(n).toStartWith("need=investigation ");
+		expect(n).toContain(" department=- ");
+		expect(n).toContain(" lead=body ");
+		expect(n).toContain(" kind=defect ");
+	});
+});
+
 describe("case: kind", () => {
 	test.each([
 		[
