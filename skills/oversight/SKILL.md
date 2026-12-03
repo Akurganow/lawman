@@ -127,7 +127,7 @@ Add a new tree of the clone `precincts/<p>` at `<sha>`, in the folder `runs/<tic
 
 ### Step 5: dedupe and dismissals
 
-Run this for each candidate of step 3.
+Run this for each candidate of step 3. Candidates with one id are one candidate, and its lead names each of them.
 
 1. Encode its id (see Lead format). Ask the journal. `open` drops the candidate, and the report names the issue. `fixed #<n>` keeps it for filing with `of=<n>`. `none` keeps it.
    ```
