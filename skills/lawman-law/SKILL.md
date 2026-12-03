@@ -12,7 +12,7 @@ A role skill reads these files by path from the installation directory. The path
 Files under `references/`:
 
 - `LAW.md`: the law that binds every role.
-- `tick.md`: the steps that nine roles share, and the sync of the law.
+- `tick.md`: the steps that ten roles share, and the sync of the law.
 - `markers.md`: the grammar of the state markers on the tracker.
 - `exhibits.md`: how a role reads numbered lines, quotes an absence, follows a missing path, runs a source command and asks an expert.
 - `constitution.md`: the contract that a precinct's constitution satisfies.

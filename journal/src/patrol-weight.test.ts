@@ -126,7 +126,7 @@ describe("patrol takes by credit plus weight", () => {
 	});
 });
 
-describe("a patrol order of a precinct whose weight became 0", () => {
+describe("an order of a precinct whose weight became 0", () => {
 	function weightless() {
 		setUp({ main: 1 });
 		seed((d) => {
@@ -184,5 +184,31 @@ describe("a patrol order of a precinct whose weight became 0", () => {
 		expect(rows("SELECT taken_at FROM dispatches WHERE id = 2")).toEqual([
 			{ taken_at: BASE },
 		]);
+	});
+
+	test("a visit order of oversight on that precinct follows the weight too", async () => {
+		setUp({ main: 1 });
+		seed((d) => order(d, "main", "oversight"));
+		expect(
+			inproc(BASE, ["precinct", "set", "main", "--weight", "0"]).code,
+		).toBe(0);
+		expect(
+			await inprocAsync(BASE, ["wake", "--role", "oversight"]),
+		).toMatchObject({ code: 0, out: "" });
+		const r = await inprocAsync(BASE, [
+			"tick",
+			"start",
+			"--role",
+			"oversight",
+			"--order",
+			"1",
+		]);
+		expect(r).toMatchObject({ code: 0, out: "order 1 untakeable\n" });
+		expect(rows("SELECT id FROM ticks")).toEqual([]);
+		expect(
+			inproc(BASE, ["precinct", "set", "main", "--weight", "2"]).code,
+		).toBe(0);
+		const woke = await inprocAsync(BASE, ["wake", "--role", "oversight"]);
+		expect(orderLines(woke.out)).toEqual(["order 1 main o/main - -"]);
 	});
 });

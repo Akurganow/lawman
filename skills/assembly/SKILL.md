@@ -199,7 +199,7 @@ contract_version: <constitution contract version that the precinct constitutions
 amended_law_commit: <law commit at which the precinct constitutions were last brought in line>
 ```
 
-The fifteen keys above are required. Nine more keys are optional:
+The fifteen keys above are required. Ten more keys are optional:
 
 ```
 input_chars: <size of one part of a role's input, in characters>
@@ -211,6 +211,7 @@ trusted_authors: <login>,<login> | none
 user_language: <language tag, such as en, ru or pt-BR>
 precinct_languages: <name>=<language tag> ... | none
 record_migrations: <number of the last entry of references/migrations.md that the assembly ran>
+oversight: on | off
 ```
 
 The assembly writes `user_language` at install and in "Choose the mode", only when the key is absent. The assembly writes the pair of a precinct in `precinct_languages` when it adds or re-checks the precinct and the pair is absent, as `references/precinct.md` says. It asks nothing there either. The migrations write `record_migrations` at the end of each run.

@@ -121,6 +121,18 @@ const CASES: Record<string, Case> = {
 			...ISSUE_TEXT,
 		],
 	},
+	oversight: {
+		order: {},
+		setup: () => host({ tree: { "LAWMAN.md": CONSTITUTION } }),
+		skeleton: [
+			...RAN,
+			...ORDER("-"),
+			REVISION,
+			...SYNCED,
+			...CONSTITUTION_FENCES,
+			"precedents none",
+		],
+	},
 	investigation: {
 		order: { issue: 3 },
 		setup: () => host({ issues: { 3: withLead("fixtures") } }),

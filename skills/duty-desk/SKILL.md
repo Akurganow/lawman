@@ -1,6 +1,6 @@
 ---
 name: duty-desk
-description: Runs one tick of a Lawman duty desk, which has the journal write an order for every case, pull request, waiting issue and patrol visit that needs a role, then exits without filing, commenting or editing anything.
+description: Runs one tick of a Lawman duty desk, which has the journal write an order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role, then exits without filing, commenting or editing anything.
 ---
 
 # Duty desk

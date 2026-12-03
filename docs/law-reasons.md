@@ -12,9 +12,23 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > The court decides the change, and the clerk words no text. So the court words the title of each pull request that follows from its ruling.
 
+### Role oversight
+
+> A fault in a text has a repair in the precinct, so it goes the way of every defect to the court and ends in a pull request that the owner merges. A fact about the work of the roles has no repair in the precinct, so it goes to the owner alone.
+
+> The role looks at what the owner of the installation repairs. The law and the skills are not that, so it judges neither.
+
+> The role does not judge its own ticks, because it would judge its own work. It does not judge the substance of a ruling, because the court decides it.
+
+> It reports nothing that an alarm of the journal covers, because the owner would read the same fact twice.
+
 ### Writing
 
 > A title that names the change tells a reader what the pull request does without opening it. A role name, an issue number or a list of files does not.
+
+### The lead body
+
+> Oversight files the body that every lead has, so investigation reads each lead the same way. The parts marked (patrol) rest on a department page, and a lead of oversight has none.
 
 ### Exhibits
 
@@ -28,11 +42,29 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > The law may do so because a reviewed merge put them on the main branch.
 
+> Oversight looks for faults in these texts. A rule taken from a text under judgment would hide the fault in it.
+
 ### Precedents
 
 > Its purpose is that the same dispute is not argued again in every case: the parties and the court rely on the decision already made.
 
 > Because something else may be found there.
+
+> A dismissal says that a finding was already decided, so it is the one precedent that keeps oversight from filing the same fault again. The other kinds are the subject of its visit, not its rules.
+
+> A ruling that cancels or refines a precedent in its Precedent section, while its Disposition orders the change, would give two pull requests one file.
+
+### One tick, one case, exit
+
+> The order of a visit names no issue, because a visit reads a precinct and no case. An open order of the same precinct and role keeps a second visit order from being written.
+
+### Alarms a role prints
+
+> The line goes to the owner and into no public text. A fact about how the roles work in this installation can hold what the leak rule keeps out of a public text.
+
+> The line names no cause. A cause named from a record can be wrong, and the owner then repairs the wrong thing.
+
+> The journal records nothing for the line. The earlier reports of oversight are the record of what it printed, so a fact stands once and a later visit lists it as standing.
 
 ### Alarms the journal computes
 
@@ -62,11 +94,33 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > A second pull request beside the owner's would do the same work twice. The brief keeps the case and the ruling beside the owner's work.
 
+> A precedent that a ruling adds, refines or cancels is a file that the journal computes, so the model never retypes it. A change that a conviction orders in an existing file is ordinary work, and the owner's merge is its check.
+
+### Oversight report
+
+> The journal holds no store of findings. The reports of oversight are the record of what it filed and printed, so each visit reads its own earlier reports.
+
 ### The leak rule
 
 > A precinct's tools write absolute paths into files, and adding files by name reads no content.
 
+### Hard constraints
+
+> Oversight files a lead and writes nothing else on an issue, so it closes, reopens and comments on none.
+
+## markers.md
+
+### Defined markers
+
+> A lead of oversight names no department, because its subject belongs to none. So it counts in no cap.
+
+> The path of a finding about two texts is the one that sorts first by bytes. The same fault then gets one identity, whichever text the role read first.
+
 ## tick.md
+
+### The tick
+
+> A visit order names a precinct alone, so no step that reads an issue or a department page runs for it.
 
 ### Sync the law
 
@@ -87,6 +141,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 > A relative path that a tool resolves from a clone lands inside the clone, such as a tree added there.
 
 > A cut output loses the lines after the cut, and the alarms and the orders can stand there.
+
+### Alarm
+
+> The owner reads alarm lines and nothing else of a successful tick, so oversight prints its fact as one.
 
 ## skills/clerk/SKILL.md
 

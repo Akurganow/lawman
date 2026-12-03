@@ -7,9 +7,10 @@
 
 | Role | What it solves | Tier | Why |
 | :-- | :-- | :-- | :-- |
-| Duty desk | Syncs the trackers and writes one order for every case, pull request, waiting issue and patrol visit that needs a role | light | A fixed chain of journal commands. It analyses nothing. |
+| Duty desk | Syncs the trackers and writes one order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role | light | A fixed chain of journal commands. It analyses nothing. |
 | Response unit | Turns one issue a person wrote into a lead, a question or an out | medium | Classifies one issue and writes to people. |
 | Patrol | Sweeps one department of one repository and files at most the cap | medium | Cheap and broad by design. Raise the tier when false leads are many. |
+| Oversight | Reads the precedents, the constitution and the department pages of one repository, and how the roles worked there. Files a lead for a fault in a text. Tells you a fact about the work of the roles | strong | Judges texts and the work of the roles. |
 | Investigation | Tests one lead against the code, facts only | medium | Long reading with a structured result that the prosecutor attacks. |
 | Prosecutor | Charges, returns or declines the case | strong | Adversarial judgement. |
 | Defender | Defends, returns or refutes the charge | strong | Argues the other side. |
@@ -34,14 +35,14 @@
 | :-- | :-- |
 | light | "The duty desk and the clerk run fixed commands that the journal names. They judge nothing." |
 | medium | "The response unit, investigation, spec writer and patrol read and write long structured texts. A later stage checks them, or a person votes on them. If patrol files many false leads, raise its tier." |
-| strong | "The prosecutor, defender, court and executor decide what is charged, ruled or built." |
+| strong | "The prosecutor, defender, court and executor decide what is charged, ruled or built. Oversight decides what is a fault in a text of the repository or in the work of the roles." |
 
 ## Schedule
 
 1. Run the time zone read command from "Schedule forms and time zone", and show the zone.
 2. Tell the developer:
 
-> Lawman works in waves. A wave starts with the duty desk. It reads every repository that has a weight above zero and finds what each role should do next. It writes an order for every case, pull request, waiting issue and patrol visit that needs a role. Then each role starts on its own clock. It takes its orders, up to the number of jobs set for the role. It does the work, leaves the result on the repository host and exits. Roles never wait for each other.
+> Lawman works in waves. A wave starts with the duty desk. It reads every repository that has a weight above zero and finds what each role should do next. It writes an order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role. Then each role starts on its own clock. It takes its orders, up to the number of jobs set for the role. It does the work, leaves the result on the repository host and exits. Roles never wait for each other.
 >
 > A role sees only orders the duty desk already wrote. So a case moves one stage per duty desk run. Patrol files a lead. The next run orders the investigation. The run after that orders the prosecutor. A case that nobody returns passes eight stages: patrol, investigation, prosecutor, defender, court, clerk, spec writer and executor. That takes eight duty desk runs. Two steps wait for you: the vote on the spec and the review of the pull request.
 
@@ -57,7 +58,7 @@
 
 1. Tell the developer:
 
-> The duty desk runs first. A role that starts before it finishes takes its order at its next run. After the duty desk, the clock order of the roles does not make a case faster. It decides who spends your model budget first if the budget runs out. The late stages run first, because they finish cases already started. Patrol runs last, because it starts new ones.
+> The duty desk runs first. A role that starts before it finishes takes its order at its next run. After the duty desk, the clock order of the roles does not make a case faster. It decides who spends your model budget first if the budget runs out. The late stages run first, because they finish cases already started. Patrol and oversight run last, because they start new ones.
 
 ## Lower frequency of a role
 
@@ -72,6 +73,7 @@
 | Duty desk | Every role waits for its order, so every case moves one stage per run of the desk. |
 | Response unit | Issues that people write wait longer for a lead, a question or an out. |
 | Patrol | Fewer new leads arrive, so less work enters the chain. |
+| Oversight | Faults in a text and in the work of the roles wait longer to be found. Off, it does not run, and no alarm names it silent. |
 | Investigation | Each run tests one lead, so leads wait longer for a case. |
 | Prosecutor | Each run decides one case, so cases wait longer for a charge. |
 | Defender | Each run answers one charge, so charged cases wait longer. |

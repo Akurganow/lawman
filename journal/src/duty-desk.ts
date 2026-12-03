@@ -11,7 +11,13 @@ import {
 	listSharedPages,
 	type PageRead,
 } from "./department-page";
-import { PATROL, sweepRuns, type Taken, takeableOrders } from "./dispatch";
+import {
+	OVERSIGHT,
+	PATROL,
+	sweepRuns,
+	type Taken,
+	takeableOrders,
+} from "./dispatch";
 import { dueEntries } from "./due";
 import { orderLine, readConfig } from "./input-files";
 import { framed } from "./input-parts";
@@ -318,7 +324,7 @@ function closeUnneeded(
 	return closed;
 }
 
-// One order per case, pull request, waiting issue and patrol visit that needs a role.
+// One order per case, pull request, waiting issue, patrol visit and oversight visit that needs a role.
 // The open-order index is the only bar: a repeat writes nothing.
 function writeOrders(
 	db: Database,
@@ -362,6 +368,8 @@ function writeOrders(
 			for (const n of intakeWaiting(db, p)) add(p, RESPONSE_UNIT, null, n);
 	for (const [p, v] of visits)
 		if (v.department !== null) add(p, PATROL, v.department, null);
+	for (const p of visits.keys())
+		if (mayOrder(OVERSIGHT, p)) add(p, OVERSIGHT, null, null);
 	return written;
 }
 

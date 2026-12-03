@@ -404,7 +404,7 @@ Ask in the question tool.
 6. The typed number is the approval.
 7. Run `bin/journal precinct set <precinct name> --weight <n>`, and stop if it fails.
 8. Skip the rest unless an edit sets a weight above zero.
-9. Run the list command from the harness page, and take the `[lawman]` jobs that it shows as paused. Skip the rest when none is paused.
+9. Run the list command from the harness page, and take the `[lawman]` jobs that it shows as paused. Leave out the job of oversight when the key `oversight` in `config.yaml` is `off`: it stays paused. Skip the rest when none is paused.
 10. Show the paused jobs as rows. Add the line that the page's "Paused jobs" gives for the first run of a job created paused, marked as the page marks it.
 11. Ask in the question tool which jobs resume, with several-choice.
 12. Offer "All" first, then the paused jobs, up to the tool's limit.

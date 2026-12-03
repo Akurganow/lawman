@@ -130,7 +130,7 @@ function readFields(body: string): Record<string, string> | null {
 	return fields;
 }
 
-const LEAD_ROLES = ["patrol", "response-unit"];
+const LEAD_ROLES = ["patrol", "response-unit", "oversight"];
 
 const matches = (re: RegExp, value: string | undefined) =>
 	value !== undefined && re.test(value);

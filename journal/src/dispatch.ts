@@ -18,6 +18,7 @@ import { creditVisit } from "./precincts";
 const DISPATCH_USAGE =
 	"dispatch add --precinct <p> --role <r> [--department <d>] [--issue <n>]";
 export const PATROL = "patrol";
+export const OVERSIGHT = "oversight";
 
 function dispatchAdd(db: Database, args: string[]): void {
 	const { opt } = parseArgs(args, 0, ["precinct", "role"], DISPATCH_USAGE, [
@@ -55,17 +56,17 @@ export type Taken = {
 	issue: number | null;
 };
 
-// Patrol takes by weight: the precinct that the credit picks comes first, and a
-// precinct of weight 0 has no takeable patrol order. An order nobody took comes
-// before an order a tick took; inside each group patrol keeps credit, weight and
-// name, the other roles come oldest first.
+// Patrol takes by weight: the precinct that the credit picks comes first. A
+// precinct of weight 0 has no takeable patrol or oversight order. An order
+// nobody took comes before an order a tick took; inside each group patrol keeps
+// credit, weight and name, the other roles come oldest first.
 export function takeableOrders(db: Database, roleName: string): Taken[] {
 	return db
 		.query(
 			`SELECT d.id, d.precinct, p.repo, d.department, d.issue FROM dispatches d
          JOIN precincts p ON p.name = d.precinct
          WHERE d.role = ?1 AND d.outcome IS NULL
-           AND (?1 <> '${PATROL}' OR p.weight > 0)
+           AND (?1 NOT IN ('${PATROL}', '${OVERSIGHT}') OR p.weight > 0)
          ORDER BY CASE WHEN d.taken_at IS NULL THEN 0 ELSE 1 END,
            CASE WHEN ?1 = '${PATROL}' THEN -(p.credit + p.weight) END,
            CASE WHEN ?1 = '${PATROL}' THEN p.name END, d.at, d.id`,

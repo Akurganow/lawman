@@ -62,11 +62,12 @@ describe("the role table", () => {
 			clerk: null,
 			"spec-writer": "all",
 			executor: "all",
+			oversight: "all",
 			[DUTY_DESK]: undefined,
 		});
 	});
 
-	test("only patrol and the response unit receive a dismissal", () => {
+	test("only patrol, the response unit and oversight receive a dismissal", () => {
 		const dismissals = Object.fromEntries(
 			ROLE_NAMES.map((role) => [role, inputOf(role)?.dismissals]),
 		);
@@ -80,6 +81,7 @@ describe("the role table", () => {
 			clerk: false,
 			"spec-writer": false,
 			executor: false,
+			oversight: true,
 			[DUTY_DESK]: undefined,
 		});
 	});

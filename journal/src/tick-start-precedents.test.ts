@@ -97,6 +97,11 @@ const ROLES: Record<string, Role> = {
 		setup: (t) => host({ tree: t, issues: { 3: human("OPEN") } }),
 		expected: ALL,
 	},
+	oversight: {
+		order: {},
+		setup: (t) => host({ tree: t }),
+		expected: ALL,
+	},
 	investigation: {
 		order: { issue: 3 },
 		setup: (t) => host({ tree: t, issues: { 3: withLead("fixtures") } }),
