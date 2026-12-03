@@ -243,7 +243,7 @@ Translate with the page's translation form for one job id, in one call. A job wi
 9. Skip the edit of a role with nothing to change.
 10. An edit that only translates a job changes no schedule.
 11. For oversight in the state `by hand`, the create command is the page's form of "Hand-run job". It carries the fields of item 1, except the schedule and the pause.
-12. To move the job of oversight between the states, use the page's form of "Hand-run job" for that change. When the page names none, leave the job as it is, and say so.
+12. To move the job of oversight between the states, use the page's form of "Hand-run job" for that change. After the move, a job in the state `by hand` is not paused, and a job in the state `scheduled` is paused where item 5 would create it paused. When the page names none, leave the job as it is, and say so.
 
 ## Write and prove
 

@@ -111,7 +111,7 @@ Add a new tree of the clone `precincts/<p>` at `<sha>`, in the folder `runs/<tic
    bin/journal tick list --precinct <p> --limit <n>
    ```
 2. Read the report of each tick of the window. Read the issues, comments and pull requests that those ticks wrote on the host, as the `tick.md#working-rules` section says for text.
-3. Read the subsection Run records of the harness page yourself. Read the session records of those ticks as it says. Where the page has no such subsection, read none. A failed read goes to Blockers. The visit goes on. Coverage names each source you used and each source you lacked, with the reason.
+3. Open the file of the harness page and read its subsection Run records yourself. Read the session records of those ticks as it says. Where the file has no such subsection, read none. A failed read goes to Blockers. The visit goes on. Coverage names each source you used and each source you lacked, with the reason.
 4. Look for a departure of a role. It is an act of a tick that the law or the skill of that role forbids, or the lack of an act that they require.
    1. Read the law or the skill of that role in the installation's law folder: `lawman/skills/lawman-law/references/` for the law, `lawman/skills/<role>/SKILL.md` for a skill.
    2. Quote the line it departs from. With no quoted line, there is no departure.
