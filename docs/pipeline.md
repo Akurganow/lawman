@@ -70,7 +70,7 @@ A visit delivers two things.
 - A fault in a precedent, the constitution or a department page becomes a lead. Examples are a precedent that repeats or contradicts another, and a precedent that names what the tree no longer holds. Oversight files the lead as an issue in the precinct's tracker. Its marker is `role=oversight stage=lead` with `department=-`. A lead cites only the files and the host objects of the precinct and holds nothing from a session record. The lead goes the ordinary way as a defect, so the court never refers it. A conviction ends in a pull request that you merge. A lead with the department `-` counts in no department, so no cap limits oversight.
 - A fact about how the roles work becomes an alarm line. Examples are an act that the law or a skill forbids, a required act that a role left out, and a queue that grew over the window. Oversight prints `ALARM oversight <precinct> <one line>` and writes nothing public. The line states the fact and names no cause. Oversight prints a fact once. A fact that still stands goes into its report and not into a new line.
 
-Oversight edits no file, comments on nothing and closes nothing. It judges neither this law nor a skill, neither the substance of a ruling nor its own ticks. It reports nothing that an alarm of the journal already covers. A visit that finds nothing is a success. Oversight runs on a schedule or by hand, as [the plans](#the-plans) say.
+Oversight edits no file, comments on nothing and closes nothing. It judges neither this law nor a skill, neither the substance of a ruling nor its own ticks. It reports nothing that an alarm of the journal already covers. A visit that finds nothing is a success.
 
 ### Investigation
 
@@ -209,7 +209,7 @@ The assembly creates one scheduled job per role. It offers three plans: "Every d
 
 The duty desk starts first. The other roles start after it. Late stages run first, because they finish cases already started. Patrol runs after them, because it starts new ones. By default oversight starts after patrol.
 
-Oversight has two states, and you choose one in the assembly. On a schedule, the assembly creates its job as it creates the job of the other roles. By hand, the job never starts by itself, and the assembly says how to start it. A role by hand raises no `role-silent` alarm. The by-hand state exists on a harness whose page names a hand-run job. On another harness the assembly asks nothing. It creates the scheduled job and says that the harness has no hand run. Where it asks, it first says what oversight reads on your harness. Run the assembly again to change the answer.
+Oversight has two states, and you choose one in the assembly. On, the assembly creates its job as it creates the job of the other roles. Off, the job stays paused: oversight does not start by itself and raises no `role-silent` alarm. Before it asks, the assembly says what oversight reads on your harness. Run the assembly again to change the answer.
 
 ### The role entry
 

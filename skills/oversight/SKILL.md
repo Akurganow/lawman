@@ -54,7 +54,7 @@ Run items 1 and 2 of step 0 one time per session. Then run one tick for each ord
    ```
    bin/journal tick input --role oversight --part <k>
    ```
-   A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop. A hand run adds no order. It takes the oldest visit order that waits.
+   A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
 2. Sync the law, then check the journal schema.
    1. Sync the law as the section `tick.md#sync-the-law` says. A stop there is answered, not recorded. After the line `synced <tag>`, the role group you hold is stale. Read every part of it again with `bin/journal tick input --role oversight --part <k>`.
    2. Check the journal schema. Exit 1 or 6: answer `journal unavailable: <stderr>` and stop.

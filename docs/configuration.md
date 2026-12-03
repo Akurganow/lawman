@@ -99,7 +99,7 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 | `contract_version` | The constitution contract version that the precinct constitutions stand at. | The assembly at install and at amend |
 | `amended_law_commit` | The law commit at which the precinct constitutions were last brought in line. | The assembly at install and at amend, or `law-sync` as a default |
 | `record_migrations` | The number of the last migration of records outside the database that the assembly ran, from `skills/assembly/references/migrations.md`. An absent key reads as 0. | The assembly when it migrates |
-| `oversight` | The developer's answer on the role oversight: `scheduled` or `by hand`. The journal does not read it. While the key is absent, the tick that synced an update tells the developer to run the assembly. | The assembly, with the answer. |
+| `oversight` | The developer's answer on the role oversight: `on` or `off`. The journal does not read it. While the key is absent, the tick that synced an update tells the developer to run the assembly. | The assembly, with the answer. |
 
 ### Languages
 

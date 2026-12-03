@@ -73,7 +73,7 @@
 | Duty desk | Every role waits for its order, so every case moves one stage per run of the desk. |
 | Response unit | Issues that people write wait longer for a lead, a question or an out. |
 | Patrol | Fewer new leads arrive, so less work enters the chain. |
-| Oversight | Faults in a text and in the work of the roles wait longer to be found. By hand, it runs only when you start it, and no alarm names it silent. |
+| Oversight | Faults in a text and in the work of the roles wait longer to be found. Off, it does not run, and no alarm names it silent. |
 | Investigation | Each run tests one lead, so leads wait longer for a case. |
 | Prosecutor | Each run decides one case, so cases wait longer for a charge. |
 | Defender | Each run answers one charge, so charged cases wait longer. |

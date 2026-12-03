@@ -126,7 +126,7 @@ journal law-sync --tag <tag> --commit <commit> --installation <folder>
 
 - `precinct`: adds a precinct with a weight, sets a weight or the repository, or lists precincts with repository, weight, credit and last sync. Setting a weight resets the credit of every precinct to 0. Setting the repository keeps the precinct's records. It serves the same repository at a new address on the host, and it does not check that. Another repository is a new precinct. The name of a precinct never changes. A repository path may have more than two segments, such as `group/sub/project` or `owner/.github`.
 - `role set`: records the interval of a role in minutes. The alarms use the interval.
-- `role unset`: removes the recorded interval of a role. It prints nothing and exits 0, also for a role that has no interval. Without an interval no alarm about a silent role rises for the role. A role that only runs by hand has none.
+- `role unset`: removes the recorded interval of a role. It prints nothing and exits 0, also for a role that has no interval. Without an interval no alarm about a silent role rises for the role.
 
 ```
 journal precinct <add <name> --repo <owner/repo> --weight <n>|set <name> [--weight <n>] [--repo <owner/repo>]|list>

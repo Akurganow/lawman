@@ -301,33 +301,6 @@ hermes cron resume "[lawman] <role>"
 
 A job created paused has no stored slot, so `resume` sets its next future slot. A job paused after it ran keeps its passed slot. The default catch-up setting then starts it once at once (read in the harness code).
 
-### Hand-run job
-
-A hand-run job is a role's job that only a hand run starts. A hand run is the manual run of "Running a role once". Create the job with the form of "Scheduling" and a timestamp far ahead as its schedule. Add `--repeat 1`. Never add `--paused`.
-
-```
-hermes cron create "<timestamp>" "<tick prompt>" \
-  --name "[lawman] <role>" --skill <skill name> --workdir "<installation>" \
-  --script lawman-<role>.sh --model <model> --deliver <platform> --repeat 1
-```
-
-- `<timestamp>` is a date and a time far ahead, such as `2099-01-01T00:00:00`. A schedule in this form is a one-shot schedule, and the job starts by itself only at that time (read in the harness code: `cron/jobs.py`, `parse_schedule`; seen in a run: the list showed the timestamp as the next run, and the attempts held hand runs alone).
-- A hand run leaves the time and the count of runs as they were, so the job runs by hand again (read in the harness code: `cron/extra_fire.py`; seen in a run: two hand runs, one after the other).
-- A hand run of a role with no order ends with `Ran now: succeeded.` and starts no session, because the entry prints nothing (seen in a run).
-- Never pause the job. A paused job refuses a hand run (seen in a run).
-- The list shows the job with the line `Schedule:  once at <date> <time>` (seen in a run). A role's job whose schedule line starts with `once at` is a hand-run job.
-
-Move a job between a schedule and a hand run with one call. The job keeps its name, its entry, its skills, its model and its delivery (read in the harness code: each field is updated by itself).
-
-```
-hermes cron edit "[lawman] <role>" --schedule "<timestamp>"
-hermes cron edit "[lawman] <role>" --schedule "<cron expression>"
-```
-
-- The edit sets the count of runs for the new schedule itself (read in the harness code: `cron/jobs.py`, `_rederive_repeat_for_schedule_change`; seen in a run).
-- The edit keeps a paused job paused and an active job active (seen in a run). After the first line, resume a paused job with the form of "Paused jobs". After the second line, pause the job where a new job would be created paused.
-- `edit` takes the name of the job (seen in a run).
-
 ### Role entry
 
 This section describes the role entry. The assembly reads it by the name `Role entry`.

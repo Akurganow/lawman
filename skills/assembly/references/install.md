@@ -318,7 +318,7 @@ Write in this order.
 ### Write the entry files and create the jobs
 
 1. Write the entry files and prove them, by "Write and prove" in `references/roles.md`. Write only new or different files.
-2. Create the jobs paused, in clock order, by "Create or edit" in `references/roles.md`. A new job gets its entry file in the mode the harness page names. An existing job changes only by the rules of that reference, and only what the approval named. The job of oversight in the state `by hand` is created in its own form, with no paused form, as that reference says.
+2. Create the jobs paused, in clock order, by "Create or edit" in `references/roles.md`. A new job gets its entry file in the mode the harness page names. An existing job changes only by the rules of that reference, and only what the approval named.
 
 ### Where Apply stops
 
