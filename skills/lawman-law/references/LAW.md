@@ -278,7 +278,7 @@ Each role applies them so:
 - The spec writer and the executor bring in no shape that a condemning precedent names a violation, in a spec or in code. A shape that a protecting precedent names no violation is no reason by itself to change code. A different outcome names the difference: the spec writer in the spec, the executor in its comment.
 - When a protecting and a condemning precedent both fit a finding, the finding goes on with both. Each role names both, and the court chooses.
 - Oversight reads every precedent of the precinct as its subject. It applies only the dismissals. It files a candidate that a dismissal fits only when it sees a difference, and the lead names the difference.
-- In a case whose finding is about a precedent, each precedent that the finding names decides nothing in the case, and no party relies on it. The ruling's Precedent section neither refines nor cancels it. The Disposition orders the change, and execution carries it.
+- In a case whose finding is about a precedent, each precedent that the finding names decides nothing in the case, and no party relies on it. The ruling neither refines nor cancels it. The Disposition orders the change, and execution carries it.
 
 ## One tick, one case, exit
 
