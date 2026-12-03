@@ -77,6 +77,7 @@ A developer who maintains many repositories wants the same review process on eac
 | Whether the risk of a fix decides a filing | A threshold of value and risk on each department page | A threshold of value alone, with the risk on the `Cost and risk` line of the lead | Nobody knows the risk of a fix before the fix is designed, and patrol designs none |
 | How departments divide a finding | Each page names the department that takes a finding outside its subject | A page states only its own subject, and two departments may each file on one place | The lines contradicted each other, and a second lead costs less than a true finding that no page takes |
 | How a repeated defect is filed | One lead for each site | One lead for one defect repeated in several sites, when the leads would differ only in the place | One change needs one case and one pull request |
+| Who checks the texts of a precinct and the work of the roles | Department pages under patrol, or a report of every finding to the owner | A role of its own, `oversight`: a fault in a text is a lead, and a fact about the roles is an alarm line | A department page covers one class of defect and does not look at the work of the roles. Nobody checks a report, and no record holds the state of its finding |
 
 ## What is still open
 

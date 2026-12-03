@@ -11,11 +11,12 @@ This reference sets up the scheduled job of each role. It follows the shape of e
 - `<S>`: the start time of the duty desk, in the harness's time zone.
 - Entry file: the entry of a role. The harness page gives its place, its name and its form under "Role entry", with the placeholders of that form.
 - Monitor mode: the old mode of a job, when the page names one under "Editing a job". The list shows it as the page describes. A page that names no old mode has no job in monitor mode.
+- State of oversight: `scheduled` or `by hand`. A job in the state `by hand` never starts by itself. It is created in the form of "Hand-run job" on the harness page.
 
 ## Rules
 
 - Take every harness command, flag and fact from the harness page. Never guess one. Name no harness and no vendor. The one exception to the ban on guessing is the means that verifies a model name in part Models.
-- Read the page by subsection name under its scheduling section. The names are "Editing a job", "Schedule forms and time zone", "Models", "Paused jobs", "Role entry", "One-off run" and "Order and overlap".
+- Read the page by subsection name under its scheduling section. The names are "Editing a job", "Schedule forms and time zone", "Models", "Paused jobs", "Role entry", "One-off run", "Order and overlap", "Hand-run job" and "Run records". A page may lack "Hand-run job" and "Run records".
 - Skip the effort level when the page names none.
 - When the page names no role entry, drop the part Role entry, "Write and prove", every entry flag and the Entry column. A new job is then created without an entry file, and the role calls its entry itself.
 - Run each command as this reference writes it. Never start a shell or an interpreter with `-c`. Never feed a heredoc to a shell. The commands of this reference avoid these forms, because a harness may refuse them. The page names the cause for its harness.
@@ -41,6 +42,7 @@ One table holds the defaults of every role, in clock order. The roles form that 
 | Investigation | medium | harness default | daily | Monday and Thursday | +105 | yes |
 | Response unit | medium | harness default | daily | daily | +120 | yes |
 | Patrol | medium | harness default | daily | daily | +135 | yes |
+| Oversight | strong | harness default | daily | Saturday | +150 | yes |
 
 - Start is the number of minutes after `<S>`. The create commands run in the order of this table.
 - Mark each value shown with its source: found, current, default, recommended or yours.
@@ -96,8 +98,10 @@ Why: the model sets the quality and the cost of every run.
 - The time zone, as "Schedule forms and time zone" gives it. When the page names no way to read it, ask the developer in the question tool. Offer the machine's zone, shown by the shell, as the first option.
 - The schedule of each existing job, and the plan it matches.
 - The start time of the existing duty desk job, when one exists.
+- Whether the page has the subsections "Hand-run job" and "Run records".
+- On a rerun, the state of the oversight job: `by hand` when the list shows it as "Hand-run job" describes, `scheduled` otherwise.
 
-**Proposes.** Send the Role, Days, Economy and time columns of the defaults table. Propose a start of 09:00 in the found time zone. When the duty desk job exists, propose its start time as current. Show each role's time as `<S>` plus its Start minutes. The duty desk starts first because it must finish before the others take their orders. Refuse a start later than 21:44, so that every role runs on the same day.
+**Proposes.** Send the Role, Days, Economy and time columns of the defaults table. Propose a start of 09:00 in the found time zone. When the duty desk job exists, propose its start time as current. Show each role's time as `<S>` plus its Start minutes. The duty desk starts first because it must finish before the others take their orders. Refuse a start later than 21:44, so that every role runs on the same day. A start of oversight that would pass midnight takes the start of patrol instead. Show the state of oversight beside its row, as found or default. With it, say what oversight reads on this harness: the journal and the host always, and the sessions only when the page has "Run records".
 
 **Decides.** Ask in the question tool.
 
@@ -106,15 +110,22 @@ Why: the model sets the quality and the cost of every run.
 3. Offer the choice "Custom", with the days named in free text, in the forms of "Day forms".
 4. In the menu, put the choice "Keep as is" first, and move the recommendation to it.
 5. Take a new start time or one role's days as a typed edit of the proposal.
+6. For oversight, ask one more question in the same call, only when the page has "Hand-run job". It is single-choice: "On a schedule" as the recommendation, and "By hand".
+7. Give each of the two choices a line that states what follows. "On a schedule": oversight runs on the days of its row. "By hand": oversight runs only when the developer starts it, and no alarm names it silent.
+8. In the menu, put the choice "Keep as is" first, and move the recommendation to it.
+9. When the page has no "Hand-run job", ask nothing. Take "On a schedule", and say that this harness has no hand run.
+10. In the state `by hand`, oversight has no days. Show its row as `by hand`. Skip the question about days when oversight is the only role of `<scope>`.
 
 Why: a run takes up to its role's number of jobs (`jobs` in `config.yaml`, see `docs/configuration.md`), so its days set the speed and the cost.
+
+Why, for oversight: it costs a run of a strong model, so the developer chooses whether it runs on days or when the developer starts it.
 
 **Never.**
 
 - Ask about intervals, hour thresholds or queue counts.
 - Ask "Accept?" on a timetable.
 
-Compute the interval of each role by "Interval by form". Record it by "Create or edit". Ask nothing about it.
+Compute the interval of each role by "Interval by form". Record it by "Create or edit". Ask nothing about it. Oversight in the state `by hand` has no interval.
 
 ## Part Role entry
 
@@ -144,7 +155,7 @@ Install and the menu job run this part. The roles mode skips it.
 
 - The keys `input_chars`, `jobs` and `progress_checks` in `config.yaml`, when they exist.
 - The size of a part that the page names under "Role entry". The page may name none.
-- The table of jobs in "Jobs and progress checks" of `lawman/docs/configuration.md`. It holds nine roles and no duty desk.
+- The table of jobs in "Jobs and progress checks" of `lawman/docs/configuration.md`. It holds ten roles and no duty desk.
 
 **Proposes.** Send the size of a part when the page names one, as found on the page, or current when the key exists. Show the values of `jobs` and `progress_checks`, each as current or default. The default of `progress_checks` is 3.
 
@@ -154,7 +165,7 @@ Install and the menu job run this part. The roles mode skips it.
 
 - Write `input_chars` when the page names a size and the key is absent. A key that exists is shown as current and is never overwritten.
 - Write `jobs` and `progress_checks` only when the developer changed the value. An answer equal to the value in force writes nothing, because `law-sync` fills the defaults itself.
-- Write `jobs` as one line of nine pairs, in the order of the table.
+- Write `jobs` as one line of ten pairs, in the order of the table.
 
 **Never.**
 
@@ -167,7 +178,7 @@ Where the page puts the entry files outside the installation, the approval names
 
 1. When the page's "Installing the plugin" names a Lawman agent for the jobs, find the agent. Its working folder is `<installation>`. Find it by the list form of that section. Use its id in the commands. When none is found, the approval carries the page's lines for a new agent, with a name that no agent uses yet.
 2. Build every create or edit command with "Command forms".
-3. List each entry file with its place and its mark, and each job to create or edit, with its model when known. Name each job to translate, with its change to the entry mode of the page. Name the keys that part Limits writes, with their values.
+3. List each entry file with its place and its mark, and each job to create or edit, with its model when known. Name each job to translate, with its change to the entry mode of the page. Name the keys that part Limits writes, with their values. Name the state of oversight. For the state `by hand`, name its form of "Hand-run job", and name the recorded interval that the run removes when the role was scheduled.
 4. Show the content of each different file.
 5. Say each of these only where the page's "Role entry" says it. A job keeps a copy of the entry. Editing the entry file does not change the copy. The entry first runs at a scheduled slot. A failure shows in the run history. A manual run skips the entry.
 6. When the approval carries the lines of a new agent, say three things. A job has no folder of its own. Creating the agent changes the harness settings. The installation gains the start-context files that the page names.
@@ -225,12 +236,14 @@ Translate with the page's translation form for one job id, in one call. A job wi
 2. `<Role name>` is the role folder name with hyphens as spaces and a capital first letter. Every job name carries the prefix `[lawman] `.
 3. Build `<cron expression>` from the forms in "Schedule forms and time zone". The minute and the hour are `<S>` plus the role's minutes. Every day keeps the day fields open. Chosen weekdays fill the weekday field. A day of the month fills the day field.
 4. Add the model, provider and effort flags that the page names for each answer other than `default`.
-5. The create line gains the entry as the page's create form takes it, for every role. It gains the page's paused form while no precinct has a weight. An edit never touches the entry, except in two ways. One is the page's translation form of "Translation", or its form that gives an entry to a job that has none. The other is the page's edit form for a copy that "Entry file marks" names and the approval showed.
+5. The create line gains the entry as the page's create form takes it, for every role. It gains the page's paused form while no precinct has a weight. A job in the state `by hand` gains no paused form. An edit never touches the entry, except in two ways. One is the page's translation form of "Translation", or its form that gives an entry to a job that has none. The other is the page's edit form for a copy that "Entry file marks" names and the approval showed.
 6. Count the precincts with a weight above zero: run `bin/journal precinct list`, and read the third field of each line.
 7. When `typesafe` is `yes` in `config.yaml`, run the skill listing command the page gives. When it shows `typesafe-ai`, attach it to the court's create line by the form the page gives for a skill. When the page gives no such form, add nothing.
 8. An edit command is the page's edit form for one job id, from the list command. Pass the page's schedule flag with `<cron expression>` for a changed schedule. Omit the flag of every `keep` answer. For `default`, pass the page's clear form of the flag.
 9. Skip the edit of a role with nothing to change.
 10. An edit that only translates a job changes no schedule.
+11. For oversight in the state `by hand`, the create command is the page's form of "Hand-run job". It carries the fields of item 1, except the schedule and the pause.
+12. To move the job of oversight between the states, use the page's form of "Hand-run job" for that change. When the page names none, leave the job as it is, and say so.
 
 ## Write and prove
 
@@ -244,16 +257,17 @@ Run step 1 whenever a file is new or different, or a job will be translated. Run
 
 1. Run each create or edit command of "Command forms" for the roles in `<scope>`, in the clock order of the defaults table. Run each translation of "Translation" in the same order.
 2. Stop at the first failure, show its message, and tell the developer to run the assembly again. Remove each temporary entry file before you stop.
-3. After a command succeeds, run `bin/journal role set <role> --every <minutes>`. Skip it for a role with a `keep` schedule, and for a translation.
-4. When `role set` fails, stop, name the command, and tell the developer to run it by hand.
+3. After a command succeeds, run `bin/journal role set <role> --every <minutes>`. Skip it for a role with a `keep` schedule, for a translation and for oversight in the state `by hand`. When oversight changed from `scheduled` to `by hand`, remove the recorded interval of the role with the command that the list of commands in `lawman/docs/journal.md` gives for it. Write the state of oversight as the key `oversight` in `config.yaml`, `scheduled` or `by hand`. The key records that the developer answered. Only the update list of `tick.md` and the assembly read it.
+4. When `role set` or that removal fails, stop, name the command, and tell the developer to run it by hand.
 5. When the court's create fails with the skill attached, create the court job without it. Then show the add-skill form that "Editing a job" gives, with the court's job id and `typesafe-ai`. Skip this item when the page gives no such form.
 6. List the jobs again with the list command the page gives, and stop if a job is missing.
 7. Remove each temporary entry file of "Write and prove", on every outcome.
 
 ## Finish
 
-1. Name the jobs still paused, if any, and the job that resumes them: "Raise a weight" under "Precincts". Say what the page's "Paused jobs" gives for the first run of a job created paused, with the mark that the page puts on it. The page gives the resume form.
+1. Name the jobs still paused, if any, and the job that resumes them: "Raise a weight" under "Precincts". Leave out the job of oversight in the state `by hand`: it is no paused job. Say what the page's "Paused jobs" gives for the first run of a job created paused, with the mark that the page puts on it. The page gives the resume form.
 2. Name every file written outside the installation, with its path, where the page puts any there. Say that this assembly never deletes them.
 3. List the jobs that changed and what changed. Name each job that was translated.
 4. Name each job to translate that was left as it is, and say why. Where the page names an old mode, say that a job in monitor mode keeps the cut and the extra run that the page's "Role entry" names for monitor mode. That holds until the Roles part translates it.
 5. Where the page's "Role entry" says that a manual run skips the entry, say that a manual run skips it.
+6. For oversight, say its state. For `by hand`, say that its job never starts by itself and that no alarm names it silent. Say how to start it: the form of "Running a role once" on the page.

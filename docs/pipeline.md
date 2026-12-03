@@ -1,6 +1,6 @@
 # The pipeline
 
-Lawman watches software repositories with ten roles. A repository under watch is a precinct. Each role is a Markdown skill that runs on the scheduler of your agent harness.
+Lawman watches software repositories with eleven roles. A repository under watch is a precinct. Each role is a Markdown skill that runs on the scheduler of your agent harness.
 
 The roles form a funnel. Patrol sweeps a whole subject cheaply and files draft leads. Later roles test, argue, rule and build. Each stage costs more per case and sees fewer cases than the stage before it.
 
@@ -10,9 +10,10 @@ This page summarises the law and links the files that bind each part. Where this
 
 | Role | Takes | Leaves |
 | :-- | :-- | :-- |
-| Duty desk | The journal and the synced trackers of every precinct with a weight above zero | One order for every case, pull request, waiting issue and patrol visit that needs a role. No issue and no comment. |
+| Duty desk | The journal and the synced trackers of every precinct with a weight above zero | One order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role. No issue and no comment. |
 | Patrol | An order that names a precinct and a department | At most the cap of draft leads, each an issue with a `lead` marker |
 | Response unit | An order on an issue | One comment: a lead, a question or an out. No label and no alarm |
+| Oversight | An order that names a precinct, with no issue and no department | A lead for each fault in a text of the precinct, each an issue with a `lead` marker, and an `ALARM oversight` line for each fact about the work of the roles |
 | Investigation | An order on an issue with a lead | A `Case` comment with facts only |
 | Prosecutor | An order on an issue with a case | A `Decision` comment: charge, return or decline |
 | Defender | An order on a charged case | A `Defence` comment: defence, return or refute |
@@ -21,13 +22,13 @@ This page summarises the law and links the files that bind each part. Where this
 | Spec writer | An order on a pull request that needs a spec | One `Spec` comment |
 | Executor | An order on a pull request with an approved spec | Pushed commits, a pull request ready for review and one `Executor` comment |
 
-The duty desk, the clerk, the spec writer and the executor are not stages of the funnel. Every tick does one unit of work. A session of a role runs up to the role's number of jobs in ticks, one order each, and exits. See [configuration](configuration.md#jobs-and-progress-checks).
+The duty desk, oversight, the clerk, the spec writer and the executor are not stages of the funnel. Every tick does one unit of work. A session of a role runs up to the role's number of jobs in ticks, one order each, and exits. See [configuration](configuration.md#jobs-and-progress-checks).
 
 ## Each role in short
 
 ### Duty desk
 
-The duty desk runs its own tick, and the journal does the work of it. The journal checks the identity. It syncs the tracker and the pull requests of each precinct with a weight above zero. It reads each precinct, closes stale orders, writes the orders and computes the alarms. The duty desk model starts the tick, does the steps the journal cannot do, and answers. It writes one order for every case, pull request, waiting issue and patrol visit that needs a role. An open order on the same precinct, role and issue is the only bar. A precinct whose tracker sync or pull request sync failed gets no orders for any role, and none of its orders closes as stale. The duty desk files nothing and comments on nothing. It leaves no marker.
+The duty desk runs its own tick, and the journal does the work of it. The journal checks the identity. It syncs the tracker and the pull requests of each precinct with a weight above zero. It reads each precinct, closes stale orders, writes the orders and computes the alarms. The duty desk model starts the tick, does the steps the journal cannot do, and answers. It writes one order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role. An open order on the same precinct, role and issue is the only bar. A precinct whose tracker sync or pull request sync failed gets no orders for any role, and none of its orders closes as stale. The duty desk files nothing and comments on nothing. It leaves no marker.
 
 ### Patrol
 
@@ -59,6 +60,17 @@ Every ticket that holds a statable claim becomes a lead. The lead has one of two
 A question, a discussion or a request for help that names a subject becomes a requirement. The subject is what the person tries to do, know or change. The unit asks the reporter one question when the issue names no subject. It also asks when the issue reports something broken and the unit finds no place for it.
 
 The unit sends an issue out only when it is pure chatter that holds nothing to reframe as a claim. A report of something broken is never sent out. An `out` raises no alarm and applies no label. Older markers with a reason stay valid.
+
+### Oversight
+
+Oversight takes an order that names a precinct and no issue or department. One order is one visit. It looks at the precedents, the constitution and the department pages of the precinct. It also looks at what the roles did there since its last visit. It always reads the journal and the host. It reads session records only where the harness page names a way. Where the page names none, or the way fails, the visit goes on without them. Each visit ends with a report. The report names the window that the visit read, the sources it used and the sources it lacked.
+
+A visit delivers two things.
+
+- A fault in one of those texts becomes a lead. Examples are a precedent that repeats or contradicts another, and a precedent that names what the tree no longer holds. Oversight files the lead as an issue in the precinct's tracker. Its marker is `role=oversight stage=lead` with `department=-`. A lead cites only the files and the host objects of the precinct and holds nothing from a session record. The lead goes the ordinary way as a defect, so the court never refers it. A conviction ends in a pull request that you merge. A lead with the department `-` counts in no department, so no cap limits oversight.
+- A fact about how the roles work becomes an alarm line. Examples are an act that the law or a skill forbids, a required act that a role left out, and a queue that grew over the window. Oversight prints `ALARM oversight <precinct> <one line>` and writes nothing public. The line states the fact and names no cause. Oversight prints a fact once. A fact that still stands goes into its report and not into a new line.
+
+Oversight edits no file, comments on nothing and closes nothing. It judges neither this law nor a skill, neither the substance of a ruling nor its own ticks. It reports nothing that an alarm of the journal already covers. A visit that finds nothing is a success. Oversight runs on a schedule or by hand, as [the plans](#the-plans) say.
 
 ### Investigation
 
@@ -115,7 +127,7 @@ The spec writer takes an order on a pull request. It reads the pull request and 
 
 ### Executor
 
-The executor takes an order on a pull request whose newest spec a decider approved and whose work is not done. In one tick it plans and writes the code and the documentation in a copy of the branch. It pushes each finished part to the head branch of the pull request. When the gate runs of its last push are green, it sets the pull request ready for review. It leaves one `Executor` comment with the marker `stage=ready` and the pushed head. A tick that breaks off continues from the pushed commits. The executor never merges, never force-pushes, never reviews and never reacts.
+The executor takes an order on a pull request whose newest spec a decider approved and whose work is not done. In one tick it plans and writes the code and the documentation in a copy of the branch. It pushes each finished part to the head branch of the pull request. When the gate runs of its last push are green, it sets the pull request ready for review. It leaves one `Executor` comment with the marker `stage=ready` and the pushed head. When a conviction is about an existing precedent, the constitution or a department page of the precinct, the executor changes that file as any file of the repository. A tick that breaks off continues from the pushed commits. The executor never merges, never force-pushes, never reviews and never reacts.
 
 ## Referrals
 
@@ -174,6 +186,7 @@ The duty desk runs first.
 - For every other precinct it writes an order for each case or pull request that a role is due on.
 - It writes an order for each issue that waits for the response unit.
 - It writes one patrol order for each precinct whose department it can choose, by rotation and cap. See [departments](departments.md).
+- It writes one oversight order for each precinct that is not recorded as lacking its constitution and has no open oversight order.
 - It closes the stale orders of the precincts it read.
 - It removes the folders of ended ticks in `runs/` and its own law sync folders. A role's `tick end` removes the folder of its own tick and its own law sync folders.
 - It computes the alarms, as [Alarms](#alarms) says.
@@ -194,7 +207,9 @@ The journal records the start and the end of every tick. A tick without an end r
 
 The assembly creates one scheduled job per role. It offers three plans: "Every day", "Economy" and "Custom". In the economy plan the roles with named days run in stage order.
 
-The duty desk starts first. The other roles start after it. Late stages run first, because they finish cases already started. Patrol runs last, because it starts new ones.
+The duty desk starts first. The other roles start after it. Late stages run first, because they finish cases already started. Patrol runs after them, because it starts new ones. By default oversight starts after patrol.
+
+Oversight has two states, and you choose one in the assembly. On a schedule, the assembly creates its job as it creates the job of the other roles. By hand, the job never starts by itself, and the assembly says how to start it. A role by hand raises no `role-silent` alarm. The by-hand state exists on a harness whose page names a hand-run job. On another harness the assembly asks nothing. It creates the scheduled job and says that the harness has no hand run. Where it asks, it first says what oversight reads on your harness. Run the assembly again to change the answer.
 
 ### The role entry
 
@@ -231,12 +246,13 @@ The column Raised by says who prints each alarm. The `case` and `sweep` alarms n
 | `case` | a role | A role meets a live secret, a vulnerability or a serious violation in a case. A match with a catalog record is not a critical condition by itself. Only the court's P0 raises an alarm for it. |
 | `sweep` | a role | Patrol finds a live secret in the tree or the history. |
 | `referral` | a role | The court refers a requirement to a decider. |
+| `oversight` | a role | Oversight finds a fact about how the roles work in a precinct. |
 
 The alarms `decision-waiting`, `withheld-text`, `foreign-markers` and `no-constitution` come from host data. A precinct is fresh in a tick when the tick synced both its tracker and its pull requests after the tick began. A tick computes these alarms only for a fresh precinct. The duty desk does it for every fresh precinct, and a working role for its own. A host alarm of another precinct stays open and unchanged, and that role does not print it. The alarms `no-progress`, `tick-hung`, `role-silent` and `tick-failing` come from the journal's own records. Every tick computes them at its start.
 
-The tick that finds an alarm prints it first in its reply. The `case`, `sweep` and `referral` lines read `ALARM case <precinct>#<issue> <one line> <link>`. They also read `ALARM sweep <precinct> <path>:<line> <one line>` and `ALARM referral <precinct>#<issue> <one line> <link>`. An alarm about an issue or a pull request ends with the link to it: `case`, `referral` and `decision-waiting` do. The link is the address that the host reports. The alarm `decision-waiting` for a vote on a spec ends with the link of the newest `Spec` comment. Without that link in the cache, it ends with the link of the pull request. An installation gets the comment links after its assembly rewrites the `pulls` command. When the cache holds no link, the alarm has none, and a role never looks one up. An alarm line defeats the silence form, so the reply is delivered.
+The tick that finds an alarm prints it first in its reply. The `case`, `sweep` and `referral` lines read `ALARM case <precinct>#<issue> <one line> <link>`. They also read `ALARM sweep <precinct> <path>:<line> <one line>` and `ALARM referral <precinct>#<issue> <one line> <link>`. The `oversight` line reads `ALARM oversight <precinct> <one line>`. An alarm about an issue or a pull request ends with the link to it: `case`, `referral` and `decision-waiting` do. The link is the address that the host reports. The alarm `decision-waiting` for a vote on a spec ends with the link of the newest `Spec` comment. Without that link in the cache, it ends with the link of the pull request. An installation gets the comment links after its assembly rewrites the `pulls` command. When the cache holds no link, the alarm has none, and a role never looks one up. An alarm line defeats the silence form, so the reply is delivered.
 
-The duty desk repeats an open alarm at each of its ticks while the condition holds. It repeats the alarms of the fresh precincts and the journal's own alarms. A condition that disappears clears its alarm. Nothing repeats a `case` or a `referral` alarm. A `decision-waiting` alarm clears when a decider votes on the spec or when the pull request merges or closes. It also clears when the work returns or a newer spec replaces it. An approving review and a 👍 on the finished work do not clear it. The alarm of a precedent pull request clears when the clerk records `final` or `kept`, or when the pull request leaves the open ones. A `sweep` alarm repeats at every run of an `Alarm check:` paragraph that finds the secret while the secret stays.
+The duty desk repeats an open alarm at each of its ticks while the condition holds. It repeats the alarms of the fresh precincts and the journal's own alarms. A condition that disappears clears its alarm. Nothing repeats a `case`, `referral` or `oversight` alarm. A `decision-waiting` alarm clears when a decider votes on the spec or when the pull request merges or closes. It also clears when the work returns or a newer spec replaces it. An approving review and a 👍 on the finished work do not clear it. The alarm of a precedent pull request clears when the clerk records `final` or `kept`, or when the pull request leaves the open ones. A `sweep` alarm repeats at every run of an `Alarm check:` paragraph that finds the secret while the secret stays.
 
 ### Failures and stops
 
@@ -264,7 +280,7 @@ The funnel runs without you until a decision needs a person. On a pull request, 
 ## Where the rules live
 
 - [LAW.md](../skills/lawman-law/references/LAW.md): the law that binds every role.
-- [tick.md](../skills/lawman-law/references/tick.md): the steps that nine roles share.
+- [tick.md](../skills/lawman-law/references/tick.md): the steps that ten roles share.
 - [markers.md](../skills/lawman-law/references/markers.md): the marker grammar.
 - [exhibits.md](../skills/lawman-law/references/exhibits.md): how a role quotes evidence.
 - `skills/<role>/SKILL.md`: one skill per role, such as [the duty desk](../skills/duty-desk/SKILL.md) and [the executor](../skills/executor/SKILL.md).

@@ -94,6 +94,7 @@ Each marker is the last line of the issue body or comment that its role writes.
 | Role | Stage | Written in | Fields beyond `role`, `stage` and `at` |
 | :-- | :-- | :-- | :-- |
 | `patrol` | `lead` | the body of the issue patrol files | `department`, `id`, `sha`, and `of` when the defect has returned |
+| `oversight` | `lead` | the body of the issue oversight files | `department`, `id`, `sha`, and `of` when the defect has returned |
 | `investigation` | `case` | the case comment | `sha` |
 | `prosecutor` | `charge` | the decision comment | `sha` |
 | `prosecutor` | `decline` | the decision comment | none |
@@ -121,8 +122,9 @@ Each marker is the last line of the issue body or comment that its role writes.
 - `kept` without `issue` is no pair marker. It records that a precedent pull request closed with no decision. The pair stages carry `pull` and `issue` together.
 - `department` is a value token. `id` follows "The `id` value".
 - `of` is a positive decimal integer without leading zeros. It names the issue closed as completed whose defect has returned.
-- `stage=lead` is valid only with `role=patrol` or `role=response-unit`, and all of `department`, `id`, `sha`. Otherwise the marker is invalid.
+- `stage=lead` is valid only with `role=patrol`, `role=response-unit` or `role=oversight`, and all of `department`, `id`, `sha`. Otherwise the marker is invalid.
 - The response-unit lead writes `department=-` and `id=<path>::<symbol>::<kind>`. The kind is `reported` for a defect and `required` for a requirement. `-` is a value token, also as the path or the symbol.
+- The oversight lead writes `department=-`. For a finding about one text, the path is that text and the symbol is the heading that holds the line, or `-`. For a finding about two texts, the path is the one whose path sorts first by bytes and the symbol is the path of the other. The kind is `duplicate`, `conflict` or `stale`. For another fault oversight chooses a word of the value class, and its report says so.
 - `to` matches `[a-z][a-z0-9-]*`. `round` is a positive decimal integer without leading zeros.
 - `stage=return` is valid only with `to` and `round`. Otherwise the marker is invalid.
 - The prosecutor and the defender write `return`, both with `to=investigation` and `round` equal to the round in which it returns.

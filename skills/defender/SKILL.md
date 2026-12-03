@@ -195,7 +195,7 @@ Rules:
 - A section with nothing to say holds the single word `none`. Leave out `## Need` unless the lead is a requirement, and `## Expert` unless an expert was called.
 - Quote only the lines a ground needs.
 - Put every `@` and every quote of third-party text inside a fenced block, commit subjects included.
-- Name the department page by its department name, never by a path.
+- Name the department page by its department name, never by a path. A page that the finding of the case is about is the exception: name it by its path, as an exhibit.
 - Write no home path, no installation path, no token and no login.
 - `<tip>` is the commit of the `revision=` line.
 

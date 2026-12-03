@@ -6,11 +6,12 @@
 
 [Install](#install) · [How it works](#how-it-works) · [Roles and stages](docs/pipeline.md) · [Design](docs/design.md) · [Changelog](CHANGELOG.md)
 
-An executive branch for software repositories. Ten roles take a finding from a lead towards a pull request that is ready for review:
+An executive branch for software repositories. Eleven roles take a finding from a lead towards a pull request that is ready for review:
 
 - **Duty desk** writes the orders for the other roles.
 - **Patrol** files leads as issues.
 - **Response unit** makes a lead from an issue that a human filed.
+- **Oversight** files leads for faults in the precedents, the constitution and the department pages of a precinct. It also tells you of faults in how the roles work.
 - **Investigation** builds the case.
 - **Prosecutor** decides whether to charge.
 - **Defender** argues against the charge.
@@ -27,7 +28,7 @@ A repository under patrol is a precinct. It carries one file, `LAWMAN.md`, its c
 
 ### The pipeline
 
-Each role is an Agent Skill. The scheduler starts a role. The role takes a few orders, does one job for each and exits. A duty desk writes the orders. Patrol, and a response unit for issues a human filed, produce leads. Any ticket that a human writes enters as a defect or a requirement. Each later stage costs more per case and sees fewer cases.
+Each role is an Agent Skill. The scheduler starts a role. The role takes a few orders, does one job for each and exits. A duty desk writes the orders. Patrol and oversight, and a response unit for issues a human filed, produce leads. Oversight runs on a schedule or by hand. [The plans](docs/pipeline.md#the-plans) say how you choose. Any ticket that a human writes enters as a defect or a requirement. Each later stage costs more per case and sees fewer cases.
 
 [Roles and stages](docs/pipeline.md)
 
@@ -117,6 +118,8 @@ After this update, run the assembly. It offers the amendment pull request for ea
 
 After this update, a close of a lead leaves no dismissal. Only a court acquittal that leaves no rule does. An open dismissal pull request stays for you to merge or close.
 
+After the update that adds oversight, the role has no job until you run the assembly. The tick that synced the update tells you so, with the line `Oversight: run the Lawman assembly, so that it sets up the role oversight.` Its orders wait, one for each precinct, and no alarm rises. `bin/journal status` shows them as the queue of the role.
+
 After an update, the tick that synced the law tells you to run the assembly. You answer the license question for each precinct without an answer. A yes or a no removes that line. The tick also names Host when `host.md` lacks the record `Commit and publish`, and the migrations when records of an older release wait for them. Until the assembly writes that record, the clerk and the executor stop with `stopped-no-host-record` and commit nothing.
 
 An installation that predates the catalog check has no answer to its consent question. Run the assembly. It sees which answers are missing and asks only those. Until you answer, the check does not run and no role stops.
@@ -193,7 +196,7 @@ Identity: every role uses one account on the repository host, the one that the h
 
 ## How the repository is laid out
 
-- `skills/`: one Agent Skill per role (`duty-desk`, `response-unit`, `patrol`, `investigation`, `prosecutor`, `defender`, `court`, `clerk`, `spec-writer`, `executor`), `assembly`, and `lawman-law`, which is not a role.
+- `skills/`: one Agent Skill per role (`duty-desk`, `response-unit`, `patrol`, `investigation`, `prosecutor`, `defender`, `court`, `clerk`, `spec-writer`, `executor`, `oversight`), `assembly`, and `lawman-law`, which is not a role.
 - `skills/lawman-law/references/`: what every role shares. It holds the law, the contracts for constitutions and departments, and the marker grammar. It also holds the tick steps, the exhibit rules, the shared department pages and one page per harness.
 - `journal/`: the journal program, with its `package.json`, `bun.lock`, `tsconfig.json`, `biome.json`, `entitlements.plist` and `src/`.
 - `plugin.json` and `.claude-plugin/marketplace.json`: the manifests that make this repository an Agent Plugins package and a marketplace.

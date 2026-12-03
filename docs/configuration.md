@@ -74,7 +74,7 @@ amended_law_commit: 0123456789abcdef0123456789abcdef01234567
 
 Every value above is a placeholder. `hermes` and `openclaw` are the names of the shipped harness pages. The order follows the assembly skill.
 
-Nine more keys are optional: `input_chars`, `jobs`, `progress_checks`, `dismissals_since`, `excluded_authors`, `trusted_authors`, `user_language`, `precinct_languages` and `record_migrations`. The assembly does not require them. `input_chars` sets the size of one part of a role's input, in Unicode characters. Without it the size is 16 000. The same size is the cut size of a case text longer than one part, and the part size of `text` and `clean`. The harness page names a size that fits its output limit. When the page names one and the key is absent, the assembly writes it, and it never overwrites a key that is there. The assembly shows `jobs` and `progress_checks` with their current values or defaults and writes them only when you change a value. `law-sync` fills a missing one from its defaults. A value outside the whole numbers above zero is asked again. A value of `input_chars` that is not a whole number above zero makes the role's input exit 1 when the role has work, and makes `text` and `clean` exit 1. See [the journal](journal.md#the-role-entry) and [cut texts](journal.md#cut-texts).
+Ten more keys are optional: `input_chars`, `jobs`, `progress_checks`, `dismissals_since`, `excluded_authors`, `trusted_authors`, `user_language`, `precinct_languages`, `record_migrations` and `oversight`. The assembly does not require them. `input_chars` sets the size of one part of a role's input, in Unicode characters. Without it the size is 16 000. The same size is the cut size of a case text longer than one part, and the part size of `text` and `clean`. The harness page names a size that fits its output limit. When the page names one and the key is absent, the assembly writes it, and it never overwrites a key that is there. The assembly shows `jobs` and `progress_checks` with their current values or defaults and writes them only when you change a value. `law-sync` fills a missing one from its defaults. A value outside the whole numbers above zero is asked again. A value of `input_chars` that is not a whole number above zero makes the role's input exit 1 when the role has work, and makes `text` and `clean` exit 1. See [the journal](journal.md#the-role-entry) and [cut texts](journal.md#cut-texts).
 
 The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. The journal leaves the issues of those authors out of the cache and the input of every role, and counts them as `excluded=` in the output of the issue sync. A precinct with no pair holds no exclusions. The assembly writes the key only for a precinct whose question named authors to exclude.
 
@@ -99,6 +99,7 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 | `contract_version` | The constitution contract version that the precinct constitutions stand at. | The assembly at install and at amend |
 | `amended_law_commit` | The law commit at which the precinct constitutions were last brought in line. | The assembly at install and at amend, or `law-sync` as a default |
 | `record_migrations` | The number of the last migration of records outside the database that the assembly ran, from `skills/assembly/references/migrations.md`. An absent key reads as 0. | The assembly when it migrates |
+| `oversight` | The developer's answer on the role oversight: `scheduled` or `by hand`. The journal does not read it. While the key is absent, the tick that synced an update tells the developer to run the assembly. | The assembly, with the answer. |
 
 ### Languages
 
@@ -146,8 +147,9 @@ The key `jobs` sets how many orders a session of a role takes, one tick for each
 | clerk | 3 |
 | spec-writer | 1 |
 | executor | 1 |
+| oversight | 1 |
 
-- The journal reads only the nine roles of the shared tick. The duty desk has no number, because it covers every precinct with a weight above zero.
+- The journal reads only the ten roles of the shared tick. The duty desk has no number, because it covers every precinct with a weight above zero.
 - A pair that names another role is not read.
 - A number is a whole number above zero, with no sign and no leading zero. A pair outside that form is not read.
 - When a role has several readable pairs, the first one wins.
