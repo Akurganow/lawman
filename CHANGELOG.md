@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.1 - 2026-12-04
+#### Miscellaneous Chores
+- (**deps**) update dependency @biomejs/biome to v2.6.10 (deb13a6)
+
+- - -
+
+
 ## v4.3.0 - 2026-12-03
 #### Features
 - (**assembly**) switch oversight on or off (3fe68c5)
