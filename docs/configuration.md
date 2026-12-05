@@ -240,7 +240,7 @@ Ticks read the keys they need.
 - The assembly reads `deliver` when it creates the scheduled jobs.
 - Every sync of the tracker and of the pull requests reads `trusted_authors`, and so does `old-precedent`. The identity check compares the host's account with `acting_login` alone.
 - The alarms read `progress_checks` every time the journal computes them.
-- Every role reads `user_language` and `precinct_languages` when it writes, as [Languages](#languages) says.
+- Every role reads `user_language` when it writes its tick report and answer, as [Languages](#languages) says.
 - The role's input reads `jobs`, `harness` and `input_chars` when it builds its group: at `wake` with work, and at `tick input --role`. The start of a tick that takes an order reads `input_chars` and `acting_login`. `tick input <tick id>` reads `input_chars` when it builds the tick group, and the commands `text` and `clean` read it too. A missing `harness` key, or a value outside `[a-z][a-z0-9-]*`, leaves the harness sections to the role. See [the journal](journal.md#the-role-entry).
 
 See [the pipeline](pipeline.md) for the checks that open every tick.

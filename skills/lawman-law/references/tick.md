@@ -334,7 +334,7 @@ The clerk closes an issue only with `declined by the owner`, which closes as not
 ## End the tick
 
 1. When the tree `runs/<tick id>/tree` exists, remove it even when it holds changes, and leave the precinct's clone with no record of it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove goes to Blockers. After that removal, read whether the clone holds any change, and keep what it reports for Blockers. Leave the other files of the folder `runs/<tick id>`.
-2. End the tick. `tick end` removes the folder `runs/<tick id>`. Send the report on stdin. Pass the precinct and the order id at every outcome, so the order closes with the same outcome. That includes `silent` for a stale order, every `skipped-*`, every `stopped-*` and `failed`.
+2. End the tick. Read `user_language` from `config.yaml` first and write the report in that language, as the law's `LAW.md#writing` section says. `tick end` removes the folder `runs/<tick id>`. Send the report on stdin. Pass the precinct and the order id at every outcome, so the order closes with the same outcome. That includes `silent` for a stale order, every `skipped-*`, every `stopped-*` and `failed`.
 
    The order id is the `<id>` of the `order` line of the tick group. If it is lost, `bin/journal status` prints each open order as `order <id> <precinct> <role> …`. Take the id from the line of your role, precinct and issue.
 
@@ -344,7 +344,7 @@ The clerk closes an issue only with `declined by the owner`, which closes as not
    <delimiter>
    ```
    If `tick end` fails, answer `journal unavailable: tick <tick id>: <stderr>` and stop. The operator ends a tick left open with `stopped-run-killed`, as the harness page says for a killed run.
-3. Answer once per session, after its last tick. A session runs up to the role's number of ticks, one per order of its group. Print every `ALARM` line of every tick verbatim first. Then print every line of the update list that the session kept. Then:
+3. Answer once per session, after its last tick. Write its prose in the language of `user_language`. A session runs up to the role's number of ticks, one per order of its group. Print every `ALARM` line of every tick verbatim first. Then print every line of the update list that the session kept. Then:
    - For `failed`, add the report of every failed tick of the session.
    - With an `ALARM` line or a line of the update list, never answer the silence form.
    - For any other outcome with no `ALARM` line, a `stopped-*` token included, answer the silence form alone. The journal holds the report. The `Silence` section of the role group gives the form. Without that section, the harness page gives it.
