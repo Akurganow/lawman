@@ -110,7 +110,7 @@ Go to Answer.
 
 End the tick here after a failed `law-version` step, a failed `identity` step or a failed `continue`. The journal ends every other tick itself.
 
-First remove each tree and its record in the clone, in the way the section Answer says. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
+First remove each tree and its record in the clone, in the way the section Answer says. Write the prose of the report in the language that `user_language` in `config.yaml` names. The labels stay as written. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
 
 ```
 bin/journal tick end <id> --outcome <token> <<'<delimiter>'
@@ -134,7 +134,7 @@ Build the answer from these rules, in this order:
 2. Write every `ALARM` line that the sync of step 0.2 printed, one per line, verbatim.
 3. Write every `ALARM` line of the start and of the continuation, one per line, verbatim.
 4. Write every line of the update list that you built, one per line, verbatim.
-4a. When `user_language` in `config.yaml` names a language other than English, add after the lines of items 1 to 4 one sentence in that language for each line, saying what the line reports. Write the rest of the answer's prose in that language too.
+4a. When `user_language` in `config.yaml` names a language other than English, add after the lines of items 1 to 4 one sentence in that language for each line, saying what the line reports.
 5. If none of these applies, write the silence form that the harness page names, alone. The journal holds the report.
 
 Never write the silence form together with a stop line, an `ALARM` line or a line of the update list. A tick that wrote orders, a tick that wrote none and a skipped precinct all answer the silence form alone, unless an `ALARM` line stands. A stop of the duty desk is always delivered.
