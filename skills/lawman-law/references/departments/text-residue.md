@@ -167,8 +167,7 @@ run of a planted violation.
 - A cluster across files: the path is `.`. A finding in one file, a cluster in
   one file included: the path is that file.
 - The symbol of a single finding is the function, constant, type or section
-  heading. For automation it is the job, or `<job>/<step name>` with each space
-  written as `%20`.
+  heading. For automation it is the job, or `<job>/<step name>`.
 - The symbol of a cluster is the concept: one stable name for the tell, in
   lowercase words joined by hyphens. Use the same words at every visit.
 - For `ceremony` the symbol is `ceremony/<test>`.

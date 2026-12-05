@@ -85,7 +85,7 @@ Add one section, `Chain of need`, after `Why it is <kind>`. It names each link f
 ## Identity
 `<path>::<symbol>::<kind>`. Encode each part as the marker grammar requires.
 - The path is the file or folder that holds the thing. For a capability in several files, it is the file that defines it. When several define it, take the one that sorts first by path.
-- The symbol is the unit's name. For automation it is the job, or `<job>/<step name>` with each space written as `%20`. For a whole file or folder it is `-`. For any other capability it is the name that sorts first among the units it defines in that file.
+- The symbol is the unit's name. For automation it is the job, or `<job>/<step name>`. For a whole file or folder it is `-`. For any other capability it is the name that sorts first among the units it defines in that file.
 - A thing with no name of its own, such as a comment, a sentence or a line, gets a holder name and its first words. The symbol is the nearest named holder, a `/`, and the first four words of the thing, lowercase and joined by hyphens. Use the same words at every visit.
 - The kind is one row of the Kinds table.
 

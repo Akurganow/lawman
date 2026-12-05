@@ -152,7 +152,6 @@ the claim, the heading anchors, and the commit that made the claim false.
 - The path is the file that publishes the claim. For `two-sources` it is the
   file that sorts first by path.
 - The symbol is `claim/` followed by the anchor of the claim: the heading text,
-  or the key of the field, with each space written as `%20`. For `two-sources` it is the shared
-  name or field.
+  or the key of the field. For `two-sources` it is the shared name or field.
 
 No version enters the identity.

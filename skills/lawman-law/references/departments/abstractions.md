@@ -166,6 +166,5 @@ The page adds no section. `Not checked` says that no remedy was designed.
 ## Identity
 - The path is the file that defines the unit, or the workflow file.
 - The symbol is the function, class, type or constant. For automation it is the
-  job, or `<job>/<step name>` with each space written as `%20`. For a
-  `duplicated` lead it is the concept. Use the same words at every visit. An
-  unused declared dependency: `dep/<name>`.
+  job, or `<job>/<step name>`. For a `duplicated` lead it is the concept. Use
+  the same words at every visit. An unused declared dependency: `dep/<name>`.

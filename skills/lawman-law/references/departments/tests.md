@@ -155,6 +155,5 @@ replacement is written.
 - The path is the test file. For a cluster it is the file that holds the most
   of its tests, and on a tie the first in alphabetical order.
 - The symbol is the test function or the case id. For automation it is
-  `<job>/<step name>` with each space written as `%20`. For a cluster it is its
-  contract in two to four words joined by hyphens. Use the same words at every
-  visit.
+  `<job>/<step name>`. For a cluster it is its contract in two to four words
+  joined by hyphens. Use the same words at every visit.
