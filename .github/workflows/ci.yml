@@ -114,6 +114,16 @@ jobs:
           path: plugin
           persist-credentials: false
       - run: git clone --depth 1 https://github.com/NousResearch/hermes-agent.git hermes
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      # The scanner imports Hermes modules, which need the core dependencies of that Hermes.
+      # Hermes installs them from its uv.lock, which applies overrides that pip cannot.
+      # The venv goes first on PATH, so python3 in the scan step finds them.
+      - name: Hermes core dependencies
+        run: |
+          uv sync --project hermes --frozen --no-install-project
+          echo "$PWD/hermes/.venv/bin" >> "$GITHUB_PATH"
       - name: Plugin scan
         run: |
           python3 -I - <<'EOF'
