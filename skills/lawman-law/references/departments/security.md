@@ -185,7 +185,7 @@ A `secret` has no lead body. The alarm replaces it.
 ## Identity
 - The path is the file that holds the unguarded place.
 - The symbol depends on the kind:
-  - `pipeline-injection`: `inject/<job>/<step name>`, each space written as `%20`.
+  - `pipeline-injection`: `inject/<job>/<step name>`.
   - `pipeline-permissions`: `perm/<job>`.
   - `unpinned-component`: `pin/<component>`.
   - `release-integrity`: `release/<job or artifact>`.

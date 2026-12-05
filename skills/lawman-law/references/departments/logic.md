@@ -134,5 +134,4 @@ proposed.
 ## Identity
 - The path is the file that holds the defect.
 - The symbol is the function or the type. For automation it is
-  `<job>/<step name>` with each space written as `%20`. For a program with no
-  function it is `main`.
+  `<job>/<step name>`. For a program with no function it is `main`.
