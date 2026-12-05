@@ -114,9 +114,11 @@ jobs:
           path: plugin
           persist-credentials: false
       - run: git clone --depth 1 https://github.com/NousResearch/hermes-agent.git hermes
+      # The scanner imports Hermes modules, so it needs the dependencies Hermes declares.
+      - run: python3 -m venv venv && venv/bin/pip install ./hermes
       - name: Plugin scan
         run: |
-          python3 -I - <<'EOF'
+          venv/bin/python -I - <<'EOF'
           import sys
           sys.path.insert(0, "hermes")
           from pathlib import Path
