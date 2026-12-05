@@ -114,11 +114,9 @@ jobs:
           path: plugin
           persist-credentials: false
       - run: git clone --depth 1 https://github.com/NousResearch/hermes-agent.git hermes
-      # The scanner imports Hermes modules. Their dependencies resolve only through uv and the Hermes lock file.
-      - run: python3 -m venv tools && tools/bin/pip install uv==0.13.9 && tools/bin/uv sync --project hermes --frozen
       - name: Plugin scan
         run: |
-          hermes/.venv/bin/python -I - <<'EOF'
+          python3 -I - <<'EOF'
           import sys
           sys.path.insert(0, "hermes")
           from pathlib import Path
