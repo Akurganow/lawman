@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.2 - 2026-12-05
+#### Continuous Integration
+- install the Hermes core dependencies from its uv.lock (2b4896a)
+- install Hermes core dependencies before the plugin scan (2462e77)
+
+- - -
+
+
 ## v4.3.1 - 2026-12-04
 #### Miscellaneous Chores
 - (**deps**) update dependency @biomejs/biome to v2.6.10 (deb13a6)
