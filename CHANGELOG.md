@@ -4,6 +4,19 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.5 - 2026-12-05
+#### Bug Fixes
+- (**duty-desk**) write the self-ended tick's report in the user's language (e3d7235)
+- (**law**) take the user's language from the key, not from other texts (9fefd35)
+- (**law**) keep "That includes" next to the rule it extends (4a64aaf)
+- (**law**) write the report in the user's language (86d2f2a)
+#### Miscellaneous Chores
+- merge main into the report language branch (b8c55c0)
+- merge main into the report language branch (34b6e02)
+
+- - -
+
+
 ## v4.3.4 - 2026-12-05
 #### Bug Fixes
 - (**law**) keep the Blockers list open and quote the Terms references (11a3fe0)
