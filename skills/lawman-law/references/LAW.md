@@ -405,6 +405,7 @@ A role that closes a case, or proposes a closure to the court, names exactly one
 
 - The acting login is the installation's login, the one identity of every role. Every write and the identity check use it alone. A commit names as its author and committer the identity that the host maps to the acting login. A publish to the host authenticates as the acting login. The identity and the credential that the version-control tool takes from the machine never stand in for it. A trusted author is the acting login or a login that `trusted_authors` in `config.yaml` names. Only an issue body or a comment of a trusted author carries a counted marker. Only a pull request of a trusted author is adopted.
 - A decider is a login that may write to the precinct's repository, as the host reports it, access inherited from a group included. Only a decider's reaction, close or reopen is a decision. The acting login may be a decider.
+- Blockers is a part of the report. It names facts such as missing tools, unreadable sources, tracker errors and the state of the precinct's clone at the end of the tick. A state the law calls normal is no blocker. Examples are a department with no line in the constitution and a note about a section the contract does not list, among others.
 - A pair is a pull request and its source issues. A source is an issue of the same repository that the pull request closes, or that a fingerprint line in its body names.
 
 ## Pairs
@@ -465,7 +466,7 @@ Every patrol tick that analyses ends with a report in this shape, so reports com
 2. Candidates: how many were found, how many the analyst cut and how many dedupe dropped. Then how many a precedent kept out, each named with its precedent, and how many were handed to filing.
 3. Filed: the issues with links. When nothing was filed, exactly one line: `Filed nothing at <sha>.`
 4. Strongest rejected: up to three of the best unfiled candidates, each with the reason it was not filed. This is the most useful part of a quiet tick.
-5. Blockers: missing tools, unreadable sources, tracker errors, and the state of the precinct's clone at the end of the tick. A state the law calls normal is no blocker. Examples are a department with no line in the constitution and a note about a section the contract does not list, among others.
+5. Blockers, as the "Terms" section says.
 
 ## Oversight report
 
@@ -476,7 +477,7 @@ Every oversight tick that took an order ends with a report in this shape. The ti
 3. Reported: each alarm line of this visit, as printed. `none` when there is none.
 4. Standing: each fact that an earlier visit reported and that still holds, one line each. `none` when there is none.
 5. Not filed: each candidate that an open lead or a dismissal kept out, with the issue number or the name of the dismissal.
-6. Blockers: missing tools, unreadable sources, tracker errors, and the state of the precinct's clone at the end of the tick.
+6. Blockers, as the "Terms" section says.
 
 ## Three-line report
 
@@ -484,7 +485,7 @@ Every response unit, investigation, prosecutor, defender, court, clerk, spec wri
 
 - `Coverage:` the analysed commit, the issue number and the round. For the clerk and the response unit, the tip and the issue number replace the commit and the round. For the spec writer and the executor, the tip and the pull request number do.
 - `Written:` the comment URL, then `closed as <class>` when the role closed the issue and the close read back as `CLOSED`. `none` when it wrote nothing. The clerk may list several URLs, such as a pull request, comments and closed issues. The clerk writes its closures and reopenings as its skill says.
-- `Blockers:` as for patrol.
+- `Blockers:` as the "Terms" section says.
 
 ## Journal exit codes
 

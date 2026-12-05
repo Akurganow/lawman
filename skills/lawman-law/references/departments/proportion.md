@@ -146,5 +146,5 @@ no remedy was designed.
 ## Identity
 - The path is the file that holds the shape, or the workflow file.
 - The symbol is the function, class, type or constant. For automation it is the
-  job, or `<job>/<step name>` with each space written as `%20`. For a cluster it
-  is the one concept the instances share.
+  job, or `<job>/<step name>`. For a cluster it is the one concept the instances
+  share.

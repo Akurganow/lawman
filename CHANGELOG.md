@@ -4,6 +4,30 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.4 - 2026-12-05
+#### Bug Fixes
+- (**law**) keep the Blockers list open and quote the Terms references (11a3fe0)
+- (**law**) define Blockers in Terms so every role reads it (b296f0c)
+#### Revert
+- (**ci**) leave the hermes-scan job to its own pull request (dc3d8ab)
+#### Continuous Integration
+- (**hermes-scan**) install Hermes from its uv lock file (cc022d9)
+- (**hermes-scan**) install the dependencies Hermes declares (54e3d8d)
+#### Miscellaneous Chores
+- merge origin/main into the Blockers branch (a178d8b)
+
+- - -
+
+
+## v4.3.3 - 2026-12-05
+#### Bug Fixes
+- (**law**) keep spaces in a lead's symbol (3a15bea)
+#### Miscellaneous Chores
+- merge main into claude/lead-title-spaces-fe768e (478bfdb)
+
+- - -
+
+
 ## v4.3.2 - 2026-12-05
 #### Continuous Integration
 - install the Hermes core dependencies from its uv.lock (2b4896a)
