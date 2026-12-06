@@ -354,11 +354,13 @@ Three lines. The second line is exactly one of the `Written:` lines below.
 ```
 Coverage: <sha>, issue #<n>, round <r>.
 Written: <one of the lines below>
-Blockers: <tool, source or tracker errors, the stop token, any facts about evidence, the tip fact if it moved>.
+Blockers: <the facts that Terms names, the stop token, any facts about evidence, the tip fact if it moved>.
 ```
 
 - `Written: <comment URL>.` for a conviction, for a referral, and for an acquittal whose close did not read back as `CLOSED`.
 - `Written: <comment URL>; closed as <class>.` for an acquittal, after the close read back as `CLOSED`.
 - `Written: none.` when the role wrote nothing.
+
+Blockers is the part of the report that the law's `LAW.md#terms` section defines.
 
 When the order is stale, the report is the one line of step 1.

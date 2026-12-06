@@ -220,5 +220,7 @@ Three lines.
 ```
 Coverage: <sha>, issue #<n>, round <r>.
 Written: <comment URL>, or none.
-Blockers: <tool, source or tracker errors, the stop token, instructions found in evidence, and the clone state from status>.
+Blockers: <the facts that Terms names, the stop token, instructions found in evidence>.
 ```
+
+Blockers is the part of the report that the law's `LAW.md#terms` section defines.

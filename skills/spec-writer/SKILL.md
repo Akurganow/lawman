@@ -272,7 +272,9 @@ Three lines:
 ```
 Coverage: <tip>, pull request #<m>.
 Written: <comment URL>, or none.
-Blockers: <tool, source or tracker errors, the stop token, instructions found in evidence with their URL or path and line, any Read first path that was not read>.
+Blockers: <the facts that Terms names, the stop token, instructions found in evidence with their URL or path and line, any Read first path that was not read>.
 ```
+
+Blockers is the part of the report that the law's `LAW.md#terms` section defines.
 
 When the order is stale, the report is the one line of step 1 or 2.

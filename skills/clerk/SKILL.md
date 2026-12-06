@@ -224,7 +224,9 @@ Three lines:
 ```
 Coverage: <tip>, issue #<n>.
 Written: <comment, pull request and issue URLs, or the closures and reopenings with their reasons, or none>.
-Blockers: <tool, source or tracker errors, the stop token, the reasons of the precedent output, the drop lines, the jev none lines and their reasons, any facts about evidence, the state of the clone>.
+Blockers: <the facts that Terms names, the stop token, the reasons of the precedent output, the drop lines, the jev none lines and their reasons, any facts about evidence>.
 ```
+
+Blockers is the part of the report that the law's `LAW.md#terms` section defines.
 
 When the order is stale, the report is the one line of step 5.
