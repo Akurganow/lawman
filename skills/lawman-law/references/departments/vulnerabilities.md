@@ -18,11 +18,11 @@ tree pins at this place?
 Every place in the precinct's tree that lists dependencies, as the
 installation's record for the precinct says. The patrol takes the list by that
 record, sends it through the journal and files each new match the journal prints.
-A path in Not judged is not read.
+Read the list also from a path in Not judged, as the law allows.
 
 ## Not findings
-Severity filters nothing. A match of any severity is filed. The law, Not judged
-and the recorded answers exclude the rest.
+Severity filters nothing. A match of any severity is filed. The law and the
+recorded answers exclude the rest.
 
 ## Proof
 The list sent through the journal replaces the pattern search and its positive
@@ -31,7 +31,7 @@ entries sent.
 
 A match with a record is a confirmed fact. No step of doubt, attack or
 confidence cuts it. Only a recorded reason closes a candidate: a precinct's
-recorded answer or Not judged. A precedent keeps a candidate out only as the
+recorded answer. A precedent keeps a candidate out only as the
 law's Precedents section says, and the lead names the precedents that fit it.
 
 An empty list for a tree that names dependencies proves nothing. Report it in

@@ -38,6 +38,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > A page knows which guarantee says nothing about the claim of its department.
 
+### Recorded reasons
+
+> A lockfile is often a generated copy and also the whole input of `vulnerabilities`. The owner agrees the reading of dependencies apart from the constitution, so that agreement decides what the page reads.
+
 ### Texts of the precinct
 
 > The law may do so because a reviewed merge put them on the main branch.
