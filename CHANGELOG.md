@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.6 - 2026-12-06
+#### Bug Fixes
+- (**skills**) keep the Written list next to its report template (77eeba8)
+- (**skills**) point each three-line report's Blockers at the law's Terms (150c533)
+
+- - -
+
+
 ## v4.3.5 - 2026-12-05
 #### Bug Fixes
 - (**duty-desk**) write the self-ended tick's report in the user's language (e3d7235)
