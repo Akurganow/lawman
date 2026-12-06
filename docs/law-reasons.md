@@ -38,6 +38,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > A page knows which guarantee says nothing about the claim of its department.
 
+### Recorded reasons
+
+> A lockfile is often a generated copy that no page should judge. It can also be the whole input of `vulnerabilities`.
+
 ### Texts of the precinct
 
 > The law may do so because a reviewed merge put them on the main branch.
