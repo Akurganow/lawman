@@ -206,8 +206,10 @@ Three lines. The second line is exactly one of the `Written:` lines below.
 ```
 Coverage: <sha>, issue #<n>, round <r>.
 Written: <one of the lines below>
-Blockers: <tool, source or tracker errors, the stop token, any facts about evidence, the tip fact if it moved>.
+Blockers: <the facts that Terms names, the stop token, any facts about evidence, the tip fact if it moved>.
 ```
+
+Blockers is the part that the law's `LAW.md#terms` section defines.
 
 - `Written: <comment URL>.` for a defence, a return and a refute.
 - `Written: none.` when the role wrote nothing.
