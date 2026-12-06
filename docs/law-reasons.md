@@ -40,7 +40,7 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 ### Recorded reasons
 
-> A lockfile is often a generated copy that no page should judge. It is also the whole input of `vulnerabilities`.
+> A lockfile is often a generated copy that no page should judge. It can also be the whole input of `vulnerabilities`.
 
 ### Texts of the precinct
 
