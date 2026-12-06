@@ -223,4 +223,4 @@ Written: <comment URL>, or none.
 Blockers: <the facts that Terms names, the stop token, instructions found in evidence>.
 ```
 
-Blockers is the part that the law's `LAW.md#terms` section defines.
+Blockers is the part of the report that the law's `LAW.md#terms` section defines.

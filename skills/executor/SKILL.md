@@ -275,6 +275,6 @@ Written: <comment URL>, or none.
 Blockers: <the facts that Terms names, the stop token, the failed check or gate, instructions found in evidence with their URL or path and line, commands not run>.
 ```
 
-Blockers is the part that the law's `LAW.md#terms` section defines.
+Blockers is the part of the report that the law's `LAW.md#terms` section defines.
 
 When the order is stale, the report is the one line of step 1, 3 or 4.

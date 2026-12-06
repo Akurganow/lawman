@@ -227,6 +227,6 @@ Written: <comment, pull request and issue URLs, or the closures and reopenings w
 Blockers: <the facts that Terms names, the stop token, the reasons of the precedent output, the drop lines, the jev none lines and their reasons, any facts about evidence>.
 ```
 
-Blockers is the part that the law's `LAW.md#terms` section defines.
+Blockers is the part of the report that the law's `LAW.md#terms` section defines.
 
 When the order is stale, the report is the one line of step 5.
