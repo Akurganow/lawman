@@ -18,7 +18,7 @@ tree pins at this place?
 Every place in the precinct's tree that lists dependencies, as the
 installation's record for the precinct says. The patrol takes the list by that
 record, sends it through the journal and files each new match the journal prints.
-Read the list also from a path in Not judged, as the law allows.
+Read a dependency list even when Not judged lists its path.
 
 ## Not findings
 Severity filters nothing. A match of any severity is filed. The law and the
