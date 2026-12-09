@@ -105,6 +105,10 @@ function frontmatterReasons(
 const isListed = (kind: PageKind, h: Heading) =>
 	PAGE_HEADINGS[kind].includes(h.name);
 
+// the law reads ## Licenses as optional data that may repeat: neither listed nor a note
+const isNote = (kind: PageKind, h: Heading) =>
+	!isListed(kind, h) && !(kind === "constitution" && h.name === "Licenses");
+
 function headingReasons(
 	kind: PageKind,
 	found: Heading[],
@@ -267,7 +271,7 @@ export function lintPage(
 		page.alarmCheck = true;
 	if (kind === "department" && requiresDocument(lines, hidden, found))
 		page.requiresDocument = true;
-	const unknown = found.filter((h) => !isListed(kind, h));
+	const unknown = found.filter((h) => isNote(kind, h));
 	if (unknown.length > 0)
 		page.notes = unknown.map((h) => `# ${h.line}: unknown section "${h.name}"`);
 	return page;

@@ -195,8 +195,7 @@ Run this after the last answer, with the approval of the caller. The mode asks t
 7. For an existing constitution, make a working copy of the tip of the default branch on a new branch `lawman/licenses-sources`. Add or change the section `## Licenses` in `LAWMAN.md`, with only the lines whose answer is new. Run `bin/journal lint-page constitution` on the file, and check that the diff touches only that section.
 8. Commit `LAWMAN.md`, publish the branch and open a pull request with the title "Update the license facts in LAWMAN.md". When the section already holds the answer, open none.
 9. When a pull request of Lawman is open for the section, run item 7 on `LAWMAN.md` as it is at the head of its branch. Commit on that branch and open no new pull request.
-10. Show no note `# <n>` about the section `## Licenses`. The assembly writes that section itself.
-11. A pull request that did not open leaves the pairs in place. Say so, and name the way back: remove the pairs of this repository from `config.yaml` and start the assembly.
-12. Say nothing when a pull request closes later.
+10. A pull request that did not open leaves the pairs in place. Say so, and name the way back: remove the pairs of this repository from `config.yaml` and start the assembly.
+11. Say nothing when a pull request closes later.
 
 On an update keep every recorded answer and add the new ones. A "No" or a skip writes a refusal of that row.

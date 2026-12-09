@@ -176,6 +176,16 @@ describe("lint-page", () => {
 			expect(lintPage("constitution", VALID).notes).toBeUndefined();
 		});
 
+		test("a Licenses section makes no note, even twice", () => {
+			const licenses = "\n## Licenses\n\nuse unknown\n";
+			const text = VALID.concat(licenses, licenses, "\n## After\n");
+			const result = lintPage("constitution", text);
+			expect(result.reasons).toEqual([]);
+			expect(result.notes).toEqual([
+				`# ${lineOf(text, "## After")}: unknown section "After"`,
+			]);
+		});
+
 		test("a department page reads an extra heading as a note, empty or not", () => {
 			const text = DEPARTMENT.replace(
 				"## Identity",
