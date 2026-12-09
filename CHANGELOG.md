@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.11 - 2026-12-09
+#### Miscellaneous Chores
+- (**deps**) update astral-sh/setup-uv action to v10.4.2 (5084e6a)
+
+- - -
+
+
 ## v4.3.10 - 2026-12-09
 #### Bug Fixes
 - print the language line after the duty desk's alarms (40d409a)
