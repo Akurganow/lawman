@@ -173,11 +173,9 @@ Read `lawman/skills/executor/references/work.md`. It holds every recipe of steps
 2. Build the tree on the head commit. When the remote head moved after the fetch, fetch again and build on the new head.
 3. When the pull request is not a draft, return it to draft. Read its draft state back. It must be a draft, or the tick ends with `stopped-readback`.
 
-### Step 7: merge state
+### Step 7: the default branch
 
-- The merge state is unknown: read it once more now. Unknown again counts as clean.
-- The merge state is conflicting: run the `work.md#merge-path` recipe.
-- Otherwise change nothing.
+When the commit that the clone records for `<default>` is not in the history of the head commit, run the `work.md#merge-path` recipe. Otherwise change nothing.
 
 The merge path ends the tick with `skipped-merge-conflict` when `LAWMAN.md` is conflicted.
 

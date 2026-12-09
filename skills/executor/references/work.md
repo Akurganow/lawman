@@ -17,8 +17,6 @@ Read this file at step 6 of the executor skill. It holds the recipes of steps 6 
 
 ## Merge path
 
-Run it when the pull request does not merge cleanly.
-
 1. Take the message from the commit rules of the Read first and Executor loads files. Send it to the body check with `--no-marker` on stdin. Exit 7 ends the tick with `stopped-lint`, and the merge does not run. Merge the default branch into the tree with the message the check printed. A conflict is no failure. A merge with no conflict commits itself. Its content is the reviewed default branch, so check only its message with the "Leak check" recipe. A match there ends the tick with `failed` and nothing is pushed. Otherwise push it, as the "Commit and push" recipe says, and skip the rest of this recipe.
 2. List the conflicted paths of the tree.
 3. Resolve each conflicted path other than `LAWMAN.md` yourself. Stage it by name.
