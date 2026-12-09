@@ -125,7 +125,7 @@ The report is the five lines of the Report section. Blockers holds the outcome t
 
 ## Answer
 
-When the journal ended the tick, remove each tree `runs/<id>/tree-<p>` before the answer, even when it holds changes. Then remove the clone's record of that tree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
+When the journal ended the tick, remove each tree `runs/<id>/tree-<p>` of the installation, named by its absolute path, before the answer, even when it holds changes. Then remove the clone's record of that tree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
 The answer is the last text you write. The full report never goes into it.
 

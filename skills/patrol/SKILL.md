@@ -98,7 +98,7 @@ The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lea
 
 1. The line `department <d> place=<n>` and the `department` fence give the department page. Read its Proof section.
 2. A page whose Proof sends a list through the journal runs items 1 and 2 of "The catalog check" now.
-3. Add a new tree of the clone `precincts/<p>` at `<sha>`, in the folder `runs/<tick id>/tree`. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
+3. Add a new tree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
 
 ### Step 3: read the rules
 

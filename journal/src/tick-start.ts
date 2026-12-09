@@ -15,7 +15,13 @@ import { lackOf, SLUG } from "./constitution";
 import { EXIT, Fail, inTransaction, now, open, out, withDb } from "./db";
 import { type PageRead, pageAt, placeNumber } from "./department-page";
 import { PATROL, type Taken, takeableOrders, takeOrder } from "./dispatch";
-import { inputChars, languageLine, orderLine, readConfig } from "./input-files";
+import {
+	inputChars,
+	languageLine,
+	orderLine,
+	readConfig,
+	treeLine,
+} from "./input-files";
 import { type Block, fencedBlock, framed, pack, render } from "./input-parts";
 import { inputOf, type RoleInput, type StageFields } from "./input-roles";
 import { intakeStage } from "./intake";
@@ -409,6 +415,7 @@ export async function tickStart(args: string[]): Promise<number> {
 	};
 	const o = new Output();
 	o.line(languageLine(config));
+	o.line(treeLine(t.id));
 	// The journal alarms need no host data: every output of the start carries them first.
 	// They are judged once, in the take transaction or at a stop before it. A take or a
 	// stop ends the count of no-progress first, so a repeated wake of this run never counts.
@@ -644,6 +651,7 @@ export async function tickInput(args: string[]): Promise<number> {
 	const t: Tick = { id, role: row.role };
 	const o = new Output();
 	o.line(languageLine(config));
+	o.line(treeLine(t.id));
 	const head = withDb((db) =>
 		inTransaction(db, () => cacheHead(db, order.precinct, row.started_at)),
 	);

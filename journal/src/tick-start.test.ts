@@ -62,7 +62,8 @@ const withLead = (department: string, ...marks: string[]): Spec => ({
 });
 const HEAD = (role: string, tick = 1) =>
 	`lawman input 1 role=${role} tick=${tick} part 1 of 1`;
-const RAN = ["language=en", `login=${ACTING}`];
+const TREE = (tick = 1) => `tree=${join(dir, "runs", String(tick), "tree")}`;
+const RAN = () => ["language=en", TREE(), `login=${ACTING}`];
 const ORDER = (issue = "3", department = "-") => [
 	`order 1 main o/main ${department} ${issue}`,
 ];
@@ -82,7 +83,7 @@ const SPEC_PULL = {
 type Case = {
 	order: { issue?: number; department?: string };
 	setup: () => void;
-	skeleton: string[];
+	skeleton: () => string[];
 };
 
 const CASES: Record<string, Case> = {
@@ -95,8 +96,8 @@ const CASES: Record<string, Case> = {
 					".lawman/departments/fixtures.md": departmentPage("fixtures"),
 				},
 			}),
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER("-", "fixtures"),
 			REVISION,
 			...SYNCED,
@@ -110,8 +111,8 @@ const CASES: Record<string, Case> = {
 	"response-unit": {
 		order: { issue: 3 },
 		setup: () => host({ issues: { 3: human("OPEN") } }),
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER(),
 			REVISION,
 			...SYNCED,
@@ -124,8 +125,8 @@ const CASES: Record<string, Case> = {
 	oversight: {
 		order: {},
 		setup: () => host({ tree: { "LAWMAN.md": CONSTITUTION } }),
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER("-"),
 			REVISION,
 			...SYNCED,
@@ -136,8 +137,8 @@ const CASES: Record<string, Case> = {
 	investigation: {
 		order: { issue: 3 },
 		setup: () => host({ issues: { 3: withLead("fixtures") } }),
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER(),
 			REVISION,
 			...SYNCED,
@@ -150,8 +151,8 @@ const CASES: Record<string, Case> = {
 	prosecutor: {
 		order: { issue: 3 },
 		setup: () => host({ issues: { 3: withLead("fixtures", caseMark()) } }),
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER(),
 			REVISION,
 			...SYNCED,
@@ -173,8 +174,8 @@ const CASES: Record<string, Case> = {
 				departmentPage("fixtures"),
 			);
 		},
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER(),
 			REVISION,
 			...SYNCED,
@@ -197,8 +198,8 @@ const CASES: Record<string, Case> = {
 			host({
 				issues: { 3: withLead("logic", caseMark(), charge(), defence()) },
 			}),
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER(),
 			REVISION,
 			...SYNCED,
@@ -226,8 +227,8 @@ const CASES: Record<string, Case> = {
 					},
 				],
 			}),
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER(),
 			REVISION,
 			...SYNCED,
@@ -244,8 +245,8 @@ const CASES: Record<string, Case> = {
 				pulls: [{ number: 7, author: ACTING, closes: [3] }],
 			});
 		},
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER("7"),
 			REVISION,
 			...SYNCED,
@@ -260,8 +261,8 @@ const CASES: Record<string, Case> = {
 		setup: () => {
 			host({ issues: { 3: handed(7) }, pulls: [SPEC_PULL] });
 		},
-		skeleton: [
-			...RAN,
+		skeleton: () => [
+			...RAN(),
 			...ORDER("7"),
 			REVISION,
 			...SYNCED,
@@ -291,7 +292,7 @@ describe("tick start with an order", () => {
 			c.setup();
 			const r = start(role);
 			expect(r.code).toBe(0);
-			expect(skeleton(r.out)).toEqual([HEAD(role), ...c.skeleton, END]);
+			expect(skeleton(r.out)).toEqual([HEAD(role), ...c.skeleton(), END]);
 			expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
 			const [t] = ticks();
 			expect(t).toMatchObject({
@@ -311,8 +312,9 @@ describe("tick start with an order", () => {
 		orderOf("investigation", { issue: 3 });
 		CASES.investigation?.setup();
 		const r = start("investigation");
-		expect(lines(r.out).slice(1, 3)).toEqual([
+		expect(lines(r.out).slice(1, 4)).toEqual([
 			"language=pt-BR",
+			TREE(),
 			`login=${ACTING}`,
 		]);
 	});
@@ -496,6 +498,7 @@ describe("a stale order", () => {
 		expect(skeleton(again.out)).toEqual([
 			HEAD("investigation"),
 			"language=en",
+			TREE(),
 			"need=prosecutor",
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",
@@ -956,7 +959,7 @@ describe("an operation that is empty or fails", () => {
 		const r = start("defender");
 		expect(skeleton(r.out)).toEqual([
 			HEAD("defender"),
-			...RAN,
+			...RAN(),
 			...ORDER(),
 			expect.stringMatching(/^fetch empty: do it yourself: /),
 			...SYNCED,
@@ -968,6 +971,7 @@ describe("an operation that is empty or fails", () => {
 		expect(skeleton(again.out)).toEqual([
 			HEAD("defender"),
 			"language=en",
+			TREE(),
 			"need=defender",
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",

@@ -89,7 +89,7 @@ The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref
 
 ### Step 2: create the tree
 
-Add a new tree of the clone `precincts/<p>` at `<sha>`, in the folder `runs/<tick id>/tree`. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
+Add a new tree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
 
 ### Step 3: the texts
 
