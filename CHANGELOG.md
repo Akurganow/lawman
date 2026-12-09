@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.9 - 2026-12-09
+#### Bug Fixes
+- name the default branch tip in the executor's merge condition (1ca3607)
+- merge the default branch into a head branch that is behind it (3458d62)
+
+- - -
+
+
 ## v4.3.8 - 2026-12-09
 #### Bug Fixes
 - (**journal**) cover a repeated Licenses section and name it in the journal doc (541639b)
