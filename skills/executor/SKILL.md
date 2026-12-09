@@ -175,7 +175,7 @@ Read `lawman/skills/executor/references/work.md`. It holds every recipe of steps
 
 ### Step 7: the default branch
 
-When the head commit lacks a commit of `<default>` as the clone records it, run the `work.md#merge-path` recipe. Otherwise change nothing.
+When the commit that the clone records for `<default>` is not in the history of the head commit, run the `work.md#merge-path` recipe. Otherwise change nothing.
 
 The merge path ends the tick with `skipped-merge-conflict` when `LAWMAN.md` is conflicted.
 
