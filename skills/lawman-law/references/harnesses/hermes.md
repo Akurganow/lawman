@@ -87,7 +87,7 @@ The sync's steps are in `tick.md#sync-the-law` of `tick.md`. For how a scheduled
 From an agent session, start a role's job in the background with the tool `cronjob_manage`. Call it with `action` set to `run` and `job_id` set to `"[lawman] <role>"`.
 
 - The result's `job` holds `"execution_mode": "background"` and a `delegation_id` when the run was dispatched. Do not wait or poll (read in the harness code: `tools/cronjob_tools.py`, `_action_run`).
-- The outcome arrives later as a new message in that session. It gives `Result: ok` or `Result: FAILED`. It begins "Cron job '[lawman] <role>' (<job id>) finished its manual run." (read in the harness code: `tools/cronjob_tools.py`, `_manual_run_completion`, and `tools/async_delegation.py`).
+- The outcome arrives later as a new message in that session. It gives `Result: ok` or `Result: FAILED`. It begins "Cron job '[lawman] <role>' (<job id>) finished its manual run." (read in the harness code: `tools/cronjob_tools.py`, `_manual_run_completion`, and `agent/subagents/background.py`, `dispatch_async_delegation`; `agent/completion_notices/rendering.py`, `_format_async_delegation`).
 - Background dispatch needs a session that takes a later message and a free slot in the background pool. Otherwise the call runs the job inline and returns when the run ends. An inline result holds no `execution_mode` (read in the harness code: `tools/cronjob_tools.py`, `_try_dispatch_background_run`).
 
 From a terminal, run the job with:
@@ -96,7 +96,7 @@ From a terminal, run the job with:
 hermes cron run "[lawman] <role>"
 ```
 
-- The run executes inside the `hermes cron run` process, synchronously, and the command returns when the tick ends. A terminal that closes mid-run kills the run (read in the harness code: `hermes_cli/cron.py`, `_job_action`).
+- An agent job does not run in the `hermes cron run` process. The command submits the run to the gateway of the profile and waits. It forces a synchronous call, so it returns when the run ends (read in the harness code: `hermes_cli/cron.py`, `_job_action`; `cron/scheduler_authority.py`, `run_canonical_job`).
 - A refused run prints its reason after the `Triggered job:` line, and the command exits 0 (read in the harness code: `hermes_cli/cron.py`, `_job_action`).
 - A manual run refuses a paused job, and the refusal reports success with the run not executed. The tool call returns `success` true with `executed` false. The reason sits in `execution_skipped`: "Job is paused/disabled; resume it before running." (read in the harness code: `cron/jobs.py`, `claim_job_for_fire`, and `tools/cronjob_tools.py`, `_claim_for_manual_run`). Resume the job first, with the form under "Paused jobs".
 - The run is recorded like a scheduled one. `hermes cron runs <id>` lists it, and its output lands in the output directory named under Scheduling.
@@ -107,7 +107,7 @@ hermes cron run "[lawman] <role>"
 
 ## Commands in scheduled runs
 
-A scheduled run has no one to approve a command. The harness refuses a command it flags as dangerous. The setting `approvals.cron_mode` decides. Its default refuses (read in the harness code). The refused command does not run. Its terminal call comes back as a `tool` message whose content is `{"output": "", "exit_code": -1, "error": "BLOCKED: Command flagged as dangerous (<reason>) …"}` (seen in a scheduled run). Lawman leaves that message unchanged.
+A scheduled run has no one to approve a command. The harness refuses two kinds of command: one it flags as dangerous, and one that writes to a remote repository. The setting `approvals.cron_mode` decides for both, and its default `deny` refuses (read in the harness code: `approval/gate.py`, `_unattended_deny`). "Settings for scheduled commands" under "Scheduling" names how to lift them. The refused command does not run. Its terminal call comes back as a `tool` message whose content is `{"output": "", "exit_code": -1, "error": "BLOCKED: …", "status": "blocked"}` (read in the harness code: `tools/terminal_tool.py`, `_error_json`). A dangerous command gives `BLOCKED: Command flagged as dangerous (<reason>) …` (seen in a scheduled run). Lawman leaves that message unchanged.
 
 Refused, seen in scheduled runs:
 
@@ -117,7 +117,20 @@ Refused, seen in scheduled runs:
 - a delete run by `find`: `find … -exec rm` and `find … -delete`;
 - a forced branch delete: `git branch -D`. The check names it "git branch force delete";
 - the tool `execute_code`, which runs local Python and is blocked because no user is present (seen in a job's run);
-- a redirect whose target is a system path, such as a path under `/etc/`, or on macOS under `/private/tmp/`, `/private/var/`, `/private/etc/` or `/private/home/`. The temporary folders of macOS lie there. The check reports the first rule that matches (read in the harness code: `tools/approval_detection.py`, `detect_dangerous_command`). A path without quotes after `>` matches the rule over `_SYSTEM_CONFIG_PATH`. That rule names the refusal "overwrite system config" (seen in a scheduled run, read in the harness code: `tools/approval_detection.py`). The rule over `_SENSITIVE_WRITE_TARGET` also takes a path in quotes. It names the refusal "overwrite system file via redirection" (read in the harness code: `tools/approval_detection.py`).
+- a redirect whose target is a system path, such as a path under `/etc/`, or on macOS under `/private/tmp/`, `/private/var/`, `/private/etc/` or `/private/home/`. The temporary folders of macOS lie there. The check reports the first rule that matches (read in the harness code: `approval/detection/patterns.py`, `detect_dangerous_command`). A path without quotes after `>` matches the rule over `_SYSTEM_CONFIG_PATH`. That rule names the refusal "overwrite system config" (seen in a scheduled run, read in the harness code: `approval/detection/patterns.py`, `_SYSTEM_CONFIG_PATH`). The rule over `_SENSITIVE_WRITE_TARGET` also takes a path in quotes. It names the refusal "overwrite system file via redirection" (read in the harness code: `approval/detection/patterns.py`, `_SENSITIVE_WRITE_TARGET`).
+
+A command that writes to a remote repository is refused the same way:
+
+- The text starts `BLOCKED: Command writes to a remote repository (<keys>) but cron jobs run without a user present to approve it. Do not retry it by another route; …`. It names each rule key the command meets, joined by `; ` (seen in scheduled runs; read in the harness code: `approval/gate.py`, `_unattended_deny`).
+- The six rule keys, each exact, with the forms it catches (read in the harness code: `approval/detection/remote_vcs.py`, `REMOTE_WRITE_PATTERNS`; stated by the docs, `website/docs/user-guide/security.md` of the harness repository, "Remote repository writes with nobody present"):
+  - `gh pr merge (merges a pull request)`: `gh pr merge`;
+  - `gh release create/delete`: `gh release create` and `gh release delete`;
+  - `gh release edit (changes a published release)`: `gh release edit`;
+  - `gh api write (POST/PUT/PATCH/DELETE or GraphQL mutation)`: `gh api` with `-X` or `--method` POST, PUT, PATCH or DELETE; `gh api graphql` with a `mutation`; `gh api` with `-f`, `-F`, `--field`, `--raw-field` or `--input` on another endpoint, unless the method is GET or HEAD;
+  - `git push to main/master (default branch)`: a refspec that names `main` or `master`. The check reads the name, not the repository's default branch;
+  - `git push --all/--mirror (includes the default branch)`: `--all`, `--mirror` or `--branches`.
+- A comment sent with `gh api …/issues/<n>/comments -F body=@<file>` met the `gh api write` key (seen in scheduled runs).
+- A push to any other branch runs. A command too complex to scan to its end counts as a write (read in the harness code: `approval/detection/remote_vcs.py`, `detect_remote_writes`).
 
 A role removes a folder without a recursive delete. The forms below passed the harness's check function as a role sends them.
 
@@ -188,7 +201,7 @@ curl -s -w '\n%{http_code}' "https://api.osv.dev/v1/vulns/<identifier>" | bin/jo
 ```
 
 - The forms use only what "Commands in scheduled runs" lists as accepted. They are a plain pipe, a quoted heredoc fed to an ordinary command and quoted arguments. They start no shell or interpreter with `-c` or `-e`, and feed no heredoc to a shell or an interpreter.
-- The harness's check function accepts form 1, form 2 and the batch pipeline for the first and a later part. It also accepts the record request and the record read, each in the exact form a role sends (checked with the harness's check function). The floor check of the same function passes them too. That check holds the unconditional blocks that run before any mode (read in the harness code: `tools/approval.py`, `_floor_block`). None of these was seen in a scheduled run.
+- The harness's check function accepts form 1, form 2 and the batch pipeline for the first and a later part. It also accepts the record request and the record read, each in the exact form a role sends (checked with the harness's check function). The floor check of the same function passes them too. That check holds the unconditional blocks that run before any mode (read in the harness code: `approval/gate.py`, `_floor_block`). None of these was seen in a scheduled run.
 
 ## Sending to license sources
 
@@ -277,7 +290,7 @@ hermes cron edit <job id> --script lawman-<role>.sh --monitor-script ''
 ```
 
 - The call sets the entry file and clears the monitor in one update. The harness checks the rules of the modes on the merged record before it writes (read in the harness code).
-- The file must exist in the scripts folder, or the call is refused with "Script file not found". The job then stays as it was (read in the harness code: `tools/cronjob_job_args.py`, `_validate_cron_script_path`, called from `tools/cronjob_tools.py`, `_update_script_fields`).
+- The file must exist in the scripts folder, or the call is refused with "Script file not found". The job then stays as it was (read in the harness code: `cron/job_args.py`, `_validate_cron_script_path`, called from `tools/cronjob_tools.py`, `_update_script_fields`).
 - A paused job stays paused. Skills, model, provider and delivery stay (read in the harness code: each field is updated by itself).
 - Both flags go in one call. A job that keeps its monitor runs the monitor check first. The check can end the run before the script runs (read in the harness code).
 - The harness's check function accepts the line (checked with the harness's check function). Not seen in a scheduled run.
@@ -322,7 +335,7 @@ A job runs the file in one of two modes, and one file serves both. `--script <fi
 - The output of a script passes Hermes's secret masking before it reaches the prompt. The masking covers tokens with known prefixes, `KEY=value` pairs with secret-like names, JSON and YAML fields, and authorization headers. It also covers private keys, passwords in connection strings, JWTs and phone numbers. A failed masking replaces the whole output with `[REDACTED - redaction failed]`, which carries no first line of the input (read in the harness code). Whether the masking changes a line of the law: not checked.
 - The masking also runs on what a role reads and writes in its session. It covers the output of `terminal` and of `read_file`, and the model's own reply as the harness stores it in the history. The model reads that history back on its next turn. The arguments of a tool call stay unmasked on purpose (read in the harness code: `tools/terminal_tool_result.py`, `agent/redact.py`, `tools/file_tools.py`, `agent/chat_completion_helpers.py`). The setting `security.redact_secrets` is on by default (stated by the docs, `website/docs/user-guide/configuration.md` of the harness repository).
 - A `password=` is masked to `password=***` when the same line holds a companion key such as `username=` (read in the harness code: `agent/redact_connstr.py`; checked by running the harness's masking function on such a line). A `password=` alone on a line stays whole (checked the same way). So a host-notes record that holds `username=` and `password=` on one line reaches a role with `password=***`. The journal prints the record whole (read in the journal code: `journal/src/role-entry.ts`).
-- The assembled prompt, with the skills and the script output, passes a scan for injection phrases, and a match cancels the run. The patterns live in `tools/cronjob_prompt_scan.py` (read in the harness code). The journal's tests check that the local part of no role's input matches them.
+- The assembled prompt, with the skills and the script output, passes a scan for injection phrases, and a match cancels the run. That prompt passes the looser scan, `_scan_cron_skill_assembled`, when it holds skills or injected data such as script output. A prompt with neither passes the strict scan of the create line (read in the harness code: `cron/scheduler_prompt.py`, `_scan_assembled_cron_prompt`; `cron/prompt_scan.py`). The journal's tests check that the local part of no role's input matches them.
 - The script gets no job identity, no `GH_TOKEN`, no `GITHUB_TOKEN` and no keys of the model providers. The entry runs no command, so it needs none of them (read in the harness code).
 - A manual run with `hermes cron run` runs the file too (read in the harness code).
 
@@ -372,6 +385,17 @@ Hermes already injects the explanation of `[SILENT]`, of delivery, and of the ba
 
 A role cannot see whether a message arrived. This page names no way to learn which messengers are connected. The assembly labels such a route as not checked.
 
+### Settings for scheduled commands
+
+Two settings lift the refusals of "Commands in scheduled runs". Both hold for every scheduled job of the profile. No setting holds for one job (read in the harness code: `cron/scheduler.py`, `_CronRunScope`, which marks every job run as cron; `approval/gate.py`, `_unattended_deny`, which reads only the command and the mode).
+
+- Narrow: an entry of `command_allowlist` equal to a rule key lifts that key only. The harness matches the exact string (read in the harness code: `approval/gate.py`, `_is_permanently_approved`, `_approval_scope`). A role's write meets the key of its form, such as the `gh api write` key for a comment sent with `gh api … -F`.
+- Wide: `approvals.cron_mode: approve` lifts both refusals, the dangerous forms included (read in the harness code: `approval/gate.py`, `_unattended_deny`). It never lifts the floor checks: hardline blocks, deleting the harness runtime, `sudo -S` with a password and `approvals.deny` rules (read in the harness code: `approval/gate.py`, `_floor_block`). It never lifts a command too complex to scan (read in the harness code: `approval/gate.py`, `_scan_incomplete_block`).
+- Read the settings with `hermes config get approvals.cron_mode` and `hermes config get command_allowlist --json`. The read uses the merged config, so a key the user never set prints its default, `deny` and `[]` (read in the harness code: `hermes_cli/config.py`, `get_config_value`, `load_config`; `hermes_cli/config_defaults.py`).
+- Write the wide setting with `hermes config set approvals.cron_mode approve`.
+- No command adds one entry to a list. `hermes config set command_allowlist '<list>'` replaces the whole list (read in the harness code: `hermes_cli/config.py`, `_coerce_config_set_value`). So the write carries every entry read before plus the key, as one JSON array, and a second read confirms the value.
+- The harness flags an agent's `hermes config set` of an `approvals` key or of `command_allowlist` as dangerous, so in a chat it may ask the user to confirm (read in the harness code: `approval/detection/patterns.py`, the pattern "hermes config set approval settings").
+
 ### One-off run
 
 A one-off run is a job that is created, run once, read and removed. It serves two uses: the proof of a command in the environment of a tick, and the check of the delivery. Both follow the same order.
@@ -386,7 +410,7 @@ Rules for every one-off job:
 - The name never starts with `[lawman] `. The assembly finds the installation by the first job with that prefix.
 - The schedule `in 24h` is a one-shot form that fires once, a day after the create (read in the harness code: `cron/jobs.py`, `parse_schedule`). The job is meant to run by the `run` call before that. `--repeat 1` makes the single run explicit.
 - The job runs a model, so each run is paid. With no `--model` the job follows `cron.model`, then the main model (stated by `hermes cron create --help`).
-- The prompt passes the same scan as any prompt. The prompts below match none of the patterns of that scan (read in the harness code, tools/cronjob_prompt_scan.py).
+- At create, the prompt passes the strict scan (read in the harness code: `tools/cronjob_tools.py`, `_scan_cron_prompt` from `cron/prompt_scan.py`). At run time the assembled prompt passes a looser scan when it holds skills or injected data, and the strict scan when it holds neither (read in the harness code: `cron/scheduler_prompt.py`, `_scan_assembled_cron_prompt`). The prompts below match none of the patterns of the strict scan.
 - A paused job is refused by `run`. Do not create a one-off job paused.
 
 #### Proof of a command
@@ -394,8 +418,8 @@ Rules for every one-off job:
 The environment of a tick is the terminal of a scheduled agent session. A one-off job reaches it the same way a scheduled job does.
 
 - An agent job does not run in the process of the `hermes cron run` command. The command submits the run to the gateway of the profile and waits for it to end. The gateway starts if none runs. The scheduled run takes the same path inside the gateway. Both open a session with the platform `cron`. Its folder is the job's `--workdir` (read in the harness code: `cron/scheduler.py`, `run_job`; `cron/scheduler_authority.py`, `run_canonical_job`; `gateway/session_cron.py`, `_create`).
-- The terminal of that session builds its environment with the function of the terminal tool. That function completes `PATH` with the standard binary directories. The environment of a job's script comes from another function and gets no such completion. So a script, a `--no-agent` job included, does not reach the environment of a tick (read in the harness code: `tools/environments/local.py`, `_make_run_env`, `_sanitize_subprocess_env`).
-- The terminal command of that session passes the approval check of the cron context. The setting `approvals.cron_mode` decides, and the default refuses what the check flags as dangerous ("Commands in scheduled runs") (read in the harness code: `tools/approval.py`, `_unattended_contexts`).
+- The terminal of that session builds its environment with the function of the terminal tool. That function completes `PATH` with the standard binary directories. The environment of a job's script comes from another function and gets no such completion. So a script, a `--no-agent` job included, does not reach the environment of a tick (read in the harness code: `terminal_backends/local.py`, `_make_run_env`, `_sanitize_subprocess_env`).
+- The terminal command of that session passes the approval check of the cron context. The setting `approvals.cron_mode` decides, and the default refuses what the check flags as dangerous or as a write to a remote repository ("Commands in scheduled runs") (read in the harness code: `approval/gate.py`, `_unattended_contexts`).
 
 What runs in it is one terminal command, or a few, that the prompt gives word for word. Each command runs the journal on the throwaway database and writes no output file of its own. The harness keeps the output of each terminal call in the run's session, so the model passes nothing on and paraphrases nothing. The assembly reads that record.
 
@@ -425,7 +449,7 @@ hermes sessions export --title "lawman-proof-<n>" --after <time before the run> 
 - `LAWMAN_DB` points the journal at the throwaway database, and the journal finds the commands beside it. The session's folder is the installation, so `bin/journal` resolves as in a tick.
 - The answer `[SILENT]` alone is the harness's silence form (see "Silence"). A model that answers otherwise changes nothing in the record of the terminal call.
 - The form holds no redirect into a file: the check refuses a redirect whose target is a system path (see "Commands in scheduled runs").
-- Each of these lines passed the harness's check function as a role would send it. They are the create line, the create line with the proof prompt filled in, and the export line. The terminal command with a `run` or a `run-installation` form and a `LAWMAN_DB` under a temporary folder passed too (checked with the harness's check function). The proof prompt passes the harness's scan of cron prompts (read in the harness code, tools/cronjob_prompt_scan.py).
+- Each of these lines passed the harness's check function as a role would send it. They are the create line, the create line with the proof prompt filled in, and the export line. The terminal command with a `run` or a `run-installation` form and a `LAWMAN_DB` under a temporary folder passed too (checked with the harness's check function). The proof prompt passes the strict scan of cron prompts (read in the harness code: `cron/prompt_scan.py`, `_scan_cron_prompt`).
 
 Run the job and remove it as the order above says.
 
@@ -465,7 +489,7 @@ Read in the harness code:
 
 - The terminal tool appends the standard binary directories and the user's local binary directory to `PATH`.
 
-Seen in a scheduled run, and read in the harness code (`gateway/session_cron.py`, `_create`, `local_identity`; `cron/scheduler.py`, the session title):
+Seen in a scheduled run, and read in the harness code (`gateway/session_cron.py`, `_create`, which calls `local_session_id` in `persistence/authority/bindings.py`; `cron/scheduler.py`, the session title):
 
 - The id of a scheduled session is a hash with the prefix `local-`. Its title is the job name, cut at 60 characters, and the time, so a role's session title holds `[lawman] <role>`.
 - A refused command comes back in the shape that "Commands in scheduled runs" gives.
@@ -489,7 +513,7 @@ Checked with the harness's check function: the export commands pass as written.
 
 The working directory of every job is the installation. It is never a precinct clone.
 
-File and terminal tools also start there. A directory change outside a subshell stays for the session's later commands, and a precinct's files then become the session's project (seen in scheduled runs). A subshell's change does not stay (read in the harness code: `tools/terminal_tool_guards.py`, `get_session_cwd`).
+File and terminal tools also start there. A directory change outside a subshell stays for the session's later commands, and a precinct's files then become the session's project (seen in scheduled runs). A subshell's change does not stay (read in the harness code: `tools/terminal_tool.py`, `get_session_cwd`).
 
 The working directory keeps a precinct's files out of the session. It does not keep out what the harness adds from its own home and settings. The items below reach the scheduled session of every role.
 

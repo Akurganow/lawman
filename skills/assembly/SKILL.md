@@ -86,13 +86,14 @@ Take the first mode that holds. After amend, catalog, licenses, roles or migrati
     - Find `config.yaml`, the job list, the precincts, the paused jobs and the output of `bin/journal commands`. Propose only what the choice needs.
     - Say in one line each of these cases that an earlier release left behind, with the choice that mends it:
         - A scheduled job that "Translation" in `references/roles.md` would change, found as "Entry mode" there says: "Roles".
+        - A harness setting that refuses a write the roles send, found as "Part Scheduled commands" in `references/roles.md` says: "Roles".
         - An installation with every command empty in `bin/journal commands`: "Host".
         - A precinct with every command empty in `bin/journal commands <precinct>`: "Precincts".
     - One empty command among others is the person's choice. Offer nothing for it.
     - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a case remains, the choice that mends the first case carries the recommendation in its place. After that part ends, ask again. A case that the part left unmended is said again.
     - For "Keep as is", end the run. Say "Nothing changed" only when this run applied nothing.
     - For "Precincts", ask in the question tool, with four jobs: add a precinct, raise a weight, add a department and re-check a precinct. When a precinct has no command, put "re-check a precinct" first. This question offers no "Keep as is". Read `references/precinct.md` and follow the section with the job's name.
-    - For "Roles", run `references/roles.md` for all roles. That covers the role entry and the limits.
+    - For "Roles", run `references/roles.md` for all roles. That covers the role entry, the limits and the setting for scheduled commands.
     - For "Host", run part Host of `references/install.md` again. Its Apply rewrites `host.md`, sets the clones, writes `shared/`, proves the commands of the installation and may install a verifier. It serves a change of tool. It never changes `acting_login`.
     - The menu writes nothing before Apply. It adds no delivery or TypeSafe choice.
 
@@ -169,7 +170,7 @@ Check for a secret only after the developer chooses the feature that needs it. L
 - Write what you say to the user in the language the user speaks with you.
 - Write what you publish in a precinct in the precinct's language: its pair in `precinct_languages`, or, before the pair is written, the language that item 13a of `references/precinct.md` noted. A text that a reference gives word for word stays as written.
 - Never ask for, print, read or store a token or key value. A listing, an export, a copy or a test that shows a value counts as reading it. Never print the environment. Never run a command whose output can hold a value. Learn only whether a key is found.
-- Never edit the harness configuration. Show the lines. The developer applies them.
+- Never edit the harness configuration. Show the lines. The developer applies them. One exception, for one setting: the setting of "Part Scheduled commands" in `references/roles.md`. The assembly changes it by the page's form, on the developer's choice. The harness may ask the developer to confirm the change.
 - A pull request of the assembly is one that the assembly opened from a branch that its references name, such as `lawman/move-precedents` or `lawman/constitution-v<n>`. A commit of the assembly in another pull request does not make it one. Merge a pull request of the assembly only when the user explicitly asks the assembly to merge its pull requests. Never change the draft state of another pull request and never merge it, even on such an ask. Name it to the user: the owner merges it. A merge of a draft of the clerk closes its issues as fixed. When the host notes record no merge form, find it as part Host finds other host actions, and record it. A refused merge leaves the pull request open: say so.
 - Never resolve or close a reviewer's thread. Before a merge, show the user each open thread with what it says. Also show each check of the pull request that has not passed, with its state. A check whose state the host does not let the assembly read shows as unread, with the host's reply. The user decides.
 - Never write a local path, a key, an account name, a token or a machine detail into a precinct, pull request, issue or commit.

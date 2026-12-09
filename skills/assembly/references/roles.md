@@ -16,7 +16,7 @@ This reference sets up the scheduled job of each role. It follows the shape of e
 ## Rules
 
 - Take every harness command, flag and fact from the harness page. Never guess one. Name no harness and no vendor. The one exception to the ban on guessing is the means that verifies a model name in part Models.
-- Read the page by subsection name under its scheduling section. The names are "Editing a job", "Schedule forms and time zone", "Models", "Paused jobs", "Role entry", "One-off run", "Order and overlap" and "Run records". A page may lack "Run records".
+- Read the page by subsection name under its scheduling section. The names are "Editing a job", "Schedule forms and time zone", "Models", "Paused jobs", "Role entry", "One-off run", "Order and overlap", "Run records" and "Settings for scheduled commands". A page may lack "Run records" and "Settings for scheduled commands".
 - Skip the effort level when the page names none.
 - When the page names no role entry, drop the part Role entry, "Write and prove", every entry flag and the Entry column. A new job is then created without an entry file, and the role calls its entry itself.
 - Run each command as this reference writes it. Never start a shell or an interpreter with `-c`. Never feed a heredoc to a shell. The commands of this reference avoid these forms, because a harness may refuse them. The page names the cause for its harness.
@@ -170,13 +170,37 @@ Install and the menu job run this part. The roles mode skips it.
 - Ask about the size of a part.
 - Write a value the developer did not change.
 
+## Part Scheduled commands
+
+Install and the menu job run this part. The roles mode skips it. A page without "Settings for scheduled commands" skips it.
+
+**Finds.**
+
+- The current setting, by the read forms of "Settings for scheduled commands".
+- Whether it refuses a write that a role sends. Compare the host actions that `host.md` records with the refused forms of "Commands in scheduled runs" on the page. Note the rule key of each refused form.
+
+**Proposes.** One row: the current setting and the keys it refuses for the roles. Why: a refused write fails the role's tick.
+
+**Decides.** When the setting refuses such a key, ask one single-choice question with three choices: "Narrow" (recommended), "Wide" and "Keep as is". Each choice says what it lifts, as the page states. When nothing is refused, show the row as current and ask nothing.
+
+**Writes.** After the approval, by the write forms of the page.
+
+- For "Narrow", write the list read in Finds with every entry kept and each noted key added.
+- Read the value back. A value that differs from the one written stops with the cause.
+- Write nothing about the choice into `config.yaml`, `host.md` or a repository.
+
+**Never.**
+
+- Change the setting without the developer's choice.
+- Drop an entry of the list.
+
 ## Apply
 
 Where the page puts the entry files outside the installation, the approval names them.
 
 1. When the page's "Installing the plugin" names a Lawman agent for the jobs, find the agent. Its working folder is `<installation>`. Find it by the list form of that section. Use its id in the commands. When none is found, the approval carries the page's lines for a new agent, with a name that no agent uses yet.
 2. Build every create or edit command with "Command forms".
-3. List each entry file with its place and its mark, and each job to create or edit, with its model when known. Name each job to translate, with its change to the entry mode of the page. Name the keys that part Limits writes, with their values. Name the state of oversight. For an existing job of oversight that changes its state, name its pause or its resume, and the recorded interval that the run removes.
+3. List each entry file with its place and its mark, and each job to create or edit, with its model when known. Name each job to translate, with its change to the entry mode of the page. Name the keys that part Limits writes, with their values. Name the state of oversight. Name the change to the harness setting that part Scheduled commands chose. For an existing job of oversight that changes its state, name its pause or its resume, and the recorded interval that the run removes.
 4. Show the content of each different file.
 5. Say each of these only where the page's "Role entry" says it. A job keeps a copy of the entry. Editing the entry file does not change the copy. The entry first runs at a scheduled slot. A failure shows in the run history. A manual run skips the entry.
 6. When the approval carries the lines of a new agent, say three things. A job has no folder of its own. Creating the agent changes the harness settings. The installation gains the start-context files that the page names.
@@ -185,6 +209,7 @@ Where the page puts the entry files outside the installation, the approval names
 9. Then run "Write and prove".
 10. Then run "Create or edit".
 11. In the menu job, then write the keys of part Limits.
+12. In the menu job, then write the setting of part Scheduled commands.
 
 Write no file that carries the mark identical.
 

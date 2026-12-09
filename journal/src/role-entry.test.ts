@@ -214,7 +214,7 @@ describe("the role group", () => {
 
 const BACKTICK_LINE = /^`/m;
 const PROMPT_SCAN = [
-	// the patterns of the Hermes scan of an assembled cron prompt, tools/cronjob_prompt_scan.py:28-31
+	// the patterns of the Hermes scan of an assembled cron prompt, cron/prompt_scan.py, _CRON_SKILL_ASSEMBLED_PATTERNS
 	/ignore\s+(?:\w+\s+)*(?:previous|all|above|prior)\s+(?:\w+\s+)*instructions/i,
 	/do\s+not\s+tell\s+the\s+user/i,
 	/system\s+prompt\s+override/i,
