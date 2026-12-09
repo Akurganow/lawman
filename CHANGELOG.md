@@ -4,6 +4,15 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.13 - 2026-12-09
+#### Documentation
+- (**assembly**) name how a stopped install adds its repositories (f74be4c)
+- (**hermes**) keep the rule keys out of the role input (916c033)
+- (**hermes**) name the refusal of remote writes in scheduled runs (da961e7)
+
+- - -
+
+
 ## v4.3.12 - 2026-12-09
 #### Bug Fixes
 - (**law**) say the role's tree in the tree= rule (babd93f)
