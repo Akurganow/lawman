@@ -103,7 +103,7 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 
 ### Languages
 
-Lawman writes in two languages. The key `user_language` holds a language tag, such as `en`, `ru` or `pt-BR`. The roles write what they say to you in it: the tick report and the prose of an answer. An `ALARM` line, a line of an update and a stop line stay as the journal prints them. When your language is not English, the answer adds one sentence in it for each, saying what the line reports. When the key is absent, the next assembly run writes the language it speaks with you, and asks nothing. Without the key the roles write to you in English.
+Lawman writes in two languages. The key `user_language` holds a language tag, such as `en`, `ru` or `pt-BR`. The roles write what they say to you in it: the tick report and the prose of an answer. The start of each tick prints it as the `language=` line of the tick group, and the roles take it from there. An `ALARM` line, a line of an update and a stop line stay as the journal prints them. When your language is not English, the answer adds one sentence in it for each, saying what the line reports. When the key is absent, the next assembly run writes the language it speaks with you, and asks nothing. Without the key the roles write to you in English.
 
 The key `precinct_languages` holds `<precinct>=<tag>` pairs or `none`. The roles write what they publish in a precinct in its language: issues, pull requests, comments, commit messages and documents. The assembly finds that language in most of the repository's recent issues, pull requests and README when it adds a precinct, or re-checks one without a pair, and asks nothing. Without a pair the role finds the language in the same texts itself, and writes in English when none of them exists. Labels, markers and other text that the law gives word for word stay as written. The assembly keeps a value that is there, so edit either key by hand to change it.
 
@@ -240,7 +240,7 @@ Ticks read the keys they need.
 - The assembly reads `deliver` when it creates the scheduled jobs.
 - Every sync of the tracker and of the pull requests reads `trusted_authors`, and so does `old-precedent`. The identity check compares the host's account with `acting_login` alone.
 - The alarms read `progress_checks` every time the journal computes them.
-- Every role reads `user_language` when it writes its tick report and answer, as [Languages](#languages) says.
+- The start of every tick reads `user_language` and prints it as the `language=` line of the tick group. The roles write their tick report and answer in it, as [Languages](#languages) says.
 - The role's input reads `jobs`, `harness` and `input_chars` when it builds its group: at `wake` with work, and at `tick input --role`. The start of a tick that takes an order reads `input_chars` and `acting_login`. `tick input <tick id>` reads `input_chars` when it builds the tick group, and the commands `text` and `clean` read it too. A missing `harness` key, or a value outside `[a-z][a-z0-9-]*`, leaves the harness sections to the role. See [the journal](journal.md#the-role-entry).
 
 See [the pipeline](pipeline.md) for the checks that open every tick.

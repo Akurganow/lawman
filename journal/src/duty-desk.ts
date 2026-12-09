@@ -19,7 +19,7 @@ import {
 	takeableOrders,
 } from "./dispatch";
 import { dueEntries } from "./due";
-import { orderLine, readConfig } from "./input-files";
+import { languageLine, orderLine, readConfig } from "./input-files";
 import { framed } from "./input-parts";
 import { DUTY_DESK, ROLES } from "./input-roles";
 import { intakeWaiting } from "./intake";
@@ -88,7 +88,12 @@ const weighted = () =>
 	);
 
 function print(t: Tick, lines: string[]): number {
-	out(framed([lines], () => `role=${DUTY_DESK} tick=${t.id}`)[0] ?? "");
+	out(
+		framed(
+			[[languageLine(readConfig()), ...lines]],
+			() => `role=${DUTY_DESK} tick=${t.id}`,
+		)[0] ?? "",
+	);
 	return EXIT.OK;
 }
 

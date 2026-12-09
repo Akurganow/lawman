@@ -62,7 +62,7 @@ const withLead = (department: string, ...marks: string[]): Spec => ({
 });
 const HEAD = (role: string, tick = 1) =>
 	`lawman input 1 role=${role} tick=${tick} part 1 of 1`;
-const RAN = [`login=${ACTING}`];
+const RAN = ["language=en", `login=${ACTING}`];
 const ORDER = (issue = "3", department = "-") => [
 	`order 1 main o/main ${department} ${issue}`,
 ];
@@ -306,6 +306,17 @@ describe("tick start with an order", () => {
 		},
 	);
 
+	test("the language of the installation prints before the login", () => {
+		setUp(`${CONFIG}user_language: pt-BR\n`);
+		orderOf("investigation", { issue: 3 });
+		CASES.investigation?.setup();
+		const r = start("investigation");
+		expect(lines(r.out).slice(1, 3)).toEqual([
+			"language=pt-BR",
+			`login=${ACTING}`,
+		]);
+	});
+
 	test("alarms print first", () => {
 		setUp();
 		// a tick with no end record while a later tick of its role exists
@@ -484,6 +495,7 @@ describe("a stale order", () => {
 		expect(again.code).toBe(0);
 		expect(skeleton(again.out)).toEqual([
 			HEAD("investigation"),
+			"language=en",
 			"need=prosecutor",
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",
@@ -955,6 +967,7 @@ describe("an operation that is empty or fails", () => {
 		const again = input("1");
 		expect(skeleton(again.out)).toEqual([
 			HEAD("defender"),
+			"language=en",
 			"need=defender",
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",

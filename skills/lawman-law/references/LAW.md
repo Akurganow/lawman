@@ -117,9 +117,10 @@ The lines of the update list are delivered to the owner too. The update list is 
 
 ## Writing
 
-Write what you say to the user in the user's language: the tag in `user_language` of `config.yaml`, or English without the key.
+Write what you say to the user in the user's language: the tag on the `language=` line of the tick group.
 That includes the tick report and the prose of an answer.
-Take it from `user_language`, never from the language of the task, the law, the precinct or the conversation.
+Take it from that line, never from the language of the task, the law, the precinct or the conversation.
+Before the start prints a tick group, the user's language is the tag in `user_language` of `config.yaml`, or English without the key.
 An `ALARM` line, a line of the update list and a stop line stay as written. When the user's language is not English, add after them one sentence in it for each line, saying what the line reports.
 Write what you publish on the host, such as an issue, a pull request, a comment, a commit message or a document of the precinct, in the precinct's language.
 The precinct's language is its tag in `precinct_languages` of `config.yaml`. Without a tag, it is the language that most of the precinct's recent issues, pull requests and README use, or English when none of them exists.

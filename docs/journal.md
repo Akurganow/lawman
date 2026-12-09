@@ -547,7 +547,7 @@ The start runs these steps in order.
 
 When three duty desk ticks in a row could not sync a precinct, the journal raises `tick-failing` with ref `duty-desk/<precinct>` and the detail `last 3 duty desk ticks did not sync it`. A duty desk tick that syncs the precinct clears it. A tick that stops before its sync counts no failure.
 
-The output is one part, framed as the tick group. It holds the `ALARM` lines, the `order` lines of the orders written, `ended <outcome>` and the lines `report <line>`. A start that stopped on self lines holds the `ALARM` lines of step 1, the first line of each failed sync or reading command as `<p>: <line>`, and the self lines.
+The output is one part, framed as the tick group. It holds the `ALARM` lines, the `order` lines of the orders written, `ended <outcome>` and the lines `report <line>`. A start that stopped on self lines holds the `ALARM` lines of step 1, the first line of each failed sync or reading command as `<p>: <line>`, and the self lines. The first line after the frame of every duty desk output is the `language=` line.
 
 `journal tick continue <tick id>` carries on the open tick of the duty desk after the self steps. It runs steps 6 to 10 and prints the `ALARM` lines of step 9. It reads a precinct that has a tree from the tree and runs the commands for any other. A precinct with a weight above zero that this tick did not sync in full is treated as step 4 says. It ends no tick. An ended tick, an unknown tick and the tick of another role exit 1 with a message that names the id. They read no host and write no order. The journal does not keep the result of the identity check, so the continuation trusts the duty desk on it. It trusts the duty desk on the law folder too, and checks nothing of it again.
 
@@ -578,6 +578,7 @@ The tick group:
 
 - `order <id> <precinct> <repository> <department|-> <issue or pull request number|->`;
 - `order <id> untakeable`, without a frame, the only line of the output;
+- `language=<tag>`, the tag in `user_language` of `config.yaml` as written, or `en` without the key;
 - `login=<login>`, `revision=<revision>` and the sync counts as `journal run` prints them;
 - `unsynced <precinct> <issues|pulls> synced=<time|never>` for each sync that failed, after the failure lines of that sync;
 - the `ALARM` lines of the new alarms;
