@@ -19,14 +19,15 @@ The install has two phases.
 5. Models and Schedule.
 6. Role entry: the entry files and the mode of the jobs.
 7. Limits: the numbers of jobs and progress checks and the size of a part, shown with no question.
-8. TypeSafe and Catalog.
-9. The choice of repositories.
+8. Scheduled commands: the harness setting for the writes of the roles.
+9. TypeSafe and Catalog.
+10. The choice of repositories.
 
 Phase 1 runs as follows.
 
 1. Find the facts of every screen.
 2. For each screen but the first, send one proposal, then ask its decisions, batching the independent ones.
-3. Ask for one approval to apply, offering apply and change. The approval names the folder, the harness and the release. It names `host.md`, each file of `shared/` to write or to remove, and the entry files. It names the clones that get the settings of `Commit and publish`. It names the lines of a new agent where the page needs one, and each job with its model when known. It names each job whose mode changes, with its change.
+3. Ask for one approval to apply, offering apply and change. The approval names the folder, the harness and the release. It names `host.md`, each file of `shared/` to write or to remove, and the entry files. It names the clones that get the settings of `Commit and publish`. It names the lines of a new agent where the page needs one, and each job with its model when known. It names each job whose mode changes, with its change. It names the change of the harness setting for scheduled commands.
 
 Ask the consent to paid proof runs among the questions that come before the approval. "Consent to paid runs" in `references/commands.md` holds the rule.
 
@@ -194,9 +195,9 @@ Never:
 
 Run "Part Models" and "Part Schedule" of `references/roles.md` for all roles in phase 1. They write nothing before the approval of this install.
 
-## Role entry and Limits
+## Role entry, Limits and Scheduled commands
 
-Run "Part Role entry" and "Part Limits" of `references/roles.md` for all roles in phase 1. They write nothing before the approval of this install. The entry files and the mode of the jobs follow the harness page, in the section "Role entry". The size of a part is a fact of the page. Limits shows it with the numbers of jobs and progress checks, asks nothing and takes a typed edit.
+Run "Part Role entry" and "Part Limits" of `references/roles.md` for all roles in phase 1. They write nothing before the approval of this install. The entry files and the mode of the jobs follow the harness page, in the section "Role entry". The size of a part is a fact of the page. Limits shows it with the numbers of jobs and progress checks, asks nothing and takes a typed edit. Then run "Part Scheduled commands" of `references/roles.md`. It writes nothing before the approval.
 
 ## TypeSafe
 
@@ -255,7 +256,7 @@ In Apply, "the method" is the verifier or the refusal of the signature in the ap
 3. Get the release files. On the first install, go on: check the sum and the signature, install the binary and probe it.
 4. Where the page's "One-off run" needs the Lawman agent, find it first. When it is missing, show the lines of a new agent. Wait for the developer to create it, by items 1 and 8 of "Apply" in `references/roles.md`. Create no proof job before the agent exists. Then prove the commands of the installation through the journal on a throwaway base.
 5. Write the installation: the files of `shared/`, the record of the method, `config.yaml`. Remove the files of the proof.
-6. On the first install and in the part "Roles": write and prove the entry files, and create the jobs.
+6. On the first install and in the part "Roles": write and prove the entry files, create the jobs and write the setting of part Scheduled commands.
 
 Ask nothing in the middle of Apply, except the wait for the agent in step 4. On a failure, stop, name the cause and the fix, and write nothing more.
 
@@ -319,6 +320,7 @@ Write in this order.
 
 1. Write the entry files and prove them, by "Write and prove" in `references/roles.md`. Write only new or different files.
 2. Create the jobs paused, in clock order, by "Create or edit" in `references/roles.md`. A new job gets its entry file in the mode the harness page names. An existing job changes only by the rules of that reference, and only what the approval named.
+3. Write the setting that part Scheduled commands chose, by that part.
 
 ### Where Apply stops
 
@@ -326,7 +328,7 @@ Write in this order.
 | :-- | :-- | :-- |
 | Steps 1 to 4 | `shared/`, the record of verification and `config.yaml` are as before. The new `host.md` without the new record stays, with the verifier and the downloaded files. A failure while step 1 sets the clones leaves `host.md` as before, and each clone already set keeps its settings. On the first install `bin/journal` may stand with no `config.yaml`, and an earlier binary is not replaced before the probe passes. | The first install enters the install again, because there is no `config.yaml`. A repeat needs the developer to run part Host again. |
 | Step 5 between two writes | The new files of `shared/` and maybe the record of verification stay. `config.yaml` is as before, because it is written last. A repeat of Apply is safe. | The same. |
-| Step 6 | `config.yaml` is already written. | The next start does not enter the install. The roles mode adds the missing jobs, as `SKILL.md` says. |
+| Step 6 | `config.yaml` is already written. | The next start does not enter the install. The roles mode adds the missing jobs, as `SKILL.md` says. The menu names a setting that still refuses a write of the roles. The repositories chosen in phase 1 are then added from the menu: "Precincts", "add a precinct". |
 
 After a run of part Host again that changed the tool, the summary names the precincts whose commands were proven for the earlier tool. It points to "Re-check a precinct".
 
