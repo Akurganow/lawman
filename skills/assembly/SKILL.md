@@ -83,7 +83,7 @@ Take the first mode that holds. After amend, catalog, licenses, roles or migrati
 5. If a folder `lawman/skills/<role>/` other than `assembly` and `lawman-law` has no job `[lawman] <role>` in the scheduler's job list, add the roles. This holds when `config.yaml` matches the law. Get the list with the list command the harness page gives. Run `references/roles.md` for those roles only.
 6. If `record_migrations` in `config.yaml` is behind, as `references/migrations.md` says, migrate by reading that reference.
 7. Otherwise, run the menu job.
-    - Find `config.yaml`, the job list, the precincts, the paused jobs and the output of `bin/journal commands`. Propose only what the choice needs.
+    - Find `config.yaml`, the job list, the precincts, the paused jobs, the output of `bin/journal commands` and the harness setting that "Part Scheduled commands" in `references/roles.md` reads. Propose only what the choice needs.
     - Say in one line each of these cases that an earlier release left behind, with the choice that mends it:
         - A scheduled job that "Translation" in `references/roles.md` would change, found as "Entry mode" there says: "Roles".
         - A harness setting that refuses a write the roles send, found as "Part Scheduled commands" in `references/roles.md` says: "Roles".

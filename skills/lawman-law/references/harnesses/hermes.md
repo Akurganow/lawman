@@ -107,7 +107,7 @@ hermes cron run "[lawman] <role>"
 
 ## Commands in scheduled runs
 
-A scheduled run has no one to approve a command. The harness refuses two kinds of command: one it flags as dangerous, and one that writes to a remote repository. The setting `approvals.cron_mode` decides for both, and its default `deny` refuses (read in the harness code: `approval/gate.py`, `_unattended_deny`). "Settings for scheduled commands" under "Scheduling" names how to lift them. The refused command does not run. Its terminal call comes back as a `tool` message whose content is `{"output": "", "exit_code": -1, "error": "BLOCKED: …", "status": "blocked"}` (read in the harness code: `tools/terminal_tool.py`, `_error_json`). A dangerous command gives `BLOCKED: Command flagged as dangerous (<reason>) …` (seen in a scheduled run). Lawman leaves that message unchanged.
+A scheduled run has no one to approve a command. The harness refuses two kinds of command: one it flags as dangerous, and one that writes to a remote repository. The settings `approvals.cron_mode` and `command_allowlist` decide, and their defaults refuse (read in the harness code: `approval/gate.py`, `_unattended_deny`). The refused command does not run. Its terminal call comes back as a `tool` message whose content is `{"output": "", "exit_code": -1, "error": "BLOCKED: …", "status": "blocked"}` (read in the harness code: `tools/terminal_tool.py`, `_error_json`). A dangerous command gives `BLOCKED: Command flagged as dangerous (<reason>) …` (seen in a scheduled run). Lawman leaves that message unchanged.
 
 Refused, seen in scheduled runs:
 
@@ -122,15 +122,7 @@ Refused, seen in scheduled runs:
 A command that writes to a remote repository is refused the same way:
 
 - The text starts `BLOCKED: Command writes to a remote repository (<keys>) but cron jobs run without a user present to approve it. Do not retry it by another route; …`. It names each rule key the command meets, joined by `; ` (seen in scheduled runs; read in the harness code: `approval/gate.py`, `_unattended_deny`).
-- The six rule keys, each exact, with the forms it catches (read in the harness code: `approval/detection/remote_vcs.py`, `REMOTE_WRITE_PATTERNS`; stated by the docs, `website/docs/user-guide/security.md` of the harness repository, "Remote repository writes with nobody present"):
-  - `gh pr merge (merges a pull request)`: `gh pr merge`;
-  - `gh release create/delete`: `gh release create` and `gh release delete`;
-  - `gh release edit (changes a published release)`: `gh release edit`;
-  - `gh api write (POST/PUT/PATCH/DELETE or GraphQL mutation)`: `gh api` with `-X` or `--method` POST, PUT, PATCH or DELETE; `gh api graphql` with a `mutation`; `gh api` with `-f`, `-F`, `--field`, `--raw-field` or `--input` on another endpoint, unless the method is GET or HEAD;
-  - `git push to main/master (default branch)`: a refspec that names `main` or `master`. The check reads the name, not the repository's default branch;
-  - `git push --all/--mirror (includes the default branch)`: `--all`, `--mirror` or `--branches`.
-- A comment sent with `gh api …/issues/<n>/comments -F body=@<file>` met the `gh api write` key (seen in scheduled runs).
-- A push to any other branch runs. A command too complex to scan to its end counts as a write (read in the harness code: `approval/detection/remote_vcs.py`, `detect_remote_writes`).
+- A push to any other branch runs (read in the harness code: `approval/detection/remote_vcs.py`, `REMOTE_WRITE_PATTERNS`).
 
 A role removes a folder without a recursive delete. The forms below passed the harness's check function as a role sends them.
 
@@ -387,11 +379,22 @@ A role cannot see whether a message arrived. This page names no way to learn whi
 
 ### Settings for scheduled commands
 
+The six rule keys of the refusal of a remote write, each exact, with the forms it catches (read in the harness code: `approval/detection/remote_vcs.py`, `REMOTE_WRITE_PATTERNS`; stated by the docs, `website/docs/user-guide/security.md` of the harness repository, "Remote repository writes with nobody present"):
+
+- `gh pr merge (merges a pull request)`: `gh pr merge`;
+- `gh release create/delete`: `gh release create` and `gh release delete`;
+- `gh release edit (changes a published release)`: `gh release edit`;
+- `gh api write (POST/PUT/PATCH/DELETE or GraphQL mutation)`: `gh api` with `-X` or `--method` POST, PUT, PATCH or DELETE; `gh api graphql` with a `mutation`; `gh api` with `-f`, `-F`, `--field`, `--raw-field` or `--input` on another endpoint, unless the method is GET or HEAD;
+- `git push to main/master (default branch)`: a refspec that names `main` or `master`. The check reads the name, not the repository's default branch;
+- `git push --all/--mirror (includes the default branch)`: `--all`, `--mirror` or `--branches`.
+
+A comment sent with `gh api …/issues/<n>/comments -F body=@<file>` met the `gh api write` key (seen in scheduled runs).
+
 Two settings lift the refusals of "Commands in scheduled runs". Both hold for every scheduled job of the profile. No setting holds for one job (read in the harness code: `cron/scheduler.py`, `_CronRunScope`, which marks every job run as cron; `approval/gate.py`, `_unattended_deny`, which reads only the command and the mode).
 
 - Narrow: an entry of `command_allowlist` equal to a rule key lifts that key only. The harness matches the exact string (read in the harness code: `approval/gate.py`, `_is_permanently_approved`, `_approval_scope`). A role's write meets the key of its form, such as the `gh api write` key for a comment sent with `gh api … -F`.
-- Wide: `approvals.cron_mode: approve` lifts both refusals, the dangerous forms included (read in the harness code: `approval/gate.py`, `_unattended_deny`). It never lifts the floor checks: hardline blocks, deleting the harness runtime, `sudo -S` with a password and `approvals.deny` rules (read in the harness code: `approval/gate.py`, `_floor_block`). It never lifts a command too complex to scan (read in the harness code: `approval/gate.py`, `_scan_incomplete_block`).
-- Read the settings with `hermes config get approvals.cron_mode` and `hermes config get command_allowlist --json`. The read uses the merged config, so a key the user never set prints its default, `deny` and `[]` (read in the harness code: `hermes_cli/config.py`, `get_config_value`, `load_config`; `hermes_cli/config_defaults.py`).
+- Wide: `approvals.cron_mode: approve` lifts both refusals, the dangerous forms included (read in the harness code: `approval/gate.py`, `_unattended_deny`). It also lets a scheduled run use the tool `execute_code` (read in the harness code: `approval/gate.py`, `check_execute_code_guard`). It never lifts the floor checks: hardline blocks, deleting the harness runtime, `sudo -S` with a password and `approvals.deny` rules (read in the harness code: `approval/gate.py`, `_floor_block`). It never lifts a command too complex to scan (read in the harness code: `approval/gate.py`, `_scan_incomplete_block`).
+- Read the settings with `hermes config get approvals.cron_mode` and `hermes config get command_allowlist --json`. The read uses the merged config, so a key the user never set prints its default, `deny` and `[]` (read in the harness code: `hermes_cli/config.py`, `get_config_value`, `load_config`; `hermes_cli/config_defaults.py`). A mode of `approve`, `off`, `allow` or `yes` lifts, and any other value refuses (read in the harness code: `approval/context.py`, `_binary_approval_mode`).
 - Write the wide setting with `hermes config set approvals.cron_mode approve`.
 - No command adds one entry to a list. `hermes config set command_allowlist '<list>'` replaces the whole list (read in the harness code: `hermes_cli/config.py`, `_coerce_config_set_value`). So the write carries every entry read before plus the key, as one JSON array, and a second read confirms the value.
 - The harness flags an agent's `hermes config set` of an `approvals` key or of `command_allowlist` as dangerous, so in a chat it may ask the user to confirm (read in the harness code: `approval/detection/patterns.py`, the pattern "hermes config set approval settings").

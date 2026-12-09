@@ -195,7 +195,7 @@ Never:
 
 Run "Part Models" and "Part Schedule" of `references/roles.md` for all roles in phase 1. They write nothing before the approval of this install.
 
-## Role entry and Limits
+## Role entry, Limits and Scheduled commands
 
 Run "Part Role entry" and "Part Limits" of `references/roles.md` for all roles in phase 1. They write nothing before the approval of this install. The entry files and the mode of the jobs follow the harness page, in the section "Role entry". The size of a part is a fact of the page. Limits shows it with the numbers of jobs and progress checks, asks nothing and takes a typed edit. Then run "Part Scheduled commands" of `references/roles.md`. It writes nothing before the approval.
 
@@ -256,7 +256,7 @@ In Apply, "the method" is the verifier or the refusal of the signature in the ap
 3. Get the release files. On the first install, go on: check the sum and the signature, install the binary and probe it.
 4. Where the page's "One-off run" needs the Lawman agent, find it first. When it is missing, show the lines of a new agent. Wait for the developer to create it, by items 1 and 8 of "Apply" in `references/roles.md`. Create no proof job before the agent exists. Then prove the commands of the installation through the journal on a throwaway base.
 5. Write the installation: the files of `shared/`, the record of the method, `config.yaml`. Remove the files of the proof.
-6. On the first install and in the part "Roles": write and prove the entry files, and create the jobs.
+6. On the first install and in the part "Roles": write and prove the entry files, create the jobs and write the setting of part Scheduled commands.
 
 Ask nothing in the middle of Apply, except the wait for the agent in step 4. On a failure, stop, name the cause and the fix, and write nothing more.
 
@@ -328,7 +328,7 @@ Write in this order.
 | :-- | :-- | :-- |
 | Steps 1 to 4 | `shared/`, the record of verification and `config.yaml` are as before. The new `host.md` without the new record stays, with the verifier and the downloaded files. A failure while step 1 sets the clones leaves `host.md` as before, and each clone already set keeps its settings. On the first install `bin/journal` may stand with no `config.yaml`, and an earlier binary is not replaced before the probe passes. | The first install enters the install again, because there is no `config.yaml`. A repeat needs the developer to run part Host again. |
 | Step 5 between two writes | The new files of `shared/` and maybe the record of verification stay. `config.yaml` is as before, because it is written last. A repeat of Apply is safe. | The same. |
-| Step 6 | `config.yaml` is already written. | The next start does not enter the install. The roles mode adds the missing jobs, as `SKILL.md` says. |
+| Step 6 | `config.yaml` is already written. | The next start does not enter the install. The roles mode adds the missing jobs, as `SKILL.md` says. The menu names a setting that still refuses a write of the roles. |
 
 After a run of part Host again that changed the tool, the summary names the precincts whose commands were proven for the earlier tool. It points to "Re-check a precinct".
 

@@ -177,7 +177,7 @@ Install and the menu job run this part. The roles mode skips it. A page without 
 **Finds.**
 
 - The current setting, by the read forms of "Settings for scheduled commands".
-- Whether it refuses a write that a role sends. Compare the host actions that `host.md` records with the refused forms of "Commands in scheduled runs" on the page. Note the rule key of each refused form.
+- Whether it refuses a write that a role sends. Compare the host actions that part Host found, or that `host.md` records, with the refused forms that "Settings for scheduled commands" lists. Note the rule key of each refused form.
 
 **Proposes.** One row: the current setting and the keys it refuses for the roles. Why: a refused write fails the role's tick.
 
@@ -185,7 +185,8 @@ Install and the menu job run this part. The roles mode skips it. A page without 
 
 **Writes.** After the approval, by the write forms of the page.
 
-- For "Narrow", write the list read in Finds with every entry kept and each noted key added.
+- For "Narrow", read the list again, then write it with every entry kept and each noted key it lacks added.
+- For "Wide", write the wide setting.
 - Read the value back. A value that differs from the one written stops with the cause.
 - Write nothing about the choice into `config.yaml`, `host.md` or a repository.
 

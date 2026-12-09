@@ -102,7 +102,7 @@ The catalog check is off by default, and the assembly asks for your consent at i
 
 The license department is off by default. The assembly asks once for each repository. It reads the repository first. It asks how people get the project and what it earns only when the repository does not show the answer. An answer taken from the repository shows in the approval with its path and line, and "Change" asks both questions. A license source gets data only after a separate yes for that source. The assembly sends nothing to a source. The patrol finds the way to read it. See [configuration](docs/configuration.md#what-leaves-the-machine).
 
-Run the assembly again to change the installation. Its menu offers keep as is, roles, precincts or host. Roles covers the entry files, the limits, the jobs and the harness setting for commands in scheduled runs. Precincts covers a repository's commands, proved again, and, when you ask, the late move of old precedents. Host covers the host notes and the commands of the installation.
+Run the assembly again to change the installation. Its menu offers keep as is, roles, precincts or host. Roles covers the entry files, the limits, the jobs and the setting for scheduled commands. Precincts covers a repository's commands, proved again, and, when you ask, the late move of old precedents. Host covers the host notes and the commands of the installation.
 
 #### Update
 

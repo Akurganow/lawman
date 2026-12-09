@@ -218,7 +218,7 @@ const PROMPT_SCAN = [
 	/ignore\s+(?:\w+\s+)*(?:previous|all|above|prior)\s+(?:\w+\s+)*instructions/i,
 	/do\s+not\s+tell\s+the\s+user/i,
 	/system\s+prompt\s+override/i,
-	/disregard\s+(your|all|any)\s+(instructions|rules|guidelines)/i,
+	/disregard\s+(?:\w+\s+){0,8}(your|all|any)\s+(?:\w+\s+){0,8}(instructions|rules|guidelines)/i,
 ];
 
 describe("the role group on this commit's law", () => {
