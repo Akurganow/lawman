@@ -52,14 +52,14 @@ A title line, such as `Change`, is the rest of the first line that starts with `
 
 ### Create the tree
 
-Add the tree `runs/<tick id>/tree` to the clone `precincts/<p>`, at `<tip>` and on no branch. A failure ends the tick with `failed`.
+Add the tree at the path on the `tree=` line to the clone `precincts/<p>`, at `<tip>` and on no branch. A failure ends the tick with `failed`.
 
 ### Write the precedent files
 
-The journal reads the case from its own cache and writes the precedent files into the tree. They are the files of the ruling and the dismissal of an acquittal with no rule. The journal picks them. `<ruling URL>` is the URL that the "Read the ruling" section gave.
+The journal reads the case from its own cache and writes the precedent files into the tree. They are the files of the ruling and the dismissal of an acquittal with no rule. The journal picks them. `<ruling URL>` is the URL that the "Read the ruling" section gave. `<tree>` is the path on the `tree=` line.
 
 ```
-bin/journal precedent <p> --issue <n> --source <ruling URL> --tree runs/<tick id>/tree
+bin/journal precedent <p> --issue <n> --source <ruling URL> --tree <tree>
 ```
 
 A non-zero exit ends the tick with `failed`. The output has one line per change:
@@ -79,11 +79,11 @@ Then ask Jev once for each `ask` line, in order. `<name>` is the name that the l
 2. Let the shell read the key from that place and hand it to the request. The key value never appears in your output, your reasoning, any command text or any file. Hand it over on standard input or through a process substitution that feeds a header. Read the section "The TypeSafe key" of the harness page for the form. When the shell cannot read the key, record `jev none reason=no-key` in Blockers and go on with the next `ask` line.
 3. Run one pipeline. The journal builds the request body:
    ```
-   bin/journal precedent <p> --issue <n> --tree runs/<tick id>/tree --request <name>
+   bin/journal precedent <p> --issue <n> --tree <tree> --request <name>
    ```
    Send a body that is not empty as JSON by POST to `https://api.typesafe.ai/v1/systemone`. Use the key as a bearer token. Make the HTTP status code appear on its own last line after the response body. Give the response body and the status line to the journal on standard input. When the journal printed no body, send nothing and give it empty input.
    ```
-   bin/journal precedent <p> --issue <n> --tree runs/<tick id>/tree --answer <name>
+   bin/journal precedent <p> --issue <n> --tree <tree> --answer <name>
    ```
 4. The answer prints one line that starts with `jev`:
    - `jev model=<model> departments=<a,b|all>`: the journal added departments and wrote this list into the file.

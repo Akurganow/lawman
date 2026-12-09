@@ -95,7 +95,7 @@ When `round` is greater than 1, the returning role's question is the newest comm
 
 ### Step 4: create the tree
 
-Add a new tree of the clone `precincts/<p>` at `<sha>`, in the folder `runs/<tick id>/tree`. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
+Add a new tree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
 
 ### Step 5: build the case
 

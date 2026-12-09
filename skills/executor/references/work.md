@@ -12,7 +12,7 @@ Read this file at step 6 of the executor skill. It holds the recipes of steps 6 
    - The head does not live in another repository.
    - The head commit matches `^[0-9a-f]{40}$`.
 2. Compare the remote head with the head that the pull request reported. Read the head of the head branch as the clone records it. When it differs, or the commit is unknown, fetch again. Read the head commit from the host again. Run the checks of step 1 on the new value.
-3. Create the tree `runs/<tick id>/tree` from the clone, checked out on the head commit with no branch. Read the tree's head back. It must equal the head commit.
+3. Create the tree at the path on the `tree=` line from the clone, checked out on the head commit with no branch. Read the tree's head back. It must equal the head commit.
 4. Run this only when the pull request is not a draft. Return it to draft and read its draft state back. It must be a draft. Anything else gives `stopped-readback`.
 
 ## Merge path

@@ -21,7 +21,7 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 ## Working rules
 
 - In a clone, only bring it up to date, update its record of the host's default branch, and read commits and file contents. In a clone, only add the tree of the tick, remove it and read whether the clone holds a change.
-- In the tree `runs/<tick id>/tree`, only let the journal write the folder `.lawman/precedents` and record one commit, empty or holding that folder. In the tree `runs/<tick id>/tree`, only publish the one branch of the open or precedent recipe. Commit and publish by the record `Commit and publish` of the role group.
+- In the tree on the `tree=` line, only let the journal write the folder `.lawman/precedents` and record one commit, empty or holding that folder. In the tree on the `tree=` line, only publish the one branch of the open or precedent recipe. Commit and publish by the record `Commit and publish` of the role group.
 - Never change what a clone has checked out, discard a change, or create or move a branch or tag other than that one branch. Never merge, set changes aside or publish another ref.
 - Read a precinct file only as its content at `<tip>`, taken from the clone `precincts/<p>`.
 - Read the place of the TypeSafe API key from the line `typesafe_key:` of `config.yaml`, only for the Jev requests of the precedent files.

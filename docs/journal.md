@@ -579,6 +579,7 @@ The tick group:
 - `order <id> <precinct> <repository> <department|-> <issue or pull request number|->`;
 - `order <id> untakeable`, without a frame, the only line of the output;
 - `language=<tag>`, the tag in `user_language` of `config.yaml` as written, or `en` without the key. It follows the `ALARM` lines of the journal's own alarms and comes before the other lines;
+- `tree=<path>`, the absolute path of `runs/<tick id>/tree` of the installation. It follows the `language=` line. A role whose steps create a tree creates it there;
 - `login=<login>`, `revision=<revision>` and the sync counts as `journal run` prints them;
 - `unsynced <precinct> <issues|pulls> synced=<time|never>` for each sync that failed, after the failure lines of that sync;
 - the `ALARM` lines of the new alarms;

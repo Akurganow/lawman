@@ -121,7 +121,7 @@ Refused, seen in scheduled runs:
 
 A role removes a folder without a recursive delete. The forms below passed the harness's check function as a role sends them.
 
-- A tree of the clone: `git -C precincts/<p> worktree remove --force runs/<tick id>/tree`.
+- A tree of the clone: `git -C precincts/<p> worktree remove --force <tree>`. `<tree>` is the absolute path of the tree: for a role, the path on the `tree=` line.
 - The folder of step 3 of `tick.md#sync-the-law-with-an-older-journal` after a stop: `rm` of each file the folder holds, then `rmdir` of the folder. A plain `rm` of a file and `rmdir` passed, seen in scheduled runs.
 
 Refused, checked with the harness's check function and not seen in a scheduled run:
