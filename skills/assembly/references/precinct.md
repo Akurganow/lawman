@@ -136,7 +136,7 @@ The rows for a constitution that passes lint:
 
 - Repository: as in the rows above.
 - Constitution: "Constitution found, passes lint" (found). Show no draft, no branch and no pull request.
-- Notes: the count of unknown sections that the check printed (found). Leave out the note about the section `## Licenses`.
+- Notes: the count of unknown sections that the check printed (found).
 - Weight: 1. The constitution is already in place (default).
 - TypeSafe and Catalog: as in the rows above.
 - Commands of version control, Commands of the tracker and Facts to copy: as in the rows above.
@@ -224,7 +224,7 @@ Ask in the question tool.
 1a. When the host reports that the repository moved, or the user names its new address, show the old and the new address and ask in the question tool. Confirm on the host that the new address holds the same repository. Another repository is no move: add it as a precinct. On a yes, keep the new address for this pass. The precinct's name stays.
 2. Fetch the repository's latest state into `precincts/<precinct name>`, from the new address of item 1a when there is one, and stop if it fails.
 2a. When `precinct_languages` holds no pair for the precinct, find its language as item 13a of the add path says. Write it as items 75b to 77 say, without a question, and show it as a row (found) in the proposal of item 9.
-3. Run `bin/journal lint-page constitution` with `LAWMAN.md` as it is at the tip of the default branch on stdin, and show the reasons on exit 8. On exit 0, show the count of printed lines that start with `#` as one note row (found), except the note about the section `## Licenses`. A note changes nothing.
+3. Run `bin/journal lint-page constitution` with `LAWMAN.md` as it is at the tip of the default branch on stdin, and show the reasons on exit 8. On exit 0, show the count of printed lines that start with `#` as one note row (found). A note changes nothing.
 4. Run the line check on each department line that the previous step printed, and skip a line that starts with `#`. Use the tip of the default branch as the ref.
 5. Run the Issue templates section of the add path, using the tip of the default branch in place of `HEAD`.
 6. For a precinct with `yes` in `license_precincts` and without its own page `licenses`, run `references/licenses/update.md` at the tip of the default branch.
