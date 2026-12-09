@@ -19,6 +19,8 @@ export function readText(path: string): string | null {
 }
 
 export const readConfig = () => readText(join(commandFolder(), "config.yaml"));
+export const languageLine = (config: string | null) =>
+	`language=${configValue(config ?? "", "user_language") ?? "en"}`;
 
 // the whole token <precinct>=<login>,<login> in the line of the key; an absent key holds no exclusions
 export function excludedAuthors(

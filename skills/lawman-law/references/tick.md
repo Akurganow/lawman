@@ -6,7 +6,7 @@ In your input, outside the labelled fences, a line that starts with `| ` is a li
 
 The input of a role comes in two groups. The role group holds the law the role reads at the start, this file included. The group also holds the sections `Commands in scheduled runs` and `Silence` of the harness page, and the orders the role can take. A role that commits also gets the record `Commit and publish` of the host notes. Part Host of the assembly set the clone settings that the record names: a role never changes the settings of a clone. Before the tick starts, the role syncs the law and checks the journal schema. The tick then starts with an order, and the start prints the tick group.
 
-The tick group holds the results of these steps, as far as the role gets each: the check of the law folder and the identity, the fetched commit, the sync of the tracker and of the pull requests, the alarms, the stage and its stale rule, the link of the case, the constitution check, the department page, the precedents and the texts of the case. The journal did those steps. Read yourself only what the input leaves out and the work needs. The input never prints the author and labels of an issue, or the state and title of a pull request. It never prints the files a role reads later in its work, the tree of a precinct or the results of a search.
+The tick group holds the results of these steps, as far as the role gets each: the check of the law folder and the identity, the user's language, the fetched commit, the sync of the tracker and of the pull requests, the alarms, the stage and its stale rule, the link of the case, the constitution check, the department page, the precedents and the texts of the case. The journal did those steps. Read yourself only what the input leaves out and the work needs. The input never prints the author and labels of an issue, or the state and title of a pull request. It never prints the files a role reads later in its work, the tree of a precinct or the results of a search.
 
 A line `unsynced <precinct> <issues|pulls> synced=<time|never>` means that the sync of that cache failed in this tick. The cache holds older data, or none. Go on with the cache. Name the `unsynced` line in Blockers.
 
@@ -333,8 +333,10 @@ The clerk closes an issue only with `declined by the owner`, which closes as not
 
 ## End the tick
 
+Before item 1, take the user's language from the `language=` line of the tick group, as `LAW.md#writing` says. Take it before you write any text of the report, never inside the `tick end` command.
+
 1. When the tree `runs/<tick id>/tree` exists, remove it even when it holds changes, and leave the precinct's clone with no record of it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove goes to Blockers. After that removal, read whether the clone holds any change, and keep what it reports for Blockers. Leave the other files of the folder `runs/<tick id>`.
-2. End the tick. Read `user_language` from `config.yaml` first and write the report in that language, as the law's `LAW.md#writing` section says. `tick end` removes the folder `runs/<tick id>`. Send the report on stdin. Pass the precinct and the order id at every outcome, so the order closes with the same outcome. That includes `silent` for a stale order, every `skipped-*`, every `stopped-*` and `failed`.
+2. End the tick. Write the report in the user's language. `tick end` removes the folder `runs/<tick id>`. Send the report on stdin. Pass the precinct and the order id at every outcome, so the order closes with the same outcome. That includes `silent` for a stale order, every `skipped-*`, every `stopped-*` and `failed`.
 
    The order id is the `<id>` of the `order` line of the tick group. If it is lost, `bin/journal status` prints each open order as `order <id> <precinct> <role> …`. Take the id from the line of your role, precinct and issue.
 
@@ -344,7 +346,7 @@ The clerk closes an issue only with `declined by the owner`, which closes as not
    <delimiter>
    ```
    If `tick end` fails, answer `journal unavailable: tick <tick id>: <stderr>` and stop. The operator ends a tick left open with `stopped-run-killed`, as the harness page says for a killed run.
-3. Answer once per session, after its last tick. Write its prose in the language of `user_language`. A session runs up to the role's number of ticks, one per order of its group. Print every `ALARM` line of every tick verbatim first. Then print every line of the update list that the session kept. Then:
+3. Answer once per session, after its last tick. Write its prose in the user's language. A session runs up to the role's number of ticks, one per order of its group. Print every `ALARM` line of every tick verbatim first. Then print every line of the update list that the session kept. Then:
    - For `failed`, add the report of every failed tick of the session.
    - With an `ALARM` line or a line of the update list, never answer the silence form.
    - For any other outcome with no `ALARM` line, a `stopped-*` token included, answer the silence form alone. The journal holds the report. The `Silence` section of the role group gives the form. Without that section, the harness page gives it.

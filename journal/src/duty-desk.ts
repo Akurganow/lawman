@@ -19,7 +19,7 @@ import {
 	takeableOrders,
 } from "./dispatch";
 import { dueEntries } from "./due";
-import { orderLine, readConfig } from "./input-files";
+import { languageLine, orderLine, readConfig } from "./input-files";
 import { framed } from "./input-parts";
 import { DUTY_DESK, ROLES } from "./input-roles";
 import { intakeWaiting } from "./intake";
@@ -87,8 +87,13 @@ const weighted = () =>
 				.all() as Precinct[],
 	);
 
-function print(t: Tick, lines: string[]): number {
-	out(framed([lines], () => `role=${DUTY_DESK} tick=${t.id}`)[0] ?? "");
+function print(t: Tick, alarms: string[], lines: string[]): number {
+	out(
+		framed(
+			[[...alarms, languageLine(readConfig()), ...lines]],
+			() => `role=${DUTY_DESK} tick=${t.id}`,
+		)[0] ?? "",
+	);
 	return EXIT.OK;
 }
 
@@ -104,7 +109,7 @@ function ended(
 			[now(), outcome, report, t.id],
 		),
 	);
-	return print(t, [...alarms, `ended ${outcome}`, `report ${report}`]);
+	return print(t, alarms, [`ended ${outcome}`, `report ${report}`]);
 }
 
 // The shared department pages of the law. A failed listing leaves none and says so.
@@ -485,8 +490,7 @@ async function finish(
 			return { alarms, written, outcome, report };
 		}),
 	);
-	return print(t, [
-		...journal,
+	return print(t, journal, [
 		...done.alarms,
 		...done.written.map(orderLine),
 		`ended ${done.outcome}`,
@@ -559,7 +563,7 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 		if (read === null || typeof read === "string") step("fetch");
 		else handed.set(p.name, read);
 	}
-	if (selfs.length > 0) return print(t, [...alarms, ...failures, ...selfs]);
+	if (selfs.length > 0) return print(t, alarms, [...failures, ...selfs]);
 	return finish(t, alarms, config, notes, handed);
 }
 

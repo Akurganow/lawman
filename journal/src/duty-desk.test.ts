@@ -29,7 +29,7 @@ import {
 	WORK,
 	without,
 } from "./duty-desk-fixture";
-import { LAW_COMMIT, lawVersion, lines } from "./input-test-fixture";
+import { CONFIG, LAW_COMMIT, lawVersion, lines } from "./input-test-fixture";
 import { intakeWaiting } from "./intake";
 import {
 	command,
@@ -333,6 +333,7 @@ describe("the sync", () => {
 		});
 		const first = startDesk(later(1));
 		expect(lines(first.out).slice(1, -1)).toEqual([
+			"language=en",
 			"alpha: issues failed reason=exit",
 			"self issues alpha o/alpha",
 		]);
@@ -409,6 +410,7 @@ describe("the sync", () => {
 		hostOf("main", WORK);
 		failing("alpha", "pulls");
 		expect(lines(startDesk().out).slice(1, -1)).toEqual([
+			"language=en",
 			"alpha: pulls failed reason=exit",
 			"self pulls alpha o/alpha",
 		]);
@@ -469,6 +471,7 @@ describe("the self steps", () => {
 		expect(r.code).toBe(0);
 		const out = lines(r.out);
 		expect(out.slice(1, -1)).toEqual([
+			"language=en",
 			"self identity main o/main",
 			"self issues main o/main",
 			"self pulls main o/main",
@@ -485,6 +488,7 @@ describe("the self steps", () => {
 		without("main", "issues", "pulls");
 		const first = startDesk();
 		expect(lines(first.out).slice(1, -1)).toEqual([
+			"language=en",
 			"self issues main o/main",
 			"self pulls main o/main",
 		]);
@@ -645,7 +649,10 @@ describe("a precinct without a reading command", () => {
 			hostOf("main", { ...WORK, record: true });
 			without("main", op);
 			const r = startDesk();
-			expect(lines(r.out).slice(1, -1)).toEqual(["self fetch main o/main"]);
+			expect(lines(r.out).slice(1, -1)).toEqual([
+				"language=en",
+				"self fetch main o/main",
+			]);
 			expect(dispatches()).toEqual([]);
 			expect(ticks()[0]?.outcome).toBeNull();
 		},
@@ -673,6 +680,7 @@ describe("a precinct without a reading command", () => {
 		hostOf("main", { ...WORK, record: true });
 		failing("main", "fetch");
 		expect(lines(startDesk().out).slice(1, -1)).toEqual([
+			"language=en",
 			"main: fetch failed reason=exit",
 			"self fetch main o/main",
 		]);
@@ -864,6 +872,7 @@ describe("the failures of the start", () => {
 			hostOf("main", WORK);
 			break_();
 			expect(lines(startDesk().out).slice(1, -1)).toEqual([
+				"language=en",
 				blocker,
 				"self fetch main o/main",
 			]);
@@ -947,7 +956,7 @@ describe("the failures of the start", () => {
 
 describe("the output of the start", () => {
 	test("alarms first, then the orders, then the end and the five report lines", () => {
-		setUp({ main: 1 });
+		setUp({ main: 1 }, `${CONFIG}user_language: ru\n`);
 		hostOf("main", WORK);
 		// a tick with no end record while a later tick of its role exists
 		seed((d) => {
@@ -962,6 +971,7 @@ describe("the output of the start", () => {
 		const shape = body.map((l) => l.split(" ")[0]);
 		expect(shape).toEqual([
 			"ALARM",
+			"language=ru",
 			...openOrders().map(() => "order"),
 			"ended",
 			...Array(5).fill("report"),
@@ -975,7 +985,7 @@ describe("the output of the start", () => {
 			"report Strongest rejected",
 			"report Blockers",
 		]);
-		expect(body[1]).toMatch(/^order \d+ main o\/main - 1$/);
+		expect(body[2]).toMatch(/^order \d+ main o\/main - 1$/);
 		expect(ticks().at(-1)?.report).toContain("Coverage: orders: ");
 	});
 
