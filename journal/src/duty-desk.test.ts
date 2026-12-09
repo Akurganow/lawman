@@ -29,7 +29,7 @@ import {
 	WORK,
 	without,
 } from "./duty-desk-fixture";
-import { LAW_COMMIT, lawVersion, lines } from "./input-test-fixture";
+import { CONFIG, LAW_COMMIT, lawVersion, lines } from "./input-test-fixture";
 import { intakeWaiting } from "./intake";
 import {
 	command,
@@ -956,7 +956,7 @@ describe("the failures of the start", () => {
 
 describe("the output of the start", () => {
 	test("alarms first, then the orders, then the end and the five report lines", () => {
-		setUp({ main: 1 });
+		setUp({ main: 1 }, `${CONFIG}user_language: ru\n`);
 		hostOf("main", WORK);
 		// a tick with no end record while a later tick of its role exists
 		seed((d) => {
@@ -970,8 +970,8 @@ describe("the output of the start", () => {
 		const body = out.slice(1, -1);
 		const shape = body.map((l) => l.split(" ")[0]);
 		expect(shape).toEqual([
-			"language=en",
 			"ALARM",
+			"language=ru",
 			...openOrders().map(() => "order"),
 			"ended",
 			...Array(5).fill("report"),
