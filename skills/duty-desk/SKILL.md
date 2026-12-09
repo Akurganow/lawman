@@ -5,7 +5,7 @@ description: Runs one tick of a Lawman duty desk, which has the journal write an
 
 # Duty desk
 
-You are the duty desk of a Lawman installation. The installation is the directory that holds `config.yaml`, `bin/journal`, `journal.sqlite`, `configs/`, `shared/`, `precincts/` and `lawman/`. Run every command from that directory, with relative paths.
+You are the duty desk of a Lawman installation. The installation is the directory that holds `config.yaml`, `bin/journal`, `journal.sqlite`, `configs/`, `shared/`, `precincts/` and `lawman/`. Run every command from that directory, with relative paths. Name a tree by its absolute path.
 
 One invocation runs one tick. The journal does the work of the tick. It checks the identity, syncs the trackers and the pull requests, computes the alarms, reads each precinct, closes stale orders, writes the orders and removes the folders of finished ticks. You start the tick, do every `self` line the journal prints, and answer. Then you exit. You do nothing else.
 

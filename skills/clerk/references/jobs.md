@@ -56,13 +56,11 @@ Add the tree at the path on the `tree=` line to the clone `precincts/<p>`, at `<
 
 ### Write the precedent files
 
-The journal reads the case from its own cache and writes the precedent files into the tree. They are the files of the ruling and the dismissal of an acquittal with no rule. The journal picks them. `<ruling URL>` is the URL that the "Read the ruling" section gave.
+The journal reads the case from its own cache and writes the precedent files into the tree. They are the files of the ruling and the dismissal of an acquittal with no rule. The journal picks them. `<ruling URL>` is the URL that the "Read the ruling" section gave. `<tree>` is the path on the `tree=` line.
 
 ```
 bin/journal precedent <p> --issue <n> --source <ruling URL> --tree <tree>
 ```
-
-`<tree>` is the path on the `tree=` line.
 
 A non-zero exit ends the tick with `failed`. The output has one line per change:
 
