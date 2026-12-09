@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.12 - 2026-12-09
+#### Bug Fixes
+- (**law**) say the role's tree in the tree= rule (babd93f)
+- (**law**) drop the stale source from the Hermes remove form (8759c44)
+- (**law**) name the duty desk's tree absolute at creation, and quote the tree path (73d87dc)
+- print the path of the role's tree in the tick input (32202a0)
+
+- - -
+
+
 ## v4.3.11 - 2026-12-09
 #### Miscellaneous Chores
 - (**deps**) update astral-sh/setup-uv action to v10.4.2 (5084e6a)
