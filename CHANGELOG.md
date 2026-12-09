@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.8 - 2026-12-09
+#### Bug Fixes
+- (**journal**) cover a repeated Licenses section and name it in the journal doc (541639b)
+- (**journal**) print no note for the constitution's Licenses section (696d0f2)
+
+- - -
+
+
 ## v4.3.7 - 2026-12-06
 #### Bug Fixes
 - (**law**) read a Not judged dependency list with or without a record (d3605a2)
