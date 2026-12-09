@@ -176,8 +176,9 @@ describe("lint-page", () => {
 			expect(lintPage("constitution", VALID).notes).toBeUndefined();
 		});
 
-		test("a Licenses section makes no note", () => {
-			const text = VALID.concat("\n## Licenses\n\nuse unknown\n\n## After\n");
+		test("a Licenses section makes no note, even twice", () => {
+			const licenses = "\n## Licenses\n\nuse unknown\n";
+			const text = VALID.concat(licenses, licenses, "\n## After\n");
 			const result = lintPage("constitution", text);
 			expect(result.reasons).toEqual([]);
 			expect(result.notes).toEqual([

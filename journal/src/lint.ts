@@ -105,7 +105,7 @@ function frontmatterReasons(
 const isListed = (kind: PageKind, h: Heading) =>
 	PAGE_HEADINGS[kind].includes(h.name);
 
-// the law reads ## Licenses as data, not as a note in the margin
+// the law reads ## Licenses as optional data that may repeat: neither listed nor a note
 const isNote = (kind: PageKind, h: Heading) =>
 	!isListed(kind, h) && !(kind === "constitution" && h.name === "Licenses");
 
