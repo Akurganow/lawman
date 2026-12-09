@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.10 - 2026-12-09
+#### Bug Fixes
+- print the language line after the duty desk's alarms (40d409a)
+- print the user's language in the tick input (74258a1)
+
+- - -
+
+
 ## v4.3.9 - 2026-12-09
 #### Bug Fixes
 - name the default branch tip in the executor's merge condition (1ca3607)
