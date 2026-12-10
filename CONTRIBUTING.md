@@ -95,6 +95,7 @@ Agents read this text and cannot ask what it means. Follow these rules.
 - Add a gate only after a measured event or on a recorded decision of the project owner. A gate is a check, a limit, a timeout or a ban.
 - Name no deadline and no action for silence in a request to a decider. Silence is waiting.
 - Rewrite old text only where a sentence passes 25 words or reads two ways. Rewrite also a sentence that repeats a sentence of the same section or names a time limit, a date or a past event. Keep each condition, order, number and quantifier.
+- A pull request that removes or moves a rule says what the rule required, allowed and forbade. For each of them it names the text that now holds it, or says that nothing does.
 - Name no time limit, date or past event in the law. State the rule. A condition such as "when the host reports it" is a rule.
 - Leave alone a line that a test pins word for word, text that a program parses and any text of a precinct.
 - Say what to do and not which tool to use. Law and role text names the action.
