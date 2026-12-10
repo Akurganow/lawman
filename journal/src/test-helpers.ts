@@ -153,7 +153,8 @@ export const trustedOnly = (login: string) => trustedAuthors(null, login);
 export const SHA = "0123456789abcdef0123456789abcdef01234567";
 export const MARKER_TIME = "2026-10-14T09:30:00Z";
 export const AT = `at=${MARKER_TIME}`;
-// the body check sets the marker time to its clock, so a test fixes the clock
+// the body check sets the marker time to its clock, so a test fixes the clock.
+// LAWMAN_NOW needs LAWMAN_DB, and lint-body opens no database.
 export const lintBodyAt = (clock: string, input: string, ...args: string[]) =>
 	cli(
 		["lint-body", ...args],

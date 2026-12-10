@@ -10,7 +10,7 @@ import { secretRanges, stripInvisible } from "./clean";
 import { ADDRESS_PROPERTIES } from "./clean-pipeline";
 import { cleanQuotes } from "./clean-quote";
 import { EXIT, Fail, now, readStdin } from "./db";
-import { fencedLines, parseMarker } from "./markers";
+import { fencedLines, parseMarker, withMarkerTime } from "./markers";
 
 // an SVG image loads its href, which is no address property of an HTML element
 const IMAGE_TAGS = new Set(["img", "image"]);
@@ -21,8 +21,6 @@ const NO_MARKER = "--no-marker";
 const LINT_FAILED =
 	"lint-body: a library failed while reading the text; run the command again";
 const LINE_END = /\r\n?|\n/;
-// the value of the at field on the last non-blank line, which holds the marker
-const MARKER_AT = /(?<= at=)[^ \r\n]+(?=[^\r\n]* -->\s*$)/;
 
 type Finding = [line: number, rule: string];
 type Piece = { text: string; line: number };
@@ -183,8 +181,9 @@ async function filtered(text: string, marker: boolean) {
 export async function lintBodyCommand(args: string[]): Promise<number> {
 	const marker = args[0] !== NO_MARKER;
 	if (args.length > (marker ? 0 : 1)) throw usage(LINT_BODY_USAGE);
+	const input = readStdin();
 	// the marker time is the journal's clock, whatever time the writer put there
-	const text = marker ? readStdin().replace(MARKER_AT, now()) : readStdin();
+	const text = marker ? withMarkerTime(input, now()) : input;
 	const { reasons, cleaned } = await filtered(text, marker);
 	if (reasons.length > 0) {
 		process.stderr.write(reasons.map((reason) => `${reason}\n`).join(""));

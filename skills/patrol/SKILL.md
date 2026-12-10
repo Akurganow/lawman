@@ -188,7 +188,7 @@ Marker:
 <!-- lawman: role=patrol stage=lead department=<department> id=<id> sha=<sha> at=<UTC> -->
 ```
 
-- Write `at` as the section `markers.md#fields` says.
+- Write `at` as `0000-00-00T00:00:00Z`. The body check puts its own time there, as the section `markers.md#fields` says.
 - For a fixed candidate, add ` of=<n>` before ` -->`. Use the closed issue number.
 
 Identity: `<id>` is `<path>::<symbol>::<kind>`. The page says what the path and the symbol are. The kind is one row of its Kinds table. No line number, count or commit enters the id. Encode each part as the section `markers.md#the-id-value` describes. For the catalog check, `<id>` is the identity the journal printed, unchanged.

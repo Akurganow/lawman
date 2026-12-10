@@ -163,6 +163,13 @@ function validFields(f: Record<string, string>): f is Fields {
 	);
 }
 
+// the value of the at field on the last non-blank line, which holds the marker
+const TRAILING_AT = /(?<= at=)[^ \r\n]+(?=[^\r\n]* -->\s*$)/;
+
+// a text with the at value of its trailing marker set to the given time
+export const withMarkerTime = (text: string, time: string) =>
+	text.replace(TRAILING_AT, time);
+
 export function parseMarker(line: string): Marker | null {
 	const shape = line.match(MARKER_LINE);
 	const fields = shape && readFields(shape[1] ?? "");
