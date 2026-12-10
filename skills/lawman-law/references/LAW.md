@@ -24,17 +24,17 @@ Read a word of this table as its Meaning says, in the law and in every skill. Wh
 | :-- | :-- | :-- |
 | Blockers | A part of the report. It names facts such as missing tools, unreadable sources, tracker errors and the state of the precinct's clone at the end of the tick. | A state the law calls normal. Examples are a department with no line in the constitution and a note about a section the contract does not list, among others. |
 | case | The issue of a lead together with the comments that investigation, the prosecutor, the defender and the court leave on it. | One comment. The comment of investigation is the `Case` comment. |
-| kind | One row of the Kinds table of a department page. It names a symptom. It is the third part of a finding's identity. | The value of the `kind=` line, which says requirement or defect. The `kind` of a precedent. The form in which a case comes to the court. |
-| order | A row of the journal that the duty desk writes for one role on one precinct. It names the unit of work, such as an issue, a pull request or a visit. | The approved spec, or any other comment. |
+| kind | The third part of a finding's identity. It is one word for what the lead claims is wrong or lacking. Patrol takes it from the Kinds table of the department page. The response unit and oversight take it from their skills. | The value of the `kind=` line, which says requirement or defect. The `kind` of a precedent. The form in which a case comes to the court. |
+| order | A row of the journal that the duty desk writes for one role on one precinct. It names what to work on, such as an issue, a pull request or a visit. | The approved spec, or any other comment. |
 | report | The text that a role gives the journal at the end of a tick, in the shape that the law sets for the role. The journal stores it. | A lead. An issue that a person files. The answer of an expert. |
-| tick | One unit of work of a role, from its start record to its end record in the journal. For every role but the duty desk it is the work on one order. | A session. A session is one run of a role by the scheduler. It holds one or more ticks. |
+| tick | The work that a role does between one start record and its end record in the journal. For every role but the duty desk it is the work on one order. | A session. A session is one run of a role by the scheduler. It may hold several ticks. |
 | tree | The files of the precinct's repository at one commit. | A worktree, the folder on disk that the `tree=` line names. |
 
 - The acting login is the installation's login, the one identity of every role. Every write and the identity check use it alone. A commit names as its author and committer the identity that the host maps to the acting login. A publish to the host authenticates as the acting login. The identity and the credential that the version-control tool takes from the machine never stand in for it. A trusted author is the acting login or a login that `trusted_authors` in `config.yaml` names. Only an issue body or a comment of a trusted author carries a counted marker. Only a pull request of a trusted author is adopted.
 - A decider is a login that may write to the precinct's repository, as the host reports it, access inherited from a group included. Only a decider's reaction, close or reopen is a decision. The acting login may be a decider.
 - A pair is a pull request and its source issues. A source is an issue of the same repository that the pull request closes, or that a fingerprint line in its body names.
 - A department is one subject of judgement, defined by a page.
-- A lead is a claim that no role has tested yet. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. The lead origin is the earliest `stage=lead` marker.
+- A lead is a claim filed for investigation to test. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. The lead origin is the earliest `stage=lead` marker.
 
 ## Role duty desk
 

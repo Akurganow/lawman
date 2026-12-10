@@ -91,8 +91,8 @@ Agents read this text and cannot ask what it means. Follow these rules.
 - Use plain words.
 - Give a word of the Terms table one meaning in the law and the skills. Name another thing with another word. An everyday use of the word may stay where its own phrase shows the meaning, as in `in this order` or `lower case`.
 - Add a word to the table when a role misread it, or when the law uses it for two things. Say which in the pull request.
-- An entry uses plain words and words of the table. No entry defines a word through itself, directly or through other entries.
-- Remove or change an entry only when no other entry uses its word.
+- An entry uses plain words, words of the table and words that the law defines. No entry defines a word through itself, directly or through other entries.
+- Remove an entry only when no other entry uses its word. When you change an entry, read again each entry that uses its word.
 - Name a source by reference. Do not retell it.
 - Give the reason of a rule in one short sentence beside it, when a role must judge where the rule applies. Put history and past events in `docs/law-reasons.md`, under the heading of its section.
 - Keep an open list open. Mark it open with a word such as "such as", "for example" or "among". Do not rewrite it as "only these".
