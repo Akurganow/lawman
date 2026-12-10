@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.6.0 - 2026-12-10
+#### Features
+- (**spec-writer**) name the choices of a Spec in a section of their own (15696ad)
+#### Bug Fixes
+- (**spec-writer**) drop the claim of absence from the Choices example (47846fc)
+- (**spec-writer**) keep the Choices section to one reading (a5586e8)
+
+- - -
+
+
 ## v4.5.1 - 2026-12-10
 #### Documentation
 - (**contributing**) say where a pull request accounts for a rule (e128f68)
