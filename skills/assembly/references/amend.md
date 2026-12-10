@@ -1,6 +1,6 @@
 # Amend
 
-Use this reference when the constitution contract in the law differs from `contract_version` in `config.yaml`. A plugin update moved the law, and a tick recorded it. Amend brings each precinct's constitution to the new contract. It does not move the law and does not touch the journal.
+Use this reference when the constitution contract in the law differs from `contract_version` in `config.yaml`. A plugin update moved the law, and a session recorded it. Amend brings each precinct's constitution to the new contract. It does not move the law and does not touch the journal.
 
 Amend follows the shape in `SKILL.md`. Step 1 finds the change. Step 2 proposes, decides and applies for each precinct. Step 3 records and summarizes.
 
@@ -46,5 +46,5 @@ Amend follows the shape in `SKILL.md`. Step 1 finds the change. Step 2 proposes,
 When the developer skipped a precinct, skip item 1 and name the skipped precinct in item 2. Say that the next start enters amend again.
 
 1. Set `contract_version` to `<n>` and `amended_law_commit` to `law_commit`. Keep the other keys. Write `config.yaml`.
-2. Tell the developer the new contract version, the pull requests that the amendment opened and the pull requests that moved old precedents. Name the pull requests of the old form apart. Say that each keeps the path it had before the update, and that a draft of the clerk waits for the work of the executor. When this run opened an amendment and a move or a pull request of the old form also edits `LAWMAN.md`, say that no sequence is fixed between them and that a conflict shows in the pull request itself.
+2. Tell the developer the new contract version, the pull requests that the amendment opened and the pull requests that moved old precedents. Name the pull requests of the old form apart. Say that each keeps the path it had before the update, and that a draft of the clerk waits for the work of the executor. When this run opened an amendment and a move or a pull request of the old form also edits `LAWMAN.md`, say that no sequence stands between them and that a conflict shows in the pull request itself.
 3. Append to `host.md` the label rows and the host actions of the move that Step 1 item 4 found, and name them to the developer. Keep every other line, and write no credential value.

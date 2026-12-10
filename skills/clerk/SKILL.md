@@ -1,6 +1,6 @@
 ---
 name: clerk
-description: Runs one session of a Lawman clerk. Each tick takes one order, does the one job the journal names on that issue and its pull request (precedent, decision, open, adopt, brief, settle, reopen, reopen-issue, close-pull or kept). Then the session exits.
+description: Runs one session of a Lawman clerk. Each tick takes one order. It does the one job the journal names on that issue and its pull request (precedent, decision, open, adopt, brief, settle, reopen, reopen-issue, close-pull or kept). Then the session exits.
 ---
 
 # Clerk

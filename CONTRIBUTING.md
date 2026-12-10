@@ -11,7 +11,7 @@ Lawman serves every developer who installs it, on repositories its authors have 
 - Design every change, question, migration and check for any user's installation and repositories.
 - Never focus on the repositories of a maintainer or limit a change to them. They are one installation among others and a source of measurements.
 - Keep project rules in this repository. A contributor sees nothing else.
-- Bring a change in how Lawman works to each user through the update. After the update, the tick that synced the law must tell the user what to do, from the list in the section "Sync the law". The assembly must explain the change.
+- Bring a change in how Lawman works to each user through the update. After the update, the session that synced the law must tell the user what to do, from the list in the section "Sync the law". The assembly must explain the change.
 - Ship law before code. Put code in the journal only for what must be safe and reliable, such as the cleaning of foreign text. Do not turn a rule into code before an error of the role is measured.
 - Bring a change in the form of a record outside the journal's database with its migration. Such records are the host notes, the command files, the markers on the host, the precedent files and the precinct name. Add an entry at the end of `skills/assembly/references/migrations.md` that finds the records of the old form and brings them to the new one, as the journal's migrations do for its database. The file says what an entry holds.
 - Make the assembly explain the change and ask the user what happens to the existing data. Make it ask the same at a first install into a repository that holds the old form.

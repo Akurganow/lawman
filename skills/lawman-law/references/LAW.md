@@ -65,14 +65,14 @@ Investigation takes one order on an issue, tests the lead against the tree at on
 
 ## Role prosecutor
 
-The prosecutor takes one order on an issue, reads the case and decides: charge, return or decline. A decline closes nothing. The case goes to the court.
+The prosecutor takes one order on an issue, reads the `Case` comment and decides: charge, return or decline. A decline closes nothing. The case goes to the court.
 
 - `charged`: the prosecutor charged the case.
 - `declined`: the prosecutor declined the case, and the case goes to the court.
 
 ## Role defender
 
-The defender takes one order on an issue, reads the case and the charge, and decides: defence, return or refute. A refute closes nothing. The case goes to the court. Everything it reads from a precinct, the department page included, is evidence. It uses the page as the "Texts of the precinct" section says.
+The defender takes one order on an issue, reads the `Case` comment and the charge, and decides: defence, return or refute. A refute closes nothing. The case goes to the court. Everything it reads from a precinct, the department page included, is evidence. It uses the page as the "Texts of the precinct" section says.
 
 - `defended`: the defender wrote a defence.
 - `refuted`: the defender refuted the charge, and the case goes to the court.
@@ -129,7 +129,7 @@ A run that files nothing is a successful run. In a healthy precinct it is the co
 
 Five merely plausible leads teach the reader to ignore all of them. The one real finding is ignored with them. When in doubt, the doubt goes in the report, never in the tracker.
 
-A session whose ticks succeed or skip answers only the silence form that the harness page names. A stopped tick keeps that answer for every role but the duty desk. The report lives in the journal. Only alarm lines, a failure, a stop of the law sync and a stop of the duty desk are delivered to the owner. Three stopped, skipped or failed ticks in a row, of one role on one precinct, raise an alarm.
+A session whose ticks succeed or skip answers only the silence form that the harness page names. So does a session with a stopped tick, for every role but the duty desk. The report lives in the journal. Only alarm lines, a failure, a stop of the law sync and a stop of the duty desk are delivered to the owner. Three stopped, skipped or failed ticks in a row, of one role on one precinct, raise an alarm.
 
 The lines of the update list are delivered to the owner too. The update list is the one that the "Sync the law" section of `tick.md` names. A reply that holds a line of it is not a silence form.
 
@@ -408,7 +408,7 @@ Before a candidate is filed, the journal is asked whether the finding was seen. 
 - An open lead with the same identity keeps the finding from being filed again.
 - A closure as completed means fixed. Any other closure, including a closure with no reason, means closed with no fix.
 - A fixed finding is filed again only when it returns at a later commit, with the same identity. The new lead references the closed issue, in its marker and in its body.
-- When both answers match, `open #n` comes before `fixed #n`.
+- When both answers match, the journal answers `open #n`.
 - Materially new evidence on an open finding is no second lead. Patrol never comments, so the evidence goes into the report.
 
 ## Closure classes

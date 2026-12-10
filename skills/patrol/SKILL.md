@@ -145,7 +145,7 @@ Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. 
    ```
    ALARM sweep <p> <path>:<line> <one line>
    ```
-   For a secret found only in history, write `<path>@<hash>` in place of `<path>:<line>`. `<hash>` is the short hash of the commit. `<one line>` names the type of credential. The line holds no value.
+   For a secret found only in history, write `<path>@<hash>` in place of `<path>:<line>`. `<hash>` is the short hash of the commit. `<one line>` names the kind of credential. The line holds no value.
 4. Write nothing to the tracker for an alarm. File no lead for it. Never use the value. Never test it. Never put it in a command, a note or the report.
 
 ## The catalog check

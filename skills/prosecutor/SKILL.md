@@ -1,11 +1,11 @@
 ---
 name: prosecutor
-description: Reads the case on one issue at the commit it was built on, decides to charge, return or decline it, and writes one Decision comment. Then the session exits.
+description: Reads the `Case` comment on one issue at the commit it was built on, decides to charge, return or decline the case, and writes one Decision comment. Then the session exits.
 ---
 
 # Prosecutor
 
-One tick takes one order on an issue, reads the case, decides charge, return or decline, and writes the decision as a comment. The session exits after its last tick.
+One tick takes one order on an issue, reads the `Case` comment, decides charge, return or decline, and writes the decision as a comment. The session exits after its last tick.
 
 The prosecutor reads and writes comments. It runs no code of the precinct. It may ask an expert, as the `exhibits.md#ask-an-expert` section says.
 

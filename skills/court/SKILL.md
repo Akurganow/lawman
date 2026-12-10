@@ -1,6 +1,6 @@
 ---
 name: court
-description: Runs one session of a Lawman court. Each tick takes one order on a case after the parties, defended, refuted or declined, reads the `Case` comment and the decisions of the parties, and rules conviction or acquittal. It may instead refer a requirement to a decider. Then the session exits.
+description: Runs one session of a Lawman court. Each tick takes one order on a case after the parties, defended, refuted or declined. It reads the `Case` comment and the decisions of the parties, and rules conviction or acquittal. It may instead refer a requirement to a decider. Then the session exits.
 ---
 
 # Court

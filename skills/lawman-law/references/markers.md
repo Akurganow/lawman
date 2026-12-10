@@ -12,7 +12,7 @@ This file is the single definition of the grammar. The journal parser checks the
 
 - A marker is one line. It starts with `<!-- lawman: ` and ends with ` -->`.
 - Fields sit between them, separated by single spaces. No other whitespace is allowed.
-- A field is `key=value`. Fields may appear in any order. Writers use the sequence shown above.
+- A field is `key=value`. Fields may appear in any order. Writers use the order shown above.
 - `role`, `stage` and `at` are required. Each appears once.
 - Split text on `\n`. Drop one trailing `\r` from each line.
 - A candidate line matches `^<!-- lawman: K=V( K=V)* -->$`, with `K = [a-z][a-z0-9_]*` and `V = [A-Za-z0-9.:_/%+-]+`.
