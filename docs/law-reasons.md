@@ -118,7 +118,7 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > A model that types the time by hand can be off from the host's clock. The journal's clock gives one source for every marker that passes the body check.
 
-> A journal older than this rule prints the placeholder unchanged. The marker stays valid. Its time reads as unknown, and so does the date of a precedent built from a court marker.
+> A journal older than this rule rejects a marker without `at`. The tick then stops with `stopped-lint` and writes nothing. The owner accepts that stop, because only a skipped law sync leaves such a journal.
 
 ### Defined markers
 

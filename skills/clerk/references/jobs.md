@@ -212,8 +212,8 @@ Taken up by the clerk as a draft that counts as not started.
    - Defence: <URL>
    - Ruling, <conviction|acquittal>: <ruling URL>
    ```
-   Its marker is `<!-- lawman: role=clerk stage=brief pull=<pull> at=<UTC> -->`.
-4. Write a comment on the issue `<n>` as the `tick.md#write-a-comment` section says. Its heading is `Clerk`, its sentence is `Pull request #<pull> holds the brief of this case.`, and its marker is `<!-- lawman: role=clerk stage=brief pull=<pull> at=<UTC> -->`. It is the last write of the job.
+   Its marker is `<!-- lawman: role=clerk stage=brief pull=<pull> -->`.
+4. Write a comment on the issue `<n>` as the `tick.md#write-a-comment` section says. Its heading is `Clerk`, its sentence is `Pull request #<pull> holds the brief of this case.`, and its marker is `<!-- lawman: role=clerk stage=brief pull=<pull> -->`. It is the last write of the job.
 
 ## precedent
 

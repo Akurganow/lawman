@@ -7,7 +7,7 @@ This file is the single definition of the grammar. The journal parser checks the
 ## Line shape
 
 ```
-<!-- lawman: role=<role> stage=<stage> at=<UTC> [key=value ...] -->
+<!-- lawman: role=<role> stage=<stage> [key=value ...] at=<UTC> -->
 ```
 
 - A marker is one line. It starts with `<!-- lawman: ` and ends with ` -->`.
@@ -20,7 +20,7 @@ This file is the single definition of the grammar. The journal parser checks the
 ## Fields
 
 - `role` and `stage` match `[a-z][a-z0-9-]*`.
-- `at` is `YYYY-MM-DDThh:mm:ssZ`, in UTC. It is for humans. It never orders markers. The parser checks its shape only. A role takes no time for it. It writes `at=0000-00-00T00:00:00Z`, and the body check `bin/journal lint-body` puts the time of the check in its place.
+- `at` is `YYYY-MM-DDThh:mm:ssZ`, in UTC. It is for humans. It never orders markers. The parser checks its shape only. A role writes no `at`. The body check `bin/journal lint-body` adds it as the last field, with the time of the check.
 - A key matches `[a-z][a-z0-9_]*`.
 - A duplicate key makes the marker invalid.
 - A value is a non-empty token of ASCII letters, digits, `.`, `:`, `_`, `/`, `%`, `+` and `-`.

@@ -272,11 +272,9 @@ Closing the issue ends the case, whoever closes it.
 
 Marker, the last line of the comment. Nothing follows it:
 
-- `conviction`: `<!-- lawman: role=court stage=conviction sha=<sha> priority=<P> at=<UTC> -->`
-- `acquittal`: `<!-- lawman: role=court stage=acquittal at=<UTC> -->`
-- `referral`: `<!-- lawman: role=court stage=referral sha=<sha> at=<UTC> -->`
-
-`at` is the `<UTC>` of the `tick.md#write-a-comment` section.
+- `conviction`: `<!-- lawman: role=court stage=conviction sha=<sha> priority=<P> -->`
+- `acquittal`: `<!-- lawman: role=court stage=acquittal -->`
+- `referral`: `<!-- lawman: role=court stage=referral sha=<sha> -->`
 
 A realistic ruling:
 

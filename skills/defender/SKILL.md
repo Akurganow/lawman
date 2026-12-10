@@ -137,11 +137,9 @@ Tip at defence: <tip>
 
 Marker, the last line of the comment. Nothing follows it:
 
-- `defence`: `<!-- lawman: role=defender stage=defence sha=<sha> at=<UTC> -->`
-- `return`: `<!-- lawman: role=defender stage=return to=investigation round=<round> at=<UTC> -->`
-- `refute`: `<!-- lawman: role=defender stage=refute at=<UTC> -->`
-
-`at` is the `<UTC>` of the `tick.md#write-a-comment` section.
+- `defence`: `<!-- lawman: role=defender stage=defence sha=<sha> -->`
+- `return`: `<!-- lawman: role=defender stage=return to=investigation round=<round> -->`
+- `refute`: `<!-- lawman: role=defender stage=refute -->`
 
 A realistic defence:
 

@@ -337,7 +337,7 @@ Exit 8, or no place that holds the page, gives `stopped-bad-department`. Read th
 
 Issue roles, and the spec writer, the executor and the clerk on a pull request. The skill gives the heading, which is the first line of the comment. The last line of the body is the marker.
 
-Write `<UTC>` as `0000-00-00T00:00:00Z`. Take no time yourself: the body check of item 1 puts its own time in the marker. Items 1 and 2 are one step, and item 2 sends the text that the journal printed.
+Write the marker without `at`. The body check of item 1 adds it, with its own time. Items 1 and 2 are one step, and item 2 sends the text that the journal printed.
 
 1. Send the whole comment, from the heading to the marker, to the body check on stdin. Exit 7 gives `stopped-lint`. Write nothing. Otherwise its output is the comment.
    ```

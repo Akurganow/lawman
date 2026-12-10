@@ -134,11 +134,9 @@ Tip at decision: <tip>
 
 Marker, the last line of the comment. Nothing follows it:
 
-- `charge`: `<!-- lawman: role=prosecutor stage=charge sha=<sha> at=<UTC> -->`
-- `return`: `<!-- lawman: role=prosecutor stage=return to=investigation round=<round> at=<UTC> -->`
-- `decline`: `<!-- lawman: role=prosecutor stage=decline at=<UTC> -->`
-
-`at` is the `<UTC>` of the `tick.md#write-a-comment` section.
+- `charge`: `<!-- lawman: role=prosecutor stage=charge sha=<sha> -->`
+- `return`: `<!-- lawman: role=prosecutor stage=return to=investigation round=<round> -->`
+- `decline`: `<!-- lawman: role=prosecutor stage=decline -->`
 
 Rules:
 

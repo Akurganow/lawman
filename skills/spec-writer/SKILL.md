@@ -184,9 +184,7 @@ The path of the case lists the lines of each source issue, in the order of `sour
 
 The marker is the last line of the comment. Nothing follows it:
 
-`<!-- lawman: role=spec-writer stage=spec sha=<tip> at=<UTC> -->`
-
-`at` is the `<UTC>` of the `tick.md#write-a-comment` section.
+`<!-- lawman: role=spec-writer stage=spec sha=<tip> -->`
 
 Rules:
 
