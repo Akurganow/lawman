@@ -46,7 +46,7 @@ The duty desk has five self steps: `identity`, `issues`, `pulls`, `fetch` and `l
 
 The issue roles are the response unit, investigation, the prosecutor, the defender, the court and the clerk. Each takes one order on an issue.
 
-The spec writer and the executor are the pull request roles. The number of an order is an issue for the issue roles and a pull request for the pull request roles. `<m>` below is a pull request number.
+The spec writer and the executor are the pull request roles. The number of an order is an issue for the issue roles, a pull request for the pull request roles and `-` for patrol and oversight. `<m>` below is a pull request number.
 
 Oversight takes a visit order: an order with a precinct, no issue and no department. A visit has no `<n>` and no `<m>`. It reads no issue and resolves no department page. The constitution check runs for it.
 
@@ -76,7 +76,7 @@ Run item 1 once per session. Then run one tick for each order of the group, in t
       ```
       bin/journal probe
       ```
-2. Start the tick with the first order that this session has not tried. The `order` lines read `order <id> <precinct> <repo> <department|-> <number|->`, in the order to take. `<p>` and `<owner/repo>` are the precinct and the repository of the order. The number is the issue `<n>` for an issue role, the pull request `<m>` for a pull request role and `-` for the other roles.
+2. Start the tick with the first order that this session has not tried. The `order` lines read `order <id> <precinct> <repo> <department|-> <number|->`, in the order to take.
    ```
    bin/journal tick start --role <role> --order <id>
    ```
@@ -84,7 +84,7 @@ Run item 1 once per session. Then run one tick for each order of the group, in t
    - A non-zero exit: answer `journal unavailable: <stderr>` and stop.
    - Otherwise the tick has started, and the first part of the tick group printed. Its first line is `lawman input <form> role=<role> tick=<tick id> part 1 of <n>`. Keep the tick id. The sections of `tick.md` in the role group govern the whole tick.
    - The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Keep its `ALARM` lines for the answer, and its report for a `failed` outcome. After a `stopped-*` outcome the session is over: give the answer. Otherwise go on with the next order.
-3. Do the items of step 0 of the skill after the item that sent you here.
+3. On each tick, do the items of step 0 of the skill after the item that sent you here.
 4. Read the tick group to its last part, as the section "Parts" says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro say.
    ```
    bin/journal tick input <tick id> --part <k>

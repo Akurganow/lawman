@@ -40,7 +40,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
    bin/journal tick input --role response-unit --part <k>
    ```
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
-2. Go on with the section `tick.md#the-session`.
+2. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`.
 
 ### Step 1: the stage
 
