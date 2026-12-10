@@ -235,7 +235,7 @@ The marker is the last line of the comment. Nothing follows it:
 
 `<!-- lawman: role=executor stage=ready sha=<pushed head> at=<UTC> -->`
 
-`<pushed head>` is the head that step 10 read back. `at` is the time of writing in UTC, as `YYYY-MM-DDTHH:MM:SSZ`.
+`<pushed head>` is the head that step 10 read back. `at` is the `<UTC>` of the `tick.md#write-a-comment` section.
 
 Rules:
 

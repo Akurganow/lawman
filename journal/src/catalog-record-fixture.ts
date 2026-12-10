@@ -9,7 +9,7 @@ import {
 	throughCli,
 } from "./catalog-test-run";
 import { extractMarkers } from "./markers";
-import { cli, lead, trustedOnly } from "./test-helpers";
+import { lead, lintBodyAt, MARKER_TIME, trustedOnly } from "./test-helpers";
 
 export const FOUND = fixture("record.found.json");
 export const UNKNOWN = fixture("record.unknown.json");
@@ -46,7 +46,7 @@ export const SUMMARY = `summary=${FOUND.reply.summary}`;
 // a printed line must pass the body check and plant no marker, alone or beside a lead comment
 export function expectCleanComment(out: string) {
 	const comment = `${out}${lead()}`;
-	expect(cli(["lint-body"], {}, comment)).toEqual({
+	expect(lintBodyAt(MARKER_TIME, comment)).toEqual({
 		code: 0,
 		out: comment,
 		err: "",

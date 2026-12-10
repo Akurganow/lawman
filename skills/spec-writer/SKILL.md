@@ -186,7 +186,7 @@ The marker is the last line of the comment. Nothing follows it:
 
 `<!-- lawman: role=spec-writer stage=spec sha=<tip> at=<UTC> -->`
 
-`at` is the UTC time of writing, as `YYYY-MM-DDTHH:MM:SSZ`.
+`at` is the `<UTC>` of the `tick.md#write-a-comment` section.
 
 Rules:
 

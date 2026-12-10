@@ -21,6 +21,7 @@ This file is the single definition of the grammar. The journal parser checks the
 
 - `role` and `stage` match `[a-z][a-z0-9-]*`.
 - `at` is `YYYY-MM-DDThh:mm:ssZ`, in UTC. It is for humans. It never orders markers. The parser checks its shape only.
+- A role takes no time for `at`. It writes `at=0000-00-00T00:00:00Z`, and the body check `bin/journal lint-body` puts the time of the check in its place.
 - A key matches `[a-z][a-z0-9_]*`.
 - A duplicate key makes the marker invalid.
 - A value is a non-empty token of ASCII letters, digits, `.`, `:`, `_`, `/`, `%`, `+` and `-`.

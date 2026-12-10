@@ -3,7 +3,15 @@ import * as clean from "./clean";
 import { EXIT } from "./db";
 import { inprocFed } from "./inproc";
 import { lintBody } from "./lint-body";
-import { cli, lead, PRIVATE_KEYS, ret, tempDb } from "./test-helpers";
+import {
+	AT,
+	lead,
+	lintBodyAt,
+	MARKER_TIME,
+	PRIVATE_KEYS,
+	ret,
+	tempDb,
+} from "./test-helpers";
 
 const HOME_MAC = ["/Us", "ers/someone"].join("");
 const TOKEN = ["gh", "p_", "a1B2c3D4e5F6g7H8i9J0k1L2"].join("");
@@ -243,12 +251,20 @@ describe("lint-body marker contract", () => {
 });
 
 describe("lint-body command", () => {
+	// the clock of the test markers, so a passing text prints unchanged
 	const feed = (input: string, ...args: string[]) =>
-		cli(["lint-body", ...args], {}, input);
+		lintBodyAt(MARKER_TIME, input, ...args);
 
 	test("a comment in a fence and a code span passes unchanged", () => {
 		const input = `${text("the `<!-- c -->` span", "", FENCE, "<!-- c -->", FENCE)}\n`;
 		expect(feed(input)).toEqual({ code: EXIT.OK, out: input, err: "" });
+	});
+
+	test("the marker carries the journal's clock, whatever time the writer gave", () => {
+		const at = (time: string) => `${text("ok").replace(AT, `at=${time}`)}\n\n`;
+		expect(
+			lintBodyAt("2026-12-10T08:00:00Z", at("0000-00-00T00:00:00Z")),
+		).toEqual({ code: EXIT.OK, out: at("2026-12-10T08:00:00Z"), err: "" });
 	});
 
 	test("findings go to stderr, stdout stays empty and the exit is 7", () => {

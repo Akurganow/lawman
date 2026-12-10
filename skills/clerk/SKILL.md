@@ -151,7 +151,7 @@ Clerk
 <marker>
 ````
 
-The marker is the last line of the comment. Nothing follows it. `at` is the UTC time of writing, as `YYYY-MM-DDTHH:MM:SSZ`.
+The marker is the last line of the comment. Nothing follows it. `at` is the `<UTC>` of the `tick.md#write-a-comment` section.
 
 The precedent comment is written on the issue. Its sentence and marker follow. `issue` is the `state` of the case line, in lower case:
 

@@ -151,7 +151,15 @@ export const ACTING = "octocat-lawman";
 export const trustedOnly = (login: string) => trustedAuthors(null, login);
 
 export const SHA = "0123456789abcdef0123456789abcdef01234567";
-export const AT = "at=2026-10-14T09:30:00Z";
+export const MARKER_TIME = "2026-10-14T09:30:00Z";
+export const AT = `at=${MARKER_TIME}`;
+// the body check sets the marker time to its clock, so a test fixes the clock
+export const lintBodyAt = (clock: string, input: string, ...args: string[]) =>
+	cli(
+		["lint-body", ...args],
+		{ LAWMAN_DB: ":memory:", LAWMAN_NOW: clock },
+		input,
+	);
 export const LEAD_ID = "src/a.rs::f::dead-code";
 export const lead = (extra = "", id = LEAD_ID) =>
 	`<!-- lawman: role=patrol stage=lead department=core id=${id} sha=${SHA} ${AT}${extra} -->`;

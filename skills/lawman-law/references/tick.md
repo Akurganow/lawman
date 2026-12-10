@@ -337,7 +337,7 @@ Exit 8, or no place that holds the page, gives `stopped-bad-department`. Read th
 
 Issue roles, and the spec writer, the executor and the clerk on a pull request. The skill gives the heading, which is the first line of the comment. The last line of the body is the marker.
 
-Take `<UTC>` once, before item 1, as the current time in UTC, written `YYYY-MM-DDTHH:MM:SSZ`. Items 1 and 2 are one step, and item 2 sends the text that the journal printed.
+Write `<UTC>` as `0000-00-00T00:00:00Z`. Take no time yourself: the body check of item 1 puts its own time in the marker. Items 1 and 2 are one step, and item 2 sends the text that the journal printed.
 
 1. Send the whole comment, from the heading to the marker, to the body check on stdin. Exit 7 gives `stopped-lint`. Write nothing. Otherwise its output is the comment.
    ```
@@ -348,7 +348,7 @@ Take `<UTC>` once, before item 1, as the current time in UTC, written `YYYY-MM-D
    <delimiter>
    ```
 2. Write the comment on the host, as the host notes record. On an issue, write it as a comment on issue `<n>` of `<owner/repo>`. On a pull request, write it as a conversation comment on pull request `<m>`. The host receives the journal's output as the journal printed it, never through your own text. A file in the folder `runs/<tick id>` may carry it. Keep the comment's id and URL from the host's reply. An HTTP 403 or 429 reply gives `stopped-rate-limit`. Any other failure gives `failed`. Neither retries.
-3. Read the comment back from the host by its id. The author must equal `<login>`, ignoring ASCII case. The last non-empty line of the body must equal the marker you sent. A mismatch, or a failed read, gives `stopped-readback`.
+3. Read the comment back from the host by its id. The author must equal `<login>`, ignoring ASCII case. The last non-empty line of the body must equal the marker that item 1 printed. A mismatch, or a failed read, gives `stopped-readback`.
 4. Keep the URL for the report. After any stop, make no more writes.
 
 ## Close the issue

@@ -114,6 +114,12 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 ## markers.md
 
+### Fields
+
+> A model that types the time by hand can be off from the host's clock. The journal's clock gives one source for every marker.
+
+> A journal older than this rule prints the placeholder unchanged. The marker stays valid, and only its time reads as unknown.
+
 ### Defined markers
 
 > A lead of oversight names no department, because its subject belongs to none. So it counts in no cap.
