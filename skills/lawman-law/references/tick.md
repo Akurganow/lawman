@@ -84,12 +84,11 @@ Run item 1 once per session. Then run one tick for each order of the group, in t
    - A non-zero exit: answer `journal unavailable: <stderr>` and stop.
    - Otherwise the tick has started, and the first part of the tick group printed. Its first line is `lawman input <form> role=<role> tick=<tick id> part 1 of <n>`. Keep the tick id. The sections of `tick.md` in the role group govern the whole tick.
    - The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Keep its `ALARM` lines for the answer, and its report for a `failed` outcome. After a `stopped-*` outcome the session is over: give the answer. Otherwise go on with the next order.
-3. On each tick, do the items of step 0 of the skill after the item that sent you here.
-4. Read the tick group to its last part, as the section "Parts" says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro say.
+3. Read the tick group to its last part, as the section "Parts" says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro say.
    ```
    bin/journal tick input <tick id> --part <k>
    ```
-5. Run the steps of the skill from step 1 to its last step. Then go on with item 2 for the next order of the group.
+4. Run the steps of the skill from step 1 to its last step. Then go on with item 2 for the next order of the group.
 
 ## One end
 
