@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.15 - 2026-12-10
+#### Documentation
+- (**assembly**) drop the two remaining bare read-backs (cb1216f)
+- (**assembly**) drop bare read-backs of local files (56ba04e)
+
+- - -
+
+
 ## v4.3.14 - 2026-12-10
 #### Documentation
 - (**contributing**) let a short reason stand beside a rule (e7ebf4d)
