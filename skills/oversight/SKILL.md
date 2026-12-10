@@ -40,7 +40,7 @@ Oversight reads the constitution, the department pages and the precedents of the
 
 ## Tick
 
-Step 0 takes the input. The section `tick.md#the-session` then runs the session and its ticks. The harness page is `lawman/skills/lawman-law/references/harnesses/<harness>.md`. `<harness>` is the value of `harness` in `config.yaml`. A visit order has `-` for the department and for the issue. The orders that no tick took come first. Within each group, the oldest order comes first.
+Step 0 takes the input. The section `tick.md#the-session` then runs the session and its ticks. The harness page is `lawman/skills/lawman-law/references/harnesses/<harness>.md`. `<harness>` is the value of `harness` in `config.yaml`.
 
 ### Step 0: the input and the order
 
@@ -55,7 +55,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
    bin/journal tick input --role oversight --part <k>
    ```
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
-2. Go on with the section `tick.md#the-session`.
+2. Go on with the section `tick.md#the-session`. A visit order has `-` for the department and for the number. The orders that no tick took come first. Within each group, the oldest order comes first.
 
 The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref>` is that sha.
 

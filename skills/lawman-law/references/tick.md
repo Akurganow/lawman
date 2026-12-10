@@ -66,9 +66,9 @@ A part whose last line is not `end part <k> of <n>` was cut by the harness. Ask 
 
 ## The session
 
-A session takes the input and runs one tick for each order of its group. Step 0 of the skill takes the input and reads the role group. Its next item sends the role to this section. `<role>` below is the role name that the skill passes to `--role`.
+A session takes the input and runs one tick for each order of its group. Step 0 of the skill takes the input and reads the role group. The next item of that step sends the role to this section. `<role>` below is the role name that the skill passes to `--role`.
 
-Run item 1 once per session. Then run one tick for each order of the group, in turn. A tick runs from item 2 to the last step of the skill, every step between included. The group lists at most as many orders as the role has runs of work. Read the role group once, apart from the second read that item 1 names. A step that fails after the start ends the tick as the section "End the tick" says. Its items 1 and 2 end each tick. After a tick, go on with the next order of the group. A tick that ends `stopped-*` ends the session. The answer comes once, after the last tick of the session, as item 3 of that section says.
+Run item 1 once per session. Then run one tick for each order of the group, in turn. A tick runs from item 2 to the last step of the skill, every step between included. The group lists at most as many orders as the role has runs of work. Read the role group once, apart from the second read that item 1 names. A step that fails after the start ends the tick as the section "End the tick" says. Items 1 and 2 of that section end each tick. A tick that ends `stopped-*` ends the session. The answer comes once, after the last tick of the session, as item 3 of that section says.
 
 1. Sync the law, then check the journal schema.
    1. Sync the law as the section "Sync the law" says. A stop there is answered, not recorded. After the line `synced <tag>`, the role group you hold is stale. Read every part of it again with `bin/journal tick input --role <role> --part <k>`.
@@ -76,7 +76,7 @@ Run item 1 once per session. Then run one tick for each order of the group, in t
       ```
       bin/journal probe
       ```
-2. Start the tick with the first order that this session has not tried. The `order` lines read `order <id> <precinct> <repo> <department|-> <number|->`, in the order to take. The number is the issue `<n>` for an issue role and the pull request `<m>` for a pull request role.
+2. Start the tick with the first order that this session has not tried. The `order` lines read `order <id> <precinct> <repo> <department|-> <number|->`, in the order to take. `<p>` and `<owner/repo>` are the precinct and the repository of the order. The number is the issue `<n>` for an issue role, the pull request `<m>` for a pull request role and `-` for the other roles.
    ```
    bin/journal tick start --role <role> --order <id>
    ```
@@ -84,11 +84,12 @@ Run item 1 once per session. Then run one tick for each order of the group, in t
    - A non-zero exit: answer `journal unavailable: <stderr>` and stop.
    - Otherwise the tick has started, and the first part of the tick group printed. Its first line is `lawman input <form> role=<role> tick=<tick id> part 1 of <n>`. Keep the tick id. The sections of `tick.md` in the role group govern the whole tick.
    - The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Keep its `ALARM` lines for the answer, and its report for a `failed` outcome. After a `stopped-*` outcome the session is over: give the answer. Otherwise go on with the next order.
-3. Read the tick group to its last part. For a cut part, follow the section "Parts". Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro say.
+3. Do the items of step 0 of the skill after the item that sent you here.
+4. Read the tick group to its last part, as the section "Parts" says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro say.
    ```
    bin/journal tick input <tick id> --part <k>
    ```
-4. Go on with the skill. Do the items of its step 0 after the item that sent you here, then its steps from step 1 to its last step.
+5. Run the steps of the skill from step 1 to its last step. Then go on with item 2 for the next order of the group.
 
 ## One end
 

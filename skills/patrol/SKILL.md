@@ -46,7 +46,7 @@ Patrol uses the Read first files, the department page from any of its places and
 
 ## Tick
 
-Step 0 takes the input. The section `tick.md#the-session` then runs the session and its ticks. The harness page is `lawman/skills/lawman-law/references/harnesses/<harness>.md`. `<harness>` is the value of `harness` in `config.yaml`. The `order` lines come in the order of the visits. The orders that no tick took come first. Within each group, take the orders by weight. `<d>` is the department of the order.
+Step 0 takes the input. The section `tick.md#the-session` then runs the session and its ticks. The harness page is `lawman/skills/lawman-law/references/harnesses/<harness>.md`. `<harness>` is the value of `harness` in `config.yaml`.
 
 ### Step 0: the input and the order
 
@@ -65,7 +65,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
    bin/journal tick input --role patrol --part <k>
    ```
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
-3. Go on with the section `tick.md#the-session`.
+3. Go on with the section `tick.md#the-session`. The `order` lines come in the order of the visits. The orders that no tick took come first. Within each group, take the orders by weight. `<d>` is the department of the order.
 
 ### Step 1: ask the cap
 
