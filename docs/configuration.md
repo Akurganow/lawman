@@ -149,7 +149,7 @@ The key `jobs` sets how many orders a session of a role takes, one tick for each
 | executor | 1 |
 | oversight | 1 |
 
-- The journal reads only the ten roles of the shared tick steps. The duty desk has no number, because it covers every precinct with a weight above zero.
+- The journal reads only the ten roles that follow the shared tick steps. The duty desk has no number, because it covers every precinct with a weight above zero.
 - A pair that names another role is not read.
 - A number is a whole number above zero, with no sign and no leading zero. A pair outside that form is not read.
 - When a role has several readable pairs, the first one wins.

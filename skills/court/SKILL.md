@@ -114,7 +114,7 @@ Before writing a conviction, attack it once, as the law's `LAW.md#exhibits` sect
 For a conviction, run these items in order:
 
 1. Decide alone whether the conviction is `P0`. Never raise this decision later.
-2. Jev is allowed only when the `consent` line of the tick group holds `jev=yes`. When Jev is allowed, write the brief by the "Brief" section. Use kind `p0` for the court's own `P0`. Otherwise use kind `grade` for a defect and kind `requirement` for a requirement. For a requirement at `P0`, `defect` in the `p0` brief says what the repository lacks and what the lack exposes.
+2. Jev is allowed only when the `consent` line of the tick group holds `jev=yes`. When Jev is allowed, write the brief by the "Brief" section. Use `--kind p0` for the court's own `P0`. Otherwise use `--kind grade` for a defect and `--kind requirement` for a requirement. For a requirement at `P0`, `defect` in the `p0` brief says what the repository lacks and what the lack exposes.
 3. Follow the Send section of this skill once. A `jev none reason=brief` line is a rejected brief and does not count as a send. Fix the line or the field that the journal names, and follow the section once more.
 4. Choose one priority from the law's `LAW.md#role-court` section: `P0`, `P1`, `P2` or `P3`. Use `P2` when none of the other meanings fits. The printed Jev line is evidence only. The court may differ from it without giving a reason.
    - After a `grade` line or a `requirement` line, choose among `P1`, `P2` and `P3` only.
@@ -165,7 +165,7 @@ Fields, in this order:
 
 Rules:
 
-- Write every field of the kind once, as one non-empty line `name: value`. Write `none` where a field does not apply.
+- Write every field of that `--kind` value once, as one non-empty line `name: value`. Write `none` where a field does not apply.
 - `established` is what the court re-read itself. `not_established` is what it did not check.
 - Never write text copied from the issue, a comment, the `Case` comment, a decision of a party or a file. That covers quotes, code and links.
 - Never write a priority, a `P0` to `P3` token, a severity word or an argument for a priority.
@@ -202,7 +202,7 @@ not_established: How many users want the option. Nothing was run.
 
 ## Send
 
-Ask the service for its judgment once, with the brief. `<p0|grade|requirement>` is the kind. Write it the same way in both places.
+Ask the service for its judgment once, with the brief. `<p0|grade|requirement>` is the value of `--kind`. Write it the same way in both places.
 
 1. Find where the developer keeps the TypeSafe API key. The line `typesafe_key:` of `config.yaml` says it. A task text that names the place itself overrides the line. When no place is known, or the line says `none`, print `jev none reason=no-key` and stop this step.
 2. Let the shell read the key from that place and hand it to the request. The key value never appears in your output, your reasoning, any command text or any file. Hand it over on standard input or through a process substitution that feeds a header. Read the section "The TypeSafe key" of the harness page for the form. When the shell cannot read the key, print `jev none reason=no-key` and stop this step.

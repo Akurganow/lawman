@@ -1,6 +1,6 @@
 ---
 name: patrol
-description: Sweeps one department on one precinct at one commit, files at most the cap of draft leads as tracker issues. Then the session exits.
+description: Sweeps one department on one precinct at one commit, and files at most the cap of draft leads as tracker issues. Then the session exits.
 ---
 
 # Patrol
@@ -75,9 +75,9 @@ The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref
 bin/journal cap <p> --department <d>
 ```
 
-The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lead can be filed. Read the Proof section of the department page that the tick group gives. A page without an `Alarm check:` paragraph ends the tick with `capped` at once. Read nothing else, create no worktree and sweep nothing. A page with that paragraph: create the tree (step 2). Run only that paragraph, as "The alarm check" below says. Then end the tick with `capped`.
+The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lead can be filed. Read the Proof section of the department page that the tick group gives. A page without an `Alarm check:` paragraph ends the tick with `capped` at once. Read nothing else, create no worktree and sweep nothing. A page with that paragraph: create the worktree (step 2). Run only that paragraph, as "The alarm check" below says. Then end the tick with `capped`.
 
-### Step 2: create the tree
+### Step 2: create the worktree
 
 1. The line `department <d> place=<n>` and the `department` fence give the department page. Read its Proof section.
 2. A page whose Proof sends a list through the journal runs items 1 and 2 of "The catalog check" now.

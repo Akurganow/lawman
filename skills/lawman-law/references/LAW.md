@@ -51,7 +51,7 @@ Patrol takes an order, sweeps the department's subject in the precinct and files
 
 ## Role response unit
 
-The response unit takes one order on an issue. It reads the issue and its comments as evidence. It turns the issue into a lead comment with `department=-`, asks the author of the issue one question, or sends it out of the funnel. It sends an issue out only when the issue holds nothing to reframe as a claim. It leaves one comment with one marker.
+The response unit takes one order on an issue. It reads the issue and its comments as evidence. It turns the issue into a lead comment with `department=-`, asks its author one question, or sends the issue out of the funnel. It sends an issue out only when the issue holds nothing to reframe as a claim. It leaves one comment with one marker.
 
 - `admitted`: the response unit wrote a lead comment.
 - `asked`: the response unit asked the author of the issue for facts.

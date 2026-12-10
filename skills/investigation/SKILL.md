@@ -75,11 +75,11 @@ A related issue is evidence of the case, never a reason to close it.
 
 When `round` is greater than 1, the returning role's question is the newest comment by a trusted author. Its last line is a marker with `stage=return`. Answer it in the `Case` comment.
 
-### Step 4: create the tree
+### Step 4: create the worktree
 
 Add a new worktree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<sha>`. A failure ends the tick with `failed`.
 
-### Step 5: build the case
+### Step 5: build the `Case` comment
 
 Only read. List each claim of the lead, then check each one. Count and quote only at `<sha>`.
 
@@ -112,7 +112,7 @@ Only read. List each claim of the lead, then check each one. Count and quote onl
 
 When a claim shows a critical condition, print its ALARM line as the `tick.md#alarm` section says. A match with a catalog record is not a critical condition by itself. Only the court's P0 raises an alarm for it. The `Case` comment is still written.
 
-### Step 6: write the case
+### Step 6: write the `Case` comment
 
 Compose the comment from the Case format section. Write it as the `tick.md#write-a-comment` section says, with the heading `Case`.
 

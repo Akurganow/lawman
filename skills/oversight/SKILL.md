@@ -1,6 +1,6 @@
 ---
 name: oversight
-description: Reads the texts of one precinct and the work of the roles there since the last visit, files each text fault as a draft lead, prints each fact about the roles as an alarm line for the owner. Then the session exits.
+description: Reads the texts of one precinct and the work of the roles there since the last visit, files each text fault as a draft lead, and prints each fact about the roles as an alarm line for the owner. Then the session exits.
 ---
 
 # Oversight
@@ -70,7 +70,7 @@ The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref
 3. The newest tick that ended `found` or `silent` is the last visit. A tick whose report holds no Coverage part made no visit: skip it. The `<ended>` time of the last visit starts the window. Read its report. Ask again with a larger `--limit` when the list is full and holds no such tick.
 4. With no last visit, this is a first visit. The window has no start. Choose the count of ticks of the precinct that step 4 reads. Coverage names the count and the start time of the oldest tick read.
 
-### Step 2: create the tree
+### Step 2: create the worktree
 
 Add a new worktree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<sha>`. A failure ends the tick with `failed`.
 

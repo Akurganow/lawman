@@ -61,7 +61,7 @@ A developer who maintains many repositories wants the same review process on eac
 | What describes a repository | A passport with team size, budget and popularity | A constitution with what the roles must know | Team size and popularity do not matter to the roles |
 | Where the contest happens | Accuser and defender inside the prosecution | A one-sided prosecutor as a filter, and a contest before the court | Prosecution is one-sided and a cheap filter |
 | How much a repository gets | Runs per day plus a work-in-progress limit | One weight | One number states its importance against the others, and it sets a share of patrol visits |
-| What the reporter of an issue sees | Silence until the ruling | A comment, and one question when evidence is thin | The response unit needs enough to build a lead |
+| What the author of the issue sees | Silence until the ruling | A comment, and one question when evidence is thin | The response unit needs enough to build a lead |
 | How a stage reacts to a gap | A stop that waits for a person | A return with one question, capped at three rounds | Stuck work needs attention, and a cap ends every case |
 | What a court can rule | Ten verdicts as first proposed | Conviction, acquittal and, for a requirement, referral | A doubt about a defect is an acquittal, so the court never returns a case. A precedent records a settled question |
 | Where process state lives | A shared set of labels, or a text journal | Markers on the host, and a SQLite journal behind one command | No setup per repository, and roles never write SQL |

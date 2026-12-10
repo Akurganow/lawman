@@ -1,6 +1,6 @@
 ---
 name: response-unit
-description: Runs one session of a Lawman response unit. Each tick takes one order on an issue. It turns the issue into a lead comment, asks the author of the issue one question, or sends it out of the funnel. Then the session exits.
+description: Runs one session of a Lawman response unit. Each tick takes one order on an issue. It turns the issue into a lead comment, asks its author one question, or sends the issue out of the funnel. Then the session exits.
 ---
 
 # Response unit

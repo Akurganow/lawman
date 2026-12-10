@@ -1,10 +1,10 @@
-# Executor recipes: tree, merge, work
+# Executor recipes: worktree, merge, work
 
 Read this file at step 6 of the executor skill. It holds the recipes of steps 6 to 8.
 
 `<delimiter>` is the heredoc delimiter that the Working rules of `tick.md` describe. Every host action names `<owner/repo>`. `<default>` is the default branch from step 2. A failed action ends the tick with `failed`, unless a step names another token.
 
-## Tree
+## Worktree
 
 1. Check the values of the pull request. The first failed check ends the tick with `failed`. Blockers names the check, never the value.
    - The head branch is in its class, the clone accepts it as a branch name, and it differs from `<default>`.

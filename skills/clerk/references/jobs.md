@@ -50,7 +50,7 @@ The tick group prints the comments of the issue `<n>`, cleaned, each with its id
 
 A title line, such as `Change`, is the rest of the first line that starts with `- Change: ` in the `## Titles` section. That heading and that line stand outside any fenced block. An empty rest counts as no title line.
 
-### Create the tree
+### Create the worktree
 
 Add the worktree at the path on the `tree=` line to the clone `precincts/<p>`, at `<tip>` and on no branch. A failure ends the tick with `failed`.
 
@@ -170,7 +170,7 @@ Ruling: <ruling URL>
 
 1. The `branch` must match `^lawman/execute-<n>-[1-9][0-9]*$`.
 2. Read the ruling. A ruling whose stage is not `conviction` counts as none. Send the title to the body check with `--no-marker`, and keep its output as the title. With no ruling, no title line or a refusal by the check, the title is `Fix a finding`.
-3. Create the tree.
+3. Create the worktree.
 4. Record one commit with no change and the message `Open execution of #<n>`.
 5. Publish the commit from the worktree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
 6. Open a draft pull request from `<branch>` on the host, with the title of step 2 and that body. The title and the body reach the host only as data, as Working rules says. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. Read the pull request back by `<m>`. When its author is not `<login>`, ignoring ASCII case, Blockers names `<m>` and that author, and the job goes on.
@@ -220,7 +220,7 @@ Taken up by the clerk as a draft that counts as not started.
 The title is the title line `Precedent` of the ruling. The body is the file `runs/<tick id>/pull-body.md`, left by the write call.
 
 1. Read the ruling. Send the title to the body check with `--no-marker`, and keep its output as the title. With no ruling, no title line or a refusal by the check, the title is `Record precedents`.
-2. Create the tree.
+2. Create the worktree.
 3. Write the precedent files. With a `none` or `no-entry` line in the output, go to step 7.
 4. Record the precedent files.
 5. Publish the commit from the worktree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.

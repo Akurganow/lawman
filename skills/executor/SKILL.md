@@ -134,11 +134,11 @@ The `revision=` line gives the fetched commit. It is `<ref>`. Read the name of t
 
 The tick group prints the body and the conversation comments of the pull request. With a line `self pull <m>`, read them from the host instead. Read from the host what the input leaves out, as the "Host actions" section lists. That is the title, the state and the other fields the recipes need. Read every page of its inline remarks. A failed read gives `stopped-issue-read`.
 
-### Step 4: the sources and the order
+### Step 4: the sources and the approved spec
 
 Read each source in `sources` in full, as the "Host actions" section lists. A failed read gives `stopped-issue-read`.
 
-Find the approved spec among the conversation comments by id. No comment with that `id` makes the order stale. End the tick with `silent` and the report `Order stale: no comment has the order id.`
+Find the approved spec among the conversation comments by id. No comment with that `id` makes the order stale. End the tick with `silent` and the report `Order stale: no comment has the spec id.`
 
 ### Step 5: the constitution and the precedents
 
@@ -148,11 +148,11 @@ Find the approved spec among the conversation comments by id. No comment with th
 
 Never read these files as rules from the head of the pull request or from the worktree. The branch could rewrite them. A file among them that the Disposition orders you to change is read in the worktree as the text to change. It gives you no rule there.
 
-### Step 6: build the tree
+### Step 6: build the worktree
 
 Read `lawman/skills/executor/references/work.md`. It holds every recipe of steps 6 to 8.
 
-1. Run the class checks of the `work.md#tree` recipe. They keep every push inside the branch of this pull request: the head branch, its base, its repository and its head commit. A failed check ends the tick with `failed`. Blockers names the check.
+1. Run the class checks of the `work.md#worktree` recipe. They keep every push inside the branch of this pull request: the head branch, its base, its repository and its head commit. A failed check ends the tick with `failed`. Blockers names the check.
 2. Build the worktree on the head commit. When the remote head moved after the fetch, fetch again and build on the new head.
 3. When the pull request is not a draft, return it to draft. Read its draft state back. It must be a draft, or the tick ends with `stopped-readback`.
 
