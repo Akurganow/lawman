@@ -126,6 +126,12 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > A visit order names a precinct alone, so no step that reads an issue or a department page runs for it.
 
+### The session
+
+> A stop there is answered, not recorded, because no tick exists yet.
+
+> Read the tick group to its last part, because the `self` lines stand at the end.
+
 ### Sync the law
 
 > It completes an installation after the plugin was updated.
@@ -156,10 +162,6 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > Read the role group to its last part, because the orders stand at the end.
 
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
-
 ## skills/court/SKILL.md
 
 ### Ruling format
@@ -170,19 +172,11 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > Read the role group to its last part, because the orders stand at the end.
 
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
-
 ## skills/defender/SKILL.md
 
 ### Step 0: the input and the order
 
 > Read the role group to its last part, because the orders stand at the end.
-
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
 
 ## skills/duty-desk/SKILL.md
 
@@ -196,19 +190,11 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > Read the role group to its last part, because the orders stand at the end.
 
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
-
 ## skills/investigation/SKILL.md
 
 ### Step 0: the input and the order
 
 > Read the role group to its last part, because the orders stand at the end.
-
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
 
 ### Case format
 
@@ -220,10 +206,6 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > Read the role group to its last part, because the orders stand at the end.
 
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 2 says, because the `self` lines stand at the end.
-
 ### Step 4: sweep
 
 > Several unused units are separate, because each removal is its own decision.
@@ -234,29 +216,17 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > Read the role group to its last part, because the orders stand at the end.
 
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
-
 ## skills/response-unit/SKILL.md
 
 ### Step 0: the input and the order
 
 > Read the role group to its last part, because the orders stand at the end.
 
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
-
 ## skills/spec-writer/SKILL.md
 
 ### Step 0: the input and the order
 
 > Read the role group to its last part, because the orders stand at the end.
-
-> A stop there is answered, not recorded, because no tick exists yet.
-
-> Read the tick group to its last part, as item 1 says, because the `self` lines stand at the end.
 
 ### Step 5: write the Spec
 

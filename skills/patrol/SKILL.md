@@ -46,7 +46,7 @@ Patrol uses the Read first files, the department page from any of its places and
 
 ## Tick
 
-Run items 1 to 3 of step 0 once per session. Then run one tick for each order of the group, in turn. A tick runs from item 4 of step 0 to step 6, every step between included. The group lists at most as many orders as the role has runs of work. Read it once, apart from the second read that item 3 names. Every started tick ends exactly once, at step 6. A step that fails after the start ends the tick as the `tick.md#end-the-tick` section says. Its items 1 and 2 end each tick. After a tick, go on with the next order of the group. A tick that ends `stopped-*` ends the session. Its item 3, the answer, comes once, after the last tick of the session. It puts the `ALARM` lines of every tick first. The harness page is `lawman/skills/lawman-law/references/harnesses/<harness>.md`. `<harness>` is the value of `harness` in `config.yaml`.
+Step 0 takes the input. The section `tick.md#the-session` then runs the session and its ticks. The harness page is `lawman/skills/lawman-law/references/harnesses/<harness>.md`. `<harness>` is the value of `harness` in `config.yaml`. The `order` lines come in the order of the visits. The orders that no tick took come first. Within each group, take the orders by weight. `<d>` is the department of the order.
 
 ### Step 0: the input and the order
 
@@ -65,24 +65,7 @@ Run items 1 to 3 of step 0 once per session. Then run one tick for each order of
    bin/journal tick input --role patrol --part <k>
    ```
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
-3. Sync the law, then check the journal schema.
-   1. Sync the law as the section `tick.md#sync-the-law` says. A stop there is answered, not recorded. After the line `synced <tag>`, the role group you hold is stale. Read every part of it again with `bin/journal tick input --role patrol --part <k>`.
-   2. Check the journal schema. Exit 1 or 6: answer `journal unavailable: <stderr>` and stop.
-      ```
-      bin/journal probe
-      ```
-4. Start the tick with the first order that this session has not tried. The `order` lines read `order <id> <precinct> <repo> <department|-> <issue|->`, in the order of the visits. The orders that no tick took come first. Within each group, take the orders by weight. `<p>`, `<owner/repo>` and `<d>` are the precinct, the repository and the department of the order.
-   ```
-   bin/journal tick start --role patrol --order <id>
-   ```
-   - `order <id> untakeable` alone means that no tick started. Start with the next order the same way. With no order left, the session is over: give the answer.
-   - A non-zero exit: answer `journal unavailable: <stderr>` and stop.
-   - Otherwise the tick has started, and the first part of the tick group printed. Its first line is `lawman input <form> role=patrol tick=<tick id> part 1 of <n>`. Keep the tick id. The sections of `tick.md` in the role group govern the whole tick.
-   - The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Keep its `ALARM` lines for the answer, and its report for a `failed` outcome. After a `stopped-*` outcome the session is over: give the answer. Otherwise go on with the next order.
-5. Read the tick group to its last part, as item 2 says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro of `tick.md` say.
-   ```
-   bin/journal tick input <tick id> --part <k>
-   ```
+3. Go on with the section `tick.md#the-session`.
 
 ### Step 1: ask the cap
 
