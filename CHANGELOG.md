@@ -4,6 +4,17 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.4.0 - 2026-12-10
+#### Features
+- (**journal**) print the precinct's consents in the tick group (1a5da6c)
+#### Bug Fixes
+- (**court**) decide Jev where the brief is written (74ac80c)
+#### Refactoring
+- (**law**) state the consent line once in tick.md (de4ea16)
+
+- - -
+
+
 ## v4.3.15 - 2026-12-10
 #### Documentation
 - (**assembly**) drop the two remaining bare read-backs (cb1216f)
