@@ -11,6 +11,7 @@ import {
 import { CleanFailed, printCached, type TextKind as Text } from "./cache-text";
 import { caseStage } from "./cases";
 import { cleanCharacters } from "./clean";
+import { consentLine } from "./consent";
 import { lackOf, SLUG } from "./constitution";
 import { EXIT, Fail, inTransaction, now, open, out, withDb } from "./db";
 import { type PageRead, pageAt, placeNumber } from "./department-page";
@@ -416,6 +417,7 @@ export async function tickStart(args: string[]): Promise<number> {
 	const o = new Output();
 	o.line(languageLine(config));
 	o.line(treeLine(t.id));
+	o.line(consentLine(config, order.precinct));
 	// The journal alarms need no host data: every output of the start carries them first.
 	// They are judged once, in the take transaction or at a stop before it. A take or a
 	// stop ends the count of no-progress first, so a repeated wake of this run never counts.
@@ -652,6 +654,7 @@ export async function tickInput(args: string[]): Promise<number> {
 	const o = new Output();
 	o.line(languageLine(config));
 	o.line(treeLine(t.id));
+	o.line(consentLine(config, order.precinct));
 	const head = withDb((db) =>
 		inTransaction(db, () => cacheHead(db, order.precinct, row.started_at)),
 	);

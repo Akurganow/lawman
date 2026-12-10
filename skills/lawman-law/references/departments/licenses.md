@@ -62,8 +62,8 @@ nothing can be compared. File nothing, `unlicensed` included. Blockers names the
 Coverage names the comparison as not reached.
 
 **License list:** when the precinct's entry in the host notes names an agreed
-source and `license_precincts` holds `<precinct>=yes`, follow
-`lawman/skills/lawman-law/references/departments/licenses/reading.md`.
+source and the `consent` line of the tick group holds `licenses=yes`,
+follow `lawman/skills/lawman-law/references/departments/licenses/reading.md`.
 Otherwise, or when a request cannot start,
 the sweep goes on with the tree. It reports the check as not run only for the
 pins that no lock covers.

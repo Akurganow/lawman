@@ -580,6 +580,7 @@ The tick group:
 - `order <id> untakeable`, without a frame, the only line of the output;
 - `language=<tag>`, the tag in `user_language` of `config.yaml` as written, or `en` without the key. It follows the `ALARM` lines of the journal's own alarms and comes before the other lines;
 - `tree=<path>`, the absolute path of `runs/<tick id>/tree` of the installation. It follows the `language=` line. A role whose steps create a tree creates it there;
+- `consent jev=<yes|no> catalog=<yes|no> licenses=<yes|no>`, the consents of the order's precinct to the sends to outside services. It follows the `tree=` line. `jev` is `yes` only when `typesafe` is exactly `yes` and `typesafe_precincts` holds `<precinct>=yes`. `catalog` is `yes` only when `catalog` is exactly `yes` and `catalog_precincts` holds `<precinct>=yes`. `licenses` is `yes` only when `license_precincts` holds `<precinct>=yes`. A missing key reads as no. A role that gets no `consent` line sends nothing;
 - `login=<login>`, `revision=<revision>` and the sync counts as `journal run` prints them;
 - `unsynced <precinct> <issues|pulls> synced=<time|never>` for each sync that failed, after the failure lines of that sync;
 - the `ALARM` lines of the new alarms;

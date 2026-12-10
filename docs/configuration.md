@@ -232,11 +232,12 @@ Ticks read the keys they need.
 - The duty desk reads `license_precincts` when it picks the department of a patrol order. The law's page for licenses serves only a precinct with a pair.
 - The commands `precedent` and `old-precedent` read `acting_login`.
 - The command `precedent` reads `typesafe` and `typesafe_precincts` for the Jev request. It reads `license_precincts` for the pages it reads.
-- The court reads `typesafe`, `typesafe_precincts` and `typesafe_key`. It allows Jev only when `typesafe` is exactly `yes` and the precinct pair is `yes`.
-- The clerk applies the same rule through the journal, which reads `typesafe` and `typesafe_precincts` itself. The clerk reads only `typesafe_key`.
-- The patrol reads `catalog`, `catalog_precincts` and the precinct's line under `## Dependency reading` in `host.md`. The check runs only when `catalog` is exactly `yes`, the precinct pair is `yes` and the line, when there is one, does not say `none`. Otherwise the tick ends with an ordinary outcome, and its report says that the check did not run.
-- The investigation reads `catalog` and `catalog_precincts`. Without consent it sends nothing and leaves the lead's catalog line in Not established.
-- The patrol and the investigation read `license_precincts`, the section `## Licenses` of the constitution and the precinct's entry under `## License reading` in `host.md`. A license source is read only when three things hold. The pair is `yes`. The entry agrees the row. The section has no `sources` line, or has one that names the row and is not `none`. Without them the tick ends with an ordinary outcome, and its report says that the check did not run.
+- The commands `tick start` and `tick input` read `typesafe`, `typesafe_precincts`, `catalog`, `catalog_precincts` and `license_precincts`. They print the consents of the order's precinct in the `consent` line of the tick group, as [the lines of the input](journal.md#the-lines-of-the-input) say. No role reads these keys for consent.
+- The court reads `typesafe_key`. It allows Jev only when the `consent` line holds `jev=yes`.
+- The clerk applies the same rule through the journal. The clerk reads only `typesafe_key`.
+- The patrol reads the precinct's line under `## Dependency reading` in `host.md`. The catalog check runs only when the `consent` line holds `catalog=yes` and the line, when there is one, does not say `none`. Otherwise the tick ends with an ordinary outcome, and its report says that the check did not run.
+- The investigation sends a catalog request only when the `consent` line holds `catalog=yes`. Without consent it sends nothing and leaves the lead's catalog line in Not established.
+- The patrol and the investigation read the section `## Licenses` of the constitution and the precinct's entry under `## License reading` in `host.md`. A license source is read only when three things hold. The `consent` line holds `licenses=yes`. The entry agrees the row. The section has no `sources` line, or has one that names the row and is not `none`. Without them the tick ends with an ordinary outcome, and its report says that the check did not run.
 - The assembly reads `deliver` when it creates the scheduled jobs.
 - Every sync of the tracker and of the pull requests reads `trusted_authors`, and so does `old-precedent`. The identity check compares the host's account with `acting_login` alone.
 - The alarms read `progress_checks` every time the journal computes them.
