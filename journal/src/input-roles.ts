@@ -159,6 +159,7 @@ export function lawSections(role: string): string[] {
 export const TICK_ORDER = [
 	INTRO,
 	"Parts",
+	"The session",
 	"One end",
 	"Sync the law",
 	"Sync the law with an older journal",
@@ -182,6 +183,7 @@ export const TICK_ORDER = [
 const EVERY_ROLE = [
 	INTRO,
 	"Parts",
+	"The session",
 	"One end",
 	"Sync the law",
 	"Working rules",

@@ -46,7 +46,7 @@ The duty desk has five self steps: `identity`, `issues`, `pulls`, `fetch` and `l
 
 The issue roles are the response unit, investigation, the prosecutor, the defender, the court and the clerk. Each takes one order on an issue.
 
-The spec writer and the executor are the pull request roles. The number of an order is an issue for the issue roles and a pull request for the pull request roles. `<m>` below is a pull request number.
+The spec writer and the executor are the pull request roles. The number of an order is an issue for the issue roles, a pull request for the pull request roles and `-` for patrol and oversight. `<m>` below is a pull request number.
 
 Oversight takes a visit order: an order with a precinct, no issue and no department. A visit has no `<n>` and no `<m>`. It reads no issue and resolves no department page. The constitution check runs for it.
 
@@ -64,13 +64,39 @@ Ask for part `<k>` alone with `--part <k>` on `tick input`. The commands `wake` 
 
 A part whose last line is not `end part <k> of <n>` was cut by the harness. Ask for the same part again.
 
+## The session
+
+A session takes the input and runs one tick for each order of its group. Step 0 of the skill takes the input and reads the role group. The next item of that step sends the role to this section. `<role>` below is the role name that the skill passes to `--role`.
+
+Run item 1 once per session. Then run one tick for each order of the group, in turn. A tick runs from item 2 to the last step of the skill, every step between included. The group lists at most as many orders as the role has runs of work. Read the role group once, apart from the second read that item 1 names. A step that fails after the start ends the tick as the section "End the tick" says. Items 1 and 2 of that section end each tick. A tick that ends `stopped-*` ends the session. The answer comes once, after the last tick of the session, as item 3 of that section says.
+
+1. Sync the law, then check the journal schema.
+   1. Sync the law as the section "Sync the law" says. A stop there is answered, not recorded. After the line `synced <tag>`, the role group you hold is stale. Read every part of it again with `bin/journal tick input --role <role> --part <k>`.
+   2. Check the journal schema. Exit 1 or 6: answer `journal unavailable: <stderr>` and stop.
+      ```
+      bin/journal probe
+      ```
+2. Start the tick with the first order that this session has not tried. The `order` lines read `order <id> <precinct> <repo> <department|-> <number|->`, in the order to take.
+   ```
+   bin/journal tick start --role <role> --order <id>
+   ```
+   - `order <id> untakeable` alone means that no tick started. Start with the next order the same way. With no order left, the session is over: give the answer.
+   - A non-zero exit: answer `journal unavailable: <stderr>` and stop.
+   - Otherwise the tick has started, and the first part of the tick group printed. Its first line is `lawman input <form> role=<role> tick=<tick id> part 1 of <n>`. Keep the tick id. The sections of `tick.md` in the role group govern the whole tick.
+   - The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Keep its `ALARM` lines for the answer, and its report for a `failed` outcome. After a `stopped-*` outcome the session is over: give the answer. Otherwise go on with the next order.
+3. Read the tick group to its last part, as the section "Parts" says. Keep every `ALARM` line for the answer. Do each `self` step at once, as the self steps of the intro say.
+   ```
+   bin/journal tick input <tick id> --part <k>
+   ```
+4. Run the steps of the skill from step 1 to its last step. Then go on with item 2 for the next order of the group.
+
 ## One end
 
 Every started tick ends exactly once, at the last step of the skill. A failed step ends the tick with the outcome that the step names and goes straight to that last step. A command that fails with no outcome named for it ends the tick with `failed`. A failed sync of the tracker or of the pull requests is the exception: it ends no tick. The tick starts with an order. The law sync and the schema check come before the start. No tick record exists before the start, so their failures are answered, not recorded. A tick that the journal ends itself is only answered, as item 3 of the "End the tick" section says.
 
 ## Sync the law
 
-Every role does this in step 0, before the tick starts. The journal does the sync. Run its command with your role name, and act on the lines it prints. The journal skips the update when the law is at the recorded commit.
+Every role does this before the tick starts. The journal does the sync. Run its command with your role name, and act on the lines it prints. The journal skips the update when the law is at the recorded commit.
 
 ```
 bin/journal law-update <role>
