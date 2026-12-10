@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.3.14 - 2026-12-10
+#### Documentation
+- (**contributing**) let a short reason stand beside a rule (e7ebf4d)
+
+- - -
+
+
 ## v4.3.13 - 2026-12-09
 #### Documentation
 - (**assembly**) name how a stopped install adds its repositories (f74be4c)
