@@ -63,7 +63,8 @@ const withLead = (department: string, ...marks: string[]): Spec => ({
 const HEAD = (role: string, tick = 1) =>
 	`lawman input 1 role=${role} tick=${tick} part 1 of 1`;
 const TREE = (tick = 1) => `tree=${join(dir, "runs", String(tick), "tree")}`;
-const RAN = () => ["language=en", TREE(), `login=${ACTING}`];
+const CONSENT = "consent jev=no catalog=no licenses=no";
+const RAN = () => ["language=en", TREE(), CONSENT, `login=${ACTING}`];
 const ORDER = (issue = "3", department = "-") => [
 	`order 1 main o/main ${department} ${issue}`,
 ];
@@ -312,10 +313,24 @@ describe("tick start with an order", () => {
 		orderOf("investigation", { issue: 3 });
 		CASES.investigation?.setup();
 		const r = start("investigation");
-		expect(lines(r.out).slice(1, 4)).toEqual([
+		expect(lines(r.out).slice(1, 5)).toEqual([
 			"language=pt-BR",
 			TREE(),
+			CONSENT,
 			`login=${ACTING}`,
+		]);
+	});
+
+	test("the consents of the order's precinct print after the tree", () => {
+		setUp(
+			`${CONFIG}typesafe: no\ntypesafe_precincts: main=yes\ncatalog: yes\ncatalog_precincts: other=yes main=yes\nlicense_precincts: main=yes\n`,
+		);
+		orderOf("investigation", { issue: 3 });
+		CASES.investigation?.setup();
+		const r = start("investigation");
+		expect(lines(r.out).slice(2, 4)).toEqual([
+			TREE(),
+			"consent jev=no catalog=yes licenses=yes",
 		]);
 	});
 
@@ -501,6 +516,7 @@ describe("a stale order", () => {
 			HEAD("investigation"),
 			"language=en",
 			TREE(),
+			CONSENT,
 			"need=prosecutor",
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",
@@ -974,6 +990,7 @@ describe("an operation that is empty or fails", () => {
 			HEAD("defender"),
 			"language=en",
 			TREE(),
+			CONSENT,
 			"need=defender",
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",

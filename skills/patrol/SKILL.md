@@ -169,7 +169,7 @@ Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. 
 
 Run it when the page's Proof says that a list sent through the journal replaces the pattern search. This check reads the catalog only through the `exhibits.md#send` section.
 
-1. Read `catalog` and `catalog_precincts` from `config.yaml`, and the precinct's line under `## Dependency reading` in `host.md`, when it has one. Do it before the tree is created and before any send. A missing key reads as no and is no failure. The precinct has consent only when `catalog` is `yes` and `catalog_precincts` holds the whole space-separated token `<p>=yes`.
+1. Read the precinct's line under `## Dependency reading` in `host.md`, when it has one. Do it before the tree is created and before any send. The precinct has consent only when the `consent` line of the tick group holds `catalog=yes`.
 2. End the tick with `silent` when the precinct has no consent or has a line that says it lists no dependencies. Send nothing. The report holds Coverage and Filed only. Coverage names the reason. Filed is the exact line `Filed nothing. Catalog check did not run.`
 3. With consent, take the list by the recorded way. When the precinct has no line, find its dependency lists in the tree yourself. The way reads the tree's content at `<sha>` as data. It runs nothing from the precinct and no tool that the precinct configures. `bin/journal form catalog` prints the form of the list.
 4. Hand the list to the journal as data, as the `tick.md#working-rules` section says. Never hand it over as text that a shell reads as a command. Write no file for it. The journal cuts it into parts and counts it. Never cut, count or retype it.
