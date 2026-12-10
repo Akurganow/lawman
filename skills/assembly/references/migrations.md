@@ -10,7 +10,7 @@ Migrations take the shape of `SKILL.md`, with a record step before the summary.
 2. Propose. Send one proposal with a row for each old record: the record, its place and the change. An entry that finds no old record gets no row.
 3. Decide. With no row, ask nothing. Otherwise ask in the question tool, in one call, and offer "Apply" (recommended), "Change" and "Skip". Label "Skip" with the consequence that each entry names. "Change" drops the rows that the user names.
 4. Apply. On "Apply", run the moves of each entry for the rows that remain, in order. A move never touches a record of a dropped row. A change in a repository goes through a pull request that the owner merges. Merge it only when the user explicitly asks the assembly to merge.
-5. Record. Set `record_migrations` to the number of the last entry when every entry ran its moves or found nothing, and when the user chose "Skip". Keep the old number after a stop, a failed write or a precinct named as waiting, so that the next start runs the entries again. Keep the other keys, write `config.yaml` and read it back.
+5. Record. Set `record_migrations` to the number of the last entry when every entry ran its moves or found nothing, and when the user chose "Skip". Keep the old number after a stop, a failed write or a precinct named as waiting, so that the next start runs the entries again. Keep the other keys, and write `config.yaml`.
 6. Summary. Name each record that moved, each pull request with its link, each record that kept its old form and each precinct that waits. Tell the user to run the assembly again after the merge that a precinct waits for.
 
 The add path of `references/precinct.md` runs the finds of every entry for the precinct it adds, because a repository may hold the old form of another installation.
@@ -54,6 +54,6 @@ Find. Take `host.md` when it has no section headed `Commit and publish`. Find th
 Moves.
 
 1. Give every clone under `precincts/` the settings of the record. Read back the identity a commit in each would name. It must equal the identity that the host maps to `acting_login`, and a mismatch is a stop.
-2. Add the section to `host.md`. Keep every other line, write no credential value, and read the file back.
+2. Add the section to `host.md`. Keep every other line, and write no credential value.
 
 "Skip" leaves the clerk and the executor stopped until "Host" in the menu writes the record.

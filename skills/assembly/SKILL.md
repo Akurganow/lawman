@@ -67,12 +67,12 @@ Run `bin/journal law-update assembly`. For each `self` line, do the step as the 
 | :-- | :-- | :-- |
 | `law current` | Nothing, unless you read a commit that differs from `law_commit`. Then say that `shared/law-version` reports another commit than the law folder holds. | Go on to the modes. |
 | `synced <tag>` | Each `ALARM` line of the sync. | Read `config.yaml` again. Go on to the modes. |
-| `stop stopped-law-config` | `config.yaml` lacks `law_commit` or `release_repo`. Name the missing key and where its value comes from. `release_repo` is the `<owner>/<repo>` of Lawman's release, the origin of the law folder's history. `law_commit` is the commit of the tag in `release_tag` of `config.yaml`, in the release repository, as the host tool reports it. When it cannot be had, 40 zeros are a placeholder that the sync replaces. The sync then also fills `amended_law_commit` from the value that `law_commit` held, so say that the zeros reach it when that key is absent. | Write the line, read `config.yaml` back, and go on with the cases above. End the assembly run only when a value cannot be had and no placeholder stands for it. |
+| `stop stopped-law-config` | `config.yaml` lacks `law_commit` or `release_repo`. Name the missing key and where its value comes from. `release_repo` is the `<owner>/<repo>` of Lawman's release, the origin of the law folder's history. `law_commit` is the commit of the tag in `release_tag` of `config.yaml`, in the release repository, as the host tool reports it. When it cannot be had, 40 zeros are a placeholder that the sync replaces. The sync then also fills `amended_law_commit` from the value that `law_commit` held, so say that the zeros reach it when that key is absent. | Write the line, and go on with the cases above. End the assembly run only when a value cannot be had and no placeholder stands for it. |
 | `stop stopped-no-verifier` | The host notes name neither a verifier nor a refusal of the signature check. | Run part Host of `references/install.md` once, then run the sync again. End the assembly run when the same stop comes back. |
 | any other `stop` | The reason, and the action of its row under "The stops" in `lawman/docs/journal.md`. | End the assembly run. |
 | a non-zero exit | `journal unavailable: <stderr>` | End the assembly run. |
 
-When `config.yaml` exists and has no `user_language`, write it as the tag of the language you speak with the developer, and read the file back. Ask nothing, and name the write in one line.
+When `config.yaml` exists and has no `user_language`, write it as the tag of the language you speak with the developer. Ask nothing, and name the write in one line.
 
 Take the first mode that holds. After amend, catalog, licenses, roles or migrations ends with its answers written, take a later mode that holds, and end at the menu job. A mode that ends with a skip or a cancel ends the run.
 

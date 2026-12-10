@@ -204,11 +204,11 @@ Run this section once for a precinct, when its catalog consent is "Yes" or its l
 75a. When the answer excluded authors, set `<precinct name>=<login>,<login>` in `excluded_authors`, creating the key below the other keys when it is absent.
 75b. When item 13a noted a language and `precinct_languages` holds no pair for the precinct, set `<precinct name>=<tag>` there, creating the key below the other keys when it is absent. Keep a pair that is there.
 76. In each, replace `none`, replace an existing pair for that name, and never append a second one.
-77. Read `config.yaml` again, so the pairs of the license questions stay. Write it, and read it back.
+77. Read `config.yaml` again, so the pairs of the license questions stay. Then write it.
 77a. Run the subsection "Write the commands" of "Commands of the precinct". The precinct is in the journal now.
 78. When the reading way is agreed, write `- <precinct name>: <words>` under `## Dependency reading` in `host.md` of the installation. The words say which dependencies, where and by what way, or `none`.
-79. Create the section when `host.md` lacks it, replace an existing line of that name, keep every other line, and read the file back. Never write the entry into the repository.
-79a. Add to `host.md` the host actions that the approval named as found, such as these. One turns a link into an issue number. One reads a file at the revision of a pull request. One writes to its branch. Keep every other line, write no credential value, and read the file back.
+79. Create the section when `host.md` lacks it, replace an existing line of that name, and keep every other line. Never write the entry into the repository.
+79a. Add to `host.md` the host actions that the approval named as found, such as these. One turns a link into an issue number. One reads a file at the revision of a pull request. One writes to its branch. Keep every other line, and write no credential value.
 79b. When the user answered "Move", run part two of the section "Move the old precedents".
 79c. Run the finds of every entry of `references/migrations.md` for this precinct, and follow that reference for what they find. It writes no `record_migrations`.
 80. When `<w>` is above zero, run steps 9 to 14 of "Raise a weight".
@@ -289,7 +289,7 @@ Run this subsection after the approval and after the precinct is in the journal.
 1. Copy each proved command, unchanged and executable, with the files it needs, from the throwaway base of its proof into `configs/<precinct name>/`. "The throwaway base" in `references/commands.md` keeps them there until this copy. Create the folder when it is missing. A changed command replaces the old file.
 2. Remove the file of each operation that the user left empty over an existing command.
 3. Run `bin/journal commands <precinct name>` and check that each written operation reads `command` and each emptied one reads `empty`. Stop and show the difference when they do not match.
-4. When a changed command hands the journal a form, compare the record of its operation in the action record of `host.md` with the output of `bin/journal form <kind>` for that form. When the record lacks a field of the form, or hands a field the form no longer has, rewrite it to the form. Keep the other lines of the record and every other line of `host.md`. Put no fact of one precinct into it, write no credential value, and read the file back.
+4. When a changed command hands the journal a form, compare the record of its operation in the action record of `host.md` with the output of `bin/journal form <kind>` for that form. When the record lacks a field of the form, or hands a field the form no longer has, rewrite it to the form. Keep the other lines of the record and every other line of `host.md`. Put no fact of one precinct into it, and write no credential value.
 
 ## Move the old precedents
 
@@ -365,7 +365,7 @@ The journal counts the precedent of a ruling as written when a clerk marker `ent
    ```
    <!-- lawman: role=clerk stage=no-entry issue=<open|closed> at=<YYYY-MM-DDThh:mm:ssZ> -->
    ```
-4. Read the comment back. Name a failed write or read-back in the summary, and go on with the next issue. After a failure, set `record_migrations` in `config.yaml` to 0 and read it back, so that entry 1 of `references/migrations.md` finds the file again at the next start.
+4. Read the comment back. Name a failed write or read-back in the summary, and go on with the next issue. After a failure, set `record_migrations` in `config.yaml` to 0, so that entry 1 of `references/migrations.md` finds the file again at the next start.
 
 ## Pick the labels
 
