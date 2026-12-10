@@ -25,7 +25,7 @@ export const catalogAllowed = (config: string | null, precinct: string) =>
 
 const yesNo = (allowed: boolean) => (allowed ? "yes" : "no");
 
-// each send of the precinct to an outside service, so a role reads no consent from config.yaml
+// the precinct's consents as one line of the tick group, so no role reads them from config.yaml
 export const consentLine = (config: string | null, precinct: string) =>
 	`consent jev=${yesNo(jevAllowed(config, precinct))} catalog=${yesNo(catalogAllowed(config, precinct))} licenses=${yesNo(consents(config, precinct, "license_precincts"))}`;
 

@@ -323,12 +323,15 @@ describe("tick start with an order", () => {
 
 	test("the consents of the order's precinct print after the tree", () => {
 		setUp(
-			`${CONFIG}typesafe: yes\ntypesafe_precincts: main=yes\ncatalog: no\ncatalog_precincts: main=yes\nlicense_precincts: other=yes main=yes\n`,
+			`${CONFIG}typesafe: no\ntypesafe_precincts: main=yes\ncatalog: yes\ncatalog_precincts: other=yes main=yes\nlicense_precincts: main=yes\n`,
 		);
 		orderOf("investigation", { issue: 3 });
 		CASES.investigation?.setup();
 		const r = start("investigation");
-		expect(lines(r.out)[3]).toBe("consent jev=yes catalog=no licenses=yes");
+		expect(lines(r.out).slice(2, 4)).toEqual([
+			TREE(),
+			"consent jev=no catalog=yes licenses=yes",
+		]);
 	});
 
 	test("alarms print first", () => {

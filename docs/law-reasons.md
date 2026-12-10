@@ -126,8 +126,6 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > A visit order names a precinct alone, so no step that reads an issue or a department page runs for it.
 
-> The journal prints the precinct's consents, so every role applies one rule and none reads them from `config.yaml`.
-
 ### Sync the law
 
 > It completes an installation after the plugin was updated.

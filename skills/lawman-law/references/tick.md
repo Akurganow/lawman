@@ -8,6 +8,8 @@ The input of a role comes in two groups. The role group holds the law the role r
 
 The tick group holds the results of these steps, as far as the role gets each: the check of the law folder and the identity, the user's language, the path of the tree, the precinct's consents to outside services, the fetched commit, the sync of the tracker and of the pull requests, the alarms, the stage and its stale rule, the link of the case, the constitution check, the department page, the precedents and the texts of the case. The journal did those steps. Read yourself only what the input leaves out and the work needs. The input never prints the author and labels of an issue, or the state and title of a pull request. It never prints the files a role reads later in its work, the tree of a precinct or the results of a search.
 
+The line `consent jev=<yes|no> catalog=<yes|no> licenses=<yes|no>` gives the precinct's consents to the sends to outside services. Only the value `yes` is consent. Any other value, or a group without the line, means no consent, and that is no failure. Without consent, send nothing to that service.
+
 A line `unsynced <precinct> <issues|pulls> synced=<time|never>` means that the sync of that cache failed in this tick. The cache holds older data, or none. Go on with the cache. Name the `unsynced` line in Blockers.
 
 The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Do no step of it. Its skill says how to go on.
