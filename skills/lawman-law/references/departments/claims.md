@@ -35,7 +35,7 @@ Start from the claims, then go to the tree that must back them.
 it. The descriptions, names, versions and lists in manifests. Help text and
 guides. The documents that describe the shape of the tree.
 
-**Every claim of a checkable kind.**
+**Every checkable claim.**
 - A number or a list: how many units, which platforms, which commands.
 - A word that promises support, such as "works with", "compatible" or
   "supports".
@@ -64,7 +64,7 @@ reasons:
 - Style, tone and sentences without a fact.
 - A comment, a name, a string or a step name that code contradicts. Only
   published documents are judged here.
-- Orders to agents and a fact stated inside a file that configures agents.
+- Instructions to agents and a fact stated inside a file that configures agents.
 
 **Too small to file, even when true:**
 - One stale number in one document, where nobody acts on it.

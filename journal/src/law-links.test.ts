@@ -96,13 +96,13 @@ describe("the self steps of the table in the intro of tick.md", () => {
 });
 
 describe("the check of the links", () => {
-	const reads = readBy([["LAW.md", ["Orders", "Writing"]]]);
+	const reads = readBy([["LAW.md", ["Sources", "Writing"]]]);
 	const check = (text: string) =>
 		missing(linksIn(text, ["Evidence"]), text.split("\n"), reads);
 
 	test("a quoted heading or an anchor stands in the input or fails", () => {
-		expect(check('Read "Orders" and «Writing».')).toEqual([]);
-		expect(check("Read LAW.md#orders and LAW.md#writing.")).toEqual([]);
+		expect(check('Read "Sources" and «Writing».')).toEqual([]);
+		expect(check("Read LAW.md#sources and LAW.md#writing.")).toEqual([]);
 		expect(check('Read "Exhibits".')).toEqual(["1: Exhibits"]);
 		expect(check("Read LAW.md#exhibits.")).toEqual(["1: Exhibits"]);
 		expect(check("Run exhibits.md#run-a-source.")).toEqual(["1: Run a source"]);
@@ -133,23 +133,23 @@ describe("the check of the links", () => {
 
 	test("a reader of a section reads the sections that it names", () => {
 		const text = [
-			'Intro names "Orders".',
+			'Intro names "Sources".',
 			"## Terms",
-			'See "Writing", the "Orders" section and LAW.md#exhibits.',
+			'See "Writing", the "Sources" section and LAW.md#exhibits.',
 			'A line `self law` stands for "Exhibits".',
 			"## Pairs",
 			'See "Exhibits".',
 		].join("\n");
 		const only = (...sections: string[]) =>
 			unreached(text, "LAW.md", readBy([["LAW.md", sections]]));
-		expect(only(INTRO, "Terms", "Pairs", "Writing", "Orders")).toEqual([
+		expect(only(INTRO, "Terms", "Pairs", "Writing", "Sources")).toEqual([
 			"3: Exhibits",
 			"6: Exhibits",
 		]);
-		expect(only("Terms", "Writing", "Orders", "Exhibits")).toEqual([]);
+		expect(only("Terms", "Writing", "Sources", "Exhibits")).toEqual([]);
 		expect(only(INTRO, "Terms", "Writing", "Exhibits")).toEqual([
-			"1: Orders",
-			"3: Orders",
+			"1: Sources",
+			"3: Sources",
 		]);
 		expect(only("Pairs")).toEqual(["6: Exhibits"]);
 		expect(only("Writing")).toEqual([]);
@@ -182,18 +182,18 @@ describe("the check of the links", () => {
 		const text = [
 			"In the order of the department contract's Name resolution section.",
 			"The role's Nowhere section holds it.",
-			"Read the law's Orders section.",
+			"Read the law's Sources section.",
 		].join("\n");
 		expect(
 			wordsIn(text, "tick.md").map((r) => [r.line, r.name, r.file]),
 		).toEqual([
 			[1, "Name resolution", null],
-			[3, "Orders", null],
+			[3, "Sources", null],
 		]);
 		const held = ["## Terms", ...text.split("\n")].join("\n");
 		const read = readBy([
 			["tick.md", ["Terms"]],
-			["LAW.md", ["Orders"]],
+			["LAW.md", ["Sources"]],
 		]);
 		expect(unreached(held, "tick.md", read)).toEqual(["2: Name resolution"]);
 	});

@@ -6,7 +6,7 @@
 3. End each file with a closing line that shows, in plain sight, its number and the number of files. The line holds a mark that occurs nowhere in the text. Read the files one at a time. Never read the raw reply.
 4. Print each file with a command that ends successfully. The entry names no cut of the output.
 5. The patrol reads the first 4 000 bytes and names the family.
-   - The patrol reads on in three cases.
+   - The patrol reads on in three situations.
      - The text is not standard.
      - The text is longer than the standard text of its family.
      - The family can yield a finding on the page.

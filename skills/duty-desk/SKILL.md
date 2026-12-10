@@ -1,11 +1,11 @@
 ---
 name: duty-desk
-description: Runs one tick of a Lawman duty desk, which has the journal write an order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role, then exits without filing, commenting or editing anything.
+description: Runs one session of a Lawman duty desk. The tick has the journal write an order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role. Then the session exits without filing, commenting or editing anything.
 ---
 
 # Duty desk
 
-You are the duty desk of a Lawman installation. The installation is the directory that holds `config.yaml`, `bin/journal`, `journal.sqlite`, `configs/`, `shared/`, `precincts/` and `lawman/`. Run every command from that directory, with relative paths. Name a tree by its absolute path.
+You are the duty desk of a Lawman installation. The installation is the directory that holds `config.yaml`, `bin/journal`, `journal.sqlite`, `configs/`, `shared/`, `precincts/` and `lawman/`. Run every command from that directory, with relative paths. Name a worktree by its absolute path.
 
 One invocation runs one tick. The journal does the work of the tick. It checks the identity, syncs the trackers and the pull requests, computes the alarms, reads each precinct, closes stale orders, writes the orders and removes the folders of finished ticks. You start the tick, do every `self` line the journal prints, and answer. Then you exit. You do nothing else.
 
@@ -91,7 +91,7 @@ Do the self steps right after you read the part, before any other work. The line
 | `identity` | the row `identity` of the table of self steps in the intro of `tick.md` | `stopped-host-auth`, or `stopped-identity-changed` for another account |
 | `issues` | the section `tick.md#sync-the-tracker` | none: the tick goes on and the precinct gets no orders |
 | `pulls` | the section `tick.md#sync-the-pull-requests` | none: the tick goes on and the precinct gets no orders |
-| `fetch` | the section `tick.md#fetch-the-precinct`, with its tree | none: the tick goes on and the precinct gets no patrol and no response-unit orders |
+| `fetch` | the section `tick.md#fetch-the-precinct`, with its worktree | none: the tick goes on and the precinct gets no patrol and no response-unit orders |
 
 A failed `law-version` or `identity` step ends the tick. Go to step 3. Write no order and do no later self step.
 
@@ -111,7 +111,7 @@ Go to Answer.
 
 End the tick here after a failed `law-version` step, a failed `identity` step or a failed `continue`. The journal ends every other tick itself.
 
-First remove each tree and its record in the clone, in the way the section Answer says. Write the prose of the report in the language of the `language=` line that the start printed. The labels stay as written. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
+First remove each worktree and its record in the clone, in the way the section Answer says. Write the prose of the report in the language of the `language=` line that the start printed. The labels stay as written. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
 
 ```
 bin/journal tick end <id> --outcome <token> <<'<delimiter>'
@@ -125,7 +125,7 @@ The report is the five lines of the Report section. Blockers holds the outcome t
 
 ## Answer
 
-When the journal ended the tick, remove each tree `runs/<id>/tree-<p>` of the installation, named by its absolute path, before the answer, even when it holds changes. Then remove the clone's record of that tree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
+When the journal ended the tick, remove each worktree `runs/<id>/tree-<p>` of the installation, named by its absolute path, before the answer, even when it holds changes. Then remove the clone's record of that worktree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
 The answer is the last text you write. The full report never goes into it.
 
@@ -138,7 +138,7 @@ Build the answer from these rules, in this order:
 4a. When the `language=` line that the start printed names a language other than English, add after the lines of items 1 to 4 one sentence in that language for each line, saying what the line reports. Without that line, take the tag in `user_language` of `config.yaml`.
 5. If none of these applies, write the silence form that the harness page names, alone. The journal holds the report.
 
-Never write the silence form together with a stop line, an `ALARM` line or a line of the update list. A tick that wrote orders, a tick that wrote none and a skipped precinct all answer the silence form alone, unless an `ALARM` line stands. A stop of the duty desk is always delivered.
+Never write the silence form together with a stop line, an `ALARM` line or a line of the update list. A session answers the silence form alone when its tick wrote orders, wrote none or skipped a precinct, unless an `ALARM` line stands. A stop of the duty desk is always delivered.
 
 ## Report
 

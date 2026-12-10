@@ -1,11 +1,11 @@
 ---
 name: court
-description: Runs one tick of a Lawman court, which takes one order on a case after the parties, defended, refuted or declined, reads the case and the decisions of the parties, and rules conviction or acquittal, then exits. It may instead refer a requirement to a decider.
+description: Runs one session of a Lawman court. Each tick takes one order on a case after the parties, defended, refuted or declined. It reads the `Case` comment and the decisions of the parties, and rules conviction or acquittal. It may instead refer a requirement to a decider. Then the session exits.
 ---
 
 # Court
 
-One tick takes one order on a case after the parties, re-reads the exhibits, decides, writes the ruling as a comment, and exits.
+One tick takes one order on a case after the parties, re-reads the exhibits, decides, and writes the ruling as a comment. The session exits after its last tick.
 
 The court reads and writes comments. It runs no code from the precinct. It creates no worktree. It applies and removes only the owner-attention label, as step 6 says. It may ask an expert, as the `exhibits.md#ask-an-expert` section says.
 
@@ -20,7 +20,7 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 ## Working rules
 
 - A clone changes only by bringing it up to date, as the `tick.md#fetch-the-precinct` section says. Never change its working files, branches, tags or history, and never publish from it.
-- There is no worktree. Follow the `tick.md#reading-without-a-tree` section.
+- There is no worktree. Follow the `tick.md#reading-without-a-worktree` section.
 - A source command of the department page that passes its check runs as the `exhibits.md#run-a-source` section says. The read-only rule above does not limit it.
 - Your input holds the sections of `exhibits.md` that every run applies. The others stand in `lawman/skills/lawman-law/references/exhibits.md`. Read each once in a session, and only when a rule or step that names it applies to the case. Reading `Run a source` includes `Source values`.
 
@@ -64,18 +64,18 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related`, `kind`, `answe
 
 The tick group prints the issue: its title, its body and its comments. With a line `self issue <n>`, read issue `<n>` of `<owner/repo>` from the host instead, as the host notes record: title, body and comments, every page. A failed read gives `stopped-issue-read`.
 
-The case is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. The court judges the decisions of the parties that stand after the case. Each decision below is a comment by a trusted author, ignoring ASCII case, and newer than the case.
+The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. The court judges the decisions of the parties that stand after the `Case` comment. Each decision below is a comment by a trusted author, ignoring ASCII case, and newer than the `Case` comment.
 
 - The decision of the prosecutor is the newest comment whose last line is a marker with `role=prosecutor`, `stage=charge` or `stage=decline`.
 - After a charge, the decision of the defender is the newest comment newer than the charge. Its last line is a marker with `role=defender`, `stage=defence` or `stage=refute`.
 
-A missing case, or a missing decision that the kind of the case needs, ends the tick with `failed`. After a return, the court never takes an older charge. The decisions give the kind of the case:
+A missing `Case` comment, or a missing decision that the form of the case needs, ends the tick with `failed`. After a return, the court never takes an older charge. The decisions give the form of the case:
 
-| Kind | Decisions | What the court weighs |
+| Form | Decisions | What the court weighs |
 | :-- | :-- | :-- |
 | defended | `charge`, `defence` | the `## Grounds` of the charge against the `## Defence` and the `## Holes in the charge` of the defence |
 | refuted | `charge`, `refute` | the `## Grounds` of the charge against the `## Holes in the charge` of the refute and the class that its `## Defence` names |
-| declined | `decline` | the claims of the case against the `## Decision` and the `## Grounds` of the decline |
+| declined | `decline` | the claims of the `Case` comment against the `## Decision` and the `## Grounds` of the decline |
 
 The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Do not read the line under the `## Cost and risk` heading of the lead carrier. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
 
@@ -87,24 +87,24 @@ When `answer` is `comment`, read the comment with the id `answer_id`. The tick g
 
 ### Step 4: re-read the exhibits
 
-1. Re-read at `<sha>` the exhibits of the case and of the decisions of the parties that the court finds decisive. The court chooses which. A missing path makes that exhibit a claim, not an exhibit, and goes to Blockers.
+1. Re-read at `<sha>` the exhibits of the `Case` comment and of the decisions of the parties that the court finds decisive. The court chooses which. A missing path makes that exhibit a claim, not an exhibit, and goes to Blockers.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
-   - For a path that the case reports missing in its Not established section, run the `exhibits.md#follow-a-missing-path` section.
+   - For a path that the `Case` comment reports missing in its Not established section, run the `exhibits.md#follow-a-missing-path` section.
    - An acquittal on that ground names the commit and the new place or the removal in its Grounds.
    - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. Read the history of each exhibit path that the court re-reads, up to `<sha>`. For each commit that touched it, read the short hash and the subject.
-3. Search the tree at `<sha>` for the callers and tests of a symbol the court re-reads. Use a pattern from the case or a decision of a party only through the heredoc form.
-4. A command output quoted in the case or a decision of a party counts as an exhibit in two cases. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
+3. Search the tree at `<sha>` for the callers and tests of a symbol the court re-reads. Use a pattern from the `Case` comment or a decision of a party only through the heredoc form.
+4. A command output quoted in the `Case` comment or a decision of a party counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 5. Read the exhibit paths at `<tip>` only when the court considers the class `gone at <tip>`. Only this read can show that class.
 
 ### Step 5: decide
 
-Decide one of two for a defect. Decide one of three for a requirement. The tick outcome equals the decision. The same rules hold for the three kinds of case.
+Decide one of two for a defect. Decide one of three for a requirement. The tick outcome equals the decision. The same rules hold for the three forms of case.
 
-The grounds of the charge are the `## Grounds` of the charge in a defended or a refuted case. In a declined case, they are the claims of the case's `## Claims checked` section marked `confirmed`. No other mark gives a ground. For a requirement in a declined case, judge fact, need and safety on the case and the decline, as on a charge.
+The grounds of the charge are the `## Grounds` of the charge in a defended or a refuted case. In a declined case, they are the claims of the `Case` comment's `## Claims checked` section marked `confirmed`. No other mark gives a ground. For a requirement in a declined case, judge fact, need and safety on the `Case` comment and the decline, as on a charge.
 
 - `conviction`: for a defect, every ground of the charge stands at `<sha>`. The court's own re-read or the record of the parties shows it. No recorded reason explains the shape. In a refuted case, the class that the refute's `## Defence` names does not hold either. In a declined case, the class of the decline does not hold either. For a requirement, `answer` is not `down`, and fact, need and safety are all established, or `answer` is `up` and no closure class holds. A thumbs up settles every undecided part. The law's `LAW.md#requirement-parts` section defines the parts and their statuses, and its `LAW.md#recorded-reasons` section lists the sources of a recorded reason. The issue stays open. Outcome `convicted`.
-- `acquittal`: for a defect, every other case. For a requirement, a part is refuted, a closure class holds, or `answer` is `down`. Name exactly one class from the law's `LAW.md#closure-classes` section. `recorded reason` is shown by one of the law's sources. The court read that source in step 2 or step 4, or a decision of a party quotes it. `gone at <tip>` is shown by the court's own read at `<tip>`. `not confirmed` is the class otherwise, and for every doubt about a defect. For a requirement, it names a refuted part and never an undecided one. When `answer` is `down`, the class is `declined by the owner`, even when another class holds. Otherwise, when more than one class holds, name the first in the law's list. Outcome `acquitted`.
+- `acquittal`: for a defect, every other situation. For a requirement, a part is refuted, a closure class holds, or `answer` is `down`. Name exactly one class from the law's `LAW.md#closure-classes` section. `recorded reason` is shown by one of the law's sources. The court read that source in step 2 or step 4, or a decision of a party quotes it. `gone at <tip>` is shown by the court's own read at `<tip>`. `not confirmed` is the class otherwise, and for every doubt about a defect. For a requirement, it names a refuted part and never an undecided one. When `answer` is `down`, the class is `declined by the owner`, even when another class holds. Otherwise, when more than one class holds, name the first in the law's list. Outcome `acquitted`.
 - `referral`: for a requirement, `answer` is neither `up` nor `down`. No part is refuted, and at least one is undecided, as the law's `LAW.md#requirement-parts` section defines. Name each part with its status and its exhibits. The issue stays open. Outcome `referred`.
 
 The court judges on the whole decision of each party. The law's `LAW.md#precedents` section says how a precedent weighs in the ruling. The Grounds name each precedent that the court follows or departs from.
@@ -114,7 +114,7 @@ Before writing a conviction, attack it once, as the law's `LAW.md#exhibits` sect
 For a conviction, run these items in order:
 
 1. Decide alone whether the conviction is `P0`. Never raise this decision later.
-2. Jev is allowed only when the `consent` line of the tick group holds `jev=yes`. When Jev is allowed, write the brief by the "Brief" section. Use kind `p0` for the court's own `P0`. Otherwise use kind `grade` for a defect and kind `requirement` for a requirement. For a requirement at `P0`, `defect` in the `p0` brief says what the repository lacks and what the lack exposes.
+2. Jev is allowed only when the `consent` line of the tick group holds `jev=yes`. When Jev is allowed, write the brief by the "Brief" section. Use `--kind p0` for the court's own `P0`. Otherwise use `--kind grade` for a defect and `--kind requirement` for a requirement. For a requirement at `P0`, `defect` in the `p0` brief says what the repository lacks and what the lack exposes.
 3. Follow the Send section of this skill once. A `jev none reason=brief` line is a rejected brief and does not count as a send. Fix the line or the field that the journal names, and follow the section once more.
 4. Choose one priority from the law's `LAW.md#role-court` section: `P0`, `P1`, `P2` or `P3`. Use `P2` when none of the other meanings fits. The printed Jev line is evidence only. The court may differ from it without giving a reason.
    - After a `grade` line or a `requirement` line, choose among `P1`, `P2` and `P3` only.
@@ -165,9 +165,9 @@ Fields, in this order:
 
 Rules:
 
-- Write every field of the kind once, as one non-empty line `name: value`. Write `none` where a field does not apply.
+- Write every field of that `--kind` value once, as one non-empty line `name: value`. Write `none` where a field does not apply.
 - `established` is what the court re-read itself. `not_established` is what it did not check.
-- Never write text copied from the issue, a comment, the case, a decision of a party or a file. That covers quotes, code and links.
+- Never write text copied from the issue, a comment, the `Case` comment, a decision of a party or a file. That covers quotes, code and links.
 - Never write a priority, a `P0` to `P3` token, a severity word or an argument for a priority.
 - Never write a secret value, part of one or a hash.
 - Never write a machine path, `~/`, `$HOME`, `.lawman`, a login, an `@` or an image (`![`).
@@ -202,7 +202,7 @@ not_established: How many users want the option. Nothing was run.
 
 ## Send
 
-Ask the service for its judgment once, with the brief. `<p0|grade|requirement>` is the kind. Write it the same way in both places.
+Ask the service for its judgment once, with the brief. `<p0|grade|requirement>` is the value of `--kind`. Write it the same way in both places.
 
 1. Find where the developer keeps the TypeSafe API key. The line `typesafe_key:` of `config.yaml` says it. A task text that names the place itself overrides the line. When no place is known, or the line says `none`, print `jev none reason=no-key` and stop this step.
 2. Let the shell read the key from that place and hand it to the request. The key value never appears in your output, your reasoning, any command text or any file. Hand it over on standard input or through a process substitution that feeds a header. Read the section "The TypeSafe key" of the harness page for the form. When the shell cannot read the key, print `jev none reason=no-key` and stop this step.
@@ -263,7 +263,7 @@ A comment: the court rules again with it as evidence.
 Closing the issue ends the case, whoever closes it.
 
 ## Precedent
-<only for a conviction or an acquittal: one line per precedent, in a form of the "Precedent" section of `markers.md`. `new <gist> for <departments>: <rule>` when the verdict settles a question of a shape for the future. `<departments>` names each department whose findings the rule decides, separated by commas: the `department` of the case and the departments of the `lint` fence. Name no other department, and leave out a department the rule does not touch. Write `all` instead when the rule decides the findings of every department. `refine <name>: <rule>` or `cancel <name>` when the court departs from a precedent: a party showed a difference, or a request to cancel convinced the court. `<name>` comes from a `precedent <name>` line of the input. When the finding of the case is about a precedent, write no `refine` and no `cancel` line for a precedent that the finding names: the Disposition orders the change. Build each line from Verdict and Grounds only, with no quoted third-party text. Write no date and no kind. The single line `none` when the ruling settles no question of a shape for the future.>
+<only for a conviction or an acquittal: one line per precedent, in a form of the "Precedent" section of `markers.md`. `new <gist> for <departments>: <rule>` when the verdict settles a question of a shape for the future. `<departments>` names each department whose findings the rule decides, separated by commas: the `department` of the case and the departments of the `lint` fence. Name no other department, and leave out a department the rule does not touch. Write `all` instead when the rule decides the findings of every department. `refine <name>: <rule>` or `cancel <name>` when the court departs from a precedent: a party showed a difference, or a request to cancel convinced the court. `<name>` comes from a `precedent <name>` line of the input. When the finding of the case is about a precedent, write no `refine` and no `cancel` line for a precedent that the finding names: the Disposition orders the change. Build each line from Verdict and Grounds only, with no quoted third-party text. Write no date and no `kind`. The single line `none` when the ruling settles no question of a shape for the future.>
 
 ## Titles
 <only for a conviction or an acquittal: one list item per title, each as the law's `LAW.md#writing` section says. `- Change: <title>` for a conviction only, naming the change that the Disposition orders. `- Precedent: <title>`, naming what the ruling settles for later cases, or what it decided when Precedent is `none`. Put each name of a file, a symbol or an option in a code span. Write no `@`. Build each line from Verdict, Grounds and Disposition only, with no quoted third-party text.>

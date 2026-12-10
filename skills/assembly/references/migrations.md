@@ -1,6 +1,6 @@
 # Migrations
 
-The journal migrates its own database. Records outside it are migrated here. Such records are the host notes, the command files, the markers on the host, the precedent files of a precinct and the precinct name. A release that changes the form of such a record adds an entry at the end, numbered from 1 without gaps. The entry holds the reason, a find, the moves and the consequence of "Skip", as the entries below do. A case that the present state alone shows, and that the user may mend at any time, stays in the menu of `SKILL.md` instead. An empty command is one.
+The journal migrates its own database. Records outside it are migrated here. Such records are the host notes, the command files, the markers on the host, the precedent files of a precinct and the precinct name. A release that changes the form of such a record adds an entry at the end, numbered from 1 without gaps. The entry holds the reason, a find, the moves and the consequence of "Skip", as the entries below do. A situation that the present state alone shows, and that the user may mend at any time, stays in the menu of `SKILL.md` instead. An empty command is one.
 
 `record_migrations` in `config.yaml` is behind when it is absent or lower than the number of the last `## <n>.` heading below. An absent key reads as 0.
 
@@ -49,7 +49,7 @@ Moves. Rewrite each old record as item 4 of "Write the commands" in `references/
 
 An installation made before the record existed has none. A commit by the machine's own settings may name the machine's identity.
 
-Find. Take `host.md` when it has no section headed `Commit and publish`. Find the whole record as the paragraph of part Host in `references/install.md` defines it: the clone settings and how a role commits and publishes in a tree. The row shows the record and the identity that the host maps to `acting_login`. The add path of `references/precinct.md` skips this entry, because it sets the settings of its own clone.
+Find. Take `host.md` when it has no section headed `Commit and publish`. Find the whole record as the paragraph of part Host in `references/install.md` defines it: the clone settings and how a role commits and publishes in a worktree. The row shows the record and the identity that the host maps to `acting_login`. The add path of `references/precinct.md` skips this entry, because it sets the settings of its own clone.
 
 Moves.
 

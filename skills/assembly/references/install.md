@@ -4,7 +4,7 @@ Install follows the shape of every mode in `SKILL.md`: find, propose, decide, ap
 
 A stop ends the install. Each stop says what failed, the cause and the fix. Fix the cause, then run the assembly again. It restarts at "Choose the installation" in `SKILL.md`. Every write of Apply is safe to repeat. "Where Apply stops" says what a stop leaves.
 
-## Order
+## Order of the install
 
 The install finds what is available before it checks any file or role. It finds the repository host and the tools that reach it. For each tool, it finds the account the host reports. It finds where the repositories keep their issues, and how the install verifies Lawman's own release. When no tool reaches the host, offer choices that fit this machine. When the host reports no account, ask the user to sign in. When the user declines, say plainly that the roles cannot work without it, and end the install. Every role writes as that account.
 
@@ -88,7 +88,7 @@ Record the tag as `release_tag`.
 
 ## Host
 
-In Apply, write what part Host found into `host.md` in the installation, never into a repository. The notes name the host, the tool in use and the account the host reports for it. For each host action the role skills name, they record how this machine does it with that tool. That covers handing host data to the journal in its forms. A section headed exactly `Commit and publish` records the settings that make each clone commit and publish as that account. It also records how a role commits and publishes a branch in a tree of a clone. The journal prints that section to the roles that commit. Every other record that commits or publishes uses it. They name how the host keeps issues and their templates, and anything particular to this host. They name the verifier of Lawman's release or the user's refusal. They say where a credential lives, never its value. Never write a token, a password, a key or a credential's content into them. Roles follow the notes and never write them. Never shorten the notes: the roles read each record for the steps they do themselves. Part Host keeps every line of the section `## Dependency reading` of an existing `host.md`. The section holds one `- <precinct name>: <words>` line per precinct. The precinct path writes it.
+In Apply, write what part Host found into `host.md` in the installation, never into a repository. The notes name the host, the tool in use and the account the host reports for it. For each host action the role skills name, they record how this machine does it with that tool. That covers handing host data to the journal in its forms. A section headed exactly `Commit and publish` records the settings that make each clone commit and publish as that account. It also records how a role commits and publishes a branch in a worktree of a clone. The journal prints that section to the roles that commit. Every other record that commits or publishes uses it. They name how the host keeps issues and their templates, and anything particular to this host. They name the verifier of Lawman's release or the user's refusal. They say where a credential lives, never its value. Never write a token, a password, a key or a credential's content into them. Roles follow the notes and never write them. Never shorten the notes: the roles read each record for the steps they do themselves. Part Host keeps every line of the section `## Dependency reading` of an existing `host.md`. The section holds one `- <precinct name>: <words>` line per precinct. The precinct path writes it.
 
 Part Host keeps every line of `## License reading` in an existing `host.md` too. An item of that section has nested lines for its blocks. The license questions write it.
 
@@ -135,7 +135,7 @@ Decides: ask in the question tool.
 Stops:
 
 - The version-control tool is missing. Tell the developer to install it.
-- No tool reaches the host, or the host reports no account for the chosen tool. Act as "Order" says.
+- No tool reaches the host, or the host reports no account for the chosen tool. Act as "Order of the install" says.
 
 Never:
 
@@ -247,7 +247,7 @@ Never:
 
 ## Apply
 
-Apply starts after the approval of phase 1. The order is the same for the first install and for a run of part Host again. The first install is an install with no `config.yaml`. Nothing is installed before the approval. The file by which the next start would skip the install, `config.yaml`, is not written before the proofs succeed. A step with no condition that holds is skipped.
+Apply starts after the approval of phase 1. The sequence is the same for the first install and for a run of part Host again. The first install is an install with no `config.yaml`. Nothing is installed before the approval. The file by which the next start would skip the install, `config.yaml`, is not written before the proofs succeed. A step with no condition that holds is skipped.
 
 In Apply, "the method" is the verifier or the refusal of the signature in the approved proposal of part Host. `host.md` gets its record only at step 5, so no step before it reads the method from the notes.
 
@@ -284,14 +284,14 @@ At install, also confirm that the verifier rejects a changed copy of the binary.
 8. Run `bin/journal probe`, and stop if it exits non-zero.
 9. Compute the SHA-256 digest of `bin/journal`, and record it as `journal_sha256`.
 
-Items 4 to 9 belong to the first install. A run of part Host again does not replace the binary: a new release arrives when a role runs, as `SKILL.md` says. Item 3 runs then only when the four cases of `verify` will run and the folder that `release` built cannot supply the files.
+Items 4 to 9 belong to the first install. A run of part Host again does not replace the binary: a new release arrives when a role runs, as `SKILL.md` says. Item 3 runs then only when the four samples of `verify` will run and the folder that `release` built cannot supply the files.
 
 ### Prove the commands of the installation
 
 Prove each new or changed command, through the journal on the throwaway base. Follow "Prove a command" and "Commands of the installation" in `references/commands.md`. Commands that stay as they are are not proven again on a repeat. Then:
 
-- With a signature chosen, run the four cases of `verify` when `verify`, the method or the verifier changed. Otherwise do not run them.
-- Two cases run the pass of `law-update` on the throwaway installation. The method changed to a refusal. A refusal is written for the first time.
+- With a signature chosen, run the four samples of `verify` when `verify`, the method or the verifier changed. Otherwise do not run them.
+- Two situations run the pass of `law-update` on the throwaway installation. The method changed to a refusal. A refusal is written for the first time.
 
 A proof that fails stops Apply before any write of step 5.
 

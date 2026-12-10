@@ -123,7 +123,7 @@ Value is what the removal buys.
 Risk is the chance that the change moves behaviour or output.
 - Risk 1: no output of any program moves, as with a branch that nothing can
   take.
-- Risk 3: the output of one program can change in a case that a routine check
+- Risk 3: the output of one program can change in an instance that a routine check
   covers.
 - Risk 5: the change touches a generated copy, a file that a release writes, or
   a path that no routine check runs.

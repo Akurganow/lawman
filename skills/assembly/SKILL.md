@@ -5,7 +5,7 @@ description: Interactive assembly that installs, amends or extends a Lawman inst
 
 # Assembly
 
-You run the assembly for the developer. The developer starts you from any directory. You install, amend or extend the installation with the developer. You never run a tick. The scheduler starts each role, and a role does its own tick.
+You run the assembly for the developer. The developer starts you from any directory. You install, amend or extend the installation with the developer. You never run a tick. The scheduler starts each role, and a role does its own ticks.
 
 ## Terms
 
@@ -51,13 +51,13 @@ The harness pages sit in `lawman-law/references/harnesses/` in the plugin folder
 
 ## Choose the mode
 
-Read `<installation>/config.yaml`. When it does not exist, go on to the modes below. When it exists, read `law_commit`, `release_repo` and the commit that the law folder holds, and take the first case that fits.
+Read `<installation>/config.yaml`. When it does not exist, go on to the modes below. When it exists, read `law_commit`, `release_repo` and the commit that the law folder holds, and take the first condition that fits.
 
 - `law_commit` or `release_repo` is missing. Take the row `stop stopped-law-config` of the table below.
 - The commit cannot be read, and `shared/law-version` exists. The journal reads the commit through that file. Run `bin/journal law-update assembly` and act on its lines as the paragraph after "The sync of the law" says. Before the run, say only that the journal compares the law with `law_commit`: it changes nothing when they match.
 - The commit cannot be read, and `shared/law-version` does not exist. Compare nothing. Say in one line that no comparison was made, and why the commit could not be read. For a folder with no history, say what "Find the facts of the law" in `references/install.md` says about it. Say that the installation stays on its release until `shared/law-version` exists. Its `config.yaml` may then hold `trusted_login` and `earlier_logins`, the names that a journal of an earlier release reads. Where a mode names `acting_login` or `trusted_authors`, read the line that the installation's journal reads. Give a proof base each of those lines as `config.yaml` holds it. Go on to the modes.
 - The commit equals `law_commit`. Go on to the modes.
-- The commit differs from `law_commit`. A plugin update moved the law and no tick has synced it. Sync the law, as the paragraph "The sync of the law" below says.
+- The commit differs from `law_commit`. A plugin update moved the law and no session has synced it. Sync the law, as the paragraph "The sync of the law" below says.
 
 **The sync of the law.** When the law moved, the sync downloads the release of the new law, checks it, replaces `bin/journal` and rewrites the sync keys of `config.yaml`. It is no tick and no model run of a role. Say that in one line, then run it.
 
@@ -67,7 +67,7 @@ Run `bin/journal law-update assembly`. For each `self` line, do the step as the 
 | :-- | :-- | :-- |
 | `law current` | Nothing, unless you read a commit that differs from `law_commit`. Then say that `shared/law-version` reports another commit than the law folder holds. | Go on to the modes. |
 | `synced <tag>` | Each `ALARM` line of the sync. | Read `config.yaml` again. Go on to the modes. |
-| `stop stopped-law-config` | `config.yaml` lacks `law_commit` or `release_repo`. Name the missing key and where its value comes from. `release_repo` is the `<owner>/<repo>` of Lawman's release, the origin of the law folder's history. `law_commit` is the commit of the tag in `release_tag` of `config.yaml`, in the release repository, as the host tool reports it. When it cannot be had, 40 zeros are a placeholder that the sync replaces. The sync then also fills `amended_law_commit` from the value that `law_commit` held, so say that the zeros reach it when that key is absent. | Write the line, and go on with the cases above. End the assembly run only when a value cannot be had and no placeholder stands for it. |
+| `stop stopped-law-config` | `config.yaml` lacks `law_commit` or `release_repo`. Name the missing key and where its value comes from. `release_repo` is the `<owner>/<repo>` of Lawman's release, the origin of the law folder's history. `law_commit` is the commit of the tag in `release_tag` of `config.yaml`, in the release repository, as the host tool reports it. When it cannot be had, 40 zeros are a placeholder that the sync replaces. The sync then also fills `amended_law_commit` from the value that `law_commit` held, so say that the zeros reach it when that key is absent. | Write the line, and go on with the conditions above. End the assembly run only when a value cannot be had and no placeholder stands for it. |
 | `stop stopped-no-verifier` | The host notes name neither a verifier nor a refusal of the signature check. | Run part Host of `references/install.md` once, then run the sync again. End the assembly run when the same stop comes back. |
 | any other `stop` | The reason, and the action of its row under "The stops" in `lawman/docs/journal.md`. | End the assembly run. |
 | a non-zero exit | `journal unavailable: <stderr>` | End the assembly run. |
@@ -84,13 +84,13 @@ Take the first mode that holds. After amend, catalog, licenses, roles or migrati
 6. If `record_migrations` in `config.yaml` is behind, as `references/migrations.md` says, migrate by reading that reference.
 7. Otherwise, run the menu job.
     - Find `config.yaml`, the job list, the precincts, the paused jobs, the output of `bin/journal commands` and the harness setting that "Part Scheduled commands" in `references/roles.md` reads. Propose only what the choice needs.
-    - Say in one line each of these cases that an earlier release left behind, with the choice that mends it:
+    - Say in one line each of these states that an earlier release left behind, with the choice that mends it:
         - A scheduled job that "Translation" in `references/roles.md` would change, found as "Entry mode" there says: "Roles".
         - A harness setting that refuses a write the roles send, found as "Part Scheduled commands" in `references/roles.md` says: "Roles".
         - An installation with every command empty in `bin/journal commands`: "Host".
         - A precinct with every command empty in `bin/journal commands <precinct>`: "Precincts".
     - One empty command among others is the person's choice. Offer nothing for it.
-    - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a case remains, the choice that mends the first case carries the recommendation in its place. After that part ends, ask again. A case that the part left unmended is said again.
+    - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a state remains, the choice that mends the first state carries the recommendation in its place. After that part ends, ask again. A state that the part left unmended is said again.
     - For "Keep as is", end the run. Say "Nothing changed" only when this run applied nothing.
     - For "Precincts", ask in the question tool, with four jobs: add a precinct, raise a weight, add a department and re-check a precinct. When a precinct has no command, put "re-check a precinct" first. This question offers no "Keep as is". Read `references/precinct.md` and follow the section with the job's name.
     - For "Roles", run `references/roles.md` for all roles. That covers the role entry, the limits and the setting for scheduled commands.
@@ -106,7 +106,7 @@ Every mode has five parts, in this order: find, propose, decide, apply and summa
 - **Find.** Read what the harness, the plugin, the repository and the host report. Ask nothing, except the folder, which "Choose the installation" settles.
 - **Propose.** Send one message for each part of the setup. Show every row with its value, its source and at most one line of why. A source is found, current, default, recommended or yours. After each message, ask that part's decisions. Batch the independent ones.
 - **Decide.** Ask only the real decisions.
-- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Five exceptions hold. The first is a throwaway folder outside the installation, made fresh and removed on every outcome, a stop included. "The throwaway base" of `references/commands.md` is one. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. The third is the sync of the law in "Choose the mode". Every tick runs it unasked. The fourth is the write of a missing language: `user_language` in "Choose the mode", and the pair of item 2a of "Re-check a precinct" in `references/precinct.md`. The fifth is `record_migrations` when no entry finds an old record, as `references/migrations.md` says. After approval, run the writes in a fixed order.
+- **Apply.** Ask for one approval. Offer apply and change, and offer skip when the developer may leave the part out. Before approval, write only the installation folder, the plugin link and the repository clones. Five exceptions hold. The first is a throwaway folder outside the installation, made fresh and removed on every outcome, a stop included. "The throwaway base" of `references/commands.md` is one. The second is the one-off job of a proof in the tick environment, which the harness page describes under "One-off run". It is made only after the consent to paid runs. Its name never starts with the prefix of an installation job, and it is removed the same way. The third is the sync of the law in "Choose the mode". Every session runs it unasked. The fourth is the write of a missing language: `user_language` in "Choose the mode", and the pair of item 2a of "Re-check a precinct" in `references/precinct.md`. The fifth is `record_migrations` when no entry finds an old record, as `references/migrations.md` says. After approval, run the writes in a fixed order.
 - **Summary.** Follow the section "Finish".
 
 Explain a topic only when the developer asks. The explanations sit in `references/explain.md`.

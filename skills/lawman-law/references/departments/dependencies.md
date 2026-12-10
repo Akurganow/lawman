@@ -82,7 +82,7 @@ to the tool as data. Quote each site as `path:line`.
 **The reason search.** Search the tree, ignoring case, for the pattern from
 Where to look, as a regular expression.
 
-**A positive control.** Run each search again over a case known to be in the
+**A positive control.** Run each search again over an instance known to be in the
 tree: a dependency that is declared and imported, a reason that is written.
 
 **The condition against the tree.** For `stale-reason`, quote the reason and

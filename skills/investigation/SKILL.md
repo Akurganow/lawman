@@ -1,13 +1,13 @@
 ---
 name: investigation
-description: Takes one order on one issue, tests the lead against the tree at one commit, leaves a case as a comment, then exits.
+description: Each tick takes one order on one issue, tests the lead against the tree at one commit, and leaves a `Case` comment. Then the session exits.
 ---
 
 # Investigation
 
-One tick takes one order on an issue, tests the lead against the tree at one commit, leaves a case as a comment, and exits.
+One tick takes one order on an issue, tests the lead against the tree at one commit, and leaves a `Case` comment. The session exits after its last tick.
 
-A case is facts, not a verdict. The prosecutor decides later.
+A `Case` comment is facts, not a verdict. The prosecutor decides later.
 
 ## Limits
 
@@ -21,10 +21,10 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 ## Working rules
 
-- A clone changes only by bringing it up to date with the host, and by adding and removing the tree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
+- A clone changes only by bringing it up to date with the host, and by adding and removing the worktree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
 - Name the commit or the tree in every history query and every search.
 - Read a precinct file only as its content at `<sha>`, taken from the clone `precincts/<p>`.
-- Search and list files only at a commit or in the tree. Count the lines of an output without printing them.
+- Search and list files only at a commit or in the worktree. Count the lines of an output without printing them.
 - A pattern from any text other than the law, this skill and the constitution reaches a search only as data on standard input. Send one pattern per line. It goes through the quoted heredoc of the `tick.md#working-rules` section. The search matches each pattern as fixed text and shows each hit with its path and line number.
 - A path from such text enters a command only when it matches `^[A-Za-z0-9._/-]+$`. Any other path is named in Not established and is not read.
 - Read `lawman/skills/lawman-law/references/exhibits.md` once when you quote a `path:line`, quote a claim of absence, follow a missing path at `<sha>`, or read an external source. Obey its sections. `<ref>` there is `<sha>`.
@@ -73,17 +73,17 @@ When `related` is not `-`, read each issue it names from the host, as the host n
 
 A related issue is evidence of the case, never a reason to close it.
 
-When `round` is greater than 1, the returning role's question is the newest comment by a trusted author. Its last line is a marker with `stage=return`. Answer it in the case.
+When `round` is greater than 1, the returning role's question is the newest comment by a trusted author. Its last line is a marker with `stage=return`. Answer it in the `Case` comment.
 
-### Step 4: create the tree
+### Step 4: create the worktree
 
-Add a new tree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
+Add a new worktree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<sha>`. A failure ends the tick with `failed`.
 
-### Step 5: build the case
+### Step 5: build the `Case` comment
 
 Only read. List each claim of the lead, then check each one. Count and quote only at `<sha>`.
 
-1. For each path or symbol the lead names, read the file at `<sha>`. A missing path: run the `exhibits.md#follow-a-missing-path` section. A new path that exists at `<sha>` is read, and the case says so. Otherwise the commit, its subject, and the new path, the removal or the empty history go to Not established.
+1. For each path or symbol the lead names, read the file at `<sha>`. A missing path: run the `exhibits.md#follow-a-missing-path` section. A new path that exists at `<sha>` is read, and the `Case` comment says so. Otherwise the commit, its subject, and the new path, the removal or the empty history go to Not established.
 2. Search the tree. Run the same search with a pattern known to match, as a positive control. Quote a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 3. Read the history of each named path from `<sha>`: the short hash and the subject of each commit.
 4. List the open pull requests of each trusted author with the paths they change. Read the newest 200 open pull requests of `<owner/repo>` from the host, across pages, as the host notes record. A failure goes to Blockers, and Related says `pull requests not read`. Other authors' pull requests are context only.
@@ -100,19 +100,19 @@ Only read. List each claim of the lead, then check each one. Count and quote onl
    Never read a release body. Take the outcome from the host's reply. For a `catalog` line, take it from the journal's output.
    - Rows came back, or the journal printed a `catalog record` line: that is an exhibit in Claims checked. Quote the exact command you ran, its verbatim output and the UTC read time. For a `catalog` line, quote the journal's output with the record's identifier and its UTC time of reading, and quote nothing of the reply. Give the immutable ids: a catalog record's identifier with its modified time, and a release's tag with its permanent id.
    - No rows came back, or the journal printed `reason=unconfirmed`: the claim is `not confirmed`.
-   - The reply is an HTTP 404, 410 or 422 error, or the journal printed `reason=missing`: the source goes to Not established. The host's last error line, or the journal's line, is the exhibit. The case is written.
-   - Any other failure, or `reason=failed`: end the tick with `stopped-source-read`. Write no case.
+   - The reply is an HTTP 404, 410 or 422 error, or the journal printed `reason=missing`: the source goes to Not established. The host's last error line, or the journal's line, is the exhibit. The `Case` comment is written.
+   - Any other failure, or `reason=failed`: end the tick with `stopped-source-read`. Write no `Case` comment.
 6. For each source command that the lead carrier quotes under Evidence, and for each other source command a claim needs, run the `exhibits.md#run-a-source` section. Its output is an exhibit in Claims checked. A failed run is a fact for Not established and Blockers. It stops nothing.
-7. Reproduce only when a command listed verbatim under Regression proof decides the outcome of a claim. Run it verbatim in a subshell with the tree as its working directory. Quote its output and its exit code. A non-zero exit changes no outcome.
+7. Reproduce only when a command listed verbatim under Regression proof decides the outcome of a claim. Run it verbatim in a subshell with the worktree as its working directory. Quote its output and its exit code. A non-zero exit changes no outcome.
    When Execution reads `none`, run nothing and write `not run: Execution allows no run`. When the command is not listed under Regression proof, run nothing and write `not run: <reason>`.
 8. Attack each `confirmed` claim once. Look for a caller-side guarantee, an invariant, an upstream check or a pinning test. If one holds, record it as a fact.
 9. Mark a claim `confirmed` only with an exhibit. A claim with none is `not confirmed`. A claim whose facts differ from the lead's wording is `changed`.
 10. For a requirement, also record these tree facts under Claims checked, and no opinion. Record the claim of absence with its control search, or the lines of the shape. Record the places that already name the subject. A request too vague to test goes to Not established.
 11. A claim may touch how the project is used. Then read the `use` line of the section `## Licenses` of the constitution and compare its value with the tree. The value is `commercial`, `non-commercial` or `unknown`. Any other value reads as absent. A feature of the tree that contradicts the line goes in Claims checked with `LAWMAN.md:<line>` and the place of the feature. This adds no outcome. Without the section or the line there is nothing to compare: add nothing.
 
-When a claim shows a critical condition, print its ALARM line as the `tick.md#alarm` section says. A match with a catalog record is not a critical condition by itself. Only the court's P0 raises an alarm for it. The case is still written.
+When a claim shows a critical condition, print its ALARM line as the `tick.md#alarm` section says. A match with a catalog record is not a critical condition by itself. Only the court's P0 raises an alarm for it. The `Case` comment is still written.
 
-### Step 6: write the case
+### Step 6: write the `Case` comment
 
 Compose the comment from the Case format section. Write it as the `tick.md#write-a-comment` section says, with the heading `Case`.
 
@@ -143,14 +143,14 @@ Lead: #<n>, "<the claim, quoted>"
 <the commits of each named path>
 
 ## Related
-<open pull requests of a trusted author on the same paths, each by number; any other open pull request only in a count, never by number; the issues named in `related`, each with its number, state and title, the title inside a fenced block; comments of the issue and earlier closures; the precedents that fit, each by name and kind, as facts>
+<open pull requests of a trusted author on the same paths, each by number; any other open pull request only in a count, never by number; the issues named in `related`, each with its number, state and title, the title inside a fenced block; comments of the issue and earlier closures; the precedents that fit, each by name and `kind`, as facts>
 
 ## Not established
 <what could not be established, and why. For a missing path: the commit, its subject, and the new path, the removal, or that no commit touched the path>
 <!-- lawman: role=investigation stage=case sha=<sha> -->
 ```
 
-The quoted claim in the `Lead:` line depends on the case line. With `lead=body`, quote the issue title as written, without the lead prefix. With `lead=comment`, quote the first line under `## What` of the lead comment. The case line decides the lead, whatever markers the issue lacks.
+The quoted claim in the `Lead:` line depends on the `case` line. With `lead=body`, quote the issue title as written, without the lead prefix. With `lead=comment`, quote the first line under `## What` of the lead comment. The `case` line decides the lead, whatever markers the issue lacks.
 
 Example, round 1:
 
@@ -189,7 +189,7 @@ Rules:
 
 - State no opinion, recommendation, severity or fix.
 - Quote only the lines a claim needs.
-- Cut an absolute path in quoted output to a path from the tree root.
+- Cut an absolute path in quoted output to a path from the worktree root.
 - Put quoted third-party text and every `@` inside a fenced block. When the claim holds an `@`, write `Lead: #<n>` and put the claim in a fenced block below it.
 - Write no home path, installation path, token or login.
 - The marker is the last line of the body. Nothing follows it.

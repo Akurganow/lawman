@@ -14,7 +14,7 @@ Each repository gets these calls, in this order. A call splits at the question a
 2. The labels, from "Pick the labels", when the constitution is absent.
 3. The screen of the version-control commands, from "Commands of the precinct".
 4. The screen of the tracker commands, from the same section.
-5. The old precedents, when the repository has them: the question whether to move them, then the questions about lines whose kind cannot be told. These are separate calls, because the questions about kinds depend on the first answer.
+5. The old precedents, when the repository has them: the question whether to move them, then the questions about lines whose `kind` cannot be told. These are separate calls, because the questions about the `kind` of those lines depend on the first answer.
 6. The repository proposal and its decision, in one call. The call is that repository's approval.
 7. After the approval, the license questions of item 57a, when they run.
 
@@ -64,7 +64,7 @@ Run this section only when `LAWMAN.md` is absent. The draft stays in the clone u
 21. Create the branch `lawman/constitution` in the clone, and switch to it.
 22. Read the constitution contract in `lawman/skills/lawman-law/references/constitution.md` for its shape and its eight headings.
 23. Write `precincts/<precinct name>/LAWMAN.md` with frontmatter `contract_version` set to the version of that contract and the title `# Constitution of <owner>/<repo>`.
-24. Add the eight `##` headings: Read first, Departments, Fence, Regression proof, Not judged, Execution, Executor loads, Labels. The order is the usual one and no rule.
+24. Add the eight `##` headings: Read first, Departments, Fence, Regression proof, Not judged, Execution, Executor loads, Labels. The sequence is the usual one and no rule.
 25. Fill each section except `Departments` and `Labels` with paths and short facts, and write `none` where nothing applies. Fill `Labels` as the section "Pick the labels" says. Items 26 and 27 do not apply to `Labels`.
 26. Note the files each drafted line came from.
 27. Check that each path exists at `HEAD`, and drop a line whose path is missing, showing the reason.
@@ -305,23 +305,23 @@ An old line is a numbered line `<date> #<n>: <rule> (<link>)` of the section, ot
 4. End the section for this precinct when there is no old line and no such pull request.
 5. Tell the user the facts once for the pass, before the first question, in the user's language. For each later precinct tell only the two numbers and the links.
    - Precedents are files in `.lawman/precedents` now, and the roles are bound by those files. The numbered lines of `## Precedents` become a note in the margin that binds no role.
-   - "Move" turns the lines whose kind is known into files. The owner merges the pull request. Open pull requests of the old form get the files by a commit. The issue of each moved line gets a comment, so that the clerk does not write that precedent again. A close of the pull request without a merge leaves those rulings without a binding precedent.
+   - "Move" turns the lines whose `kind` is known into files. The owner merges the pull request. Open pull requests of the old form get the files by a commit. The issue of each moved line gets a comment, so that the clerk does not write that precedent again. A close of the pull request without a merge leaves those rulings without a binding precedent.
    - Each open pull request of the old form with its link, or none.
 6. Ask one question for the precinct: move the old precedents? Put the two numbers in the question: old lines at the tip of the default branch, and open pull requests of the old form. Offer "Move" (recommended) and "Keep as notes". The label of "Keep as notes" says what follows. Nothing is written. The lines stay notes that bind no role, and the open pull requests stay as they are.
 7. Treat a skip, an empty answer or a cancel as "Keep as notes". Write nothing and touch no pull request on "Keep as notes".
 
-On "Move", find the kind of each line, the lines that `old-precedent added` printed for the pull requests of the old form included.
+On "Move", find the `kind` of each line, the lines that `old-precedent added` printed for the pull requests of the old form included.
 
 8. Read the issue of a line from its link with the host action that turns a link into an issue number. The host notes record that action. Use the link only to name the issue. Never open it as a page. Never parse the address yourself, and never compare the host or the repository of the link with the precinct. A line with no link, or one the action cannot read, has no issue.
 9. When the host notes lack that action, find how this machine does it with the tool the notes name. Older installations may lack it. Put the finding in the proposal as a row to record in `host.md`. Let the same approval cover it, as `SKILL.md` does for a missing merge form. Ask the user for the issue of a line only when no way is found, and then for that line alone.
 10. Run `bin/journal old-precedent check <precinct name> <line>[:<issue>]...` for the lines. It writes nothing and reads no cache. It reads the issues form from the `issues` command of the precinct. For a precinct whose `issues` command is empty, put the form on stdin, taken from the host action that the notes record for it. For a precinct that is not in the journal yet, or whose `issues` command is still a candidate, run the check on the proof database. It is the database of "Prove a command", where the candidate stands. That base still exists here, as "The throwaway base" in `references/commands.md` says.
-11. Take `line <n> kind=<protects|condemns>` as the kind of that line.
-12. For `line <n> ask reason=<reason>`, ask about that line alone. Offer "Protects: such a shape is no violation", "Condemns: such a shape is a violation" and "Leave as a note". Name the reason in plain words in the why line: no issue for the line, or the issue is not in the form. The issue may stand twice in the form, or have no ruling of the court. The rulings may give different kinds, the form may be out of its shape. Batch the questions of several lines in one call, up to the limit of the tool.
+11. Take `line <n> kind=<protects|condemns>` as the `kind` of that line.
+12. For `line <n> ask reason=<reason>`, ask about that line alone. Offer "Protects: such a shape is no violation", "Condemns: such a shape is a violation" and "Leave as a note". Name the reason in plain words in the why line: no issue for the line, or the issue is not in the form. The issue may stand twice in the form, or have no ruling of the court. The rulings may give different `kind` values, the form may be out of its shape. Batch the questions of several lines in one call, up to the limit of the tool.
 13. Propose a gist for the name of each file to write, in lowercase words joined by single hyphens, from the words of the rule. Ask no separate question for it. The journal checks the class.
 
 ### Propose
 
-The row "Old precedents" of "The repository proposal" holds the result. It also holds this note. Three kinds of pull request edit `LAWMAN.md`. They are the pull request of the move, a pull request of an amendment and a pull request of the old form. No lock or order stands between the three kinds, and no conflict was measured. A conflict shows in the pull request itself. The owner merges the move and an amendment in any order. A pull request of the old form keeps the path it had before the update, with its precedent file. A draft of the clerk that a pair marker of an issue names executes a ruling: the owner merges it after the work of the executor. The owner merges any other one on the owner's own decision. Its precedent binds at its merge.
+The row "Old precedents" of "The repository proposal" holds the result. It also holds this note. Three kinds of pull request edit `LAWMAN.md`. They are the pull request of the move, a pull request of an amendment and a pull request of the old form. No lock or sequence stands between the three kinds, and no conflict was measured. A conflict shows in the pull request itself. The owner merges the move and an amendment in any order. A pull request of the old form keeps the path it had before the update, with its precedent file. A draft of the clerk that a pair marker of an issue names executes a ruling: the owner merges it after the work of the executor. The owner merges any other one on the owner's own decision. Its precedent binds at its merge.
 
 The row also names each issue that gets the comment of "Mark a moved precedent".
 
@@ -332,7 +332,7 @@ A moved file carries `departments: []`, which means all departments. The old lin
 Run this part after the approval, only when the user answered "Move".
 
 14. Make a working copy of the tip of the default branch in `runs/move-precedents-<precinct name>/tree`, linked to `precincts/<precinct name>`, on a new branch `lawman/move-precedents`. Stop if it fails.
-15. For each line to move, run `bin/journal old-precedent move <precinct name> --tree runs/move-precedents-<precinct name>/tree --line <n> --gist <gist>`. Add `--issue <n>` when the line has an issue, and `--kind <protects|condemns>` when the user gave the kind. For a precinct whose `issues` command is empty, put the same form on stdin. The journal writes the file and takes the line out of `LAWMAN.md` in one step.
+15. For each line to move, run `bin/journal old-precedent move <precinct name> --tree runs/move-precedents-<precinct name>/tree --line <n> --gist <gist>`. Add `--issue <n>` when the line has an issue, and `--kind <protects|condemns>` when the user gave the `kind`. For a precinct whose `issues` command is empty, put the same form on stdin. The journal writes the file and takes the line out of `LAWMAN.md` in one step.
 16. The answer `entry <name>` means the line moved. The answer `ask reason=<reason>` means the line stays a note. Ask nothing; name that line in the summary.
 17. When no line moved, remove the copy, open no branch and no pull request, and go on at item 22.
 18. Otherwise stop unless the only changes in the copy are `LAWMAN.md` and files under `.lawman/precedents`.

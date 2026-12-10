@@ -99,7 +99,7 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 | `contract_version` | The constitution contract version that the precinct constitutions stand at. | The assembly at install and at amend |
 | `amended_law_commit` | The law commit at which the precinct constitutions were last brought in line. | The assembly at install and at amend, or `law-sync` as a default |
 | `record_migrations` | The number of the last migration of records outside the database that the assembly ran, from `skills/assembly/references/migrations.md`. An absent key reads as 0. | The assembly when it migrates |
-| `oversight` | The developer's answer on the role oversight: `on` or `off`. The journal does not read it. While the key is absent, the tick that synced an update tells the developer to run the assembly. | The assembly, with the answer. |
+| `oversight` | The developer's answer on the role oversight: `on` or `off`. The journal does not read it. While the key is absent, the session that synced an update tells the developer to run the assembly. | The assembly, with the answer. |
 
 ### Languages
 
@@ -149,7 +149,7 @@ The key `jobs` sets how many orders a session of a role takes, one tick for each
 | executor | 1 |
 | oversight | 1 |
 
-- The journal reads only the ten roles of the shared tick. The duty desk has no number, because it covers every precinct with a weight above zero.
+- The journal reads only the ten roles that follow the shared tick steps. The duty desk has no number, because it covers every precinct with a weight above zero.
 - A pair that names another role is not read.
 - A number is a whole number above zero, with no sign and no leading zero. A pair outside that form is not read.
 - When a role has several readable pairs, the first one wins.
@@ -176,7 +176,7 @@ The assembly sets `catalog_precincts` per precinct in the same way, when `catalo
 
 The assembly sets `license_precincts` per precinct in the same way. It also writes the section `## Licenses` of the constitution. For an existing constitution it opens a pull request from the branch `lawman/licenses-sources`. For a precinct without one, the section goes into the draft of the same pull request. See [constitution](constitution.md).
 
-After an update, the tick that synced the law prints one line, `Licenses: run the Lawman assembly and answer the license question for <precinct names>.` It names each precinct that has weight and no pair in `license_precincts`. A yes or a no removes the line.
+After an update, the session that synced the law prints one line, `Licenses: run the Lawman assembly and answer the license question for <precinct names>.` It names each precinct that has weight and no pair in `license_precincts`. A yes or a no removes the line.
 
 ## What leaves the machine
 
