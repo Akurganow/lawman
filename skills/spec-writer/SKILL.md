@@ -230,8 +230,7 @@ Spec
 In `src/config.ts`, make `parseConfig` apply the default `retries` value when the input is empty. Leave the flag parser in `src/cli.ts` unchanged.
 
 ## Choices
-- The default goes into `parseConfig` at `src/config.ts:41`, not into the flag parser at `src/cli.ts:30`. The empty value passes `src/config.ts:41` whatever set it. The ruling names no place for the fix:
-  https://git.example.com/example/widgets/issues/7#comment-1048576417
+- The default goes into `parseConfig` at `src/config.ts:41`, not into the flag parser at `src/cli.ts:30`. The empty value passes `src/config.ts:41` whatever set it.
 
 ## Acceptance
 - `parseConfig` with an empty `retries` value returns the default value.
