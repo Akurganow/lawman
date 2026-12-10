@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.5.1 - 2026-12-10
+#### Documentation
+- (**contributing**) say where a pull request accounts for a rule (e128f68)
+- (**contributing**) account for a rule that a pull request removes (bf15c1f)
+- (**contributing**) let a ban name the allowed way itself (a7ca2da)
+- (**contributing**) name the place of the allowed way beside a ban (416773c)
+
+- - -
+
+
 ## v4.5.0 - 2026-12-10
 #### Features
 - (**journal**) let lint-body add the marker time (fbe692f)
