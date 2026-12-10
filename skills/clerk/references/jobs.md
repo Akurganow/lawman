@@ -227,7 +227,7 @@ The title is the title line `Precedent` of the ruling. The body is the file `run
 6. Open a pull request that is not a draft from `<branch>` on the host, with that title and that body. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. Read the pull request back by `<m>`. When its author is not `<login>`, ignoring ASCII case, Blockers names `<m>` and that author, and the job goes on.
 7. Write the comment on the issue `<n>`, whether it is open or closed. Use the entry form with `pull=<m>` after step 6 and the no-entry form after a `none` or `no-entry` line. Both forms carry `issue=<state>`.
 
-When the publish or the pull request landed and the comment did not, the tick ends with the token of the failed step. `need` stays `clerk`. The next tick fails at the publish. Blockers names two remedies. One deletes the remote branch, which closes its pull request. The other writes a comment whose last line is the `entry` marker, by hand.
+When the publish or the pull request landed and the comment did not, the tick ends with the token of the failed step. `need` stays `clerk`. The next tick fails at the publish. Blockers names two remedies. One deletes the remote branch, which closes its pull request. The other writes a comment whose last line is the `entry` marker, by hand. Blockers holds that marker line as the body check printed it. When the body check printed none, Blockers holds the `entry` marker with `at=<the UTC time of the write, YYYY-MM-DDThh:mm:ssZ>` as its last field.
 
 ## decision
 
