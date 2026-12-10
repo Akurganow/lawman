@@ -4,6 +4,19 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.7.0 - 2026-12-10
+#### Features
+- (**law**) add a Terms glossary and give each term one meaning (38bbc01)
+#### Documentation
+- (**law**) set the owner's text for the report row (29066bb)
+- (**law**) say per tick what a session does and when it stays silent (571c101)
+- (**law**) set the owner's texts for kind, order, tick, the lead and the glossary rules (71d9038)
+- (**law**) rename the step headings that named the worktree and the approved spec (38a864a)
+- (**law**) tighten the glossary wording after review (6031108)
+
+- - -
+
+
 ## v4.6.0 - 2026-12-10
 #### Features
 - (**spec-writer**) name the choices of a Spec in a section of their own (15696ad)
