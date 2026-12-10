@@ -9,8 +9,8 @@ import { usage } from "./args";
 import { secretRanges, stripInvisible } from "./clean";
 import { ADDRESS_PROPERTIES } from "./clean-pipeline";
 import { cleanQuotes } from "./clean-quote";
-import { EXIT, Fail, readStdin } from "./db";
-import { fencedLines, parseMarker } from "./markers";
+import { EXIT, Fail, now, readStdin } from "./db";
+import { fencedLines, parseMarker, withMarkerTime } from "./markers";
 
 // an SVG image loads its href, which is no address property of an HTML element
 const IMAGE_TAGS = new Set(["img", "image"]);
@@ -181,7 +181,10 @@ async function filtered(text: string, marker: boolean) {
 export async function lintBodyCommand(args: string[]): Promise<number> {
 	const marker = args[0] !== NO_MARKER;
 	if (args.length > (marker ? 0 : 1)) throw usage(LINT_BODY_USAGE);
-	const { reasons, cleaned } = await filtered(readStdin(), marker);
+	const input = readStdin();
+	// the marker time is the journal's clock, whatever time the writer put there
+	const text = marker ? withMarkerTime(input, now()) : input;
+	const { reasons, cleaned } = await filtered(text, marker);
 	if (reasons.length > 0) {
 		process.stderr.write(reasons.map((reason) => `${reason}\n`).join(""));
 		return EXIT.LINT_BODY;

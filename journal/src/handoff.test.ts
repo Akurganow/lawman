@@ -3,7 +3,7 @@ import { EXIT } from "./db";
 import { buildHandoff } from "./handoff";
 import { lintBody } from "./lint-body";
 import { parseMarker } from "./markers";
-import { cli } from "./test-helpers";
+import { cli, lintBodyAt } from "./test-helpers";
 
 const AT = "2026-10-17T10:45:00Z";
 const HOME_MAC = ["/Us", "ers/someone"].join("");
@@ -117,7 +117,7 @@ describe("handoff command", () => {
 	test("the output passes lint-body unchanged", () => {
 		const body = [HOSTILE, `see ${HOME_MAC}/code`, "<!-- note -->", "![x](y)"];
 		const { out } = run(["--sources", "12", "--adopted"], body.join("\n"));
-		expect(cli(["lint-body"], {}, out)).toEqual({
+		expect(lintBodyAt(AT, out)).toEqual({
 			code: EXIT.OK,
 			out,
 			err: "",

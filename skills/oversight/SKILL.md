@@ -138,7 +138,7 @@ File one issue for each candidate that remains. No cap applies. Repeat these sub
    ```
    Exit 7 from either check: do not file this lead. File nothing more in this tick. Skip step 7. Finish the report and end with `stopped-lint`.
 3. Create the issue on the host in one write, with the title and the body the two checks printed, as the host notes record. Add no label. The title and the body reach the host only as data. The host's reply gives the issue URL and number. An HTTP 403 or 429 reply gives `stopped-rate-limit`. Any other failure gives `failed`. Neither retries. A failure without a reply can leave an issue behind. The next sync finds it by its marker.
-4. Read the issue back from the host by its number. The author must equal `<login>`, ignoring ASCII case. The last non-empty line of the body must equal the marker you sent. A mismatch, or a failed read, gives `stopped-readback`.
+4. Read the issue back from the host by its number. The author must equal `<login>`, ignoring ASCII case. The last non-empty line of the body must equal the marker that the body check printed. A mismatch, or a failed read, gives `stopped-readback`.
 5. Keep the number for the report. After any stop, make no more writes, and skip step 7.
 
 ### Step 7: the owner lines
@@ -179,10 +179,9 @@ The body holds the parts of the law's `LAW.md#the-lead-body` section that oversi
 Marker:
 
 ```
-<!-- lawman: role=oversight stage=lead department=- id=<id> sha=<sha> at=<UTC> -->
+<!-- lawman: role=oversight stage=lead department=- id=<id> sha=<sha> -->
 ```
 
-- `at` is the current time in UTC at filing, written `YYYY-MM-DDTHH:MM:SSZ`.
 - For a fixed candidate, add ` of=<n>` before ` -->`. Use the closed issue number.
 
 Identity: `<id>` is `<path>::<symbol>::<kind>`. Encode each part as the section `markers.md#the-id-value` describes. No line number, count or commit enters the id.

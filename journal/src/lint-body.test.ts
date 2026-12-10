@@ -3,7 +3,14 @@ import * as clean from "./clean";
 import { EXIT } from "./db";
 import { inprocFed } from "./inproc";
 import { lintBody } from "./lint-body";
-import { cli, lead, PRIVATE_KEYS, ret, tempDb } from "./test-helpers";
+import {
+	lead,
+	lintBodyAt,
+	MARKER_TIME,
+	PRIVATE_KEYS,
+	ret,
+	tempDb,
+} from "./test-helpers";
 
 const HOME_MAC = ["/Us", "ers/someone"].join("");
 const TOKEN = ["gh", "p_", "a1B2c3D4e5F6g7H8i9J0k1L2"].join("");
@@ -243,12 +250,26 @@ describe("lint-body marker contract", () => {
 });
 
 describe("lint-body command", () => {
+	// the clock of the test markers, so a passing text prints unchanged
 	const feed = (input: string, ...args: string[]) =>
-		cli(["lint-body", ...args], {}, input);
+		lintBodyAt(MARKER_TIME, input, ...args);
 
 	test("a comment in a fence and a code span passes unchanged", () => {
 		const input = `${text("the `<!-- c -->` span", "", FENCE, "<!-- c -->", FENCE)}\n`;
 		expect(feed(input)).toEqual({ code: EXIT.OK, out: input, err: "" });
+	});
+
+	test("the marker gets the journal's clock as its last field, in place of any at", () => {
+		const head = "<!-- lawman: role=judge stage=return to=patrol round=1";
+		const fed = (marker: string) =>
+			lintBodyAt("2026-12-10T08:00:00Z", `ok\n${marker}\n\n`).out;
+		const want = `ok\n${head} at=2026-12-10T08:00:00Z -->\n\n`;
+		expect(fed(`${head} -->`)).toBe(want);
+		expect(
+			fed(
+				"<!-- lawman: role=judge at=2026-10-14T09:30:00Z stage=return to=patrol round=1 -->",
+			),
+		).toBe(want);
 	});
 
 	test("findings go to stderr, stdout stays empty and the exit is 7", () => {

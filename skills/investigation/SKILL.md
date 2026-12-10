@@ -147,7 +147,7 @@ Lead: #<n>, "<the claim, quoted>"
 
 ## Not established
 <what could not be established, and why. For a missing path: the commit, its subject, and the new path, the removal, or that no commit touched the path>
-<!-- lawman: role=investigation stage=case sha=<sha> at=<UTC> -->
+<!-- lawman: role=investigation stage=case sha=<sha> -->
 ```
 
 The quoted claim in the `Lead:` line depends on the case line. With `lead=body`, quote the issue title as written, without the lead prefix. With `lead=comment`, quote the first line under `## What` of the lead comment. The case line decides the lead, whatever markers the issue lacks.
@@ -192,7 +192,6 @@ Rules:
 - Cut an absolute path in quoted output to a path from the tree root.
 - Put quoted third-party text and every `@` inside a fenced block. When the claim holds an `@`, write `Lead: #<n>` and put the claim in a fenced block below it.
 - Write no home path, installation path, token or login.
-- `at` is the `<UTC>` of the `tick.md#write-a-comment` section.
 - The marker is the last line of the body. Nothing follows it.
 
 ## Report

@@ -115,7 +115,7 @@ The comment starts with the heading line `Lead`. The rest follows the law's lead
 Marker:
 
 ```
-<!-- lawman: role=response-unit stage=lead department=- id=<path>::<symbol>::<kind> sha=<ref> at=<UTC> -->
+<!-- lawman: role=response-unit stage=lead department=- id=<path>::<symbol>::<kind> sha=<ref> -->
 ```
 
 Encode `<id>` as the section `markers.md#the-id-value` describes. `<kind>` is `reported` or `required`. For a requirement, a part of `<id>` is `-` when you cannot name it.
@@ -132,7 +132,7 @@ Question
 Marker:
 
 ```
-<!-- lawman: role=response-unit stage=await at=<UTC> -->
+<!-- lawman: role=response-unit stage=await -->
 ```
 
 ## Not processed format
@@ -147,12 +147,11 @@ Not processed
 Marker:
 
 ```
-<!-- lawman: role=response-unit stage=out at=<UTC> -->
+<!-- lawman: role=response-unit stage=out -->
 ```
 
 ## Rules for every comment
 
-- `at` is the `<UTC>` of the `tick.md#write-a-comment` section.
 - Quote third-party text and every `@` only inside a fenced block.
 - Never quote a home path, an installation path or a token. Paraphrase them.
 

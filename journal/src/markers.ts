@@ -163,6 +163,17 @@ function validFields(f: Record<string, string>): f is Fields {
 	);
 }
 
+// the marker on the last non-blank line, with its fields
+const TRAILING_MARKER = /(?<=^|[\r\n])(<!-- lawman: )([^\r\n]*) -->(?=\s*$)/;
+
+// a text whose trailing marker ends with one at field of the given time,
+// in place of any at field the writer gave
+export const withMarkerTime = (text: string, time: string) =>
+	text.replace(TRAILING_MARKER, (_, open: string, fields: string) => {
+		const kept = fields.split(" ").filter((f) => !f.startsWith("at="));
+		return `${open}${[...kept, `at=${time}`].join(" ")} -->`;
+	});
+
 export function parseMarker(line: string): Marker | null {
 	const shape = line.match(MARKER_LINE);
 	const fields = shape && readFields(shape[1] ?? "");
