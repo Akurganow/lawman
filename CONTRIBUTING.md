@@ -99,6 +99,7 @@ Agents read this text and cannot ask what it means. Follow these rules.
 - Leave alone a line that a test pins word for word, text that a program parses and any text of a precinct.
 - Say what to do and not which tool to use. Law and role text names the action.
 - Put a tool that the skill cannot know on the harness page of the harness that has it.
+- When a rule forbids the plain way to a result that a role still owes, say where the role takes the allowed way. The place is, for example, a line of its input, the host notes or the harness page.
 - Mark each fact on a harness page by its source, with a mark from [How to read the marks](docs/harnesses.md#how-to-read-the-marks).
 - Name no version of the harness.
 
