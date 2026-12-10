@@ -29,7 +29,7 @@ Copy this block into the entry of the precinct word for word. The assembly fills
 - Source: crandb. Level: version. A finding rests on it: yes.
 - Pin carries: name, version.
 - Request: GET https://crandb.r-pkg.org/{name}/{version}
-- Values: `{name}` passes the class `<name>` of a `licenses` line, and its case is kept. `{version}` passes the class `<pin>`.
+- Values: `{name}` passes the class `<name>` of a `licenses` line, and its letter case is kept. `{version}` passes the class `<pin>`.
 - Key of the reply: `Version`. It must equal the pin.
 - Take: the field `License`.
 - Reply form: JSON object

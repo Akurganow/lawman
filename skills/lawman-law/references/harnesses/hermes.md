@@ -100,7 +100,7 @@ hermes cron run "[lawman] <role>"
 - A refused run prints its reason after the `Triggered job:` line, and the command exits 0 (read in the harness code: `hermes_cli/cron.py`, `_job_action`).
 - A manual run refuses a paused job, and the refusal reports success with the run not executed. The tool call returns `success` true with `executed` false. The reason sits in `execution_skipped`: "Job is paused/disabled; resume it before running." (read in the harness code: `cron/jobs.py`, `claim_job_for_fire`, and `tools/cronjob_tools.py`, `_claim_for_manual_run`). Resume the job first, with the form under "Paused jobs".
 - The run is recorded like a scheduled one. `hermes cron runs <id>` lists it, and its output lands in the output directory named under Scheduling.
-- A killed run leaves a `running` attempt behind. Hermes marks it `unknown` at the next manual run or the next scheduler start. The journal's tick stays open. The journal's `tick-hung` alarm reports it when a later tick of the role starts. The tick id is the number in the `tick-hung` alarm. The operator removes the run's tree as item 1 of the `tick.md#end-the-tick` section of `tick.md` says. Then the operator ends the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. Send one line on stdin that names the cause and any failed remove.
+- A killed run leaves a `running` attempt behind. Hermes marks it `unknown` at the next manual run or the next scheduler start. The journal's tick stays open. The journal's `tick-hung` alarm reports it when a later tick of the role starts. The tick id is the number in the `tick-hung` alarm. The operator removes the run's worktree as item 1 of the `tick.md#end-the-tick` section of `tick.md` says. Then the operator ends the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. Send one line on stdin that names the cause and any failed remove.
 - The job's `--workdir` is the session's project. Hermes loads project files such as `AGENTS.md` from it. Those are the installation's files. They are never a precinct's files.
 
 `hermes chat --oneshot -q "<tick prompt>" -s <skill name>` also runs a role, from the installation directory. Hermes does not record such a run. Use it only while developing a skill.
@@ -126,7 +126,7 @@ A command that writes to a remote repository is refused the same way:
 
 A role removes a folder without a recursive delete. The forms below passed the harness's check function as a role sends them.
 
-- A tree of the clone: `git -C precincts/<p> worktree remove --force <tree>`. `<tree>` is the absolute path of the tree: for a role, the path on the `tree=` line.
+- A worktree of the clone: `git -C precincts/<p> worktree remove --force <tree>`. `<tree>` is the absolute path of the worktree: for a role, the path on the `tree=` line.
 - The folder of step 3 of `tick.md#sync-the-law-with-an-older-journal` after a stop: `rm` of each file the folder holds, then `rmdir` of the folder. A plain `rm` of a file and `rmdir` passed, seen in scheduled runs.
 
 Refused, checked with the harness's check function and not seen in a scheduled run:
@@ -359,7 +359,7 @@ Same-minute jobs run in parallel. A job still running skips its next slot. The C
 
 ### Silence
 
-A tick with nothing to deliver answers `[SILENT]` alone. Hermes then saves the output locally and delivers nothing. A failed run always delivers.
+A session with nothing to deliver answers `[SILENT]` alone. Hermes then saves the output locally and delivers nothing. A failed run always delivers.
 
 Hermes suppresses delivery when `[SILENT]` is the whole response, or its own first line or last line, trimmed and ignoring case. A token inside a sentence is delivered (read in the harness code).
 
@@ -421,7 +421,7 @@ Rules for every one-off job:
 The environment of a tick is the terminal of a scheduled agent session. A one-off job reaches it the same way a scheduled job does.
 
 - An agent job does not run in the process of the `hermes cron run` command. The command submits the run to the gateway of the profile and waits for it to end. The gateway starts if none runs. The scheduled run takes the same path inside the gateway. Both open a session with the platform `cron`. Its folder is the job's `--workdir` (read in the harness code: `cron/scheduler.py`, `run_job`; `cron/scheduler_authority.py`, `run_canonical_job`; `gateway/session_cron.py`, `_create`).
-- The terminal of that session builds its environment with the function of the terminal tool. That function completes `PATH` with the standard binary directories. The environment of a job's script comes from another function and gets no such completion. So a script, a `--no-agent` job included, does not reach the environment of a tick (read in the harness code: `terminal_backends/local.py`, `_make_run_env`, `_sanitize_subprocess_env`).
+- The terminal of that session builds its environment with the function of the terminal tool. That function completes `PATH` with the standard binary directories. The environment of a job's script comes from another function and gets no such completion. So a script, a `--no-agent` job included, does not reach the environment of a session (read in the harness code: `terminal_backends/local.py`, `_make_run_env`, `_sanitize_subprocess_env`).
 - The terminal command of that session passes the approval check of the cron context. The setting `approvals.cron_mode` decides, and the default refuses what the check flags as dangerous or as a write to a remote repository ("Commands in scheduled runs") (read in the harness code: `approval/gate.py`, `_unattended_contexts`).
 
 What runs in it is one terminal command, or a few, that the prompt gives word for word. Each command runs the journal on the throwaway database and writes no output file of its own. The harness keeps the output of each terminal call in the run's session, so the model passes nothing on and paraphrases nothing. The assembly reads that record.
@@ -454,7 +454,7 @@ hermes sessions export --title "lawman-proof-<n>" --after <time before the run> 
 - The form holds no redirect into a file: the check refuses a redirect whose target is a system path (see "Commands in scheduled runs").
 - Each of these lines passed the harness's check function as a role would send it. They are the create line, the create line with the proof prompt filled in, and the export line. The terminal command with a `run` or a `run-installation` form and a `LAWMAN_DB` under a temporary folder passed too (checked with the harness's check function). The proof prompt passes the strict scan of cron prompts (read in the harness code: `cron/prompt_scan.py`, `_scan_cron_prompt`).
 
-Run the job and remove it as the order above says.
+Run the job and remove it as the sequence above says.
 
 #### Check of the delivery
 
@@ -526,7 +526,7 @@ The working directory keeps a precinct's files out of the session. It does not k
 - The job holds the tools of the harness, among them `terminal`, `read_file`, `write_file`, `patch`, `search_files`, `browser_exec`, `delegate_task`, `execute_code`, `fact_store`, `memory` and `skill_manage` (seen in scheduled runs). `hermes cron create` and `hermes cron edit` have no flag for a tool set (stated by `--help`, `hermes cron create --help` and `hermes cron edit --help`). A job holds the field `enabled_toolsets`. The agent tool `cronjob` sets it on create and on update. The field restricts the job's agent (read in the harness code: `tools/cronjob_tools.py` and `cron/scheduler.py`). The tool `cronjob` is closed only inside scheduled sessions (read in the harness code: `cron/scheduler.py`). The create line under "Scheduling" sets no tool set, and the job file shows the field empty (seen in the job file). Whether the field limits a Lawman job is (not verified).
 - Two per-job states exist. `--continuity` injects the job's previous output into its next run. `hermes cron notepad` reads and writes a durable notepad of the job (stated by `--help`, `hermes cron create --help` and `hermes cron --help`). The create line sets neither.
 
-Hermes has no equivalent of a "bare" mode that suits a Lawman tick. The docs for `hermes chat` list `--ignore-rules`, `--ignore-user-config` and `--safe-mode`. They do not describe a bare mode. `--ignore-rules` also drops preloaded skills, so it cannot be combined with `-s`. The docs state none of these flags for `hermes cron create`. So the working directory isolates the session from a precinct's files only. It does not isolate it from the persona, the memory or the tool set above.
+Hermes has no equivalent of a "bare" mode that suits a Lawman session. The docs for `hermes chat` list `--ignore-rules`, `--ignore-user-config` and `--safe-mode`. They do not describe a bare mode. `--ignore-rules` also drops preloaded skills, so it cannot be combined with `-s`. The docs state none of these flags for `hermes cron create`. So the working directory isolates the session from a precinct's files only. It does not isolate it from the persona, the memory or the tool set above.
 
 Cron sessions cannot create cron jobs. The docs say cron management tools are disabled inside cron runs unless `cron.allow_agent_scheduling` is `true`. Lawman leaves it `false`. The installation assembly creates the cron jobs, so it runs interactively. A scheduled session cannot do it.
 

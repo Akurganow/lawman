@@ -27,7 +27,7 @@ Sweep wide with cheap reads first. Then go deep on the best suspects. Take the l
 ## Not findings
 Beyond the law's list:
 - A thing with a sign of need. A sign is a user, a requirement or a recorded reason. Its words call for what the thing does, or for a job that fails without it. A call, an import, an inclusion, a listing or a test of the thing is no sign of need and no guarantee. A recorded reason says why the thing is wanted. A line that says what the thing does or how it works is no sign of need and no guarantee.
-- Text that the tree does not show to be surplus. The tree shows it in cases such as these. The text describes what the tree no longer has. The same fact stands in another place. The text is a trace of finished work. Exact text that stands in one place and describes a live thing is not filed, even when it seems needless.
+- Text that the tree does not show to be surplus. The tree shows it in instances such as these. The text describes what the tree no longer has. The same fact stands in another place. The text is a trace of finished work. Exact text that stands in one place and describes a live thing is not filed, even when it seems needless.
 
 **Too small to file, even when true:** nothing. One word, one line, one comment or one sentence is a lead of its own.
 

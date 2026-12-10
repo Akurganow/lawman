@@ -110,7 +110,7 @@ The answer is the value of `reaches`.
 
 - `commercial`: Yes. It earns money, or a company uses it for work.
 - `non-commercial`: No. It earns no money and serves no company.
-- `unknown`: Not sure. Lawman then treats the project as commercial, the stricter case.
+- `unknown`: Not sure. Lawman then treats the project as commercial, the stricter option.
 
 The answer is the value of `use`.
 

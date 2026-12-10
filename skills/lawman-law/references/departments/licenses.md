@@ -109,7 +109,7 @@ project.
 ## Anchors
 No value threshold applies. The Cost and risk line reads from the candidate.
 Confidence speaks to the exhibits of the tree and of the reads, not to the
-interpretation of the license. Order the survivors `conflict`, `unlicensed`, `unmet`,
+interpretation of the license. Sort the survivors `conflict`, `unlicensed`, `unmet`,
 and inside a kind by the path of the place.
 
 ## Judged by

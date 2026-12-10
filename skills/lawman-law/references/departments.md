@@ -73,7 +73,7 @@ and tools.
 
 **Not findings.** What the page excludes beyond what the law already excludes:
 the Fence, Not judged and every recorded reason. It also states
-the "too small to file" threshold in words. It lists the small cases that stay
+the "too small to file" threshold in words. It lists the small instances that stay
 unfiled even when true. It says what size of finding is filed.
 
 **Proof.** The commands that show each kind. The known unit that the positive

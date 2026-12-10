@@ -45,7 +45,7 @@ Compare what the command printed with a value that you get from the host separat
 
 - Judge a run by the first line that the journal printed. It is the outcome line, such as `revision=<revision>`, `login=<login>`, the counts of `issues` and `pulls`, `verify passed` or `<operation> failed reason=<reason>`. A failure line is followed by its `error` fence. In the tick environment the harness page gives that output as the record of the run, with the surrounding whitespace trimmed.
 - `fetch` and `identity` carry no count. Their comparison with the host's answer is the whole check.
-- A count of zero is compared with the host's count, as any other count is. An operation with no case to compare is recorded as "value not checked". Examples are `decider` for a precinct without a closed issue and `fetch` in an empty repository. That is no failure.
+- A count of zero is compared with the host's count, as any other count is. An operation with no instance to compare is recorded as "value not checked". Examples are `decider` for a precinct without a closed issue and `fetch` in an empty repository. That is no failure.
 
 ### Where the proof runs
 
@@ -109,9 +109,9 @@ The proposal shows the signer that the method checks: `<release_repo>` and its r
 
 ### Prove `verify` with a signature chosen
 
-Four cases prove that the method tells a bad binary from a good one. They run through `journal run-installation verify`, in the environment where the other proofs run. They are one proof of `verify`. Run them again when `verify`, the method or the verifier changed, and not otherwise. Run the right case first, so that a non-zero exit of the others belongs to their forgery and not to a failure of the install.
+Four samples prove that the method tells a bad binary from a good one. They run through `journal run-installation verify`, in the environment where the other proofs run. They are one proof of `verify`. Run them again when `verify`, the method or the verifier changed, and not otherwise. Run the right sample first, so that a non-zero exit of the others belongs to their forgery and not to a failure of the install.
 
-| Case | Arguments | Expected |
+| Sample | Arguments | Expected |
 | :-- | :-- | :-- |
 | right | the asset, its provenance file, `release_repo`, the commit of the law folder | `verify passed` |
 | swapped binary | a copy of the asset with one byte changed, and the right provenance file | `verify failed reason=exit` |
@@ -121,7 +121,7 @@ Four cases prove that the method tells a bad binary from a good one. They run th
 - The files lie in `runs/` of the throwaway base. The real files lie in the folder that `release` built. On the first install, copy the downloaded files there from `runs/install-journal`.
 - When `release` is empty or its folder is missing, fetch the real files from `release_repo` by the tag, as the first install does.
 - The copy with a changed byte lies in a neighbouring folder of the same `runs/`, under the same file name. The platform gives the name of the asset.
-- Judge each case by the line the journal printed, never by the exit code alone. Any other line is a proof failure. The verifier did not judge the case: for example `verify empty`, or `verify failed` with the reason `argument`, `start` or `clean`. Build every argument in its class, so that each bad case reaches the verifier.
+- Judge each sample by the line the journal printed, never by the exit code alone. Any other line is a proof failure. The verifier did not judge the sample: for example `verify empty`, or `verify failed` with the reason `argument`, `start` or `clean`. Build every argument in its class, so that each bad sample reaches the verifier.
 - On a proof failure `verify` is not written. Stop as "A failed proof" says, and name "Change" in the next approval as the way to another method or to the refusal.
 - Never run the copy with a changed byte.
 

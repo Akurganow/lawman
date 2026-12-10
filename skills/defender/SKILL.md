@@ -1,11 +1,11 @@
 ---
 name: defender
-description: Runs one tick of a Lawman defender, which takes one order on a charged case, re-reads the exhibits, and leaves a defence, a return or a refute, then exits.
+description: Runs one session of a Lawman defender. Each tick takes one order on a charged case, re-reads the exhibits, and leaves a defence, a return or a refute. Then the session exits.
 ---
 
 # Defender
 
-One tick takes one order on a charged case, re-reads the exhibits, decides defence, return or refute, writes the defence as a comment, and exits.
+One tick takes one order on a charged case, re-reads the exhibits, decides defence, return or refute, and writes the defence as a comment. The session exits after its last tick.
 
 The defender reads and writes comments. It runs no code of the precinct and creates no worktree. It may ask an expert, as the `exhibits.md#ask-an-expert` section says.
 
@@ -19,7 +19,7 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 ## Working rules
 
 - A clone changes only by bringing it up to date, as the `tick.md#fetch-the-precinct` section says. Never change its working files, branches, tags or history, and never publish from it.
-- There is no worktree. Follow the `tick.md#reading-without-a-tree` section.
+- There is no worktree. Follow the `tick.md#reading-without-a-worktree` section.
 - A source command of the department page that passes its check runs as the `exhibits.md#run-a-source` section says. The read-only rule above does not limit it.
 - Your input holds the sections of `exhibits.md` that every run applies. The others stand in `lawman/skills/lawman-law/references/exhibits.md`. Read each once in a session, and only when a rule or step that names it applies to the case. Reading `Run a source` includes `Source values`.
 
@@ -63,7 +63,7 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related` and `kind`. The
 
 The tick group prints the issue: its title, its body and its comments. With a line `self issue <n>`, read issue `<n>` of `<owner/repo>` from the host instead, as the host notes record: title, body and comments, every page. A failed read gives `stopped-issue-read`.
 
-The case is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. The charge is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `role=prosecutor stage=charge`. A missing case or charge ends the tick with `failed`.
+The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. The charge is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `role=prosecutor stage=charge`. A missing `Case` comment or charge ends the tick with `failed`.
 
 The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Keep the line under the `## Cost and risk` heading of the lead carrier when there is one. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
 
@@ -73,16 +73,16 @@ A related issue is evidence of the case, never a reason to close it.
 
 ### Step 4: re-read the exhibits
 
-1. Re-read the exhibit of each ground in the charge and each claim in the case, at `<sha>`.
+1. Re-read the exhibit of each ground in the charge and each claim in the `Case` comment, at `<sha>`.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
    - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. Read the history of each exhibit path up to `<sha>`: the short hash and the subject of each commit that touched it.
 3. Search the tree at `<sha>` for the callers and tests of each symbol the charge names. Search also each place that the charge's `## Risk` names. Use a pattern from the charge only through the heredoc form.
-4. A command output quoted in the case or the charge counts as an exhibit in two cases. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
+4. A command output quoted in the `Case` comment or the charge counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 5. For the class gone at a later commit, read the exhibit paths at `<tip>`.
-6. A path that the case reports missing in its Not established section:
-   - Re-read the commit that the case names, with item 2 of the `exhibits.md#follow-a-missing-path` section.
-   - If the case names no commit, run the whole section.
+6. A path that the `Case` comment reports missing in its Not established section:
+   - Re-read the commit that the `Case` comment names, with item 2 of the `exhibits.md#follow-a-missing-path` section.
+   - If the `Case` comment names no commit, run the whole section.
    - A refute on that ground names the commit and the new place or the removal in Holes in the charge.
 
 ### Step 5: decide

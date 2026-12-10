@@ -8,6 +8,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > Each stage costs more per case and sees fewer cases than the one before it.
 
+### Terms
+
+> That is safe because no role reacts and the clerk marks its own closes and reopens.
+
 ### Role court
 
 > The court decides the change, and the clerk words no text. So the court words the title of each pull request that follows from its ruling.
@@ -87,10 +91,6 @@ This page holds sentences that were taken out of the law. They explain rules or 
 > A person who closed a lead looked at it and declined.
 
 > Filing it again is worse than silence.
-
-### Terms
-
-> That is safe because no role reacts and the clerk marks its own closes and reopens.
 
 ### Pairs
 

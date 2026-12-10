@@ -1,6 +1,6 @@
 ---
 name: clerk
-description: Runs one tick of a Lawman clerk, which takes one order, does the one job the journal names on that issue and its pull request (precedent, decision, open, adopt, brief, settle, reopen, reopen-issue, close-pull or kept), then exits.
+description: Runs one session of a Lawman clerk. Each tick takes one order, does the one job the journal names on that issue and its pull request (precedent, decision, open, adopt, brief, settle, reopen, reopen-issue, close-pull or kept). Then the session exits.
 ---
 
 # Clerk
@@ -20,8 +20,8 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 ## Working rules
 
-- In a clone, only bring it up to date, update its record of the host's default branch, and read commits and file contents. In a clone, only add the tree of the tick, remove it and read whether the clone holds a change.
-- In the tree on the `tree=` line, only let the journal write the folder `.lawman/precedents` and record one commit, empty or holding that folder. In the tree on the `tree=` line, only publish the one branch of the open or precedent recipe. Commit and publish by the record `Commit and publish` of the role group.
+- In a clone, only bring it up to date, update its record of the host's default branch, and read commits and file contents. In a clone, only add the worktree of the tick, remove it and read whether the clone holds a change.
+- In the worktree on the `tree=` line, only let the journal write the folder `.lawman/precedents` and record one commit, empty or holding that folder. In the worktree on the `tree=` line, only publish the one branch of the open or precedent recipe. Commit and publish by the record `Commit and publish` of the role group.
 - Never change what a clone has checked out, discard a change, or create or move a branch or tag other than that one branch. Never merge, set changes aside or publish another ref.
 - Read a precinct file only as its content at `<tip>`, taken from the clone `precincts/<p>`.
 - Read the place of the TypeSafe API key from the line `typesafe_key:` of `config.yaml`, only for the Jev requests of the precedent files.
@@ -141,7 +141,7 @@ Run the `tick.md#end-the-tick` section.
 
 ## Comment format
 
-Every comment of the clerk has this order:
+Every comment of the clerk has this shape:
 
 ````
 Clerk
@@ -153,7 +153,7 @@ Clerk
 
 The marker is the last line of the comment. Nothing follows it.
 
-The precedent comment is written on the issue. Its sentence and marker follow. `issue` is the `state` of the case line, in lower case:
+The precedent comment is written on the issue. Its sentence and marker follow. `issue` is the `state` of the `case` line, in lower case:
 
 | Form | Sentence | Marker |
 | :-- | :-- | :-- |

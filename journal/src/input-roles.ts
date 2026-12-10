@@ -73,6 +73,7 @@ const WITHOUT_CLERK = WORKING.filter((r) => r !== "clerk");
 // a row with no reader is a section that the journal acts on itself
 export const LAW_MAP = lawMap([
 	[INTRO, WORKING],
+	["Terms", WORKING],
 	["Role duty desk", []],
 	["Role patrol", ["patrol"]],
 	["Role response unit", ["response-unit"]],
@@ -108,7 +109,7 @@ export const LAW_MAP = lawMap([
 		["patrol", "response-unit", "prosecutor", "defender", "court"],
 	],
 	["Requirement parts", ["prosecutor", "defender", "court"]],
-	["Orders", ["executor"]],
+	["The approved spec", ["executor"]],
 	["Texts of the precinct", WITHOUT_CLERK],
 	["Precedents", WITHOUT_CLERK],
 	["One tick, one case, exit", WORKING],
@@ -133,7 +134,6 @@ export const LAW_MAP = lawMap([
 	["Write discipline", WORKING],
 	["Dedupe", ["patrol", "oversight"]],
 	["Closure classes", ["prosecutor", "defender", "court", "clerk"]],
-	["Terms", WORKING],
 	["Pairs", ["clerk"]],
 	["Votes and work", ["clerk", "spec-writer", "executor"]],
 	["The cap table", ["patrol"]],
@@ -164,7 +164,7 @@ export const TICK_ORDER = [
 	"Sync the law",
 	"Sync the law with an older journal",
 	"Working rules",
-	"Reading without a tree",
+	"Reading without a worktree",
 	"Instructions and evidence",
 	"Fetch the precinct",
 	"Sync the tracker",
@@ -244,7 +244,7 @@ const CASE_STEPS = [
 ];
 const CLOSING_STEPS = [
 	...CASE_STEPS,
-	"Reading without a tree",
+	"Reading without a worktree",
 	"Close the issue",
 ];
 const JUDGING_STEPS = [...CLOSING_STEPS, "Resolve the department page"];
@@ -296,7 +296,7 @@ export const ROLES: Record<string, RoleInput> = {
 			[
 				"Check the intake order",
 				"Check the constitution",
-				"Reading without a tree",
+				"Reading without a worktree",
 				"Write a comment",
 				"Alarm",
 			],
@@ -346,7 +346,7 @@ export const ROLES: Record<string, RoleInput> = {
 	},
 	"spec-writer": {
 		...PULL_ROLE,
-		law: law("spec-writer", [...PULL_STEPS, "Reading without a tree"]),
+		law: law("spec-writer", [...PULL_STEPS, "Reading without a worktree"]),
 		stale: needNot("spec-writer"),
 	},
 	executor: {

@@ -1,11 +1,11 @@
 ---
 name: patrol
-description: Sweeps one department on one precinct at one commit, files at most the cap of draft leads as tracker issues, then exits.
+description: Sweeps one department on one precinct at one commit, files at most the cap of draft leads as tracker issues. Then the session exits.
 ---
 
 # Patrol
 
-One tick takes one order, sweeps one department on one precinct at one commit, files at most `cap` leads, and exits.
+One tick takes one order, sweeps one department on one precinct at one commit, and files at most `cap` leads. The session exits after its last tick.
 
 A lead is suspicion with evidence, not proof. Investigation tests it later.
 
@@ -15,7 +15,7 @@ A lead is suspicion with evidence, not proof. Investigation tests it later.
 - Never file more than the cap allows.
 - An empty tick is a success. Silence is the default.
 - A doubt drops a candidate. A doubt never stops the tick.
-- Never run an interpreter or a parser in a tree. The one exception is the recorded reading way of the catalog check and the license reading, which read the tree's content at `<sha>` as data. Even then nothing from the precinct executes and no tool that the precinct configures runs.
+- Never run an interpreter or a parser in a worktree. The one exception is the recorded reading way of the catalog check and the license reading, which read the tree's content at `<sha>` as data. Even then nothing from the precinct executes and no tool that the precinct configures runs.
 - When a page calls a check an approximation, its search form is the check.
 
 The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `lawman/skills/lawman-law/references/tick.md` govern this skill. Obey them. Do not restate them. The outcome token of a tick comes from the law's `LAW.md#role-patrol` and `LAW.md#one-tick-one-case-exit` sections. Cite a law section by name when a rule needs a source.
@@ -24,9 +24,9 @@ Patrol uses the Read first files, the department page from any of its places and
 
 ## Working rules
 
-- A clone changes only by bringing it up to date with the host, and by adding and removing the tree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
+- A clone changes only by bringing it up to date with the host, and by adding and removing the worktree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
 - Read a precinct file only as its content at `<sha>`, taken from the clone `precincts/<p>`.
-- Search and list files only in the tree. Count the lines of an output without printing them.
+- Search and list files only in the worktree. Count the lines of an output without printing them.
 - A value from the tree or a log line enters a command only when it matches its class. The same holds for any text other than the law, this skill, the constitution and the department page. A value outside its class is not used.
 
   | value | class |
@@ -65,7 +65,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
    bin/journal tick input --role patrol --part <k>
    ```
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
-3. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`. The `order` lines come in the order of the visits. The orders that no tick took come first. Within each group, take the orders by weight. `<d>` is the department of the order.
+3. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`. The `order` lines come in the sequence of the visits. The orders that no tick took come first. Within each group, take the orders by weight. `<d>` is the department of the order.
 
 ### Step 1: ask the cap
 
@@ -75,13 +75,13 @@ The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref
 bin/journal cap <p> --department <d>
 ```
 
-The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lead can be filed. Read the Proof section of the department page that the tick group gives. A page without an `Alarm check:` paragraph ends the tick with `capped` at once. Read nothing else, create no tree and sweep nothing. A page with that paragraph: create the tree (step 2). Run only that paragraph, as "The alarm check" below says. Then end the tick with `capped`.
+The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lead can be filed. Read the Proof section of the department page that the tick group gives. A page without an `Alarm check:` paragraph ends the tick with `capped` at once. Read nothing else, create no worktree and sweep nothing. A page with that paragraph: create the tree (step 2). Run only that paragraph, as "The alarm check" below says. Then end the tick with `capped`.
 
 ### Step 2: create the tree
 
 1. The line `department <d> place=<n>` and the `department` fence give the department page. Read its Proof section.
 2. A page whose Proof sends a list through the journal runs items 1 and 2 of "The catalog check" now.
-3. Add a new tree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
+3. Add a new worktree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<sha>`. A failure ends the tick with `failed`.
 
 ### Step 3: read the rules
 
@@ -95,7 +95,7 @@ The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lea
 
 A page whose Proof sends a list through the journal sweeps by "The catalog check". That section names the items below that it replaces.
 
-1. Make only reads in the tree, and run the source commands of the page. Run the alarm check first when the page has one. Follow the page's Where to look and Proof sections. Aim no search at the shape of a protecting precedent, and never skip a place for it. Search the tree for each pattern of the page and print each hit with its path and line number. Leave out of each search the path of each line of the Not judged section. Leave out none when that section says `none`. The law names the exceptions. When the Proof holds a paragraph that starts with the words `License list:`, follow it where the Proof puts it, after the census. Open `lawman/skills/lawman-law/references/departments/licenses/reading.md` only when the condition of that paragraph holds.
+1. Make only reads in the worktree, and run the source commands of the page. Run the alarm check first when the page has one. Follow the page's Where to look and Proof sections. Aim no search at the shape of a protecting precedent, and never skip a place for it. Search the tree for each pattern of the page and print each hit with its path and line number. Leave out of each search the path of each line of the Not judged section. Leave out none when that section says `none`. The law names the exceptions. When the Proof holds a paragraph that starts with the words `License list:`, follow it where the Proof puts it, after the census. Open `lawman/skills/lawman-law/references/departments/licenses/reading.md` only when the condition of that paragraph holds.
 2. Run the page's positive control with the same command on a unit known to be in use. Quote both outputs. A zero count proves nothing until the control shows a non-zero count.
 3. Quote each command and its verbatim output in your notes. Count and quote only at `<sha>`.
 4. Cut a candidate that fits no row of the page's Kinds table. Cut a candidate that matches Not findings, the page's too-small line, or the Fence section. The Fence section lists the checks CI already runs.
@@ -108,7 +108,7 @@ A page whose Proof sends a list through the journal sweeps by "The catalog check
 11. Check each candidate against the journal. Encode its id (see Lead format) and run `bin/journal seen <p> --id <id>`. `open` drops it. `fixed #<n>` keeps it for filing with `of=<n>`. For a joined candidate without an id from the page, run `seen` for the id of every site. One `open` drops the whole candidate. With no `open`, a `fixed #<n>` keeps it with the highest `<n>`.
 12. Apply the precedents to each candidate that remains, as the law's `LAW.md#precedents` section says for patrol. The `finding` of a dismissal is an id, encoded as in item 11. For a joined candidate without an id from the page, the id of each site counts, as that section says.
 13. A kind with an external source is filed as a lead when the tree gives the hook the page names. Add its `Source:` lines to Not checked, as the Lead format says. Read no external source, except a source command of the page, the catalog check and the license reading.
-14. Order the survivors by value, highest first.
+14. Sort the survivors by value, highest first.
 
 ### Step 5: file the leads
 
@@ -145,20 +145,20 @@ Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. 
    ```
    ALARM sweep <p> <path>:<line> <one line>
    ```
-   For a secret found only in history, write `<path>@<hash>` in place of `<path>:<line>`. `<hash>` is the short hash of the commit. `<one line>` names the kind of credential. The line holds no value.
+   For a secret found only in history, write `<path>@<hash>` in place of `<path>:<line>`. `<hash>` is the short hash of the commit. `<one line>` names the type of credential. The line holds no value.
 4. Write nothing to the tracker for an alarm. File no lead for it. Never use the value. Never test it. Never put it in a command, a note or the report.
 
 ## The catalog check
 
 Run it when the page's Proof says that a list sent through the journal replaces the pattern search. This check reads the catalog only through the `exhibits.md#send` section.
 
-1. Read the precinct's line under `## Dependency reading` in `host.md`, when it has one. Do it before the tree is created and before any send. The precinct has consent only when the `consent` line of the tick group holds `catalog=yes`.
+1. Read the precinct's line under `## Dependency reading` in `host.md`, when it has one. Do it before the worktree is created and before any send. The precinct has consent only when the `consent` line of the tick group holds `catalog=yes`.
 2. End the tick with `silent` when the precinct has no consent or has a line that says it lists no dependencies. Send nothing. The report holds Coverage and Filed only. Coverage names the reason. Filed is the exact line `Filed nothing. Catalog check did not run.`
 3. With consent, take the list by the recorded way. When the precinct has no line, find its dependency lists in the tree yourself. The way reads the tree's content at `<sha>` as data. It runs nothing from the precinct and no tool that the precinct configures. `bin/journal form catalog` prints the form of the list.
 4. Hand the list to the journal as data, as the `tick.md#working-rules` section says. Never hand it over as text that a shell reads as a command. Write no file for it. The journal cuts it into parts and counts it. Never cut, count or retype it.
 5. Read the `exhibits.md#send` section once. Run `bin/journal catalog request --kind batch`, the send and `bin/journal catalog answer --kind batch` in the order that the section "Sending to the catalog" of the harness page shows. When that section gives no form, send as the `exhibits.md#send` section says. The first request takes the tick id, the precinct and the list. Each later request takes the tick id only. Repeat while the journal prints `catalog next`. Stop when it prints the result.
 6. The Proof of the page governs the sweep. The journal's match against its own cache replaces the per-candidate check with `bin/journal seen`. Each line is its own candidate, and item 10 of step 4 joins none.
-7. Apply item 12 of step 4 to each `new` and `fixed #<n>` line. The identity of the line is the id of the candidate. File the remaining lines in the journal's order, not by value, within the cap. Use the identity and the `Source:` line as the journal printed them. The filing steps of step 5 stay as they are.
+7. Apply item 12 of step 4 to each `new` and `fixed #<n>` line. The identity of the line is the id of the candidate. File the remaining lines in the sequence the journal printed them, not by value, within the cap. Use the identity and the `Source:` line as the journal printed them. The filing steps of step 5 stay as they are.
 8. A failed part goes to Blockers, with the reason the journal printed. So does a pass that produced no entry for a tree that names dependencies. Coverage names that part as not reached.
 
 ## Lead format

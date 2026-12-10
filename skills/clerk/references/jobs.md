@@ -52,11 +52,11 @@ A title line, such as `Change`, is the rest of the first line that starts with `
 
 ### Create the tree
 
-Add the tree at the path on the `tree=` line to the clone `precincts/<p>`, at `<tip>` and on no branch. A failure ends the tick with `failed`.
+Add the worktree at the path on the `tree=` line to the clone `precincts/<p>`, at `<tip>` and on no branch. A failure ends the tick with `failed`.
 
 ### Write the precedent files
 
-The journal reads the case from its own cache and writes the precedent files into the tree. They are the files of the ruling and the dismissal of an acquittal with no rule. The journal picks them. `<ruling URL>` is the URL that the "Read the ruling" section gave. `<tree>` is the path on the `tree=` line.
+The journal reads the case from its own cache and writes the precedent files into the worktree. They are the files of the ruling and the dismissal of an acquittal with no rule. The journal picks them. `<ruling URL>` is the URL that the "Read the ruling" section gave. `<tree>` is the path on the `tree=` line.
 
 ```
 bin/journal precedent <p> --issue <n> --source <ruling URL> --tree <tree>
@@ -106,7 +106,7 @@ Rules for Jev:
 
 ### Record the precedent files
 
-Run it only when the output of the `precedent` call above holds no `none` and no `no-entry` line. The `jev` lines of the answers are no part of that output. They never stop the commit, and a `jev none` line is no `none` line. A `drop` line is no `none` and no `no-entry` line either. Stage the folder `.lawman/precedents` of the tree, deletions included. Record one commit with the message `Record precedents of #<n>`.
+Run it only when the output of the `precedent` call above holds no `none` and no `no-entry` line. The `jev` lines of the answers are no part of that output. They never stop the commit, and a `jev none` line is no `none` line. A `drop` line is no `none` and no `no-entry` line either. Stage the folder `.lawman/precedents` of the worktree, deletions included. Record one commit with the message `Record precedents of #<n>`.
 
 ## kept
 
@@ -172,7 +172,7 @@ Ruling: <ruling URL>
 2. Read the ruling. A ruling whose stage is not `conviction` counts as none. Send the title to the body check with `--no-marker`, and keep its output as the title. With no ruling, no title line or a refusal by the check, the title is `Fix a finding`.
 3. Create the tree.
 4. Record one commit with no change and the message `Open execution of #<n>`.
-5. Publish the commit from the tree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
+5. Publish the commit from the worktree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
 6. Open a draft pull request from `<branch>` on the host, with the title of step 2 and that body. The title and the body reach the host only as data, as Working rules says. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. Read the pull request back by `<m>`. When its author is not `<login>`, ignoring ASCII case, Blockers names `<m>` and that author, and the job goes on.
 7. Write the hand-off comment on `<m>` with `--sources <n>`. When `pull` of the line is not `-`, that pull request was merged. Add `--merged <pull>`.
 8. Write the marker `handed` with `pull=<m>` and `issue=open` on the issue `<n>`.
@@ -223,7 +223,7 @@ The title is the title line `Precedent` of the ruling. The body is the file `run
 2. Create the tree.
 3. Write the precedent files. With a `none` or `no-entry` line in the output, go to step 7.
 4. Record the precedent files.
-5. Publish the commit from the tree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
+5. Publish the commit from the worktree to the repository on the host, as the new branch `<branch>`. A refusal ends the tick with `failed`. Blockers holds the host's error line.
 6. Open a pull request that is not a draft from `<branch>` on the host, with that title and that body. The host's reply gives the link and the number of the pull request. Check both against the class check. Keep the number `<m>`. Read the pull request back by `<m>`. When its author is not `<login>`, ignoring ASCII case, Blockers names `<m>` and that author, and the job goes on.
 7. Write the comment on the issue `<n>`, whether it is open or closed. Use the entry form with `pull=<m>` after step 6 and the no-entry form after a `none` or `no-entry` line. Both forms carry `issue=<state>`.
 

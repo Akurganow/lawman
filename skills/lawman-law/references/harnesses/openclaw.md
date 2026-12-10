@@ -106,7 +106,7 @@ The skill listing commands are `openclaw skills list` and `openclaw skills check
 The sync's steps are in `tick.md#sync-the-law` of `tick.md`. For how a scheduled run executes them, see "Isolation" and "Commands in scheduled runs".
 
 - Update the plugin with `openclaw plugins update lawman`, after the gateway is stopped by its service owner, a person (stated by the docs, https://docs.openclaw.ai/cli/plugins/uninstall-and-update.md; not verified). The stop commands are `openclaw gateway stop` and `openclaw gateway start` (stated by the docs, https://docs.openclaw.ai/cli/gateway/service.md; not verified).
-- No tick runs while the gateway is stopped. After the restart, overdue agent jobs are rescheduled and not replayed at once (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified).
+- No session runs while the gateway is stopped. After the restart, overdue agent jobs are rescheduled and not replayed at once (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified).
 - The update installs again from the recorded source. A branch ref moves. A tag or commit ref stays (read in the harness code, openclaw/src/plugins/update-attempt.ts).
 - The update runs no `git pull`. A local edit in the installed folder is overwritten.
 - A job holds a copy of its script. An update changes no stored script. A new script reaches a job only through `openclaw cron edit <job id> --trigger-script <script file>`.
@@ -127,7 +127,7 @@ openclaw cron run <job id> --wait
 - Read the result with `openclaw cron runs <job id> --run-id <run id>` (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
 - From an agent session, the tool `automations` starts a run with `action` set to `run` and `runMode` set to `force`. The default `runMode` is `due`, which honors the entry script (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). A run aimed at the requesting conversation starts after that turn ends (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified).
 - The run is recorded like a scheduled one. `openclaw cron runs <job id>` lists it, and its output lands in the run history.
-- A killed run leaves a tick open. The journal's `tick-hung` alarm reports it when a later tick of the role starts. The tick id is the number in the alarm. The operator removes the run's tree as item 1 of the `tick.md#end-the-tick` section of `tick.md` says. Then the operator ends the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. Send one line on stdin that names the cause and any failed remove.
+- A killed run leaves a tick open. The journal's `tick-hung` alarm reports it when a later tick of the role starts. The tick id is the number in the alarm. The operator removes the run's worktree as item 1 of the `tick.md#end-the-tick` section of `tick.md` says. Then the operator ends the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. Send one line on stdin that names the cause and any failed remove.
 
 `openclaw agent exec` runs one embedded turn in the foreground and records no job (stated by the docs, https://docs.openclaw.ai/cli/agent.md; not verified). Use it only while developing a skill.
 
@@ -323,8 +323,8 @@ input_chars: 15000
 - Below a window of 200 000 tokens a part of plain text still fits down to a window of 13 334 tokens. A part of CJK text is cut. A window of 8 000 tokens cuts even plain text (read in the harness code, openclaw/src/agents/tool-result-limits.ts).
 - The cap does not apply to `message`, which is part of the prompt. The window bounds it (read in the harness code, openclaw/src/cron/run-prompt.ts).
 - A result over the cap keeps its head. The tail stays only when the last characters match words such as error, summary or done, or end in `}`. The middle goes. The notice reads `[... N more characters truncated; rerun with narrower args if needed]` (read in the harness code, openclaw/src/agents/embedded-agent-runner/tool-result-truncation.ts and openclaw/src/agents/embedded-agent-runner/context-truncation-notice.ts). The cut text is gone from the model's view. The cap on the chosen model and the notice after a cut of a real part are (not verified).
-- All results of one prompt add up to at most a limit. The limit is the larger of 4 caps and the window in tokens × 4 × 0.5 characters. That is 400 000 characters at 200 000 tokens. OpenClaw replaces older results with `[tool result elided: aggregate tool-result budget exceeded; rerun the command if the output is needed]` (read in the harness code, openclaw/src/agents/embedded-agent-runner/tool-result-truncation.ts). A role that lost a part asks the journal for it again. So take one part per call. Whether the elision hits earlier parts of one tick, and the marker the model then sees, is (not verified).
-- The setting `agents.defaults.contextPruning.mode: "cache-ttl"` trims old results after a time. It is off by default for providers other than Anthropic (stated by the docs, https://docs.openclaw.ai/concepts/session-pruning.md; not verified). Whether it acts inside one tick is (not verified).
+- All results of one prompt add up to at most a limit. The limit is the larger of 4 caps and the window in tokens × 4 × 0.5 characters. That is 400 000 characters at 200 000 tokens. OpenClaw replaces older results with `[tool result elided: aggregate tool-result budget exceeded; rerun the command if the output is needed]` (read in the harness code, openclaw/src/agents/embedded-agent-runner/tool-result-truncation.ts). A role that lost a part asks the journal for it again. So take one part per call. Whether the elision hits earlier parts of one session, and the marker the model then sees, is (not verified).
+- The setting `agents.defaults.contextPruning.mode: "cache-ttl"` trims old results after a time. It is off by default for providers other than Anthropic (stated by the docs, https://docs.openclaw.ai/concepts/session-pruning.md; not verified). Whether it acts inside one session is (not verified).
 - Exec keeps at most 200 000 characters of a command's output (read in the harness code, openclaw/src/agents/bash-tools.exec-runtime.ts). The size of 15 000 stays far below that.
 - With the code mode engaged, the model reaches `exec` through a cell whose output is capped at 64 KiB. A part of 15 000 characters passes both ways (read in the harness code, openclaw/src/agents/code-mode-runtime.ts).
 - A role's input comes in 4 to 6 parts at this size, and the duty desk's in 2.
@@ -347,7 +347,7 @@ A quiet evaluation counts as a completed occurrence for the catch-up (stated by 
 
 ### Silence
 
-A tick with nothing to deliver answers `NO_REPLY` in capitals, alone on its own line, as the whole reply. OpenClaw then delivers nothing (read in the harness code, openclaw/src/agents/agent-run-terminal-reply.ts).
+A session with nothing to deliver answers `NO_REPLY` in capitals, alone on its own line, as the whole reply. OpenClaw then delivers nothing (read in the harness code, openclaw/src/agents/agent-run-terminal-reply.ts).
 
 A token mixed with text never silences the text. OpenClaw strips a leading or trailing token line and delivers the rest (read in the harness code, openclaw/src/auto-reply/reply/mixed-silent-reply-tokens.ts). So the skills answer the token alone.
 

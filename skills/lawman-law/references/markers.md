@@ -12,7 +12,7 @@ This file is the single definition of the grammar. The journal parser checks the
 
 - A marker is one line. It starts with `<!-- lawman: ` and ends with ` -->`.
 - Fields sit between them, separated by single spaces. No other whitespace is allowed.
-- A field is `key=value`. Fields may appear in any order. Writers use the order shown above.
+- A field is `key=value`. Fields may appear in any order. Writers use the sequence shown above.
 - `role`, `stage` and `at` are required. Each appears once.
 - Split text on `\n`. Drop one trailing `\r` from each line.
 - A candidate line matches `^<!-- lawman: K=V( K=V)* -->$`, with `K = [a-z][a-z0-9_]*` and `V = [A-Za-z0-9.:_/%+-]+`.
@@ -59,7 +59,7 @@ A marker counts only when all of these hold:
 
 A marker quoted anywhere else counts for nothing. An invalid marker is ignored. It displaces no older marker.
 
-Rules 1, 4 and 5 follow from column 0, so the parser needs no blockquote state. The fixture still tests each case.
+Rules 1, 4 and 5 follow from column 0, so the parser needs no blockquote state. The fixture still tests each of those rules.
 
 A trusted author is the installation's acting login or a login that `trusted_authors` names. Compare logins ignoring ASCII case.
 
@@ -95,7 +95,7 @@ Each marker is the last line of the issue body or comment that its role writes.
 | :-- | :-- | :-- | :-- |
 | `patrol` | `lead` | the body of the issue patrol files | `department`, `id`, `sha`, and `of` when the defect has returned |
 | `oversight` | `lead` | the body of the issue oversight files | `department`, `id`, `sha`, and `of` when the defect has returned |
-| `investigation` | `case` | the case comment | `sha` |
+| `investigation` | `case` | the `Case` comment | `sha` |
 | `prosecutor` | `charge` | the decision comment | `sha` |
 | `prosecutor` | `decline` | the decision comment | none |
 | `prosecutor` or `defender` | `return` | the comment that returns a case | `to`, `round` |
@@ -105,7 +105,7 @@ Each marker is the last line of the issue body or comment that its role writes.
 | `court` | `acquittal` | the ruling comment | none |
 | `court` | `referral` | the ruling comment that refers a requirement to a decider | `sha` |
 | `response-unit` | `lead` | the lead comment on the issue it takes in | `department`, `id`, `sha` |
-| `response-unit` | `await` | the comment that asks the reporter for facts | none |
+| `response-unit` | `await` | the comment that asks the author of the issue for facts | none |
 | `response-unit` | `out` | the comment that sends an issue out of the funnel | none |
 | `clerk` | `entry` | the comment after it opens a precedent pull request | `pull`, `issue` |
 | `clerk` | `no-entry` | the comment when no precedent file changes | `issue` |
@@ -195,7 +195,7 @@ Invalid, in this order. `E3`: duplicate key `round`. `E4`: `--` in `department`.
 ```
 ````
 
-Valid. `E7` is a case, `E8` a charge, `E9` a decline.
+Valid. `E7` is a `case` stage, `E8` a charge, `E9` a decline.
 
 ```
 <!-- lawman: role=investigation stage=case sha=0123456789abcdef0123456789abcdef01234567 at=2026-10-14T11:00:00Z -->

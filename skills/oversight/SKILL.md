@@ -1,11 +1,11 @@
 ---
 name: oversight
-description: Reads the texts of one precinct and the work of the roles there since the last visit, files each text fault as a draft lead, prints each fact about the roles as an alarm line for the owner, then exits.
+description: Reads the texts of one precinct and the work of the roles there since the last visit, files each text fault as a draft lead, prints each fact about the roles as an alarm line for the owner. Then the session exits.
 ---
 
 # Oversight
 
-One tick takes one visit order, makes one visit to one precinct at one commit, and exits.
+One tick takes one visit order and makes one visit to one precinct at one commit. The session exits after its last tick.
 
 A visit has two results. A fault in a text of the precinct becomes a lead: suspicion with evidence, not proof. Investigation tests it. A fact about the work of the roles becomes an alarm line for the owner and nothing else.
 
@@ -23,9 +23,9 @@ Oversight reads the constitution, the department pages and the precedents of the
 
 ## Working rules
 
-- A clone changes only by bringing it up to date with the host, and by adding and removing the tree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
+- A clone changes only by bringing it up to date with the host, and by adding and removing the worktree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
 - Read a precinct file only as its content at `<sha>`, taken from the clone `precincts/<p>`.
-- Search and list files only in the tree. Count the lines of an output without printing them.
+- Search and list files only in the worktree. Count the lines of an output without printing them.
 - A value from the tree or a log line enters a command only when it matches its class. The same holds for any text other than the law and this skill. A value outside its class is not used.
 
   | value | class |
@@ -72,11 +72,11 @@ The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref
 
 ### Step 2: create the tree
 
-Add a new tree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the tree holds `<sha>`. A failure ends the tick with `failed`.
+Add a new worktree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<sha>`. A failure ends the tick with `failed`.
 
 ### Step 3: the texts
 
-1. Take the texts of the precinct. They are every `precedent` fence of the input, dismissals included, the `constitution` fence and each file under `.lawman/departments/` of the tree. List and read that folder only in the tree, at `<sha>`.
+1. Take the texts of the precinct. They are every `precedent` fence of the input, dismissals included, the `constitution` fence and each file under `.lawman/departments/` of the tree. List and read that folder only in the worktree, at `<sha>`.
 2. Look for these candidates in the texts:
    - `duplicate`: a text repeats another.
    - `conflict`: a text contradicts another, or contradicts the constitution.
@@ -105,8 +105,8 @@ Add a new tree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree
    bin/journal status
    ```
 6. Look for a queue. It is a role whose count is above the count that Coverage of the last visit names for it. Name the ticks the role ran in the window. A first visit has no earlier count and prints no queue line.
-7. The two kinds are examples, and the list is open. For another fact that the records show about the work of a role, state the role and what the record shows.
-8. Drop a fact that an open alarm of the journal covers. The `alarm` lines of the status output and the `ALARM` lines of your input name the open alarms. The law's `LAW.md#alarms-the-journal-computes` section names their kinds.
+7. These two sorts of fact are examples, and the list is open. For another fact that the records show about the work of a role, state the role and what the record shows.
+8. Drop a fact that an open alarm of the journal covers. The `alarm` lines of the status output and the `ALARM` lines of your input name the open alarms. The law's `LAW.md#alarms-the-journal-computes` section names the sorts of alarm.
 
 ### Step 5: dedupe and dismissals
 
