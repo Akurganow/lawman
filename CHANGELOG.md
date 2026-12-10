@@ -4,6 +4,18 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.4.1 - 2026-12-10
+#### Bug Fixes
+- (**law**) state the session start checks as the journal runs them (da49dbe)
+#### Refactoring
+- (**law**) drop the session item that no role uses (4849e7c)
+- (**law**) read the session from tick.md when the input lacks it (aa1b5af)
+- (**law**) keep the step order of the session and bind its values (5e86003)
+- (**law**) run the session procedure from one section of tick.md (1d3638d)
+
+- - -
+
+
 ## v4.4.0 - 2026-12-10
 #### Features
 - (**journal**) print the precinct's consents in the tick group (1a5da6c)
