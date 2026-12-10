@@ -1,6 +1,6 @@
 ---
 name: oversight
-description: Reads the texts of one precinct and the work of the roles there since the last visit, files each text fault as a draft lead, and prints each fact about the roles as an alarm line for the owner. Then the session exits.
+description: Each tick reads the texts of one precinct and the work of the roles there since the last visit. It files each text fault as a draft lead, and prints each fact about the roles as an alarm line for the owner. Then the session exits.
 ---
 
 # Oversight

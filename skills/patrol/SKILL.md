@@ -1,6 +1,6 @@
 ---
 name: patrol
-description: Sweeps one department on one precinct at one commit, and files at most the cap of draft leads as tracker issues. Then the session exits.
+description: Each tick sweeps one department on one precinct at one commit, and files at most the cap of draft leads as tracker issues. Then the session exits.
 ---
 
 # Patrol

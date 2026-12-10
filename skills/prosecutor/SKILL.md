@@ -1,6 +1,6 @@
 ---
 name: prosecutor
-description: Reads the `Case` comment on one issue at the commit it was built on, decides to charge, return or decline the case, and writes one Decision comment. Then the session exits.
+description: Each tick reads the `Case` comment on one issue at the commit it was built on. It decides to charge, return or decline the case, and writes one Decision comment. Then the session exits.
 ---
 
 # Prosecutor

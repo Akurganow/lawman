@@ -138,7 +138,7 @@ Build the answer from these rules, in this order:
 4a. When the `language=` line that the start printed names a language other than English, add after the lines of items 1 to 4 one sentence in that language for each line, saying what the line reports. Without that line, take the tag in `user_language` of `config.yaml`.
 5. If none of these applies, write the silence form that the harness page names, alone. The journal holds the report.
 
-Never write the silence form together with a stop line, an `ALARM` line or a line of the update list. A session answers the silence form alone, unless an `ALARM` line stands. That holds when its tick wrote orders, wrote none or skipped a precinct. A stop of the duty desk is always delivered.
+Never write the silence form together with a stop line, an `ALARM` line or a line of the update list. A session answers the silence form alone when its tick wrote orders, wrote none or skipped a precinct, unless an `ALARM` line stands. A stop of the duty desk is always delivered.
 
 ## Report
 

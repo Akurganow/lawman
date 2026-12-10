@@ -1,6 +1,6 @@
 ---
 name: investigation
-description: Takes one order on one issue, tests the lead against the tree at one commit, and leaves a `Case` comment. Then the session exits.
+description: Each tick takes one order on one issue, tests the lead against the tree at one commit, and leaves a `Case` comment. Then the session exits.
 ---
 
 # Investigation

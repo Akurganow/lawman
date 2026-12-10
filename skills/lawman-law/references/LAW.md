@@ -129,7 +129,7 @@ A run that files nothing is a successful run. In a healthy precinct it is the co
 
 Five merely plausible leads teach the reader to ignore all of them. The one real finding is ignored with them. When in doubt, the doubt goes in the report, never in the tracker.
 
-A session whose ticks succeed or skip answers only the silence form that the harness page names. So does a session with a stopped tick, for every role but the duty desk. The report lives in the journal. Only alarm lines, a failure, a stop of the law sync and a stop of the duty desk are delivered to the owner. Three stopped, skipped or failed ticks in a row, of one role on one precinct, raise an alarm.
+A session answers only the silence form that the harness page names when each of its ticks succeeds, skips or stops. A stopped tick of the duty desk is the exception. The report lives in the journal. Only alarm lines, a failure, a stop of the law sync and a stop of the duty desk are delivered to the owner. Three stopped, skipped or failed ticks in a row, of one role on one precinct, raise an alarm.
 
 The lines of the update list are delivered to the owner too. The update list is the one that the "Sync the law" section of `tick.md` names. A reply that holds a line of it is not a silence form.
 
