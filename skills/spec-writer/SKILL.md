@@ -157,7 +157,7 @@ Spec
 <what to change, in words. Name the files or symbols. No code and no diff.>
 
 ## Choices
-<each choice of this Spec that no source states, or that a source left open. Give the choice, the other answer that was open and the reason. A source is the ruling, the case, a source issue or the tree.>
+<each choice of this Spec that nothing you read states, or that a text you read left open. Give the choice, the other answer that was open and the reason. Leave out a choice with no other answer.>
 
 ## Acceptance
 <testable criteria. Name each Regression proof command of the constitution that applies, verbatim. Do not run it.>
@@ -230,7 +230,8 @@ Spec
 In `src/config.ts`, make `parseConfig` apply the default `retries` value when the input is empty. Leave the flag parser in `src/cli.ts` unchanged.
 
 ## Choices
-- The default goes into `parseConfig`, not into the flag parser of `src/cli.ts`. The ruling names the line and no place for the fix. Every caller goes through `parseConfig`, and only the command line goes through the flag parser.
+- The default goes into `parseConfig` at `src/config.ts:41`, not into the flag parser at `src/cli.ts:30`. The empty value passes `src/config.ts:41` whatever set it. The ruling names no place for the fix:
+  https://git.example.com/example/widgets/issues/7#comment-1048576417
 
 ## Acceptance
 - `parseConfig` with an empty `retries` value returns the default value.
