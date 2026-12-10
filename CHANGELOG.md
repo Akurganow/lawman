@@ -4,6 +4,21 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.5.0 - 2026-12-10
+#### Features
+- (**journal**) let lint-body add the marker time (fbe692f)
+- (**journal**) let lint-body set the marker time (04fcb81)
+#### Bug Fixes
+- (**clerk**) give the hand-written entry marker its time (4f4c64e)
+- (**court**) stop on a missing host record for the owner-attention label (dad07fd)
+#### Documentation
+- (**law-reasons**) name the limits of the journal's marker time (2995ad3)
+#### Refactoring
+- (**journal**) keep the marker time rewrite beside the marker parser (5cbc004)
+
+- - -
+
+
 ## v4.4.1 - 2026-12-10
 #### Bug Fixes
 - (**law**) state the session start checks as the journal runs them (da49dbe)
