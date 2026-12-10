@@ -169,7 +169,7 @@ Where the harness has no question tool, follow the numbered message of `SKILL.md
 
 Run this after the last answer, with the approval of the caller. The mode asks that approval in Apply. The add path holds it from its own call, and shows the rows and the values that "Apply" names in a message before the write.
 
-1. Set the pairs by the table. Replace `none`, replace an existing pair of that name, and never append a second one. Read `config.yaml` again just before the write, so pairs of other modes stay. Write it, and read it back.
+1. Set the pairs by the table. Replace `none`, replace an existing pair of that name, and never append a second one. Read `config.yaml` again just before the write, so pairs of other modes stay. Then write it.
 
 | Outcome | `license_precincts` | Entry of `host.md` | Section `## Licenses` |
 | :-- | :-- | :-- | :-- |
@@ -186,7 +186,7 @@ Run this after the last answer, with the approval of the caller. The mode asks t
     - the rows refused, apart, so that the question does not return;
     - the word `none` when nothing is agreed.
 3. The entry takes from the tree only values that passed their class. These are a path by the path rules and the id of a row from the index. It holds no free phrase from the tree or from a reply. It holds no token and no key. The words of the author of the assembly stay out of it.
-4. Write the entry whole. Create the section when `host.md` lacks it, replace an existing line of that name, keep every other line, and read the file back. Never write the entry into the repository.
+4. Write the entry whole. Create the section when `host.md` lacks it, replace an existing line of that name, and keep every other line. Never write the entry into the repository.
 5. Write the section `## Licenses` with these lines and no free phrase:
     - `reaches <internal|copies|service|copies,service>`
     - `use <commercial|non-commercial|unknown>`

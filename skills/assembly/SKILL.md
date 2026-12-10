@@ -72,7 +72,7 @@ Run `bin/journal law-update assembly`. For each `self` line, do the step as the 
 | any other `stop` | The reason, and the action of its row under "The stops" in `lawman/docs/journal.md`. | End the assembly run. |
 | a non-zero exit | `journal unavailable: <stderr>` | End the assembly run. |
 
-When `config.yaml` exists and has no `user_language`, write it as the tag of the language you speak with the developer, and read the file back. Ask nothing, and name the write in one line.
+When `config.yaml` exists and has no `user_language`, write it as the tag of the language you speak with the developer. Ask nothing, and name the write in one line.
 
 Take the first mode that holds. After amend, catalog, licenses, roles or migrations ends with its answers written, take a later mode that holds, and end at the menu job. A mode that ends with a skip or a cancel ends the run.
 
