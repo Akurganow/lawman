@@ -26,7 +26,7 @@ Read a word of this table as its Meaning says, in the law and in every skill. Wh
 | case | The issue of a lead together with the comments that investigation, the prosecutor, the defender and the court leave on it. | One comment. The comment of investigation is the `Case` comment. |
 | kind | The third part of a finding's identity. It is one word for what the lead claims is wrong or lacking. Patrol takes it from the Kinds table of the department page. The response unit and oversight take it from their skills. | The value of the `kind=` line, which says requirement or defect. The `kind` of a precedent. The form in which a case comes to the court. |
 | order | A row of the journal that the duty desk writes for one role on one precinct. It names what to work on, such as an issue, a pull request or a visit. | The approved spec, or any other comment. |
-| report | The text that a role gives the journal at the end of a tick, in the shape that the law sets for the role. The journal stores it. | A lead. An issue that a person files. The answer of an expert. |
+| report | The text that the journal stores at the end of a tick. A role gives it in the shape that the law sets for the role. The journal writes it when it ends the tick itself. | A lead. An issue that a person files. The answer of an expert. |
 | tick | The work that a role does between one start record and its end record in the journal. For every role but the duty desk it is the work on one order. | A session. A session is one run of a role by the scheduler. It may hold several ticks. |
 | tree | The files of the precinct's repository at one commit. | A worktree, the folder on disk that the `tree=` line names. |
 
