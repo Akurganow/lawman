@@ -513,7 +513,7 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 			),
 		),
 	};
-	// the journal ends a duty desk tick before the role removes its trees, so the
+	// the journal ends a duty desk tick before the role removes its worktrees, so the
 	// folder of that tick goes here, at the next start
 	withDb((db) => sweepRuns(db, DUTY_DESK));
 	// the journal alarms need no host data: every output of the start carries them first

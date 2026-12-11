@@ -159,7 +159,7 @@ describe("alarms and status", () => {
 				tick(db, "clerk", BASE, null, null);
 				tick(db, "clerk", later(1), null, null);
 			});
-		const HUNG = `ALARM tick-hung 1 clerk started ${BASE}; when its run has stopped: remove its tree, then end it with bin/journal tick end 1 --outcome stopped-run-killed\n`;
+		const HUNG = `ALARM tick-hung 1 clerk started ${BASE}; when its run has stopped: remove its worktree, then end it with bin/journal tick end 1 --outcome stopped-run-killed\n`;
 
 		test("a new alarm prints once and is silent without --repeat", () => {
 			dead();
