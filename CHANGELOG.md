@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.7.1 - 2026-12-11
+#### Bug Fixes
+- (**journal**) name the worktree in the tick-hung alarm (5f0e359)
+
+- - -
+
+
 ## v4.7.0 - 2026-12-10
 #### Features
 - (**law**) add a Terms glossary and give each term one meaning (38bbc01)
