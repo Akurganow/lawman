@@ -347,7 +347,7 @@ describe("tick start with an order", () => {
 		CASES.investigation?.setup();
 		const r = start("investigation", 1, later(0, 30));
 		expect(lines(r.out)[1]).toBe(
-			`ALARM tick-hung 1 court started ${BASE}; when its run has stopped: remove its tree, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
+			`ALARM tick-hung 1 court started ${BASE}; when its run has stopped: remove its worktree, then end it with bin/journal tick end 1 --outcome stopped-run-killed`,
 		);
 		// the third tick takes order 1: the line names the tick, not the order
 		expect(lines(r.out)).toContainEqual(TREE(3));
