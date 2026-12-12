@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.7.2 - 2026-12-12
+#### Bug Fixes
+- (**journal**) sort every role queue by priority and break ties by progress (d345350)
+
+- - -
+
+
 ## v4.7.1 - 2026-12-11
 #### Bug Fixes
 - (**journal**) name the worktree in the tick-hung alarm (5f0e359)
