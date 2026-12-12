@@ -74,7 +74,7 @@ amended_law_commit: 0123456789abcdef0123456789abcdef01234567
 
 Every value above is a placeholder. `hermes` and `openclaw` are the names of the shipped harness pages. The order follows the assembly skill.
 
-Ten more keys are optional: `input_chars`, `jobs`, `progress_checks`, `dismissals_since`, `excluded_authors`, `trusted_authors`, `user_language`, `precinct_languages`, `record_migrations` and `oversight`. The assembly does not require them. `input_chars` sets the size of one part of a role's input, in Unicode characters. Without it the size is 16 000. The same size is the cut size of a case text longer than one part, and the part size of `text` and `clean`. The harness page names a size that fits its output limit. When the page names one and the key is absent, the assembly writes it, and it never overwrites a key that is there. The assembly shows `jobs` and `progress_checks` with their current values or defaults and writes them only when you change a value. `law-sync` fills a missing one from its defaults. A value outside the whole numbers above zero is asked again. A value of `input_chars` that is not a whole number above zero makes the role's input exit 1 when the role has work, and makes `text` and `clean` exit 1. See [the journal](journal.md#the-role-entry) and [cut texts](journal.md#cut-texts).
+Ten more keys are optional: `input_chars`, `jobs`, `progress_checks`, `dismissals_since`, `excluded_authors`, `trusted_authors`, `user_language`, `precinct_languages`, `record_migrations` and `oversight`. The assembly does not require them. `input_chars` sets the size of one part of a role's input, in Unicode characters. Without it the size is 16 000. The same size is the cut size of a case text longer than one part, and the part size of `text` and `clean`. The harness page names a size that fits its output limit. When the page names one and the key is absent, the assembly writes it, and it never overwrites a key that is there. The assembly shows `jobs` and `progress_checks` with their current values or defaults and writes them only when you change a value. `law-sync` fills a missing `progress_checks` from its default, and a missing `jobs` reads as the defaults of each role. A value outside the whole numbers above zero is asked again. A value of `input_chars` that is not a whole number above zero makes the role's input exit 1 when the role has work, and makes `text` and `clean` exit 1. See [the journal](journal.md#the-role-entry) and [cut texts](journal.md#cut-texts).
 
 The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. The journal leaves the issues of those authors out of the cache and the input of every role, and counts them as `excluded=` in the output of the issue sync. A precinct with no pair holds no exclusions. The assembly writes the key only for a precinct whose question named authors to exclude.
 
@@ -93,7 +93,7 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 | `catalog` | `yes` or `no`. Whether the patrol may check the dependencies of a precinct against the OSV catalog. An absent key reads as no. | The assembly at install, or when it asks the missing answer |
 | `catalog_precincts` | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the patrol may send the precinct's packages. A precinct with no pair reads as no. | The assembly when it adds a precinct, or when it asks the missing answer |
 | `license_precincts` | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the `licenses` department is in the rotation and may read a license source. A precinct with no pair reads as no. | The assembly when it adds a precinct, or when it asks the missing answer |
-| `jobs` | The number of orders a session of each role takes, as `<role>=<n>` pairs. See [Jobs and progress checks](#jobs-and-progress-checks). | `law-sync` as a default |
+| `jobs` | The number of orders a session of each role takes, as `<role>=<n>` pairs. See [Jobs and progress checks](#jobs-and-progress-checks). | The assembly, when you change a number |
 | `progress_checks` | How many checks in a row may find a takeable order and take none before `no-progress` rises. | `law-sync` as a default |
 | `dismissals_since` | The UTC time from which the close of an acquitted lead can leave a dismissal, as `YYYY-MM-DDThh:mm:ssZ`. A lead closed earlier leaves none. The journal also reads a time with a zone offset or with fractions of a second. Any other value reads as no key, and then no close leaves a dismissal. | The assembly at install, or `law-sync` as a default |
 | `contract_version` | The constitution contract version that the precinct constitutions stand at. | The assembly at install and at amend |
@@ -139,12 +139,12 @@ The key `jobs` sets how many orders a session of a role takes, one tick for each
 | Role | Jobs |
 | :-- | :-- |
 | patrol | 1 |
-| response-unit | 2 |
+| response-unit | 1 |
 | investigation | 1 |
 | prosecutor | 1 |
 | defender | 1 |
 | court | 1 |
-| clerk | 3 |
+| clerk | 1 |
 | spec-writer | 1 |
 | executor | 1 |
 | oversight | 1 |
@@ -162,7 +162,9 @@ The key `progress_checks` is a whole number above zero. The alarm `no-progress` 
 
 The assembly writes the file at install, after the commands of the installation passed their proof, so that a stopped proof leaves no `config.yaml` behind. It writes `config.yaml` with the fifteen keys and reads it back. If a key is missing or empty, it stops. It requires none of the optional keys.
 
-After a plugin update, the next tick of any role completes the update, with the journal command `law-update`. It gets the journal of the new release, checks its checksum itself and checks its signature with your `verify` command or the verifier in the host notes. Then it runs the `law-sync` command of that file. The command `law-sync` writes `law_commit`, `release_tag` and `journal_sha256`. It also fills a missing key from its defaults. The defaults cover `typesafe_key`, `amended_law_commit`, `dismissals_since`, `jobs` and `progress_checks`. The last two take the values of the table above. The first becomes `environment variable TYPESAFE_API_KEY` when `typesafe` is `yes`, and `none` otherwise. The second takes the value that `law_commit` held before the update. The third takes the time of that update. A key of the defaults that is already there stays as it is. The command does not fill `catalog`, `catalog_precincts` or `license_precincts`. Only the assembly writes them, because only you can consent.
+After a plugin update, the next tick of any role completes the update, with the journal command `law-update`. It gets the journal of the new release, checks its checksum itself and checks its signature with your `verify` command or the verifier in the host notes. Then it runs the `law-sync` command of that file. The command `law-sync` writes `law_commit`, `release_tag` and `journal_sha256`. It also fills a missing key from its defaults. The defaults cover four keys. `typesafe_key` becomes `environment variable TYPESAFE_API_KEY` when `typesafe` is `yes`, and `none` otherwise. `amended_law_commit` takes the value that `law_commit` held before the update. `dismissals_since` takes the time of that update. `progress_checks` takes 3. A key of the defaults that is already there stays as it is.
+
+An earlier `law-sync` filled a missing `jobs` with the defaults of its release: `jobs: patrol=1 response-unit=2 investigation=1 prosecutor=1 defender=1 court=1 clerk=3 spec-writer=1 executor=1`, with ` oversight=1` at the end in later releases. The command deletes a `jobs` line equal to one of these two, so that the defaults of the table act. Any other `jobs` line stays. An earlier assembly wrote a pair for every role when you changed one number, so such a line keeps response-unit 2 and clerk 3 unless you changed them. Change them under "Roles" in the menu of the assembly. The command does not fill `catalog`, `catalog_precincts` or `license_precincts`. Only the assembly writes them, because only you can consent.
 
 The command `law-sync` also renames two keys of an earlier release: `trusted_login` becomes `acting_login`, and `earlier_logins` becomes `trusted_authors`. It leaves an old line alone when its new key already has a line, and the journal does not read that old line. Delete a leftover `trusted_login` line. When it names another account than `acting_login`, and what that account wrote must stay, name the account in `trusted_authors` first. Move the logins of a leftover `earlier_logins` line into `trusted_authors` by hand, then delete that line. That move changes the key, so re-check each precinct, as [Trusted authors](#trusted-authors) says.
 

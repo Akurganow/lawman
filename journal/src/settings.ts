@@ -3,12 +3,12 @@
 
 export const JOBS: Record<string, number> = {
 	patrol: 1,
-	"response-unit": 2,
+	"response-unit": 1,
 	investigation: 1,
 	prosecutor: 1,
 	defender: 1,
 	court: 1,
-	clerk: 3,
+	clerk: 1,
 	"spec-writer": 1,
 	executor: 1,
 	oversight: 1,
@@ -17,11 +17,6 @@ export const JOBS: Record<string, number> = {
 export const PROGRESS_CHECKS = 3;
 
 const COUNT = /^[1-9][0-9]*$/;
-
-export const jobsLine = () =>
-	Object.entries(JOBS)
-		.map(([role, n]) => `${role}=${n}`)
-		.join(" ");
 
 // `<role>=<n>` pairs split on spaces; a pair outside the ten roles or the class is not read,
 // and the first readable pair of a role wins

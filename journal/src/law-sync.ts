@@ -10,7 +10,7 @@ import {
 import { join, resolve } from "node:path";
 import { parseArgs, usage } from "./args";
 import { EXIT, Fail, now, out } from "./db";
-import { jobsLine, PROGRESS_CHECKS } from "./settings";
+import { PROGRESS_CHECKS } from "./settings";
 
 const USAGE = "law-sync --tag <tag> --commit <commit> --installation <folder>";
 const TAG = /^[A-Za-z0-9._-]+$/;
@@ -48,7 +48,6 @@ const DEFAULTS: Default[] = [
 	],
 	["amended_law_commit", (config) => configValue(config, "law_commit") ?? ""],
 	["dismissals_since", () => now()],
-	["jobs", jobsLine],
 	["progress_checks", () => String(PROGRESS_CHECKS)],
 ];
 
@@ -58,8 +57,17 @@ const RENAMED: [string, string][] = [
 	["earlier_logins", "trusted_authors"],
 ];
 
+// The jobs line that law-sync of earlier releases filled as a default, before and after the role oversight.
+// law-sync wrote it, not the user, so it goes and the shipped defaults act. Any other jobs line stays.
+const FILLED_JOBS_NINE =
+	"jobs: patrol=1 response-unit=2 investigation=1 prosecutor=1 defender=1 court=1 clerk=3 spec-writer=1 executor=1";
+const FILLED_JOBS = [FILLED_JOBS_NINE, `${FILLED_JOBS_NINE} oversight=1`];
+
 function rewriteConfig(config: string, release: Release): string {
-	let next = config;
+	let next = config
+		.split("\n")
+		.filter((line) => !FILLED_JOBS.includes(line))
+		.join("\n");
 	for (const [from, to] of RENAMED)
 		if (!lineOf(to).test(next))
 			next = next.replace(lineOf(from), (_, value) => `${to}: ${value}`);
