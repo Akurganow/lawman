@@ -86,7 +86,7 @@ The court takes one order on an issue, reads the `Case` comment and the decision
 - P2: the default.
 - P3: cosmetic, or of small value.
 
-A missing or unknown priority reads as P2. At P0 the court prints the `ALARM case` line in the same tick. Priority sorts the queues of the clerk, the spec writer and the executor, P0 first.
+A missing or unknown priority reads as P2. At P0 the court prints the `ALARM case` line in the same tick. Priority sorts the queues of the clerk, the spec writer and the executor, P0 first, across the orders of every duty desk tick. The journal reads it when a role takes its orders, so a later ruling moves an order already written.
 
 When the installation and the precinct allow it, the court may ask an outside model about a conviction before it chooses the priority. The court first decides alone whether the conviction is P0. It never revisits that decision. For a P0 the outside model answers only whether the court's facts show a live secret, a vulnerability or a serious violation. Otherwise it grades P1 to P3. It sees only a short brief the court writes itself, in its own words. The brief holds no text of the issue, the `Case` comment, the charge or the defence. The court reads the answer as evidence. It chooses the priority and may differ from the answer without a reason. A missing or failed answer changes nothing.
 
@@ -303,7 +303,7 @@ Each role applies them so:
 ## One tick, one case, exit
 
 - There is no daemon. The harness scheduler starts a role. The role does its ticks and exits.
-- A role takes one unit of work per tick. For every role but the duty desk that is one order. A role takes the orders that no tick took before it takes the orders that a tick took. A role session takes up to the number of ticks set for its role, one order per tick. The numbers live in `docs/configuration.md`.
+- A role takes one unit of work per tick. For every role but the duty desk that is one order. A role takes the orders that no tick took before it takes the orders that a tick took. Inside each group patrol takes by weight. The clerk, the spec writer and the executor take by priority first. Every role but patrol then takes the oldest order first. A tie goes to the precinct where fewer orders of that role ended with an outcome of the role's own section. A role session takes up to the number of ticks set for its role, one order per tick. The numbers live in `docs/configuration.md`.
 - The duty desk writes one order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role. Only an open order on the same precinct, role and issue keeps it from writing that order.
 - A stuck case is a record, not a process. Nothing waits, loops or sleeps for a case to unstick. The executor waits within its tick for the gate runs of its own push and for nothing else.
 - Roles never block each other. Each has its own schedule, its own model and its own interval.

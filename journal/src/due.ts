@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
 import { caseOf, markersOf } from "./cases";
-import { DEFAULT_PRIORITY } from "./clerk-jobs";
+import { DEFAULT_PRIORITY, priorityOf } from "./clerk-jobs";
 import { LEAD_ORIGIN_FROM } from "./db";
 import { dismissalsSince } from "./dismissal";
 import { readConfig } from "./input-files";
@@ -9,7 +9,7 @@ import { stageOf } from "./pull-stage";
 const CLERK = "clerk";
 const SPEC_WRITER = "spec-writer";
 const EXECUTOR = "executor";
-const PULL_ROLES = [SPEC_WRITER, EXECUTOR];
+export const PULL_ROLES = [SPEC_WRITER, EXECUTOR];
 // the clerk also works closed issues and issues that never had a lead
 const ALL_ISSUES = "FROM issues i WHERE true";
 
@@ -71,8 +71,22 @@ function pullEntries(db: Database, role: string) {
 	});
 }
 
-// Every case or pull request the role is due on, in the order the role should
-// take them: by priority, then by the last order, oldest first.
+// The priority of the role's order on an issue or a pull request, read now from
+// the source that dueEntries reads; a role without a priority gets the default.
+export function orderPriority(
+	db: Database,
+	role: string,
+	precinct: string,
+	number: number,
+): string {
+	if (role === CLERK) return priorityOf(markersOf(db, precinct, number));
+	if (PULL_ROLES.includes(role)) return stageOf(db, precinct, number).priority;
+	return DEFAULT_PRIORITY;
+}
+
+// Every case or pull request the role is due on: by priority, then by the last
+// order, oldest first. The duty desk writes them in this order; the queue that a
+// role takes from is ordered by takeableOrders.
 export function dueEntries(db: Database, role: string): Entry[] {
 	const entries = PULL_ROLES.includes(role)
 		? pullEntries(db, role)

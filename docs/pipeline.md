@@ -191,7 +191,7 @@ The duty desk runs first.
 - It removes the folders of ended ticks in `runs/` and its own law sync folders. A role's `tick end` removes the folder of its own tick and its own law sync folders.
 - It computes the alarms, as [Alarms](#alarms) says.
 
-The response unit gets an order when an issue still waits for a lead, a question or an out. Priority orders the queues of the clerk, the spec writer and the executor, P0 first.
+The response unit gets an order when an issue still waits for a lead, a question or an out. Priority sorts the queues of the clerk, the spec writer and the executor, P0 first, across the orders of every duty desk tick. The journal reads it when a role takes its orders, so a later ruling moves an order already written.
 
 Each role then starts independently. It takes up to its number of jobs from the orders of its input. It starts one tick for each, with `bin/journal tick start --role <role> --order <id>`. Orders nobody took come first, then taken ones. Patrol takes its orders by weight. A role with no order answers the silence form and records no tick. The tick closes the order with its outcome. A taken order that nobody finishes stays takeable.
 

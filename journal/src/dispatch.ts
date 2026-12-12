@@ -12,6 +12,7 @@ import {
 	readStdin,
 	withDb,
 } from "./db";
+import { orderPriority, PULL_ROLES } from "./due";
 import { commandFolder, isSyncFolder } from "./launch";
 import { creditVisit } from "./precincts";
 
@@ -56,22 +57,61 @@ export type Taken = {
 	issue: number | null;
 };
 
-// Patrol takes by weight: the precinct that the credit picks comes first. A
-// precinct of weight 0 has no takeable patrol or oversight order. An order
-// nobody took comes before an order a tick took; inside each group patrol keeps
-// credit, weight and name, the other roles come oldest first.
+// An order's own outcome is a token of the role's own section of the law:
+// none of the shared forms, and not open.
+const OWN_OUTCOME = `outcome NOT IN ('silent', 'returned', 'failed')
+  AND outcome NOT GLOB 'skipped-*' AND outcome NOT GLOB 'stopped-*'`;
+const PULL_LIST = PULL_ROLES.map((r) => `'${r}'`).join(", ");
+
+// An order nobody took comes before an order a tick took. Inside each group
+// patrol takes by weight: the precinct that the credit picks comes first, and
+// its unique name ends every tie. The other roles take by priority, P0 first,
+// then the oldest order. A tie goes to the precinct with fewer orders of the
+// role that ended with an own outcome, then to the issue or pull request whose
+// last earlier order is the oldest, one with none first, then, for the issue
+// roles, to the oldest issue, then to precinct and number.
+// A precinct of weight 0 has no takeable patrol or oversight order.
 export function takeableOrders(db: Database, roleName: string): Taken[] {
-	return db
+	// `earlier` reads the closed orders: the open-order index leaves every other
+	// order of the role on the same precinct and issue closed and older
+	const rows = db
 		.query(
-			`SELECT d.id, d.precinct, p.repo, d.department, d.issue FROM dispatches d
+			`WITH own AS (
+           SELECT precinct, count(*) AS n FROM dispatches
+           WHERE role = ?1 AND ${OWN_OUTCOME} GROUP BY precinct),
+         earlier AS (
+           SELECT precinct, issue, max(at) AS at FROM dispatches
+           WHERE role = ?1 AND outcome IS NOT NULL GROUP BY precinct, issue)
+         SELECT d.id, d.precinct, p.repo, d.department, d.issue,
+           d.taken_at IS NOT NULL AS taken
+         FROM dispatches d
          JOIN precincts p ON p.name = d.precinct
+         LEFT JOIN own w ON w.precinct = d.precinct
+         LEFT JOIN earlier e ON e.precinct = d.precinct AND e.issue IS d.issue
+         LEFT JOIN issues i ON ?1 NOT IN (${PULL_LIST})
+           AND i.precinct = d.precinct AND i.issue = d.issue
          WHERE d.role = ?1 AND d.outcome IS NULL
            AND (?1 NOT IN ('${PATROL}', '${OVERSIGHT}') OR p.weight > 0)
-         ORDER BY CASE WHEN d.taken_at IS NULL THEN 0 ELSE 1 END,
+         ORDER BY taken,
            CASE WHEN ?1 = '${PATROL}' THEN -(p.credit + p.weight) END,
-           CASE WHEN ?1 = '${PATROL}' THEN p.name END, d.at, d.id`,
+           CASE WHEN ?1 = '${PATROL}' THEN p.name END, d.at,
+           coalesce(w.n, 0), e.at IS NOT NULL, e.at, i.created_at,
+           d.precinct, d.issue, d.id`,
 		)
-		.all(roleName) as Taken[];
+		.all(roleName) as (Taken & { taken: number })[];
+	// The priority comes between the taken group and the age of the order. It is
+	// read here, at the take, so a later ruling moves a written order. A role
+	// without a priority reads the default for every order, and the stable sort
+	// keeps the order above inside a priority.
+	return rows
+		.map((o) => ({
+			o,
+			priority: orderPriority(db, roleName, o.precinct, o.issue ?? 0),
+		}))
+		.sort(
+			(a, b) => a.o.taken - b.o.taken || a.priority.localeCompare(b.priority),
+		)
+		.map(({ o }) => o);
 }
 
 // Inside the caller's transaction. A patrol take moves the credit: every

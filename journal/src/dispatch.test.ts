@@ -180,6 +180,92 @@ describe("dispatch", () => {
 		}
 	});
 
+	// the numbers of the takeable orders of the role, in the order of the queue
+	const queue = (role: string) => {
+		const db = open(dbFile);
+		try {
+			return takeableOrders(db, role).map((o) => o.issue);
+		} finally {
+			db.close();
+		}
+	};
+	const convict = (issue: number, priority: string) =>
+		seed((db) =>
+			db.run(
+				"INSERT INTO markers (precinct, issue, ord, role, stage, fields, raw) VALUES ('a', ?, ?, 'court', 'conviction', ?, 'raw')",
+				[issue, `${issue}-${priority}`, JSON.stringify({ priority })],
+			),
+		);
+
+	test("priority sorts the whole queue and is read at the take", () => {
+		addPrecincts({ a: 1 });
+		convict(1, "P3");
+		seed((db) => {
+			order(db, "a", "clerk", { at: BASE, issue: 1 });
+			order(db, "a", "clerk", { at: later(1), issue: 2 });
+			order(db, "a", "clerk", { at: later(2), issue: 3 });
+		});
+		expect(queue("clerk")).toEqual([2, 3, 1]);
+		// a ruling after the batch moves the written order
+		convict(3, "P0");
+		expect(queue("clerk")).toEqual([3, 2, 1]);
+		// a pull request takes the best priority of its source issues
+		seed((db) => {
+			db.run(
+				"INSERT INTO pulls (precinct, number, issues, spec) VALUES ('a', 7, '', 'none'), ('a', 8, '1,3', 'none')",
+			);
+			order(db, "a", "spec-writer", { at: BASE, issue: 7 });
+			order(db, "a", "spec-writer", { at: later(1), issue: 8 });
+		});
+		expect(queue("spec-writer")).toEqual([8, 7]);
+	});
+
+	test("a tie goes to the precinct with fewer orders of the role that ended with an own outcome", () => {
+		addPrecincts({ a: 1, b: 1 });
+		seed((db) => {
+			order(db, "a", "clerk", { at: BASE, issue: 1, outcome: "handed" });
+			for (const outcome of [
+				"silent",
+				"returned",
+				"failed",
+				"skipped-no-constitution",
+				"stopped-lint",
+			])
+				order(db, "b", "clerk", { at: BASE, issue: 1, outcome });
+			order(db, "b", "court", { at: BASE, issue: 1, outcome: "convicted" });
+			order(db, "a", "clerk", { at: later(1), issue: 2 });
+			order(db, "b", "clerk", { at: later(1), issue: 2 });
+		});
+		const db = open(dbFile);
+		try {
+			expect(takeableOrders(db, "clerk").map((o) => o.precinct)).toEqual([
+				"b",
+				"a",
+			]);
+		} finally {
+			db.close();
+		}
+	});
+
+	test("then the issue whose last earlier order is the oldest goes first, then the oldest issue", () => {
+		addPrecincts({ a: 1 });
+		seed((db) => {
+			for (const [issue, created] of [
+				[5, later(1)],
+				[6, BASE],
+			] as const)
+				db.run(
+					"INSERT INTO issues (precinct, issue, state, title, created_at) VALUES ('a', ?, 'OPEN', 't', ?)",
+					[issue, created],
+				);
+			order(db, "a", "clerk", { at: later(1), issue: 3, outcome: "silent" });
+			order(db, "a", "clerk", { at: BASE, issue: 4, outcome: "silent" });
+			for (const issue of [3, 4, 5, 6])
+				order(db, "a", "clerk", { at: later(2), issue });
+		});
+		expect(queue("clerk")).toEqual([6, 5, 4, 3]);
+	});
+
 	test("an open order blocks a duplicate and a taken order stays in the take list until tick end closes it", () => {
 		addPrecincts({ a: 1 });
 		const id = add("a").out.trim();
