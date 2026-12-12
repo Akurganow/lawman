@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.8.0 - 2026-12-12
+#### Features
+- (**law**) give every role one answer form in the user's language (eeb3d13)
+#### Bug Fixes
+- (**law**) keep the duty desk's alarms and the English case in the answer rules (e6bc0c8)
+- (**law**) close the gaps the reviews found in the answer form (a15ea74)
+
+- - -
+
+
 ## v4.7.3 - 2026-12-12
 #### Bug Fixes
 - (**journal**) give every role one job by default (52c7ab3)
