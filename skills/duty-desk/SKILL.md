@@ -133,7 +133,7 @@ The answer is the last text you write. Write it in the form of `LAW.md#silence-i
 - The alarms: every `ALARM` line that the sync of step 0.2, the start and the continuation printed.
 - The update list: every line that you built in step 0.4.
 
-A tick that only wrote orders, wrote none or skipped a precinct has no block.
+A tick that wrote orders, wrote none or skipped a precinct adds no block of its own. The `ALARM` lines and the lines of the update list that the session holds still go into the answer.
 
 ## Report
 

@@ -153,7 +153,7 @@ Write what you publish on the host, such as an issue, a pull request, a comment,
 The precinct's language is its tag in `precinct_languages` of `config.yaml`. Without a tag, it is the language that most of the precinct's recent issues, pull requests and README use, or English when none of them exists.
 A skill that names another language for a text keeps it, such as the response unit's question in the language of the issue.
 Keep the labels of a report, a body or a line, such as `Coverage:`, `Strongest rejected:` or `Licenses:`, and any text that the law, a skill or the harness page gives in code form, as written.
-In text in the user's language, name a role, a department and a term of the law with words of that language, even where the law gives the name in code form. Never use the English word or its transliteration.
+In text in the user's language, name a role, a department and a term of the law with words of that language, even where the law gives the name in code form. When the user's language is not English, never use the English word or its transliteration.
 
 A pull request title of Lawman is one short line that names what the pull request changes in the repository.
 It holds no name of a role, stage or recipe, such as `Execute` or `Spec:`.
