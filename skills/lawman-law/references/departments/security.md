@@ -113,7 +113,7 @@ it. The list of commits holds headers and file names, never a line of content.
 Never trace the author of a line that holds a credential. Read each hit. A
 placeholder, a documented example or a test credential is no alarm. A live
 credential is an alarm. Print
-`ALARM sweep <precinct> <path>:<line> <one line>` first in the reply, or
+`ALARM sweep <precinct> <path>:<line> <one line>` in the reply, or
 `ALARM sweep <precinct> <path>@<hash> <one line>` when only history holds it.
 The line holds no value and no part of one.
 

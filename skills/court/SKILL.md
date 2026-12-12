@@ -119,7 +119,7 @@ For a conviction, run these items in order:
 4. Choose one priority from the law's `LAW.md#role-court` section: `P0`, `P1`, `P2` or `P3`. Use `P2` when none of the other meanings fits. The printed Jev line is evidence only. The court may differ from it without giving a reason.
    - After a `grade` line or a `requirement` line, choose among `P1`, `P2` and `P3` only.
    - After a `p0` line, the court may lower its `P0` to `P1`.
-5. When the final priority is `P0`, print the `ALARM case` line as the `tick.md#alarm` section says. The line comes first in the reply of this tick, and the ruling is still written.
+5. When the final priority is `P0`, print the `ALARM case` line as the `tick.md#alarm` section says. The line goes into the reply of this tick, and the ruling is still written.
 
 When Jev is not allowed, skip items 2 and 3.
 
