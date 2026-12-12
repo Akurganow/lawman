@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MIGRATIONS } from "./db";
 import { takeableOrders, takeOrder } from "./dispatch";
+import { config } from "./input-test-fixture";
 import {
 	BASE,
 	call,
@@ -67,7 +68,8 @@ describe("wake", () => {
 		expect(wake(later(1)).out).not.toBe(wake(later(2)).out);
 	});
 
-	test("lists several orders oldest first and prints no precinct or issue text", () => {
+	test("with jobs: clerk=3, lists several orders oldest first and prints no precinct or issue text", () => {
+		config("jobs: clerk=3\n");
 		seedOrders((db) => {
 			order(db, "main", "clerk", { at: later(2), issue: 3 });
 			order(db, "main", "clerk", {
