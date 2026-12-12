@@ -64,7 +64,7 @@
 
 1. Tell the developer:
 
-> How often a role runs sets how many cases it takes. It takes up to its number of jobs in each run, and most roles take one by default. A role that runs less often still takes that many cases each time it runs. An order may wait for its role. If you close the issue meanwhile, most roles end that run as stale. A run with no order still costs a short session. The role entry removes that cost.
+> How often a role runs sets how many cases it takes. It takes up to its number of jobs in each run, and each role takes one by default. A role that runs less often still takes that many cases each time it runs. An order may wait for its role. If you close the issue meanwhile, most roles end that run as stale. A run with no order still costs a short session. The role entry removes that cost.
 >
 > Lawman warns you when a role stops running.
 

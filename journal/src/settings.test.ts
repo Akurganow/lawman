@@ -3,12 +3,12 @@ import { jobsOf, PROGRESS_CHECKS, progressChecks } from "./settings";
 
 const DEFAULT_JOBS: Record<string, number> = {
 	patrol: 1,
-	"response-unit": 2,
+	"response-unit": 1,
 	investigation: 1,
 	prosecutor: 1,
 	defender: 1,
 	court: 1,
-	clerk: 3,
+	clerk: 1,
 	"spec-writer": 1,
 	executor: 1,
 	oversight: 1,
@@ -28,7 +28,7 @@ describe("jobsOf", () => {
 		expect(jobsOf(value, "clerk")).toBe(5);
 		expect(jobsOf(value, "court")).toBe(2);
 		expect(jobsOf(value, "patrol")).toBe(1);
-		expect(jobsOf(value, "response-unit")).toBe(2);
+		expect(jobsOf(value, "response-unit")).toBe(1);
 	});
 
 	test("the first readable pair of a role wins", () => {
@@ -48,7 +48,7 @@ describe("jobsOf", () => {
 		"=3",
 		"clerk=2x",
 	])("the pair %p is outside the class, the default stays", (value) => {
-		expect(jobsOf(value, "clerk")).toBe(3);
+		expect(jobsOf(value, "clerk")).toBe(1);
 	});
 
 	test("a role outside the ten and __proto__ are not read", () => {

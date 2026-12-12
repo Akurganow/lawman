@@ -34,8 +34,8 @@ const OWNER_ONLY = 0o600;
 const GROUP_WRITABLE = 0o664;
 const ALL_WRITABLE = 0o755;
 const PERMISSION_BITS = 0o777;
-const JOBS =
-	"jobs: patrol=1 response-unit=2 investigation=1 prosecutor=1 defender=1 court=1 clerk=3 spec-writer=1 executor=1 oversight=1\nprogress_checks: 3\n";
+const NINE_ROLE_JOBS =
+	"jobs: patrol=1 response-unit=2 investigation=1 prosecutor=1 defender=1 court=1 clerk=3 spec-writer=1 executor=1";
 const alarmLine = (law: string, config: string) =>
 	`ALARM contract-changed installation constitution contract ${law}, precincts at ${config}, run the assembly to amend\n`;
 
@@ -132,7 +132,7 @@ export function defineCases(runner: Runner): void {
 			lay(root);
 			const sum = syncedSum();
 			expect(configOf(root)).toBe(
-				`${CONFIG.replace(OLD_COMMIT, LAW_COMMIT)}release_tag: ${TAG}\njournal_sha256: ${sum}\ntypesafe_key: ${TYPESAFE_ENV}\namended_law_commit: ${OLD_COMMIT}\ndismissals_since: ${BASE}\n${JOBS}`,
+				`${CONFIG.replace(OLD_COMMIT, LAW_COMMIT)}release_tag: ${TAG}\njournal_sha256: ${sum}\ntypesafe_key: ${TYPESAFE_ENV}\namended_law_commit: ${OLD_COMMIT}\ndismissals_since: ${BASE}\nprogress_checks: 3\n`,
 			);
 		});
 
@@ -143,6 +143,30 @@ export function defineCases(runner: Runner): void {
 			expect(configOf(root)).toBe(
 				`release_tag: ${TAG}\nlaw_commit: ${LAW_COMMIT}\ntypesafe_key: the keychain\njournal_sha256: ${sum}\namended_law_commit: ${"a".repeat(40)}\ndismissals_since: 2026-01-01T00:00:00Z\njobs: clerk=2\nprogress_checks: 5\n`,
 			);
+		});
+
+		test.each([
+			[
+				"deletes the jobs line an earlier law-sync filled",
+				NINE_ROLE_JOBS,
+				false,
+			],
+			[
+				"deletes that line with oversight too",
+				`${NINE_ROLE_JOBS} oversight=1`,
+				false,
+			],
+			[
+				"keeps a jobs line that differs from it",
+				NINE_ROLE_JOBS.replace("clerk=3", "clerk=2"),
+				true,
+			],
+		])("%s", (_, line, kept) => {
+			lay(root, {
+				config: `law_commit: ${OLD_COMMIT}\n${line}\nacting_login: x\n`,
+			});
+			synced("tick1");
+			expect(configOf(root).includes(`${line}\n`)).toBe(kept);
 		});
 
 		test("renames trusted_login and earlier_logins in place", () => {

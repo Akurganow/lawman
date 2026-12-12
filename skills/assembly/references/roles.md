@@ -162,8 +162,10 @@ Install and the menu job run this part. The roles mode skips it.
 **Writes.** The install reference writes the keys with `config.yaml`. The menu job writes them into the existing `config.yaml` in Apply.
 
 - Write `input_chars` when the page names a size and the key is absent. A key that exists is shown as current and is never overwritten.
-- Write `jobs` and `progress_checks` only when the developer changed the value. An answer equal to the value in force writes nothing, because `law-sync` fills the defaults itself.
-- Write `jobs` as one line of ten pairs, in the order of the table.
+- Write `jobs` and `progress_checks` only when the developer changed the value. An answer equal to the value in force writes nothing, because a missing key gives the default.
+- Write `jobs` as one line with a pair for each role whose number differs from the default of the table, in the order of the table.
+- When no role differs from its default, write no `jobs` line and remove one that is there.
+- When the `jobs` line in `config.yaml` holds a pair equal to its default, write the line again in this form, with the same numbers, even when the developer changed nothing. That removes the entry `jobs` of the update list in `tick.md`.
 
 **Never.**
 

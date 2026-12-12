@@ -32,16 +32,16 @@ const listed = (out: string) =>
 		.map((l) => Number(l.split(" ")[5]));
 
 describe("the role entry prints the jobs of the role", () => {
-	test("a clerk lists 3 of 5 takeable orders by default, the oldest first", () => {
+	test("a clerk lists 1 of 5 takeable orders by default, the oldest", () => {
 		setUp("clerk");
 		const r = call(BASE, ["wake", "--role", "clerk"]);
 		expect(r.code).toBe(0);
-		expect(listed(r.out)).toEqual([1, 2, 3]);
+		expect(listed(r.out)).toEqual([1]);
 	});
 
-	test("jobs: clerk=1 lists one order", () => {
-		setUp("clerk", "jobs: clerk=1\n");
+	test("jobs: clerk=3 lists three orders, the oldest first", () => {
+		setUp("clerk", "jobs: clerk=3\n");
 		const r = call(BASE, ["wake", "--role", "clerk"]);
-		expect(listed(r.out)).toEqual([1]);
+		expect(listed(r.out)).toEqual([1, 2, 3]);
 	});
 });

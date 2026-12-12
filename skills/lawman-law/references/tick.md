@@ -131,12 +131,13 @@ Never do these:
 
 **The update list.** After `synced <tag>`, the role keeps the lines of the update list for its answer, as it keeps the `ALARM` lines. The role checks the conditions after the schema check of `bin/journal probe`. A session that printed no `synced` line answers no line of the list. A line is its label, then its words in the user's language.
 
-The list has four entries.
+The list has five entries.
 
 - `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The label is `Licenses:`. The words say: run the Lawman assembly and answer the license question for <precinct names>.
 - `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The label is `Host:`. The words say: run the Lawman assembly, so that it writes the record `Commit and publish`; until then the clerk and the executor commit and publish nothing.
 - `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The label is `Migrations:`. The words say: run the Lawman assembly, so that it brings the records of an older release to the new form.
 - `oversight` applies when `config.yaml` has no key `oversight`. The assembly writes the key with the developer's answer and removes the entry. The label is `Oversight:`. The words say: run the Lawman assembly, so that it sets up the role oversight.
+- `jobs` applies when the key `jobs` in `config.yaml` holds a pair with the number 1, the default of every role. An earlier assembly wrote such a pair for every role, and its line keeps the old defaults of the roles. The assembly writes the line again with only the pairs that differ from the defaults, and that removes the entry. The label is `Jobs:`. The words say: run the Lawman assembly and check the numbers of jobs under Roles; an earlier assembly wrote the old number of every role that you did not change.
 
 ## Sync the law with an older journal
 
