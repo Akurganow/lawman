@@ -129,21 +129,30 @@ A run that files nothing is a successful run. In a healthy precinct it is the co
 
 Five merely plausible leads teach the reader to ignore all of them. The one real finding is ignored with them. When in doubt, the doubt goes in the report, never in the tracker.
 
-A session answers only the silence form that the harness page names when each of its ticks succeeds, skips or stops. A stopped tick of the duty desk is the exception. The report lives in the journal. Only alarm lines, a failure, a stop of the law sync and a stop of the duty desk are delivered to the owner. Three stopped, skipped or failed ticks in a row, of one role on one precinct, raise an alarm.
+A session answers only the silence form that the harness page names when each of its ticks succeeds, skips or stops. A stopped tick of the duty desk is the exception. The report lives in the journal. Three stopped, skipped or failed ticks in a row, of one role on one precinct, raise an alarm.
 
-The lines of the update list are delivered to the owner too. The update list is the one that the "Sync the law" section of `tick.md` names. A reply that holds a line of it is not a silence form.
+The answer is the last text of a session, and the harness delivers it to the owner. Every role writes it in this form, in the language that "Writing" names. It holds these blocks in this order, each only when the session has it, with an empty line between two blocks:
+
+1. The stop: one line `<token>: <reason>` for a stop of the law sync, a stop or a failure of the duty desk, or a journal that is unavailable.
+2. The alarms: each `ALARM` line of the session, one per line.
+3. The update list: each line of it that the session kept, one per line. The update list is the one that the "Sync the law" section of `tick.md` names.
+4. The failure: the report of each tick of the session that ended `failed`.
+
+The answer holds nothing else and says each fact once. An answer with no block is the silence form alone. The silence form never stands beside a block.
 
 ## Writing
 
 Write what you say to the user in the user's language: the tag on the `language=` line of the tick group.
-That includes the tick report and the prose of an answer.
+That includes the tick report and the answer.
 Take it from that line, never from the language of the task, the law, the precinct or the conversation.
 Without a `language=` line in the input, the user's language is the tag in `user_language` of `config.yaml`, or English without the key.
-An `ALARM` line, a line of the update list and a stop line stay as written. When the user's language is not English, add after them one sentence in it for each line, saying what the line reports.
+In an `ALARM` line, write the `<one line>` in the user's language, and the text that the journal prints in its place too. Keep the other parts of the line as written: `ALARM`, the kind, the reference, a path and a line, and the link.
+In a stop line, keep the token and write the reason in the user's language. An error output that the reason quotes stays as printed.
+In text in the user's language, name a role, a department and a term of the law with words of that language, never with the English word or its transliteration.
 Write what you publish on the host, such as an issue, a pull request, a comment, a commit message or a document of the precinct, in the precinct's language.
 The precinct's language is its tag in `precinct_languages` of `config.yaml`. Without a tag, it is the language that most of the precinct's recent issues, pull requests and README use, or English when none of them exists.
 A skill that names another language for a text keeps it, such as the response unit's question in the language of the issue.
-Keep the labels of a report or a body, such as `Coverage:` or `Strongest rejected:`, and any text that the law, a skill or the harness page gives in code form, as written.
+Keep the labels of a report, a body or a line, such as `Coverage:`, `Strongest rejected:` or `Licenses:`, and any text that the law, a skill or the harness page gives in code form, as written.
 
 A pull request title of Lawman is one short line that names what the pull request changes in the repository.
 It holds no name of a role, stage or recipe, such as `Execute` or `Spec:`.
@@ -350,16 +359,15 @@ A new slug is added to this list before any role uses it.
 
 ## Alarms a role prints
 
-- A role that meets a critical condition in its case (a live secret, a vulnerability, a serious violation) prints a line `ALARM case <precinct>#<issue> <one line> <link>`. The role prints the line first in its reply, in the same tick. The line names a path and a line, never a value. Such alarms have no cap. The journal records nothing for them. Nothing repeats them, except the patrol alarm below. A match with a catalog record is not a critical condition by itself. A finding of the `licenses` department and a match with the text of a source are not critical conditions by themselves. Only the court's P0 raises an alarm for any of the three.
-- Patrol that finds a live secret prints `ALARM sweep <precinct> <path>:<line> <one line>` first in its reply, in the same tick. It writes no finding about the secret to the tracker. The other findings of the run are filed as usual. The line holds no value.
+- A role that meets a critical condition in its case (a live secret, a vulnerability, a serious violation) prints a line `ALARM case <precinct>#<issue> <one line> <link>`. The role prints the line in its reply, in the same tick. The line names a path and a line, never a value. Such alarms have no cap. The journal records nothing for them. Nothing repeats them, except the patrol alarm below. A match with a catalog record is not a critical condition by itself. A finding of the `licenses` department and a match with the text of a source are not critical conditions by themselves. Only the court's P0 raises an alarm for any of the three.
+- Patrol that finds a live secret prints `ALARM sweep <precinct> <path>:<line> <one line>` in its reply, in the same tick. It writes no finding about the secret to the tracker. The other findings of the run are filed as usual. The line holds no value.
 - A secret found only in history is named `<path>@<hash>`, with the short commit hash in place of the line.
 - A live secret is a credential in the tree or in the history of the analysed commit. A placeholder is never a live secret. The department page says how to recognise one. Patrol decides by the look of the value.
 - Patrol never uses a found value and never checks whether it works.
 - Each run of an `Alarm check:` paragraph that finds the secret prints the alarm again. The cap does not stop it. The journal records nothing for it.
-- The court refers a requirement that it cannot decide to a decider. For each referral, it prints `ALARM referral <precinct>#<issue> <one line> <link>` first in its reply, in the same tick. The line says in the court's words which part is undecided and quotes no text of the issue. The journal records nothing for it. Nothing repeats it. It has no cap.
-- Oversight that finds a fact about the work of the roles prints `ALARM oversight <precinct> <one line>` first in its reply, in the same tick. For a role that departs from a text, the line names the role, the act, the place in the text and in how many ticks of how many read. For a queue, it names the role, its open orders at the last visit and now, and the ticks the role ran between. These two are examples. For another fact, the line names the role and what the record shows. It holds no value of a secret and nothing that the leak rule keeps out of a public text. The journal records nothing for it. Oversight prints a fact once. A fact that the report of the last visit holds and that still stands goes into the report, not into an alarm line.
+- The court refers a requirement that it cannot decide to a decider. For each referral, it prints `ALARM referral <precinct>#<issue> <one line> <link>` in its reply, in the same tick. The line says in the court's words which part is undecided and quotes no text of the issue. The journal records nothing for it. Nothing repeats it. It has no cap.
+- Oversight that finds a fact about the work of the roles prints `ALARM oversight <precinct> <one line>` in its reply, in the same tick. For a role that departs from a text, the line names the role, the act, the place in the text and in how many ticks of how many read. For a queue, it names the role, its open orders at the last visit and now, and the ticks the role ran between. These two are examples. For another fact, the line names the role and what the record shows. It holds no value of a secret and nothing that the leak rule keeps out of a public text. The journal records nothing for it. Oversight prints a fact once. A fact that the report of the last visit holds and that still stands goes into the report, not into an alarm line.
 - An alarm about an issue or a pull request, computed by the journal or printed by a role, ends with the link that opens it. A role takes the link from the `link` line of its input. When its input has none, the role prints the alarm without a link and does not look one up.
-- Alarm lines in a reply defeat the silence convention. The reply is delivered.
 
 ## Alarms the journal computes
 

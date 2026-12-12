@@ -85,8 +85,8 @@ export const LAW_MAP = lawMap([
 	["Role spec writer", ["spec-writer"]],
 	["Role executor", ["executor"]],
 	["Role oversight", ["oversight"]],
-	["Silence is the default", WORKING],
-	["Writing", WORKING],
+	["Silence is the default", LAW_ROLES],
+	["Writing", LAW_ROLES],
 	["The lead body", ["patrol", "response-unit", "oversight"]],
 	[
 		"Exhibits",
@@ -367,6 +367,7 @@ export const ROLES: Record<string, RoleInput> = {
 };
 
 const DUTY_DESK_LAW: Read[] = [
+	["LAW.md", lawSections(DUTY_DESK)],
 	[
 		"tick.md",
 		[

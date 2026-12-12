@@ -144,16 +144,16 @@ File one issue for each candidate that remains. No cap applies. Repeat these sub
 ### Step 7: the owner lines
 
 1. Compare each fact of step 4 with the Reported and Standing parts of the report of the last visit. A fact is the same fact when that report names the same role, the same act and the same place. For a queue, the same role is the same fact. A first visit has nothing to compare.
-2. Write each new fact as one alarm line, in the form of `LAW.md#alarms-a-role-prints`. Do not print it yet.
+2. Write each new fact as one alarm line, in the form of `LAW.md#alarms-a-role-prints` and in the language that `LAW.md#writing` names. Do not print it yet.
    ```
    ALARM oversight <p> <one line>
    ```
 3. Put each fact that the last report holds and that still holds into Standing, one line each. Drop a fact that no longer holds.
-4. Write a departure line with the role, the act, the place as `<file>#<section>` with the quoted words, and the counts as `in <a> of <b> ticks read`. Example:
+4. Write a departure line with the role, the act, the place as `<file>#<section>` with the quoted words, and in how many of the ticks read the role departed. Example for a user whose language is English:
    ```
    ALARM oversight acme-widgets court wrote no Written line, against LAW.md#three-line-report "Written:", in 3 of 3 ticks read
    ```
-5. Write a queue line with the role, the open orders at the start and at the end of the window, and the ticks the role ran. Example:
+5. Write a queue line with the role, the open orders at the start and at the end of the window, and the ticks the role ran. Example for a user whose language is English:
    ```
    ALARM oversight acme-widgets spec-writer queue 1 open at the start, 8 open at the end, 2 ticks run in the window
    ```

@@ -103,7 +103,7 @@ The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. T
 
 ### Languages
 
-Lawman writes in two languages. The key `user_language` holds a language tag, such as `en`, `ru` or `pt-BR`. The roles write what they say to you in it: the tick report and the prose of an answer. The start of each tick prints it as the `language=` line of the tick group, and the roles take it from there. An `ALARM` line, a line of an update and a stop line stay as the journal prints them. When your language is not English, the answer adds one sentence in it for each, saying what the line reports. When the key is absent, the next assembly run writes the language it speaks with you, and asks nothing. Without the key the roles write to you in English.
+Lawman writes in two languages. The key `user_language` holds a language tag, such as `en`, `ru` or `pt-BR`. The roles write everything they say to you in it: the tick report and the answer that the harness delivers, including the words of an `ALARM` line and the names of roles and terms. The start of each tick prints it as the `language=` line of the tick group, and the roles take it from there. Labels such as `Coverage:`, the head of an `ALARM` line, names, links and text that the law gives word for word stay as written. Nothing is said twice in two languages. [What reaches the developer](pipeline.md#what-reaches-the-developer) shows the form of the answer. When the key is absent, the next assembly run writes the language it speaks with you, and asks nothing. Without the key the roles write to you in English.
 
 The key `precinct_languages` holds `<precinct>=<tag>` pairs or `none`. The roles write what they publish in a precinct in its language: issues, pull requests, comments, commit messages and documents. The assembly finds that language in most of the repository's recent issues, pull requests and README when it adds a precinct, or re-checks one without a pair, and asks nothing. Without a pair the role finds the language in the same texts itself, and writes in English when none of them exists. Labels, markers and other text that the law gives word for word stay as written. The assembly keeps a value that is there, so edit either key by hand to change it.
 
@@ -176,7 +176,7 @@ The assembly sets `catalog_precincts` per precinct in the same way, when `catalo
 
 The assembly sets `license_precincts` per precinct in the same way. It also writes the section `## Licenses` of the constitution. For an existing constitution it opens a pull request from the branch `lawman/licenses-sources`. For a precinct without one, the section goes into the draft of the same pull request. See [constitution](constitution.md).
 
-After an update, the session that synced the law prints one line, `Licenses: run the Lawman assembly and answer the license question for <precinct names>.` It names each precinct that has weight and no pair in `license_precincts`. A yes or a no removes the line.
+After an update, the session that synced the law prints one line that starts with `Licenses:`. In your language, it asks you to run the Lawman assembly and answer the license question for the precincts it names. It names each precinct that has weight and no pair in `license_precincts`. A yes or a no removes the line.
 
 ## What leaves the machine
 

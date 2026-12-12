@@ -141,7 +141,7 @@ Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. 
 
 1. Run the paragraph's searches, on the tree at `<sha>` and on the history, as the paragraph states them. Every search that can show a value keeps only the path and the line, and drops the matched text. No literal from the precinct tree enters a command. Patterns come only from the page.
 2. Run the positive control. It is the same search over the department page itself in the law folder, at the commit that the folder holds. The page's placeholder example must match. The search yields only the path and the line. A search with no match proves nothing, so the check did not run. Coverage names it as not reached.
-3. A live secret is a credential in the tree at `<sha>` or in the history of `<sha>`. A placeholder is never a live secret. Print this line first in the reply, with any other `ALARM` line:
+3. A live secret is a credential in the tree at `<sha>` or in the history of `<sha>`. A placeholder is never a live secret. Print this line in the reply, with any other `ALARM` line:
    ```
    ALARM sweep <p> <path>:<line> <one line>
    ```

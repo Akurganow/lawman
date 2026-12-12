@@ -73,7 +73,7 @@ bin/journal tick start --role duty-desk
 
 The output is one part. Its first line is `lawman input <form> role=duty-desk tick=<id> part 1 of 1`. Keep the number after `tick=` as `<id>`. The lines of the part are:
 
-- `ALARM` lines. Keep each one, verbatim, for the answer.
+- `ALARM` lines. Keep each one for the answer.
 - `language=<tag>`, the user's language. Keep it for the report and the answer.
 - `self <step> <precinct> <repo>` lines, when the journal could not do a step. The line `self law-version` names no precinct and stands first.
 - `order <id> <precinct> <repo> <department|-> <issue|->` lines, one for each order the journal wrote.
@@ -127,18 +127,13 @@ The report is the five lines of the Report section. Blockers holds the outcome t
 
 When the journal ended the tick, remove each worktree `runs/<id>/tree-<p>` of the installation, named by its absolute path, before the answer, even when it holds changes. Then remove the clone's record of that worktree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
-The answer is the last text you write. The full report never goes into it.
+The answer is the last text you write. Write it in the form of `LAW.md#silence-is-the-default`. The full report never goes into it. Its blocks take these lines:
 
-Build the answer from these rules, in this order:
+- The stop: when the tick stopped or failed, `<outcome>: <reason>`. The reason is the report line of the tick, or the line that step 0 names.
+- The alarms: every `ALARM` line that the sync of step 0.2, the start and the continuation printed.
+- The update list: every line that you built in step 0.4.
 
-1. If the tick stopped or failed, write one line `<outcome>: <reason>` first. The reason is the report line of the tick, or the line that step 0 names.
-2. Write every `ALARM` line that the sync of step 0.2 printed, one per line, verbatim.
-3. Write every `ALARM` line of the start and of the continuation, one per line, verbatim.
-4. Write every line of the update list that you built, one per line, verbatim.
-4a. When the `language=` line that the start printed names a language other than English, add after the lines of items 1 to 4 one sentence in that language for each line, saying what the line reports. Without that line, take the tag in `user_language` of `config.yaml`.
-5. If none of these applies, write the silence form that the harness page names, alone. The journal holds the report.
-
-Never write the silence form together with a stop line, an `ALARM` line or a line of the update list. A session answers the silence form alone when its tick wrote orders, wrote none or skipped a precinct, unless an `ALARM` line stands. A stop of the duty desk is always delivered.
+With no block, as when the tick only wrote orders, wrote none or skipped a precinct, write the silence form that the harness page names, alone. The journal holds the report.
 
 ## Report
 

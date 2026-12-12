@@ -129,14 +129,14 @@ Never do these:
 - Run any file of a precinct clone, a worktree, the folder `runs/`, the law folder or the release folder.
 - Continue the session after a stop.
 
-**The update list.** After `synced <tag>`, the role keeps the lines of the update list for its answer, as it keeps the `ALARM` lines. The role checks the conditions after the schema check of `bin/journal probe`. A session that printed no `synced` line answers no line of the list.
+**The update list.** After `synced <tag>`, the role keeps the lines of the update list for its answer, as it keeps the `ALARM` lines. The role checks the conditions after the schema check of `bin/journal probe`. A session that printed no `synced` line answers no line of the list. A line is its label, then its words in the user's language.
 
 The list has four entries.
 
-- `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The line reads: `Licenses: run the Lawman assembly and answer the license question for <precinct names>.`
-- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The line reads: `Host: run the Lawman assembly, so that it writes the record Commit and publish. Until then the clerk and the executor commit and publish nothing.`
-- `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The line reads: `Migrations: run the Lawman assembly, so that it brings the records of an older release to the new form.`
-- `oversight` applies when `config.yaml` has no key `oversight`. The assembly writes the key with the developer's answer and removes the entry. The line reads: `Oversight: run the Lawman assembly, so that it sets up the role oversight.`
+- `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The label is `Licenses:`. The words say: run the Lawman assembly and answer the license question for <precinct names>.
+- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The label is `Host:`. The words say: run the Lawman assembly, so that it writes the record Commit and publish; until then the clerk and the executor commit and publish nothing.
+- `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The label is `Migrations:`. The words say: run the Lawman assembly, so that it brings the records of an older release to the new form.
+- `oversight` applies when `config.yaml` has no key `oversight`. The assembly writes the key with the developer's answer and removes the entry. The label is `Oversight:`. The words say: run the Lawman assembly, so that it sets up the role oversight.
 
 ## Sync the law with an older journal
 
@@ -375,14 +375,11 @@ Before item 1, take the user's language from the `language=` line of the tick gr
    <delimiter>
    ```
    If `tick end` fails, answer `journal unavailable: tick <tick id>: <stderr>` and stop. The operator ends a tick left open with `stopped-run-killed`, as the harness page says for a killed run.
-3. Answer once per session, after its last tick. Write its prose in the user's language. A session runs up to the role's number of ticks, one per order of its group. Print every `ALARM` line of every tick verbatim first. Then print every line of the update list that the session kept. Then:
-   - For `failed`, add the report of every failed tick of the session.
-   - With an `ALARM` line or a line of the update list, never answer the silence form.
-   - For any other outcome with no `ALARM` line, a `stopped-*` token included, answer the silence form alone. The journal holds the report. The `Silence` section of the role group gives the form. Without that section, the harness page gives it.
+3. Answer once per session, after its last tick, in the form of `LAW.md#silence-is-the-default`. A session runs up to the role's number of ticks, one per order of its group. The alarms block holds the `ALARM` lines of every tick, and the failure block the report of every tick that ended `failed`. When the answer has no block, as after a `stopped-*` token, answer the silence form alone. The journal holds the report. The `Silence` section of the role group gives the form. Without that section, the harness page gives it.
 
 ## Alarm
 
-Issue roles, patrol and oversight. Print an alarm first in the answer of the session that found it. The line names a path and a line, never a value. Alarms have no cap. An alarm about an issue or a pull request ends with its `<link>`, as `LAW.md#alarms-a-role-prints` says.
+Issue roles, patrol and oversight. Print an alarm in the answer of the session that found it. The line names a path and a line, never a value. Alarms have no cap. An alarm about an issue or a pull request ends with its `<link>`, as `LAW.md#alarms-a-role-prints` says.
 
 - An issue role prints a critical condition as `ALARM case <p>#<n> <one line> <link>`. A critical condition is a live secret, a vulnerability or a serious violation. A label that marks a secret removed from host text counts as a secret. The label reads `REMOVED <KIND> SECRET`, for example `REMOVED GITHUB SECRET`. A match with a catalog record is not a critical condition by itself. Only the court's P0 raises an alarm for it.
 - Patrol prints a live secret as `ALARM sweep <p> <path>:<line> <one line>`. A secret found only in history prints `<path>@<hash>` with the short commit hash in place of `<line>`.
