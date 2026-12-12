@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.7.3 - 2026-12-12
+#### Bug Fixes
+- (**journal**) give every role one job by default (52c7ab3)
+- (**law**) name the old jobs line in the update list (5a31b78)
+
+- - -
+
+
 ## v4.7.2 - 2026-12-12
 #### Bug Fixes
 - (**journal**) sort every role queue by priority and break ties by progress (d345350)
