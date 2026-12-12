@@ -226,7 +226,7 @@ An input larger than the harness's output limit comes in parts. Each part names 
 
 ## What reaches the developer
 
-Silence is the default. A tick that succeeds, skips or stops answers only the silence form of the harness, and the harness delivers nothing. Only alarms and failures reach you. So do a stop of the law sync, a stop of the duty desk and the update list that [Sync the law](../skills/lawman-law/references/tick.md#sync-the-law) defines.
+Silence is the default. A session with nothing for you answers only the silence form of the harness, and the harness delivers nothing. Only alarms and failures reach you. So do a stop of the law sync, a stop of the duty desk, a journal that is unavailable and the update list that [Sync the law](../skills/lawman-law/references/tick.md#sync-the-law) defines.
 
 Every role writes its message in one form, in your language. The message holds up to four blocks in this order, with an empty line between them: the stop, the alarms, the update list and the report of each failed tick. A block that has nothing is left out. The message says each fact once. [Silence is the default](../skills/lawman-law/references/LAW.md#silence-is-the-default) gives the form.
 
@@ -258,7 +258,7 @@ The duty desk repeats an open alarm at each of its ticks while the condition hol
 
 ### Failures and stops
 
-A tick that ends `failed` means the role could not finish and no external cause explains it. A tick that ends `stopped-*` means an external cause stopped it. Examples are a failed login, a failed fetch, a rate limit and a drifted installation. A failed tick delivers its report. A stopped tick delivers nothing, unless the stop comes from the law sync or the duty desk. Those stop every role, and the duty desk prints the alarms, so nothing else would tell you.
+A tick that ends `failed` means the role could not finish and no external cause explains it. A tick that ends `stopped-*` means an external cause stopped it. Examples are a failed login, a failed fetch, a rate limit and a drifted installation. A failed tick of a working role delivers its report, and a failed tick of the duty desk one line with the reason. A stopped tick delivers nothing, unless the stop comes from the law sync or the duty desk. Those stop every role, and the duty desk prints the alarms, so nothing else would tell you.
 
 A tick that ends `skipped-*` means the precinct or the department cannot be worked now. It delivers nothing. A precinct with no usable constitution gets no new orders for the roles that need it, so a role ends `skipped-no-constitution` there only for an order it took before the duty desk found the lack. The alarm `no-constitution` tells you instead. Three stopped, skipped or failed ticks in a row, of one role on one precinct, raise `tick-failing`.
 

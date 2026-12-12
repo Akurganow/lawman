@@ -134,7 +134,7 @@ Never do these:
 The list has four entries.
 
 - `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The label is `Licenses:`. The words say: run the Lawman assembly and answer the license question for <precinct names>.
-- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The label is `Host:`. The words say: run the Lawman assembly, so that it writes the record Commit and publish; until then the clerk and the executor commit and publish nothing.
+- `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The label is `Host:`. The words say: run the Lawman assembly, so that it writes the record `Commit and publish`; until then the clerk and the executor commit and publish nothing.
 - `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The label is `Migrations:`. The words say: run the Lawman assembly, so that it brings the records of an older release to the new form.
 - `oversight` applies when `config.yaml` has no key `oversight`. The assembly writes the key with the developer's answer and removes the entry. The label is `Oversight:`. The words say: run the Lawman assembly, so that it sets up the role oversight.
 
@@ -375,7 +375,7 @@ Before item 1, take the user's language from the `language=` line of the tick gr
    <delimiter>
    ```
    If `tick end` fails, answer `journal unavailable: tick <tick id>: <stderr>` and stop. The operator ends a tick left open with `stopped-run-killed`, as the harness page says for a killed run.
-3. Answer once per session, after its last tick, in the form of `LAW.md#silence-is-the-default`. A session runs up to the role's number of ticks, one per order of its group. The alarms block holds the `ALARM` lines of every tick, and the failure block the report of every tick that ended `failed`. When the answer has no block, as after a `stopped-*` token, answer the silence form alone. The journal holds the report. The `Silence` section of the role group gives the form. Without that section, the harness page gives it.
+3. Answer once per session, after its last tick, in the form of `LAW.md#silence-is-the-default`. A session runs up to the role's number of ticks, one per order of its group. The `Silence` section of the role group gives the silence form. Without that section, the harness page gives it.
 
 ## Alarm
 

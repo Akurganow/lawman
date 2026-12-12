@@ -111,7 +111,7 @@ Go to Answer.
 
 End the tick here after a failed `law-version` step, a failed `identity` step or a failed `continue`. The journal ends every other tick itself.
 
-First remove each worktree and its record in the clone, in the way the section Answer says. Write the prose of the report in the language of the `language=` line that the start printed. The labels stay as written. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
+First remove each worktree and its record in the clone, in the way the section Answer says. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
 
 ```
 bin/journal tick end <id> --outcome <token> <<'<delimiter>'
@@ -127,13 +127,13 @@ The report is the five lines of the Report section. Blockers holds the outcome t
 
 When the journal ended the tick, remove each worktree `runs/<id>/tree-<p>` of the installation, named by its absolute path, before the answer, even when it holds changes. Then remove the clone's record of that worktree. Leave the folder `runs/<id>`: the journal removes it. Use a form that the section `Commands in scheduled runs` of the harness page accepts. A failed remove stops nothing.
 
-The answer is the last text you write. Write it in the form of `LAW.md#silence-is-the-default`. The full report never goes into it. Its blocks take these lines:
+The answer is the last text you write. Write it in the form of `LAW.md#silence-is-the-default`. The full report never goes into it. Fill its blocks from these lines:
 
 - The stop: when the tick stopped or failed, `<outcome>: <reason>`. The reason is the report line of the tick, or the line that step 0 names.
 - The alarms: every `ALARM` line that the sync of step 0.2, the start and the continuation printed.
 - The update list: every line that you built in step 0.4.
 
-With no block, as when the tick only wrote orders, wrote none or skipped a precinct, write the silence form that the harness page names, alone. The journal holds the report.
+A tick that only wrote orders, wrote none or skipped a precinct has no block.
 
 ## Report
 
