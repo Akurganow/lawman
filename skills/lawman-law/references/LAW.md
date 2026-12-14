@@ -138,7 +138,7 @@ The answer is the last text of a session, and the harness delivers it to the own
 3. The update list: each line of it that the session kept, one per line. The update list is the one that the "Sync the law" section of `tick.md` names.
 4. The failure: the report of each tick of a working role that ended `failed`.
 
-The answer holds nothing else and says each fact once. An answer with no block is the silence form that the harness page names, alone. The silence form never stands beside a block.
+A tick that succeeds, with an outcome such as `admitted` or `handed`, adds no block of its own. The answer holds nothing else and says each fact once. An answer with no block is the silence form that the harness page names, alone. The silence form never stands beside a block.
 
 ## Writing
 
