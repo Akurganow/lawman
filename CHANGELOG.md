@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.8.1 - 2026-12-14
+#### Bug Fixes
+- (**law**) say that a successful tick adds no block of its own (c71f791)
+
+- - -
+
+
 ## v4.8.0 - 2026-12-12
 #### Features
 - (**law**) give every role one answer form in the user's language (eeb3d13)
