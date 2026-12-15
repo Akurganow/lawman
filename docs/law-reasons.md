@@ -12,7 +12,7 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > That is safe because no role reacts and the clerk marks its own closes and reopens.
 
-> Roles read an instruction such as "read each path" as a search, a list of headings or a range of lines, and then reported every path read. The Acts table names the whole act, so a role need not guess how far a read goes.
+> Roles read an instruction such as "read each path" as a search, a list of headings or a range of lines. They then reported every path read. The Acts table names the whole act, so a role need not guess how far a read goes.
 
 > A check and a write in one command let the write run after a failed check. A look at a printed value is no comparison.
 
@@ -28,7 +28,7 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > The role does not judge its own ticks, because it would judge its own work. It does not judge the substance of a ruling, because the court decides it.
 
-> It reports nothing that an alarm of the journal covers, because the owner would read the same fact twice.
+> It states no fact of its own that an alarm of the journal covers, because the owner would read the same fact twice. The alarm that its own tick start printed still goes into its answer, because that tick found it.
 
 ### Writing
 

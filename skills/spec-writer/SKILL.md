@@ -124,7 +124,7 @@ A failed read ends the tick with `stopped-issue-read`. Read each source under th
 
 ### Step 5: write the Spec
 
-Compose the comment from the Comment format section. Write it as the `tick.md#write-a-comment` section says, on the pull request, with the heading `Spec`. Its lint, write and read-back steps apply. The read-back compares the author and the last line.
+Compose the comment from the Comment format section. Write it as the `tick.md#write-a-comment` section says, on the pull request, with the heading `Spec`. Its lint, write and read-back steps apply.
 
 The comment id is the id that the host's reply to the write gave. A reply without a valid id gives `stopped-readback`.
 

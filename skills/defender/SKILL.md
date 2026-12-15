@@ -44,7 +44,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 
 ### Step 1: the stage
 
-The `revision=` line gives the fetched commit, the tip. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
+The `revision=` line gives the fetched commit, the tip. Keep it as `<tip>`. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
 
 `returned` lists the roles that already returned the case to investigation. `-` means none.
 
@@ -75,7 +75,7 @@ A related issue is evidence of the case, never a reason to close it.
 
 1. Re-read the exhibit of each ground in the charge and each claim in the `Case` comment, at `<ref>`.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
-   - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
+   - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. Read the history of each exhibit path up to `<ref>`: the short hash and the subject of each commit that touched it.
 3. Search the tree at `<ref>` for the callers and tests of each symbol the charge names. Search also each place that the charge's `## Risk` names. Use a pattern from the charge only through the heredoc form.
 4. A command output quoted in the `Case` comment or the charge counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.

@@ -45,7 +45,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 
 ### Step 1: the stage
 
-The `revision=` line gives the fetched commit, the tip. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
+The `revision=` line gives the fetched commit, the tip. Keep it as `<tip>`. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
 
 `returned` lists the roles that already returned the case to investigation. `-` means none.
 
@@ -91,7 +91,7 @@ When `answer` is `comment`, read the comment with the id `answer_id`. The tick g
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
    - For a path that the `Case` comment reports missing in its Not established section, run the `exhibits.md#follow-a-missing-path` section.
    - An acquittal on that ground names the commit and the new place or the removal in its Grounds.
-   - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
+   - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. Read the history of each exhibit path that the court re-reads, up to `<ref>`. For each commit that touched it, read the short hash and the subject.
 3. Search the tree at `<ref>` for the callers and tests of a symbol the court re-reads. Use a pattern from the `Case` comment or a decision of a party only through the heredoc form.
 4. A command output quoted in the `Case` comment or a decision of a party counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
@@ -127,7 +127,7 @@ A tip that differs from `<ref>` is one line of fact in the ruling.
 
 ### Step 6: write the ruling
 
-Compose the comment from the Ruling format section. For a conviction or an acquittal, read whole each Read first file at `<tip>`, or its quoted section, and take the form of pull request titles that one of them states. Write it as the `tick.md#write-a-comment` section says, with the heading `Ruling`.
+Compose the comment from the Ruling format section. For a conviction or an acquittal, read whole each Read first file at `<tip>`, or its quoted section. Take the form of pull request titles that one of them states. Write it as the `tick.md#write-a-comment` section says, with the heading `Ruling`.
 
 For a referral, apply the owner-attention label before the comment. Read the labels of the issue. Apply the label of the constitution's Labels section that carries the mark `(owner attention)`, as the host notes record, unless it is present. Read the labels back as the law says. Pass the label name to the host only as data. Apply nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes gives `stopped-no-host-record`. Then write the comment. After its read-back, keep the line `ALARM referral <p>#<n> <one line> <link>` for the answer. The line says in your words which part is undecided and quotes no text of the issue.
 
@@ -204,7 +204,7 @@ not_established: How many users want the option. Nothing was run.
 
 Ask the service for its judgment once, with the brief. `<p0|grade|requirement>` is the value of `--kind`. Write it the same way in both places.
 
-1. Find where the developer keeps the TypeSafe API key. Read the key `typesafe_key` of `config.yaml`, which says it. A task text that names the place itself overrides the line. When no place is known, or the line says `none`, print `jev none reason=no-key` and stop this step.
+1. Find where the developer keeps the TypeSafe API key. Read the key `typesafe_key` of `config.yaml`, which says it. A task text that names the place itself overrides the key. When no place is known, or the line says `none`, print `jev none reason=no-key` and stop this step.
 2. Let the shell read the key from that place and hand it to the request. The key value never appears in your output, your reasoning, any command text or any file. Hand it over on standard input or through a process substitution that feeds a header. Read the section "The TypeSafe key" of the harness page for the form. When the shell cannot read the key, print `jev none reason=no-key` and stop this step.
 3. Run `bin/journal jev request --kind <p0|grade|requirement>`. Give it the brief on standard input, one `name: value` line per field. It prints the request body. When it fails, print `jev none reason=brief` and stop this step.
 4. Send the body as JSON by POST to `https://api.typesafe.ai/v1/systemone`. Use the key as a bearer token. Make the HTTP status code appear on its own last line after the response body.

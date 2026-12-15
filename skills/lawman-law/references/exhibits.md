@@ -14,7 +14,7 @@ A cited number that the printed range does not support makes the exhibit a claim
 
 A claim that something is absent quotes two searches in one fenced block. The first is the search with its output. The second is the control search with its non-empty output. Each search takes its patterns as `tick.md#reading-without-a-worktree` says, or, in a role with a worktree, as the pattern rule of its own Working rules says. The control pattern is one known to match.
 
-Investigation runs both searches on its worktree. A role that checks a claim of absence runs each of the two searches again, as the Acts table of `LAW.md` says.
+Investigation runs both searches on its worktree. A role that checks a claim of absence runs both searches again at `<ref>`, with the same patterns, and compares the outputs. Without a worktree, the form of each search differs from the recorded one.
 
 ## Follow a missing path
 
@@ -36,7 +36,7 @@ A role reads this section when it runs a source command of a department page. Pa
 
 Find the source commands first. Only the page in the precinct's own `.lawman/departments/` counts. Read it at the fetched commit, the tip of the precinct's default branch.
 
-1. The tick group gives the page to patrol, the defender and the court, with its place, at the fetched commit, the tip. They use that page, and only when its place is 1. Investigation and the prosecutor resolve the page at place 1 of the `tick.md#resolve-the-department-page` section of `tick.md`, with that tip as `<ref>`. `<d>` is the department of the case. The case has no source command when `<d>` is outside its class in the Source values table, or is `-`. It has none as well when `<d>` has no page at place 1, or fails the lint (exit 8). That ends no tick and gives no outcome.
+1. The tick group gives the page to patrol, the defender and the court, with its place, at the fetched commit, the tip. They use that page, and only when its place is 1. Investigation and the prosecutor resolve the page at place 1 of the `tick.md#resolve-the-department-page` section of `tick.md`, at that tip. `<d>` is the department of the case. The case has no source command when `<d>` is outside its class in the Source values table, or is `-`. It has none as well when `<d>` has no page at place 1, or fails the lint (exit 8). That ends no tick and gives no outcome.
 2. A quoted command is a source command when it equals an item of the page with every placeholder replaced by a value of its class. Any other command, and its output, is a claim, not an exhibit.
 
 Then run it.

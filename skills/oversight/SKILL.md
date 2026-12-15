@@ -94,7 +94,13 @@ Add a new worktree of the clone `precincts/<p>` at `<ref>`, at the path on the `
    bin/journal tick list --precinct <p> --limit <n>
    ```
 2. Read the report of each tick of the window. Read the issues, comments and pull requests that those ticks wrote on the host, as the `tick.md#working-rules` section says for text.
-3. Open the file of the harness page and read its subsection Run records yourself. Where the file has no such subsection, read no session record. Find the session of each tick of the window as Run records says. Hand the session record of each tick of the window to another context, one record to each. Pass the tick id, the role, the session id and the paths of the law and the skill of that role. It reads the record whole, every message of the export. It returns each act of the tick that departs from them, with the quoted line, the command and its message index. Read again yourself each act on which you raise an alarm. Where the harness page names no means, read each record yourself, as Run records says. A failed read goes to Blockers. The visit goes on. Coverage names each source you used and each source you lacked, with the reason.
+3. Read the session records of the ticks of the window. A failed read goes to Blockers, and the visit goes on. Coverage names each source you used and each source you lacked, with the reason.
+   1. Open the file of the harness page and read its subsections Run records and Handing a reading yourself. Where the file has no Run records subsection, read no session record.
+   2. Find the session of each tick of the window as Run records says.
+   3. Hand the session record of each tick of the window to another context, one record to each. Pass the tick id, the role, the session id, the export command of Run records and the paths of the law and the skill of that role.
+   4. The other context reads the record whole, every message of the export. It returns each departure of the tick from the law or the skill, as item 4 defines it, with the quoted line, the command and its message index.
+   5. Read again yourself each departure on which you raise an alarm.
+   6. Where the harness page names no means in Handing a reading, read each record yourself, as Run records says.
 4. Look for a departure of a role. It is an act of a tick that the law or the skill of that role forbids, or the lack of an act that they require.
    1. Read the law or the skill of that role in the installation's law folder: `lawman/skills/lawman-law/references/` for the law, `lawman/skills/<role>/SKILL.md` for a skill.
    2. Quote the line it departs from. With no quoted line, there is no departure.

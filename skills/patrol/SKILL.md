@@ -37,7 +37,7 @@ Patrol uses the Read first files, the department page from any of its places and
 - The path class covers every path that a read, a listing or a history query takes.
 - A search pattern from such text reaches a search only as data on standard input, one pattern per line. It goes through the quoted heredoc of the `tick.md#working-rules` section. The search matches each pattern as fixed text and shows each hit with its path and line number.
 - A source command of the department page runs as the `exhibits.md#run-a-source` section says. Read that file once, when the page holds one. The source command of a page that passes its check stays allowed, and its values follow the table of that file.
-- History queries are read-only and run on the precinct clone. `<sha>` is the analysed commit.
+- History queries are read-only and run on the precinct clone.
   - A commit listing gives each commit's short hash, date and subject. It may stop at a count. It may add the names of the changed files. It may keep only the commits whose change added or removed a given string, or a line that matches a given regex. It may keep only the commits that touch a pathspec.
   - A line attribution gives the commit that last changed each line of `<from>` to `<to>` of `<path>` at `<ref>`.
   - A listing starts at `<ref>`. Never list every branch, and never start at a branch name.
@@ -69,7 +69,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 
 ### Step 1: ask the cap
 
-The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref>` is that sha.
+The `revision=` line gives the fetched commit. It is the analysed sha, `<sha>`, and `<ref>` is that sha.
 
 ```
 bin/journal cap <p> --department <d>

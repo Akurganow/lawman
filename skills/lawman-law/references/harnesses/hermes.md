@@ -524,8 +524,6 @@ The means of the act "hand a reading to another context" is the `delegate_task` 
 - The child's own session is stored with the source `subagent`. `hermes sessions export --session-id <id>` reads it (seen in a run).
 - For a session record, pass the session id, not the record. The child exports the record in the form that "Run records" gives.
 
-Not established: whether a scheduled session finds `hermes` on its `PATH` (not verified).
-
 ## Isolation
 
 The working directory of every job is the installation. It is never a precinct clone.

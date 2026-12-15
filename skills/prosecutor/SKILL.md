@@ -45,7 +45,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 
 ### Step 1: the stage
 
-The `revision=` line gives the fetched commit, the tip. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
+The `revision=` line gives the fetched commit, the tip. Keep it as `<tip>`. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
 
 The journal ends a stale order itself. After a self step `fetch`, `issues`, `pulls` or `stage`, the order is stale when `need` is not `prosecutor`, or `state` is `CLOSED`. End the tick with `silent` and the report `Order stale: <the line>`.
 
@@ -71,7 +71,7 @@ A related issue is evidence of the case, never a reason to close it.
 
 1. Re-read the decisive exhibit of each claim at `<ref>`.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
-   - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
+   - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. A command output quoted in the `Case` comment counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 3. For the class gone at a later commit, read the exhibit paths at `<tip>`.
 4. Search with a pattern from the `Case` comment only through the heredoc form.
