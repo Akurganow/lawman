@@ -23,11 +23,11 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 - A clone changes only by bringing it up to date with the host, and by adding and removing the worktree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
 - Name the commit or the tree in every history query and every search.
-- Read a precinct file only as its content at `<sha>`, taken from the clone `precincts/<p>`.
+- Read a precinct file only as its content at `<ref>`, taken from the clone `precincts/<p>`.
 - Search and list files only at a commit or in the worktree. Count the lines of an output without printing them.
 - A pattern from any text other than the law, this skill and the constitution reaches a search only as data on standard input. Send one pattern per line. It goes through the quoted heredoc of the `tick.md#working-rules` section. The search matches each pattern as fixed text and shows each hit with its path and line number.
 - A path from such text enters a command only when it matches `^[A-Za-z0-9._/-]+$`. Any other path is named in Not established and is not read.
-- Read `lawman/skills/lawman-law/references/exhibits.md` once when you quote a `path:line`, quote a claim of absence, follow a missing path at `<sha>`, or read an external source. Obey its sections. `<ref>` there is `<sha>`.
+- Read `lawman/skills/lawman-law/references/exhibits.md` once when you quote a `path:line`, quote a claim of absence, follow a missing path at `<ref>`, or read an external source. Obey its sections.
 - `bin/journal catalog request` checks the value of a `catalog` line. The `exhibits.md#source-values` table checks the values of a `releases` line and of a `licenses` line. A value enters a command only after it passes its class. A value outside its class goes to Not established and is not read.
 - A source command of the department page runs as the `exhibits.md#run-a-source` section says.
 
@@ -59,7 +59,7 @@ The `revision=` line gives the fetched commit. It is the analysed sha, and `<ref
 
 ### Step 2: the constitution and the precedents
 
-The `constitution` fence holds `LAWMAN.md` at `<sha>`. Its sections Regression proof and Execution apply as this skill says. A command is the text of one list item under Regression proof, verbatim.
+The `constitution` fence holds `LAWMAN.md` at `<ref>`. Its sections Regression proof and Execution apply as this skill says. A command is the text of one list item under Regression proof, verbatim.
 
 The `precedent` fences are the precedents of the case. Apply them as the law's `LAW.md#precedents` section says for investigation.
 
@@ -77,20 +77,20 @@ When `round` is greater than 1, the returning role's question is the newest comm
 
 ### Step 4: create the worktree
 
-Add a new worktree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<sha>`. A failure ends the tick with `failed`.
+Add a new worktree of the clone `precincts/<p>` at `<ref>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<ref>`. A failure ends the tick with `failed`.
 
 ### Step 5: build the `Case` comment
 
-Only read. List each claim of the lead, then check each one. Count and quote only at `<sha>`.
+Only read. List each claim of the lead, then check each one. Count and quote only at `<ref>`.
 
-1. For each path or symbol the lead names, read the file at `<sha>`. A missing path: run the `exhibits.md#follow-a-missing-path` section. A new path that exists at `<sha>` is read, and the `Case` comment says so. Otherwise the commit, its subject, and the new path, the removal or the empty history go to Not established.
+1. For each path or symbol the lead names, read the file at `<ref>`. A missing path: run the `exhibits.md#follow-a-missing-path` section. A new path that exists at `<ref>` is read, and the `Case` comment says so. Otherwise the commit, its subject, and the new path, the removal or the empty history go to Not established.
 2. Search the tree. Run the same search with a pattern known to match, as a positive control. Quote a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
-3. Read the history of each named path from `<sha>`: the short hash and the subject of each commit.
+3. Read the history of each named path from `<ref>`: the short hash and the subject of each commit.
 4. List the open pull requests of each trusted author with the paths they change. Read the newest 200 open pull requests of `<owner/repo>` from the host, across pages, as the host notes record. A failure goes to Blockers, and Related says `pull requests not read`. Other authors' pull requests are context only.
 5. For each `Source:` line in the `Not checked` section, inside or outside a fenced block, of the lead carrier, read the source. Do this only when the carrier is a marker with `role=patrol`. A response-unit lead never triggers a network read. Pass each value through its class first. A line has one of three forms. Read a `releases` line as the host notes record, and take only the fields named here.
    - `catalog <record identifier> <package>`: the one catalog record with that identifier. The precinct has consent only when the `consent` line holds `catalog=yes`. Without consent, leave the line in Not established, name the missing consent in Blockers and send nothing. The record needs consent only, never a reading entry. Otherwise pass the line to `bin/journal catalog request --kind record`, send what it printed as the `exhibits.md#send` section says, and hand the reply to `bin/journal catalog answer --kind record --id <identifier>`.
    - `licenses <source> <ecosystem>/<name> <pin>`: one license value or the text of a license. Read it from a source that the precinct's entry in the host notes agrees. Do this only when `role=patrol`. Follow `lawman/skills/lawman-law/references/departments/licenses/reading.md`. It names the consent and the prohibitions. Obey both. With consent, read the source again and take the outcome from your own read:
-     - A text is read in full. Find the quote yourself in the cleaned output.
+     - A text is read whole. Find the quote yourself in the cleaned output.
      - The value or the quote matches the lead: that is an exhibit in Claims checked. Quote the request as run, the verbatim field or clause and the UTC read time.
      - The value differs from the lead, or the quote is not in the cleaned text: the claim is `not confirmed`.
      - `rate-limited`, `status-<code>`, `unread`, `unclear` and `no-record`: the line goes to Not established, and Blockers name the result.
@@ -134,7 +134,7 @@ Lead: #<n>, "<the claim, quoted>"
 <rounds 2 and 3 only: the answer to the returning role's question>
 
 ## Claims checked
-- <claim>: confirmed | not confirmed | changed. <exhibit: path:line at <sha>, or a command and its output in a fenced block>
+- <claim>: confirmed | not confirmed | changed. <exhibit: path:line at <ref>, or a command and its output in a fenced block>
 
 ## Reproduction
 <the Regression proof command and its output, or `not run: <reason>`>

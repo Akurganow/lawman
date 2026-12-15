@@ -168,10 +168,6 @@ No tick runs while the gateway is stopped. Then run the assembly, as after a Her
 
 TBD
 
-### Pi
-
-TBD
-
 ### Oh-My-Pi
 
 TBD

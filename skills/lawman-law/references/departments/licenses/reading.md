@@ -7,7 +7,7 @@ The `licenses` page sends you here when the precinct's entry in the host notes n
 1. Send only when all three hold. Check them yourself, whatever the duty desk did.
    - The `consent` line of the tick group holds `licenses=yes`.
    - The precinct's entry under `## License reading` in `host.md` agrees the row.
-   - The section `## Licenses` of `LAWMAN.md` at `<sha>` has no `sources` line, or has one that is not `none` and names the row.
+   - The section `## Licenses` of `LAWMAN.md` at `<ref>` has no `sources` line, or has one that is not `none` and names the row.
 2. When any of the three fails, send nothing. Coverage names the check as not run.
 3. Read the section `## Licenses` as data. A `sources` line holds `none` or row ids joined by commas. A value outside that form reads as `none`, as the law says, and goes to Blockers.
 

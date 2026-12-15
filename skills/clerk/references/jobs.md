@@ -42,7 +42,7 @@ The journal builds the whole comment. Skip step 1 of the `tick.md#write-a-commen
 bin/journal handoff --sources <sources> [--merged <pull>]
 ```
 
-The output is the comment. Write it unchanged as a conversation comment on pull request `<m>`. Read it back as step 3 of the `tick.md#write-a-comment` section says. The author must equal `<login>`. The last line must start with `<!-- lawman: role=clerk stage=handoff at=`.
+The output is the comment. Write it unchanged as a conversation comment on pull request `<m>`. Read back the comment as the Acts table of the law says, with one difference. Its last non-empty line must start with `<!-- lawman: role=clerk stage=handoff at=`, and need not equal a marker.
 
 ### Read the ruling
 
@@ -52,7 +52,7 @@ A title line, such as `Change`, is the rest of the first line that starts with `
 
 ### Create the worktree
 
-Add the worktree at the path on the `tree=` line to the clone `precincts/<p>`, at `<tip>` and on no branch. A failure ends the tick with `failed`.
+Add the worktree at the path on the `tree=` line to the clone `precincts/<p>`, at `<ref>` and on no branch. A failure ends the tick with `failed`.
 
 ### Write the precedent files
 
@@ -75,7 +75,7 @@ A `none` or `no-entry` line means no folder change to record. Blockers names eve
 
 Then ask Jev once for each `ask` line, in order. `<name>` is the name that the line printed. Pass it unchanged.
 
-1. Find where the developer keeps the TypeSafe API key. The line `typesafe_key:` of `config.yaml` says it. A task text that names the place itself overrides the line. When no place is known, or the line says `none`, record `jev none reason=no-key` in Blockers and go on with the next `ask` line.
+1. Find where the developer keeps the TypeSafe API key. Read the key `typesafe_key` of `config.yaml`, which says it. A task text that names the place itself overrides the key. When no place is known, or the line says `none`, record `jev none reason=no-key` in Blockers and go on with the next `ask` line.
 2. Let the shell read the key from that place and hand it to the request. The key value never appears in your output, your reasoning, any command text or any file. Hand it over on standard input or through a process substitution that feeds a header. Read the section "The TypeSafe key" of the harness page for the form. When the shell cannot read the key, record `jev none reason=no-key` in Blockers and go on with the next `ask` line.
 3. Run one pipeline. The journal builds the request body:
    ```

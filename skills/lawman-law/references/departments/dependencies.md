@@ -89,7 +89,7 @@ tree: a dependency that is declared and imported, a reason that is written.
 the condition in words. Quote the version or fact that meets it from the
 manifest, the lockfile or the setting.
 
-**Dating the reason and the pin.** Find the commit at `<sha>` that last changed
+**Dating the reason and the pin.** Find the commit at `<ref>` that last changed
 the reason and the commit that last changed the pin.
 
 **The tree claim of a source kind.** The claim is that the anchor line exists

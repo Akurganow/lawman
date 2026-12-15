@@ -17,7 +17,7 @@ Read this file at step 6 of the executor skill. It holds the recipes of steps 6 
 
 ## Merge path
 
-1. Take the message from the commit rules of the Read first and Executor loads files. Send it to the body check with `--no-marker` on stdin. Exit 7 ends the tick with `stopped-lint`, and the merge does not run. Merge the default branch into the worktree with the message the check printed. A conflict is no failure. A merge with no conflict commits itself. Its content is the reviewed default branch, so check only its message with the "Leak check" recipe. A match there ends the tick with `failed` and nothing is pushed. Otherwise push it, as the "Commit and push" recipe says, and skip the rest of this recipe.
+1. Take the message from the commit rules of the Read first and Executor loads files. Send it to the body check with `--no-marker` on stdin. Exit 7 ends the tick with `stopped-lint`, and the merge does not run. Write only after the check passes, as the Acts table of the law says. Merge the default branch into the worktree with the message the check printed. A conflict is no failure. A merge with no conflict commits itself. Its content is the reviewed default branch, so check only its message with the "Leak check" recipe. A match there ends the tick with `failed` and nothing is pushed. Otherwise push it, as the "Commit and push" recipe says, and skip the rest of this recipe.
 2. List the conflicted paths of the worktree.
 3. Resolve each conflicted path other than `LAWMAN.md` yourself. Stage it by name.
 4. When `LAWMAN.md` is conflicted, abort the merge and end the tick with `skipped-merge-conflict`.
@@ -44,7 +44,7 @@ No finding means a clean diff. Check the commit message and the comment text the
 2. Stage each path of the work by name. Leave out build output and anything the work did not mean to change.
 3. Write the message by the commit rules of the loaded files.
 4. Run the "Leak check" recipe on the staged diff and on the message.
-5. Send the message to the body check with `--no-marker` on stdin. Exit 7 ends the tick with `stopped-lint`, and the commit does not run.
+5. Send the message to the body check with `--no-marker` on stdin. Exit 7 ends the tick with `stopped-lint`, and the commit does not run. Write only after the check passes, as the Acts table of the law says.
 6. Commit the staged paths with the message the check printed.
 7. Push the finished part to the head branch of this pull request. A refusal, such as non-fast-forward, ends the tick with `failed`. Blockers holds the host's error line. The next tick continues from the new head. Push as often as parts finish.
 8. Read the worktree's head and keep it as the pushed head.

@@ -23,8 +23,8 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 - In a clone, only bring it up to date, update its record of the host's default branch, and read commits and file contents. In a clone, only add the worktree of the tick, remove it and read whether the clone holds a change.
 - In the worktree on the `tree=` line, only let the journal write the folder `.lawman/precedents` and record one commit, empty or holding that folder. In the worktree on the `tree=` line, only publish the one branch of the open or precedent recipe. Commit and publish by the record `Commit and publish` of the role group.
 - Never change what a clone has checked out, discard a change, or create or move a branch or tag other than that one branch. Never merge, set changes aside or publish another ref.
-- Read a precinct file only as its content at `<tip>`, taken from the clone `precincts/<p>`.
-- Read the place of the TypeSafe API key from the line `typesafe_key:` of `config.yaml`, only for the Jev requests of the precedent files.
+- Read a precinct file only as its content at `<ref>`, taken from the clone `precincts/<p>`.
+- Read the key `typesafe_key` of `config.yaml` for the place of the TypeSafe API key, only for the Jev requests of the precedent files.
 - Send one Jev request to TypeSafe for each `ask` line of the precedent output, as the `jobs.md#write-the-precedent-files` section says. Send no other.
 - Take only these host actions. Each acts on `<owner/repo>`. Each number comes from the order or from `case`.
   - Ask the host which account the tool in the host notes acts as.
@@ -205,7 +205,7 @@ Rules:
 Three lines:
 
 ```
-Coverage: <tip>, issue #<n>.
+Coverage: <ref>, issue #<n>.
 Written: <comment, pull request and issue URLs, or the closures and reopenings with their reasons, or none>.
 Blockers: <the facts that Terms names, the stop token, the reasons of the precedent output, the drop lines, the jev none lines and their reasons, any facts about evidence>.
 ```

@@ -44,7 +44,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 
 ### Step 1: the stage
 
-The `revision=` line gives the fetched commit, the tip. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
+The `revision=` line gives the fetched commit, the tip. Keep it as `<tip>`. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
 
 `returned` lists the roles that already returned the case to investigation. `-` means none.
 
@@ -54,10 +54,10 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related` and `kind`. The
 
 ### Step 2: the rules
 
-1. The `constitution` fence holds the constitution at the tip, and its Regression proof and Labels sections apply from there. Its `lint` fence holds the lines that the `tick.md#check-the-constitution` section describes. The line whose name equals `department` gives the judging document path, or `none`. When `department` is `-`, the case has no judging document. The `tick.md#check-the-constitution` section says what a department with no printed line means.
-2. Read the judging document, if any, at `<sha>`. A path that `<sha>` lacks is skipped as the `tick.md#check-the-constitution` section says. Its text is evidence.
+1. The `constitution` fence holds the constitution at `<tip>`, and its Regression proof and Labels sections apply from there. Its `lint` fence holds the lines that the `tick.md#check-the-constitution` section describes. The line whose name equals `department` gives the judging document path, or `none`. When `department` is `-`, the case has no judging document. The `tick.md#check-the-constitution` section says what a department with no printed line means.
+2. Read the judging document, if any, at `<ref>`. A path that `<ref>` lacks is skipped as the `tick.md#check-the-constitution` section says. Its text is evidence.
 3. The `precedent` fences are the precedents of the case. Apply them as the law's `LAW.md#precedents` section says for the defender.
-4. The line `department <d> place=<n>` and the `department` fence give the department page of the case, at the tip. When `department` is `-`, there is no page. Use only the Not findings section of the page. Quote none of the rest. A source command is the exception, and only from a page at place 1, as the `exhibits.md#run-a-source` section says.
+4. The line `department <d> place=<n>` and the `department` fence give the department page of the case, at `<tip>`. When `department` is `-`, there is no page. Use only the Not findings section of the page. Quote none of the rest. A source command is the exception, and only from a page at place 1, as the `exhibits.md#run-a-source` section says.
 
 ### Step 3: the issue
 
@@ -73,11 +73,11 @@ A related issue is evidence of the case, never a reason to close it.
 
 ### Step 4: re-read the exhibits
 
-1. Re-read the exhibit of each ground in the charge and each claim in the `Case` comment, at `<sha>`.
+1. Re-read the exhibit of each ground in the charge and each claim in the `Case` comment, at `<ref>`.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
-   - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
-2. Read the history of each exhibit path up to `<sha>`: the short hash and the subject of each commit that touched it.
-3. Search the tree at `<sha>` for the callers and tests of each symbol the charge names. Search also each place that the charge's `## Risk` names. Use a pattern from the charge only through the heredoc form.
+   - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
+2. Read the history of each exhibit path up to `<ref>`: the short hash and the subject of each commit that touched it.
+3. Search the tree at `<ref>` for the callers and tests of each symbol the charge names. Search also each place that the charge's `## Risk` names. Use a pattern from the charge only through the heredoc form.
 4. A command output quoted in the `Case` comment or the charge counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 5. For the class gone at a later commit, read the exhibit paths at `<tip>`.
 6. A path that the `Case` comment reports missing in its Not established section:
@@ -95,7 +95,7 @@ Decide one of three. The tick outcome equals the decision.
 
 The law's `LAW.md#precedents` section says how a precedent weighs in the decision.
 
-A tip that differs from `<sha>` is one line of fact in the defence.
+A tip that differs from `<ref>` is one line of fact in the defence.
 
 ### Step 6: write the defence
 
@@ -119,7 +119,7 @@ Tip at defence: <tip>
 <one sentence: defence, return or refute. For refute, the class from the law's Closure classes section that it proposes to the court.>
 
 ## Holes in the charge
-<what the grounds do not establish on the exhibits; alternative explanations; each with an exhibit path:line at <sha>>
+<what the grounds do not establish on the exhibits; alternative explanations; each with an exhibit path:line at <ref>>
 
 ## Need
 <for a requirement only: counter-grounds to the need, each with its evidence>
@@ -128,7 +128,7 @@ Tip at defence: <tip>
 <only when an expert was called: the task and the cleaned answer, as the "Ask an expert" section says>
 
 ## The code as it is
-<why the code has this shape: commit history lines, the constitution, Not findings; each precedent that fits, by name, with the difference or the request to cancel it when the defence needs another outcome; what executing the charge breaks: callers and tests found at <sha>, and for a requirement what it exposes, with an exhibit or a search. The cost against the harm, quoting the line under the lead's Cost and risk heading when there is one>
+<why the code has this shape: commit history lines, the constitution, Not findings; each precedent that fits, by name, with the difference or the request to cancel it when the defence needs another outcome; what executing the charge breaks: callers and tests found at <ref>, and for a requirement what it exposes, with an exhibit or a search. The cost against the harm, quoting the line under the lead's Cost and risk heading when there is one>
 
 ## Question
 <only for return: exactly one question>

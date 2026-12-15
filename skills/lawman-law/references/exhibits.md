@@ -1,6 +1,6 @@
 # Reading an exhibit
 
-The file says what each rule of `LAW.md#exhibits` needs an exhibit to show. `<ref>` is the commit at which the skill reads the precinct. Investigation uses its analysed commit.
+The file says what each rule of `LAW.md#exhibits` needs an exhibit to show. `<ref>` is the commit that the Terms table of `LAW.md` defines.
 
 An exhibit records the exact command the role ran, so another role can repeat it. A role repeats a recorded command only when the command reads the precinct at the recorded ref and writes nothing. A source command of a department page that passes its check stays allowed, as the "Run a source" section says. Every value in a repeated command keeps the protections of the law.
 
@@ -14,7 +14,7 @@ A cited number that the printed range does not support makes the exhibit a claim
 
 A claim that something is absent quotes two searches in one fenced block. The first is the search with its output. The second is the control search with its non-empty output. Each search takes its patterns as `tick.md#reading-without-a-worktree` says, or, in a role with a worktree, as the pattern rule of its own Working rules says. The control pattern is one known to match.
 
-Investigation runs both searches on its worktree. A role that re-reads a claim of absence runs both searches again on `<ref>` and compares the outputs.
+Investigation runs both searches on its worktree. A role that checks a claim of absence runs both searches again at `<ref>`, with the same patterns, and compares the outputs. Without a worktree, the form of each search differs from the recorded one.
 
 ## Follow a missing path
 
@@ -34,9 +34,9 @@ The result is the commit with its subject, and the new path, the removal, or the
 
 A role reads this section when it runs a source command of a department page. Patrol does so when its search of the page needs one. Every other role does so when a `Case` comment, a charge, a defence or a lead quotes the output of a command outside Regression proof. It also does so when a claim needs a read outside the clone. A role with neither does not open the page for a source command. The department contract defines a source command. The "Source values" table below also serves the `Source:` lines of a lead, which investigation reads.
 
-Find the source commands first. Only the page in the precinct's own `.lawman/departments/` counts. Read it at the tip of the precinct's default branch.
+Find the source commands first. Only the page in the precinct's own `.lawman/departments/` counts. Read it at the fetched commit, the tip of the precinct's default branch.
 
-1. The tick group gives the page to patrol, the defender and the court, with its place, at the fetched commit, the tip. They use that page, and only when its place is 1. Investigation and the prosecutor resolve the page at place 1 of the `tick.md#resolve-the-department-page` section of `tick.md`, with that tip as `<ref>`. `<d>` is the department of the case. The case has no source command when `<d>` is outside its class in the Source values table, or is `-`. It has none as well when `<d>` has no page at place 1, or fails the lint (exit 8). That ends no tick and gives no outcome.
+1. The tick group gives the page to patrol, the defender and the court, with its place, at the fetched commit, the tip. They use that page, and only when its place is 1. Investigation and the prosecutor resolve the page at place 1 of the `tick.md#resolve-the-department-page` section of `tick.md`, at that tip. `<d>` is the department of the case. The case has no source command when `<d>` is outside its class in the Source values table, or is `-`. It has none as well when `<d>` has no page at place 1, or fails the lint (exit 8). That ends no tick and gives no outcome.
 2. A quoted command is a source command when it equals an item of the page with every placeholder replaced by a value of its class. Any other command, and its output, is a claim, not an exhibit.
 
 Then run it.
@@ -44,7 +44,7 @@ Then run it.
 1. Replace each placeholder with a value that matches its class. A value outside its class is not used. It goes to Not established in a `Case` comment, and to Blockers in every other role.
 2. Run the line exactly as written, from the installation directory. Add nothing, cut nothing and change no flag.
 3. Quote the command, its verbatim output and the UTC time of the read in one fenced block. Quote only the lines the claim needs. A run failed when its exit code is not 0. It also failed when its output is not what the item of the page says it prints, an error text for example. A failed run is a fact for Blockers, and no claim rests on it.
-4. A role that re-reads a quoted output runs the same command again. For a list that the command prints newest first, `<n>` may be larger than in the recorded command. Each quoted line must be in the new output. A missing line makes the exhibit a claim, not an exhibit. Lines that the record gained since are no difference.
+4. A role that checks a quoted output runs the command again, as the Acts table of `LAW.md` says, with one exception. For a list that the command prints newest first, `<n>` may be larger than in the recorded command. Each quoted line must be in the new output. A missing line makes the exhibit a claim, not an exhibit. Lines that the record gained since are no difference.
 
 ## Source values
 

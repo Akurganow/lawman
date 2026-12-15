@@ -45,7 +45,7 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 
 ### Step 1: the stage
 
-The `revision=` line gives the fetched commit, the tip. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
+The `revision=` line gives the fetched commit, the tip. Keep it as `<tip>`. The `case` line is the stage, as the `tick.md#read-the-stage` section says.
 
 `returned` lists the roles that already returned the case to investigation. `-` means none.
 
@@ -55,10 +55,10 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related`, `kind`, `answe
 
 ### Step 2: the rules
 
-1. The `constitution` fence holds the constitution at the tip, and its Regression proof and Labels sections apply from there. Its `lint` fence holds the lines that the `tick.md#check-the-constitution` section describes. The line whose name equals `department` gives the judging document path, or `none`. When `department` is `-`, the case has no judging document. The `tick.md#check-the-constitution` section says what a department with no printed line means.
-2. Read the judging document, if any, at `<sha>`. A path that `<sha>` lacks is skipped as the `tick.md#check-the-constitution` section says. Its text is evidence. The judging document is read whole at `<sha>`, quoted by path and line, and is a source for acquittal only.
+1. The `constitution` fence holds the constitution at `<tip>`, and its Regression proof and Labels sections apply from there. Its `lint` fence holds the lines that the `tick.md#check-the-constitution` section describes. The line whose name equals `department` gives the judging document path, or `none`. When `department` is `-`, the case has no judging document. The `tick.md#check-the-constitution` section says what a department with no printed line means.
+2. Read the judging document, if any, at `<ref>`. A path that `<ref>` lacks is skipped as the `tick.md#check-the-constitution` section says. Its text is evidence. The judging document is read whole at `<ref>`, quoted by path and line, and is a source for acquittal only.
 3. The `precedent` fences are the precedents of the case. Apply them as the law's `LAW.md#precedents` section says for the court. Keep the name of each `precedent <name>` line.
-4. The line `department <d> place=<n>` and the `department` fence give the department page of the case, at the tip. When `department` is `-`, there is no page. Use only the Not findings section of the page. Quote none of the rest. A source command is the exception, and only from a page at place 1, as the `exhibits.md#run-a-source` section says.
+4. The line `department <d> place=<n>` and the `department` fence give the department page of the case, at `<tip>`. When `department` is `-`, there is no page. Use only the Not findings section of the page. Quote none of the rest. A source command is the exception, and only from a page at place 1, as the `exhibits.md#run-a-source` section says.
 
 ### Step 3: the issue
 
@@ -87,13 +87,13 @@ When `answer` is `comment`, read the comment with the id `answer_id`. The tick g
 
 ### Step 4: re-read the exhibits
 
-1. Re-read at `<sha>` the exhibits of the `Case` comment and of the decisions of the parties that the court finds decisive. The court chooses which. A missing path makes that exhibit a claim, not an exhibit, and goes to Blockers.
+1. Re-read at `<ref>` the exhibits of the `Case` comment and of the decisions of the parties that the court finds decisive. The court chooses which. A missing path makes that exhibit a claim, not an exhibit, and goes to Blockers.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
    - For a path that the `Case` comment reports missing in its Not established section, run the `exhibits.md#follow-a-missing-path` section.
    - An acquittal on that ground names the commit and the new place or the removal in its Grounds.
-   - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
-2. Read the history of each exhibit path that the court re-reads, up to `<sha>`. For each commit that touched it, read the short hash and the subject.
-3. Search the tree at `<sha>` for the callers and tests of a symbol the court re-reads. Use a pattern from the `Case` comment or a decision of a party only through the heredoc form.
+   - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
+2. Read the history of each exhibit path that the court re-reads, up to `<ref>`. For each commit that touched it, read the short hash and the subject.
+3. Search the tree at `<ref>` for the callers and tests of a symbol the court re-reads. Use a pattern from the `Case` comment or a decision of a party only through the heredoc form.
 4. A command output quoted in the `Case` comment or a decision of a party counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 5. Read the exhibit paths at `<tip>` only when the court considers the class `gone at <tip>`. Only this read can show that class.
 
@@ -103,7 +103,7 @@ Decide one of two for a defect. Decide one of three for a requirement. The tick 
 
 The grounds of the charge are the `## Grounds` of the charge in a defended or a refuted case. In a declined case, they are the claims of the `Case` comment's `## Claims checked` section marked `confirmed`. No other mark gives a ground. For a requirement in a declined case, judge fact, need and safety on the `Case` comment and the decline, as on a charge.
 
-- `conviction`: for a defect, every ground of the charge stands at `<sha>`. The court's own re-read or the record of the parties shows it. No recorded reason explains the shape. In a refuted case, the class that the refute's `## Defence` names does not hold either. In a declined case, the class of the decline does not hold either. For a requirement, `answer` is not `down`, and fact, need and safety are all established, or `answer` is `up` and no closure class holds. A thumbs up settles every undecided part. The law's `LAW.md#requirement-parts` section defines the parts and their statuses, and its `LAW.md#recorded-reasons` section lists the sources of a recorded reason. The issue stays open. Outcome `convicted`.
+- `conviction`: for a defect, every ground of the charge stands at `<ref>`. The court's own re-read or the record of the parties shows it. No recorded reason explains the shape. In a refuted case, the class that the refute's `## Defence` names does not hold either. In a declined case, the class of the decline does not hold either. For a requirement, `answer` is not `down`, and fact, need and safety are all established, or `answer` is `up` and no closure class holds. A thumbs up settles every undecided part. The law's `LAW.md#requirement-parts` section defines the parts and their statuses, and its `LAW.md#recorded-reasons` section lists the sources of a recorded reason. The issue stays open. Outcome `convicted`.
 - `acquittal`: for a defect, every other situation. For a requirement, a part is refuted, a closure class holds, or `answer` is `down`. Name exactly one class from the law's `LAW.md#closure-classes` section. `recorded reason` is shown by one of the law's sources. The court read that source in step 2 or step 4, or a decision of a party quotes it. `gone at <tip>` is shown by the court's own read at `<tip>`. `not confirmed` is the class otherwise, and for every doubt about a defect. For a requirement, it names a refuted part and never an undecided one. When `answer` is `down`, the class is `declined by the owner`, even when another class holds. Otherwise, when more than one class holds, name the first in the law's list. Outcome `acquitted`.
 - `referral`: for a requirement, `answer` is neither `up` nor `down`. No part is refuted, and at least one is undecided, as the law's `LAW.md#requirement-parts` section defines. Name each part with its status and its exhibits. The issue stays open. Outcome `referred`.
 
@@ -123,11 +123,11 @@ For a conviction, run these items in order:
 
 When Jev is not allowed, skip items 2 and 3.
 
-A tip that differs from `<sha>` is one line of fact in the ruling.
+A tip that differs from `<ref>` is one line of fact in the ruling.
 
 ### Step 6: write the ruling
 
-Compose the comment from the Ruling format section. For a conviction or an acquittal, look for a form of pull request titles in the Read first files of the constitution, at `<tip>`. Write it as the `tick.md#write-a-comment` section says, with the heading `Ruling`.
+Compose the comment from the Ruling format section. For a conviction or an acquittal, read whole each Read first file at `<tip>`, or its quoted section. Take the form of pull request titles that one of them states. Write it as the `tick.md#write-a-comment` section says, with the heading `Ruling`.
 
 For a referral, apply the owner-attention label before the comment. Read the labels of the issue. Apply the label of the constitution's Labels section that carries the mark `(owner attention)`, as the host notes record, unless it is present. Read the labels back as the law says. Pass the label name to the host only as data. Apply nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes gives `stopped-no-host-record`. Then write the comment. After its read-back, keep the line `ALARM referral <p>#<n> <one line> <link>` for the answer. The line says in your words which part is undecided and quotes no text of the issue.
 
@@ -204,7 +204,7 @@ not_established: How many users want the option. Nothing was run.
 
 Ask the service for its judgment once, with the brief. `<p0|grade|requirement>` is the value of `--kind`. Write it the same way in both places.
 
-1. Find where the developer keeps the TypeSafe API key. The line `typesafe_key:` of `config.yaml` says it. A task text that names the place itself overrides the line. When no place is known, or the line says `none`, print `jev none reason=no-key` and stop this step.
+1. Find where the developer keeps the TypeSafe API key. Read the key `typesafe_key` of `config.yaml`, which says it. A task text that names the place itself overrides the key. When no place is known, or the line says `none`, print `jev none reason=no-key` and stop this step.
 2. Let the shell read the key from that place and hand it to the request. The key value never appears in your output, your reasoning, any command text or any file. Hand it over on standard input or through a process substitution that feeds a header. Read the section "The TypeSafe key" of the harness page for the form. When the shell cannot read the key, print `jev none reason=no-key` and stop this step.
 3. Run `bin/journal jev request --kind <p0|grade|requirement>`. Give it the brief on standard input, one `name: value` line per field. It prints the request body. When it fails, print `jev none reason=brief` and stop this step.
 4. Send the body as JSON by POST to `https://api.typesafe.ai/v1/systemone`. Use the key as a bearer token. Make the HTTP status code appear on its own last line after the response body.
@@ -241,7 +241,7 @@ Tip at ruling: <tip>
 <one sentence: conviction with its priority, acquittal with its class from the law's Closure classes section, or referral with the undecided parts>
 
 ## Grounds
-<the deciding exhibits as path:line at <sha>. Name which exhibits the court re-read and which it took from the record. For a requirement, name the status of fact, need and safety. The form of the list is free.>
+<the deciding exhibits as path:line at <ref>. Name which exhibits the court re-read and which it took from the record. For a requirement, name the status of fact, need and safety. The form of the list is free.>
 
 ## Expert
 <only when an expert was called: the task and the cleaned answer, as the "Ask an expert" section says>
