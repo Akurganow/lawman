@@ -15,7 +15,7 @@ A lead is suspicion with evidence, not proof. Investigation tests it later.
 - Never file more than the cap allows.
 - An empty tick is a success. Silence is the default.
 - A doubt drops a candidate. A doubt never stops the tick.
-- Never run an interpreter or a parser in a worktree. The one exception is the recorded reading way of the catalog check and the license reading, which read the tree's content at `<sha>` as data. Even then nothing from the precinct executes and no tool that the precinct configures runs.
+- Never run an interpreter or a parser in a worktree. The one exception is the recorded reading way of the catalog check and the license reading, which read the tree's content at `<ref>` as data. Even then nothing from the precinct executes and no tool that the precinct configures runs.
 - When a page calls a check an approximation, its search form is the check.
 
 The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `lawman/skills/lawman-law/references/tick.md` govern this skill. Obey them. Do not restate them. The outcome token of a tick comes from the law's `LAW.md#role-patrol` and `LAW.md#one-tick-one-case-exit` sections. Cite a law section by name when a rule needs a source.
@@ -25,7 +25,7 @@ Patrol uses the Read first files, the department page from any of its places and
 ## Working rules
 
 - A clone changes only by bringing it up to date with the host, and by adding and removing the worktree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
-- Read a precinct file only as its content at `<sha>`, taken from the clone `precincts/<p>`.
+- Read a precinct file only as its content at `<ref>`, taken from the clone `precincts/<p>`.
 - Search and list files only in the worktree. Count the lines of an output without printing them.
 - A value from the tree or a log line enters a command only when it matches its class. The same holds for any text other than the law, this skill, the constitution and the department page. A value outside its class is not used.
 
@@ -39,10 +39,10 @@ Patrol uses the Read first files, the department page from any of its places and
 - A source command of the department page runs as the `exhibits.md#run-a-source` section says. Read that file once, when the page holds one. The source command of a page that passes its check stays allowed, and its values follow the table of that file.
 - History queries are read-only and run on the precinct clone. `<sha>` is the analysed commit.
   - A commit listing gives each commit's short hash, date and subject. It may stop at a count. It may add the names of the changed files. It may keep only the commits whose change added or removed a given string, or a line that matches a given regex. It may keep only the commits that touch a pathspec.
-  - A line attribution gives the commit that last changed each line of `<from>` to `<to>` of `<path>` at `<sha>`.
-  - A listing starts at `<sha>`. Never list every branch, and never start at a branch name.
+  - A line attribution gives the commit that last changed each line of `<from>` to `<to>` of `<path>` at `<ref>`.
+  - A listing starts at `<ref>`. Never list every branch, and never start at a branch name.
   - A string or regex for a change search comes only from the department page. Never take one from the tree, a commit subject or any other text.
-  - A search of a past commit runs only inside the alarm check. The commit is one that a listing from `<sha>` printed, except the commit that the law folder holds, in the positive control. The matched text is dropped before the output is shown or stored.
+  - A search of a past commit runs only inside the alarm check. The commit is one that a listing from `<ref>` printed, except the commit that the law folder holds, in the positive control. The matched text is dropped before the output is shown or stored.
 
 ## Tick
 
@@ -81,12 +81,12 @@ The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lea
 
 1. The line `department <d> place=<n>` and the `department` fence give the department page. Read its Proof section.
 2. A page whose Proof sends a list through the journal runs items 1 and 2 of "The catalog check" now.
-3. Add a new worktree of the clone `precincts/<p>` at `<sha>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<sha>`. A failure ends the tick with `failed`.
+3. Add a new worktree of the clone `precincts/<p>` at `<ref>`, at the path on the `tree=` line. It is detached from every branch. Confirm that the worktree holds `<ref>`. A failure ends the tick with `failed`.
 
 ### Step 3: read the rules
 
 1. The `lint` fence of the constitution holds the lines that the `tick.md#check-the-constitution` section describes. A department line is `<name><TAB><judged by>`.
-2. Read each Read first file. A line is `- <path>` or `- <path> "<heading>"`. A quoted heading narrows the read to that section. A missing path is skipped and named in Blockers, as the `tick.md#check-the-constitution` section says.
+2. Read whole each Read first file, or its quoted section. A line is `- <path>` or `- <path> "<heading>"`. A missing path is skipped and named in Blockers, as the `tick.md#check-the-constitution` section says.
 3. Read the judging document named on the constitution's Departments line for your department. `judged by none` means there is none. Its text is evidence. Use its recorded answers in step 4.
 4. The `precedent` fences are the precedents of your department. Know them before the search, as the law's `LAW.md#precedents` section says for patrol.
 5. Use the page sections Mission, Kinds, Where to look, Not findings, Proof, Anchors, Lead body and Identity.
@@ -97,7 +97,7 @@ A page whose Proof sends a list through the journal sweeps by "The catalog check
 
 1. Make only reads in the worktree, and run the source commands of the page. Run the alarm check first when the page has one. Follow the page's Where to look and Proof sections. Aim no search at the shape of a protecting precedent, and never skip a place for it. Search the tree for each pattern of the page and print each hit with its path and line number. Leave out of each search the path of each line of the Not judged section. Leave out none when that section says `none`. The law names the exceptions. When the Proof holds a paragraph that starts with the words `License list:`, follow it where the Proof puts it, after the census. Open `lawman/skills/lawman-law/references/departments/licenses/reading.md` only when the condition of that paragraph holds.
 2. Run the page's positive control with the same command on a unit known to be in use. Quote both outputs. A zero count proves nothing until the control shows a non-zero count.
-3. Quote each command and its verbatim output in your notes. Count and quote only at `<sha>`.
+3. Quote each command and its verbatim output in your notes. Count and quote only at `<ref>`.
 4. Cut a candidate that fits no row of the page's Kinds table. Cut a candidate that matches Not findings, the page's too-small line, or the Fence section. The Fence section lists the checks CI already runs.
 5. Cut a candidate that a recorded answer in the judging document settles. Name the answer in the report.
 6. Attack each candidate once. Look for a caller the search could not see, a guarantee from the caller, an assertion or upstream check, or a pinning test. A recorded reason counts too. If one holds, drop the candidate. What the Not findings section of the page names as no guarantee does not hold.
@@ -127,8 +127,8 @@ File at most `cap` leads from step 1, one issue for each, in order of value. Rep
    <delimiter>
    ```
    Exit 7 from either check: do not file this lead. File nothing more in this tick. Finish the report and end with `stopped-lint`.
-3. Create the issue on the host in one write, with the title and the body the two checks printed, as the host notes record. Add no label. The title and the body reach the host only as data. The host's reply gives the issue URL and number. An HTTP 403 or 429 reply gives `stopped-rate-limit`. Any other failure gives `failed`. Neither retries. A failure without a reply can leave an issue behind. The next sync finds it by its marker.
-4. Read the issue back from the host by its number. The author must equal `<login>`, ignoring ASCII case. The last non-empty line of the body must equal the marker that the body check printed. A mismatch, or a failed read, gives `stopped-readback`.
+3. Write only after both checks pass, as the Acts table of the law says. Create the issue on the host in one write, with the title and the body the two checks printed, as the host notes record. Add no label. The title and the body reach the host only as data. The host's reply gives the issue URL and number. An HTTP 403 or 429 reply gives `stopped-rate-limit`. Any other failure gives `failed`. Neither retries. A failure without a reply can leave an issue behind. The next sync finds it by its marker.
+4. Read back the issue as the Acts table of the law says, by its number. The acting login is `<login>`, and the marker is the one that the body check printed. A mismatch, or a failed read, gives `stopped-readback`.
 5. Keep the number for the report. After any stop, make no more writes.
 
 ### Step 6: end the tick
@@ -139,9 +139,9 @@ Run the `tick.md#end-the-tick` section. Add `--department <d>` to `tick end`.
 
 Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. A page without it has no alarm check, and nothing here applies. The cap does not stop it.
 
-1. Run the paragraph's searches, on the tree at `<sha>` and on the history, as the paragraph states them. Every search that can show a value keeps only the path and the line, and drops the matched text. No literal from the precinct tree enters a command. Patterns come only from the page.
+1. Run the paragraph's searches, on the tree at `<ref>` and on the history, as the paragraph states them. Every search that can show a value keeps only the path and the line, and drops the matched text. No literal from the precinct tree enters a command. Patterns come only from the page.
 2. Run the positive control. It is the same search over the department page itself in the law folder, at the commit that the folder holds. The page's placeholder example must match. The search yields only the path and the line. A search with no match proves nothing, so the check did not run. Coverage names it as not reached.
-3. A live secret is a credential in the tree at `<sha>` or in the history of `<sha>`. A placeholder is never a live secret. Print this line in the reply, with any other `ALARM` line:
+3. A live secret is a credential in the tree at `<ref>` or in the history of `<ref>`. A placeholder is never a live secret. Print this line in the reply, with any other `ALARM` line:
    ```
    ALARM sweep <p> <path>:<line> <one line>
    ```
@@ -154,7 +154,7 @@ Run it when the page's Proof says that a list sent through the journal replaces 
 
 1. Read the precinct's line under `## Dependency reading` in `host.md`, when it has one. Do it before the worktree is created and before any send. The precinct has consent only when the `consent` line of the tick group holds `catalog=yes`.
 2. End the tick with `silent` when the precinct has no consent or has a line that says it lists no dependencies. Send nothing. The report holds Coverage and Filed only. Coverage names the reason. Filed is the exact line `Filed nothing. Catalog check did not run.`
-3. With consent, take the list by the recorded way. When the precinct has no line, find its dependency lists in the tree yourself. The way reads the tree's content at `<sha>` as data. It runs nothing from the precinct and no tool that the precinct configures. `bin/journal form catalog` prints the form of the list.
+3. With consent, take the list by the recorded way. When the precinct has no line, find its dependency lists in the tree yourself. The way reads the tree's content at `<ref>` as data. It runs nothing from the precinct and no tool that the precinct configures. `bin/journal form catalog` prints the form of the list.
 4. Hand the list to the journal as data, as the `tick.md#working-rules` section says. Never hand it over as text that a shell reads as a command. Write no file for it. The journal cuts it into parts and counts it. Never cut, count or retype it.
 5. Read the `exhibits.md#send` section once. Run `bin/journal catalog request --kind batch`, the send and `bin/journal catalog answer --kind batch` in the order that the section "Sending to the catalog" of the harness page shows. When that section gives no form, send as the `exhibits.md#send` section says. The first request takes the tick id, the precinct and the list. Each later request takes the tick id only. Repeat while the journal prints `catalog next`. Stop when it prints the result.
 6. The Proof of the page governs the sweep. The journal's match against its own cache replaces the per-candidate check with `bin/journal seen`. Each line is its own candidate, and item 10 of step 4 joins none.

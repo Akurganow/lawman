@@ -63,14 +63,14 @@ The unit sends an issue out only when it is pure chatter that holds nothing to r
 
 ### Oversight
 
-Oversight takes an order that names a precinct and no issue or department. One order is one visit. It looks at the precedents, the constitution and the department pages of the precinct. It also looks at what the roles did there since its last visit. It always reads the journal and the host. It reads session records only where the harness page names a way. Where the page names none, or the way fails, the visit goes on without them. Each visit ends with a report. The report names the window that the visit read, the sources it used and the sources it lacked.
+Oversight takes an order that names a precinct and no issue or department. One order is one visit. It looks at the precedents, the constitution and the department pages of the precinct. It also looks at what the roles did there since its last visit. It always reads the journal and the host. It reads session records only where the harness page names a way. Where the page names a means, it hands each record to another context and checks the acts it raises an alarm on. Where the page names none, or the way fails, the visit goes on without them. Each visit ends with a report. The report names the window that the visit read, the sources it used and the sources it lacked.
 
 A visit delivers two things.
 
 - A fault in a precedent, the constitution or a department page becomes a lead. Examples are a precedent that repeats or contradicts another, and a precedent that names what the tree no longer holds. Oversight files the lead as an issue in the precinct's tracker. Its marker is `role=oversight stage=lead` with `department=-`. A lead cites only the files and the host objects of the precinct and holds nothing from a session record. The lead goes the ordinary way as a defect, so the court never refers it. A conviction ends in a pull request that you merge. A lead with the department `-` counts in no department, so no cap limits oversight.
 - A fact about how the roles work becomes an alarm line. Examples are an act that the law or a skill forbids, a required act that a role left out, and a queue that grew over the window. Oversight prints `ALARM oversight <precinct> <one line>` and writes nothing public. The line states the fact and names no cause. Oversight prints a fact once. A fact that still stands goes into its report and not into a new line.
 
-Oversight edits no file, comments on nothing and closes nothing. It judges neither this law nor a skill, neither the substance of a ruling nor its own ticks. It reports nothing that an alarm of the journal already covers. A visit that finds nothing is a success.
+Oversight edits no file, comments on nothing and closes nothing. It judges neither this law nor a skill, neither the substance of a ruling nor its own ticks. It states no fact of its own that an alarm of the journal already covers. Each alarm line of its input still goes into its answer. A visit that finds nothing is a success.
 
 ### Investigation
 

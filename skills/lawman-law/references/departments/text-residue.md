@@ -16,7 +16,7 @@ beside it, in the same file?
 | kind | meaning | measurement |
 | :-- | :-- | :-- |
 | `noise` | Text without a fact: a restated name or paragraph, a narration above a line, a hedge in place of a fact, a description that repeats the name | The content words of the text against the words beside it, with nothing left over. Both quoted. For a cluster, the count of places and of files |
-| `lying` | Text that the tree contradicts: a name false after a rename, a comment on a branch that is gone, a step that does not do what its name says, a count in a comment or a string that the tree does not have | Both sides quoted as `path:line`, the count redone at the analysed commit, the commit that wrote the text and the commit that changed the thing it describes |
+| `lying` | Text that the tree contradicts: a name false after a rename, a comment on a branch that is gone, a step that does not do what its name says, a count in a comment or a string that the tree does not have | Both sides quoted as `path:line`, the count redone at `<ref>`, the commit that wrote the text and the commit that changed the thing it describes |
 | `naming` | A name that says nothing about the thing: a generic name, a filler suffix, the type name repeated in every member, one concept under three names | A census: every name as `path:line`. For a generic name, the thing in one phrase and the number of declarations with the same pattern |
 | `ceremony` | A test or check that cannot fail: it asserts its own fake's return, a fixture against itself, a tautology, a copy of the code under test, a step that no tree can make fail | The change to the code that the check must reject and does not, written in full. Or the reason it can never fire, as a path with every step quoted |
 | `residue` | A trace of the process: "now" or "updated" with no content, tool attribution, a paragraph about a change instead of the thing, a section for a surface that is gone, a reference file nobody links, a scenario repeated under a second name | The residue quoted, the reference count with a positive control, the commit that added it and the commit that made it stale |
@@ -28,8 +28,9 @@ each of one kind. When two kinds fit, the later one in the table wins.
 Sweep wide with cheap reads first. Then go deep on the best suspects.
 
 **Prose.** Front documents, guides, descriptions in manifests, help text and
-the strings a program prints. Read whole what is small. Otherwise search for
-the tells and count the hits.
+the strings a program prints. Search each of these files for the tells, and
+count the hits in each file. Read whole each file in which you file a lead,
+before you file it.
 
 **Code.** Comments, doc comments, names, test names, error strings and log
 strings. Where a precinct check forces a comment on every public item, most
@@ -52,7 +53,7 @@ the step does. Checks and steps that no tree they see can make fail.
 **A census of names.** Take the concepts that the files in Read first name.
 List each name the tree uses for each concept, with `path:line`.
 
-**Churn.** Read the last 50 commits at `<sha>`. List each with its short hash,
+**Churn.** Read the last 50 commits at `<ref>`. List each with its short hash,
 date, subject and changed file names. Start with the paths that
 appear most often.
 
@@ -95,7 +96,7 @@ beside it. Quote what is left.
 **The vocabulary is a tell, never a proof (`noise`).** A hedge word counts only
 when no fact is left after the strike.
 
-**The recount (`lying`).** Redo each number at the analysed commit and quote
+**The recount (`lying`).** Redo each number at `<ref>` and quote
 the command.
 
 **The two quotes (`lying`).** Quote the text and the code that contradicts it,

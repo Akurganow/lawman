@@ -465,6 +465,11 @@ A scheduled run leaves two records. The run history holds each attempt. The sess
 
 Not established: whether a scheduled session finds `openclaw`, `jq` and `gh` on its `PATH`. Also not established: whether its `exec` sees the session id. The journal stores no session id. A tick is matched to its session by the run record.
 
+### Handing a reading
+
+- The means of the act "hand a reading to another context" is the `sessions_spawn` tool (stated by the docs, https://docs.openclaw.ai/tools/subagents.md; not verified in a run).
+- Whether the `--tools` allowlist of a cron job removes the tool is (not verified).
+
 ## Isolation
 
 The working folder of every job is the installation. It is never a precinct clone. The folder comes from the agent's workspace, and the prompt cannot set it (read in the harness code, openclaw/src/cron/isolated-agent/run-workspace.ts). A call of `exec` may pass `workdir`. A relative `workdir` starts at the workspace, and `~` is not expanded (stated by the docs, https://docs.openclaw.ai/tools/exec.md; not verified).

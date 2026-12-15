@@ -121,7 +121,7 @@ The section `## Licenses` is the one exception. It holds three lines, `reaches`,
 
 - A path is relative to the repository root.
 - A path holds no `..` segment and has no leading slash.
-- A role reads a referenced file only as it stands at the analysed commit.
+- A role reads a referenced file only as it stands at `<ref>`.
 
 ## What a constitution must not hold
 

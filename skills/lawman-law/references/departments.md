@@ -143,7 +143,7 @@ A folder `departments/<name>/` may lie beside the page `departments/<name>.md` a
 
 A department name resolves in this order. The first hit wins. Pages are never merged.
 
-1. `<tree>/.lawman/departments/<name>.md` at the analysed commit.
+1. `<tree>/.lawman/departments/<name>.md` at `<ref>`.
 2. The installation's `departments/<name>.md`.
 3. Lawman's `departments/<name>.md`.
 

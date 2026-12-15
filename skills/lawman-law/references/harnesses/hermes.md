@@ -512,6 +512,20 @@ Seen when the commands ran in a terminal, read only:
 
 Checked with the harness's check function: the export commands pass as written.
 
+### Handing a reading
+
+The means of the act "hand a reading to another context" is the `delegate_task` tool (read in the harness code).
+
+- One call carries up to the configured number of tasks and runs them in parallel (read in the harness code).
+- A child cannot delegate further (read in the harness code).
+- In a scheduled run the call is synchronous. Its result returns inside the job's turn (seen in a scheduled run).
+- The child gets only the goal and the context text, and it has a terminal (read in the harness code; seen in a scheduled run).
+- Only the child's final summary returns, and the harness caps its length (read in the harness code).
+- The child's own session is stored with the source `subagent`. `hermes sessions export --session-id <id>` reads it (seen in a run).
+- For a session record, pass the session id, not the record. The child exports the record in the form that "Run records" gives.
+
+Not established: whether a scheduled session finds `hermes` on its `PATH` (not verified).
+
 ## Isolation
 
 The working directory of every job is the installation. It is never a precinct clone.

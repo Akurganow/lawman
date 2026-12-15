@@ -12,6 +12,10 @@ This page holds sentences that were taken out of the law. They explain rules or 
 
 > That is safe because no role reacts and the clerk marks its own closes and reopens.
 
+> Roles read an instruction such as "read each path" as a search, a list of headings or a range of lines, and then reported every path read. The Acts table names the whole act, so a role need not guess how far a read goes.
+
+> A check and a write in one command let the write run after a failed check. A look at a printed value is no comparison.
+
 ### Role court
 
 > The court decides the change, and the clerk words no text. So the court words the title of each pull request that follows from its ruling.
@@ -149,6 +153,8 @@ This page holds sentences that were taken out of the law. They explain rules or 
 > A stop is answered and not recorded, because no tick exists yet.
 
 ### Working rules
+
+> A long reading fills the session with text that the work does not keep, and the session can lose the text it needs. Another context returns only its findings with their sources.
 
 > A line of the text equal to the delimiter would end the heredoc early and run the rest as commands.
 

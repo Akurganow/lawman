@@ -122,7 +122,7 @@ automation definitions, configuration and every script. Give each site as
 - A file that a tool's configuration names.
 - A file read at run time: a template, a fixture, a data file.
 
-**History.** For `dead`, read the last 20 commits at `<sha>` that touched the file
+**History.** For `dead`, read the last 20 commits at `<ref>` that touched the file
 that defines the unit. List each with its short hash, date, subject and changed
 file names. Find the commit that last changed the lines around its
 last use. Quote the

@@ -87,7 +87,6 @@ A cell without a mark rests on a fact with its source in the section "What each 
 | Hermes Agent | `hermes plugins install Akurganow/lawman --enable` | `plugin.yaml`, else the root `plugin.json` | `agent-plugin-lawman-492e59eb:<skill>` | The skill `assembly`, started as a chat command | `hermes cron create` with `--skill` and `--workdir` | Supported |
 | Kiro | IDE: Powers panel, import from GitHub. CLI: `/powers install <name\|path>` | `plugin.json`, or the legacy `POWER.md`, at the power's package root | `<skill>` (not verified) | The skill `assembly` (not verified) | None found (not verified). Headless `kiro-cli chat --no-interactive` under an external cron | TBD |
 | OpenClaw | `openclaw plugins install lawman --marketplace Akurganow/lawman` | Other bundle manifests first, then the root `plugin.json` | `<skill>` (not verified) | The skill `assembly` (not verified) | `openclaw cron add` with `--trigger-script` and an agent whose workspace is the installation | TBD |
-| Pi | `pi install git:github.com/Akurganow/lawman` | `package.json` key `pi`, else conventional folders | `<skill>`, `/skill:<skill>` | The skill `assembly` (not verified) | None found (not verified). Headless `pi -p` under an external cron | TBD |
 | Oh-My-Pi | `omp plugin marketplace add Akurganow/lawman`, then `omp plugin install lawman@lawman` | The root `plugin.json` with the exact schema | `<skill>` | The skill `assembly` (not verified) | None found (not verified). Headless `omp -p --cwd <dir>` under an external cron | TBD |
 | Claude Code | `/plugin marketplace add Akurganow/lawman`, then `/plugin install lawman@lawman` | `.claude-plugin/plugin.json`, optional | `lawman:<skill>` | The skill `assembly` (not verified) | Desktop scheduled tasks, `/loop` in a session, or `claude -p` under an external cron | TBD |
 | Codex | `codex plugin marketplace add Akurganow/lawman`, then `codex plugin add lawman@lawman` | The root `plugin.json` with the exact schema, else `.codex-plugin/`, `.claude-plugin/` or `.cursor-plugin/` | `lawman:<skill>` | The skill `assembly`. The manifest has an onboarding skill field that Lawman does not use | Desktop app scheduled tasks, or `codex exec` under an external cron (not verified) | TBD |
@@ -112,7 +111,6 @@ The assembly asks the developer through the harness's question tool. Each row na
 | OpenClaw | `ask_user` (stated by the docs, https://docs.openclaw.ai/tools/ask-user.md) | yes (stated by the docs, https://docs.openclaw.ai/tools/ask-user.md) | 1 to 3 questions, 2 to 4 options (read in the harness code) |
 | Oh-My-Pi | `ask` (read in the harness code) | yes (read in the harness code) | no hard limit (read in the harness code) |
 | Kiro | none built in (stated by the docs, https://kiro.dev/docs/tools.md) | (not verified) | (not verified) |
-| Pi | none built in (read in the harness code) | (not verified) | (not verified) |
 
 A harness page names the question tool in its own section. When the section says none, the assembly uses a question tool of the session if it holds one, and else sends the same questions in one message.
 
@@ -162,16 +160,6 @@ The page for Hermes holds the rest, among it the send forms for the catalog chec
 - A `$<skill>` reference is not expanded in a cron run. The role reads the skill with the tool `read` (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified).
 
 The page for OpenClaw holds the rest: `skills/lawman-law/references/harnesses/openclaw.md`.
-
-### Pi
-
-- `pi install git:github.com/<owner>/<repo>` clones the repository (stated by the docs, https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md).
-- Pi finds `skills/` by convention, or through the `pi` key of `package.json` (stated by the docs, https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md).
-- The docs read describe `package.json` and conventional folders. They mention no `plugin.json` (not verified).
-- An update runs `git reset --hard` and `git clean -fdx` in the clone (read in the harness code, packages/coding-agent/src/core/package-manager.ts). Untracked files in the clone are lost.
-- Pi neither requires nor warns when a skill `name` differs from its folder (stated by the docs, https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md).
-- `/skill:<name>` forces a skill (stated by the docs, https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md). `pi -p` runs once and exits (stated by the docs, https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/cli.md).
-- Pi has no scheduler (not verified).
 
 ### Oh-My-Pi
 
@@ -227,13 +215,13 @@ The page for OpenClaw holds the rest: `skills/lawman-law/references/harnesses/op
 
 These are the ways one harness can break another. Each line says what goes wrong and what the layout does about it. The facts and their marks sit in the sections above.
 
-1. A `package.json` at the root. Hermes, Pi, Oh-My-Pi and OpenClaw read it, and Claude Code may run an install from it (not verified). The layout moves the journal program to `journal/`.
+1. A `package.json` at the root. Hermes, Oh-My-Pi and OpenClaw read it, and Claude Code may run an install from it (not verified). The layout moves the journal program to `journal/`.
 2. A `plugin.yaml` and `__init__.py` at the root. Hermes then ignores `plugin.json`. The layout adds neither.
 3. No root `plugin.json`. Kiro, GitHub Copilot CLI, Codex and Oh-My-Pi then miss the plugin or demote it. The layout keeps the root `plugin.json`.
 4. A second manifest in `.claude-plugin/` or `.codex-plugin/`. OpenClaw reads it before the root manifest, and the two drift apart. The layout adds a second manifest only in its harness phase, as a mirror of the root.
 5. A broken root `plugin.json`. Hermes refuses the install, and OpenClaw and Codex ignore the file. The layout keeps the exact `$schema`.
 6. Extra keys in skill frontmatter, or a name that differs from its folder. Oh-My-Pi checks the keys. Kiro and Hermes check the name. The layout keeps two keys and the folder name.
-7. An update that deletes files. Pi cleans its clone. Oh-My-Pi, OpenClaw and Claude Code copy the plugin into a cache. The link `lawman` may break after an upgrade (not verified). The layout keeps the installation and the binary outside every clone and cache.
+7. An update that deletes files. Oh-My-Pi, OpenClaw and Claude Code copy the plugin into a cache. The link `lawman` may break after an upgrade (not verified). The layout keeps the installation and the binary outside every clone and cache.
 8. A second marketplace file. Codex, GitHub Copilot CLI and Oh-My-Pi each prefer a file of their own. The layout keeps the one catalog.
 9. The `source` of the catalog entry. Kiro and GitHub Copilot CLI can install from a subdirectory, so the repository root is not required as the plugin root. Claude Code then copies the whole repository into its cache (not verified). The layout uses `"./"`.
 10. Skill names differ per harness. The table above lists each form. A job prompt that names a skill therefore differs, and each harness page gives the form.
@@ -252,7 +240,7 @@ A new harness needs four things:
 
 A page describes only the facts its own harness needs. It holds no description of another harness. Facts that serve every harness live in this file. The page answers each question in the commands of its own harness. Its scheduling section also holds the role entry, the edit of a job and the one-off run, each answered in those commands.
 
-Every heading must stand. Its body is a fact with its source, the word none with its consequence, or a fact marked `(not verified)`. The page needs the sections `Commands in scheduled runs` and `Silence`, which role entry prints. A page that has no send form or no expert call says none. A harness that adds a form gains the check or the experts with no change to the law or the skills.
+Every heading must stand. Its body is a fact with its source, the word none with its consequence, or a fact marked `(not verified)`. The page needs the sections `Commands in scheduled runs` and `Silence`, which role entry prints. A page that has no send form or no expert call says none. The subsection `Handing a reading` names the means by which a role hands a reading to another context. Without it, the roles read themselves. A harness that adds a form gains the check or the experts with no change to the law or the skills.
 
 The assembly step "Choose the installation" needs five things from the page. They are the detection command and the job-list commands that show each job's working directory. A page may give two commands in series, as the OpenClaw page does: the list of jobs, then the list of agents. The others are the folder and change-directory forms, the link form and the link check. The install steps need a sixth, the scheduler check.
 

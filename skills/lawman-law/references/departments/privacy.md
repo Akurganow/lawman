@@ -74,7 +74,7 @@ each other.
 the call. Give each site as `path:line`. Run the same search on one call known
 to be described by the promise.
 
-**The history.** Read the last 20 commits at `<sha>` that touched the promise and
+**The history.** Read the last 20 commits at `<ref>` that touched the promise and
 the code. List each with its short hash, date, subject and changed file names.
 Find the commit that last changed each line. Together they show which side
 changed last. The cause is for investigation.

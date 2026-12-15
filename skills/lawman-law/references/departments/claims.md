@@ -19,7 +19,7 @@ attacking it?
 | :-- | :-- | :-- |
 | `unsupported` | The text says something is supported, compatible or provided, and no anchor in the tree backs it | The claim quoted as `path:line`, the search for an anchor with its output, and a positive control on a claim that is true |
 | `dead-command` | A command to install, build or run names a target that the tree does not define | The command quoted, the first word and the target searched for in the tree, with every site as `path:line` |
-| `count-drift` | A number or list in prose differs from what the tree holds | The claim and its number, the recount at the analysed commit with the command, and both numbers side by side |
+| `count-drift` | A number or list in prose differs from what the tree holds | The claim and its number, the recount at `<ref>` with the command, and both numbers side by side |
 | `broken-link` | A link inside the tree points to a file that is not there | The link quoted, and the tree listing for the target path |
 | `placeholder` | A published place stands empty where the reader expects content: a to-do marker or a coming soon line in text that an index, a contents list or a manifest sends readers to | The marker quoted as `path:line`, and the line of the pointer that sends readers there |
 | `two-sources` | Two published places state one fact and disagree: the name, the path, the version or the description of one thing | Both quotes as `path:line`, side by side |
@@ -47,8 +47,8 @@ guides. The documents that describe the shape of the tree.
 definitions, manifests, tests and the directories the claim counts. Skip
 generated and vendored text.
 
-Read whole what is small. Otherwise search for the claim words and count the
-hits.
+Search each of these files for the claim words, and count the hits in each
+file. Read whole each file in which you file a lead, before you file it.
 
 ## Not findings
 Beyond the law's list, which covers the fence, what is not judged and recorded
@@ -90,8 +90,8 @@ a script, a named subcommand, a build rule. A program the tree does not define
 and the claim does not install is outside the tree. Do not file it, and record
 it in Not checked.
 
-**The listing (`broken-link`).** List the target path in the tree at the
-analysed commit. Resolve a relative link from the directory of the file that
+**The listing (`broken-link`).** List the target path in the tree at `<ref>`.
+Resolve a relative link from the directory of the file that
 holds it. A heading anchor is `plausible` only.
 
 **Both quotes (`two-sources`, `placeholder`).** Quote both sides as

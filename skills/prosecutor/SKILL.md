@@ -53,8 +53,8 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related` and `kind`. The
 
 ### Step 2: the rules
 
-1. The `constitution` fence holds the constitution at the tip, and its Regression proof and Labels sections apply from there. Its `lint` fence holds the lines that the `tick.md#check-the-constitution` section describes. The line whose name equals `department` gives the judging document path, or `none`. The `tick.md#check-the-constitution` section says what a department with no printed line means.
-2. Read the judging document, if any, at `<sha>`. A path that `<sha>` lacks is skipped as the `tick.md#check-the-constitution` section says. Its text is evidence.
+1. The `constitution` fence holds the constitution at `<tip>`, and its Regression proof and Labels sections apply from there. Its `lint` fence holds the lines that the `tick.md#check-the-constitution` section describes. The line whose name equals `department` gives the judging document path, or `none`. The `tick.md#check-the-constitution` section says what a department with no printed line means.
+2. Read the judging document, if any, at `<ref>`. A path that `<ref>` lacks is skipped as the `tick.md#check-the-constitution` section says. Its text is evidence.
 3. The `precedent` fences are the precedents of the case. Apply them as the law's `LAW.md#precedents` section says for the prosecutor.
 
 ### Step 3: the issue
@@ -69,7 +69,7 @@ A related issue is evidence of the case, never a reason to close it.
 
 ### Step 4: re-read the exhibits
 
-1. Re-read the decisive exhibit of each claim at `<sha>`.
+1. Re-read the decisive exhibit of each claim at `<ref>`.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
    - Re-read a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. A command output quoted in the `Case` comment counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
@@ -92,7 +92,7 @@ When a return is not allowed, any remaining doubt about a defect is a decline. A
 
 The law's `LAW.md#precedents` section says how a precedent weighs in the decision.
 
-A tip that differs from `<sha>` is one line of fact in the decision.
+A tip that differs from `<ref>` is one line of fact in the decision.
 
 ### Step 6: write the decision
 
@@ -116,7 +116,7 @@ Tip at decision: <tip>
 <one sentence: charge, return or decline. For decline, the class from the law's Closure classes section that it proposes to the court>
 
 ## Grounds
-<each ground points at an exhibit of the `Case` comment, re-read at <sha>. For a requirement, state the tree fact and any doubt about it. Name each precedent that fits, and the difference or the request to cancel it when the decision needs another outcome.>
+<each ground points at an exhibit of the `Case` comment, re-read at <ref>. For a requirement, state the tree fact and any doubt about it. Name each precedent that fits, and the difference or the request to cancel it when the decision needs another outcome.>
 
 ## Need
 <for a requirement only: the need as the `Case` comment, the issue and any expert show it, and any doubt about it>

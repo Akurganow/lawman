@@ -105,7 +105,7 @@ for both patterns. The search yields the path and the line of each of the two
 lines that hold the placeholders, and nothing else. When it yields nothing, no
 clean result counts. Then search the tree for both patterns.
 Search history once per pattern. Replace `<pattern>` with each in turn. List the
-last 20 commits at `<sha>` whose change added or removed a line that matches the
+last 20 commits at `<ref>` whose change added or removed a line that matches the
 pattern. List each with its short hash, date, subject and changed file names.
 Then search the tree of each listed commit `<hash>` for both patterns.
 Every search yields a path and a line, and never the matched text or a part of
@@ -131,7 +131,7 @@ grant permissions, pass secrets or reference an outside component.
 known to hold the construct.
 
 **The path.** Write four parts: who the outsider is, what they control, the
-quoted path from input to sink as `path:line` at `<sha>`, and the consequence.
+quoted path from input to sink as `path:line` at `<ref>`, and the consequence.
 
 **Hidden paths.** A plain text search misses these classes.
 - An expression built from variables or step outputs before it reaches a shell.

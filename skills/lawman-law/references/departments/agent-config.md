@@ -18,9 +18,9 @@ set of instructions?
 | kind | meaning | measurement |
 | :-- | :-- | :-- |
 | `contradiction` | Two agent files order incompatible things and neither yields. Text that leaves the other side possible is not a contradiction | Both lines as `path:line` with the verbatim text, the line that ranks one above the other or the note that none exists, and the last commit to change each line |
-| `dangling` | A file names what the tree does not hold: a skill, agent, path, heading, import, marker or section, or a link whose target is missing | The reference verbatim as `path:line`, the empty listing of the name at the analysed commit, the same check on a name that exists, and for a heading the search of the target file for it. For a link, the text that a read of the file prints for it is the reference |
+| `dangling` | A file names what the tree does not hold: a skill, agent, path, heading, import, marker or section, or a link whose target is missing | The reference verbatim as `path:line`, the empty listing of the name at `<ref>`, the same check on a name that exists, and for a heading the search of the target file for it. For a link, the text that a read of the file prints for it is the reference |
 | `unloadable` | A file that a loader must parse cannot be parsed or cannot be matched: front matter that does not close or breaks, a `name` that differs from its directory or its declared name, a scoped rule that other files rely on every session | `path:line` of the break and the quoted line, both names side by side, or the scope line and the files that rely on the rule |
-| `restated` | One rule, limit, number, list or paragraph stands in two files with no owner, one concept carries two names, a count states the size of a set the tree lists, or a plain copy differs from the file it copies | Every place verbatim as `path:line`, the count beside the census, which file should own the fact, and for a copy the two entries at the analysed commit with their differing content hashes |
+| `restated` | One rule, limit, number, list or paragraph stands in two files with no owner, one concept carries two names, a count states the size of a set the tree lists, or a plain copy differs from the file it copies | Every place verbatim as `path:line`, the count beside the census, which file should own the fact, and for a copy the two entries at `<ref>` with their differing content hashes |
 | `unlisted` | The precinct declares a set and an entity differs from the declaration: present but not named, or named but absent | The declaration as `path:line`, the set the tree holds, and the difference in both directions |
 | `orphan` | An agent file that nothing reads: a skill no list, setting or file names, a reference file no file points to | The reference count over the whole tree, every site as `path:line`, the search it came from, the positive control, and the hidden reader check |
 
@@ -36,7 +36,7 @@ Show the census in the report. Name files by their role, never by a harness.
 - Agent and subagent definitions, commands, prompts and hooks.
 - Harness settings and tool connections.
 - Every directory that belongs to one harness, and each entry in it. List each
-  entry from the tree of the analysed commit.
+  entry from the tree of `<ref>`.
 
 **The census of declarations.** Lists, manifests and settings that name a set
 of agent files. Lists inside the root instruction file. The lines of the
@@ -89,11 +89,11 @@ File what the threshold admits.
 ## Proof
 A check whose output cannot be quoted is not a finding.
 
-**The census.** List the agent files at the analysed commit, and the mode of
+**The census.** List the agent files at `<ref>`, and the mode of
 each entry in a harness directory.
 
-**The reference check.** For each name or path in a document, look it up at the
-analysed commit, then do the same for a name known to exist.
+**The reference check.** For each name or path in a document, look it up at `<ref>`,
+then do the same for a name known to exist.
 
 **The heading check.** Search the target file for the heading quoted in the
 reference.
