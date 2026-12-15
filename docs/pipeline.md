@@ -63,7 +63,7 @@ The unit sends an issue out only when it is pure chatter that holds nothing to r
 
 ### Oversight
 
-Oversight takes an order that names a precinct and no issue or department. One order is one visit. It looks at the precedents, the constitution and the department pages of the precinct. It also looks at what the roles did there since its last visit. It always reads the journal and the host. It reads session records only where the harness page names a way. Where the page names a means, it hands each record to another context and checks the acts it raises an alarm on. Where the page names none, or the way fails, the visit goes on without them. Each visit ends with a report. The report names the window that the visit read, the sources it used and the sources it lacked.
+Oversight takes an order that names a precinct and no issue or department. One order is one visit. It looks at the precedents, the constitution and the department pages of the precinct. It also looks at what the roles did there since its last visit. It always reads the journal and the host. It reads session records only where the harness page names a way to read them. Where the page names no such way, or the way fails, the visit goes on without them. Where the page also names a means of handing a reading, oversight hands each record to another context. It checks again each fact it raises an alarm on. Otherwise it reads each record itself. Each visit ends with a report. The report names the window that the visit read, the sources it used and the sources it lacked.
 
 A visit delivers two things.
 

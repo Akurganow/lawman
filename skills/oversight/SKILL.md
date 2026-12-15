@@ -98,8 +98,8 @@ Add a new worktree of the clone `precincts/<p>` at `<ref>`, at the path on the `
    1. Open the file of the harness page and read its subsections Run records and Handing a reading yourself. Where the file has no Run records subsection, read no session record.
    2. Find the session of each tick of the window as Run records says.
    3. Hand the session record of each tick of the window to another context, one record to each. Pass the tick id, the role, the session id, the export command of Run records and the paths of the law and the skill of that role.
-   4. The other context reads the record whole, every message of the export. It returns each departure of the tick from the law or the skill, as item 4 defines it, with the quoted line, the command and its message index.
-   5. Read again yourself each departure on which you raise an alarm.
+   4. The other context reads the record whole, every message of the export. It returns each departure of the tick, as item 4 defines it, with the quoted line, the command and its message index. It also returns each other fact, as item 7 defines it, with the role, what the record shows, the command and its message index.
+   5. Read again yourself each departure or fact on which you raise an alarm.
    6. Where the harness page names no means in Handing a reading, read each record yourself, as Run records says.
 4. Look for a departure of a role. It is an act of a tick that the law or the skill of that role forbids, or the lack of an act that they require.
    1. Read the law or the skill of that role in the installation's law folder: `lawman/skills/lawman-law/references/` for the law, `lawman/skills/<role>/SKILL.md` for a skill.
