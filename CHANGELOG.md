@@ -4,6 +4,17 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.9.0 - 2026-12-15
+#### Features
+- (**law**) define the acts that roles do and use them across the law (fb836dd)
+#### Bug Fixes
+- (**law**) answer the CodeRabbit review of the acts table (e7aa967)
+- (**law**) carry the reading rules into a handed reading (fb8216a)
+- (**law**) answer the reviews of the acts table (2755fb9)
+
+- - -
+
+
 ## v4.8.1 - 2026-12-14
 #### Bug Fixes
 - (**law**) say that a successful tick adds no block of its own (c71f791)
