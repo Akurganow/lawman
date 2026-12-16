@@ -539,15 +539,14 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 		const hit = (p.files ?? []).flatMap((f) => owners.get(f) ?? []);
 		if (hit.length > 0) {
 			touching++;
-			if (p.trusted) {
-				rels.push("files");
-				for (const path of hit) on.add(path);
-			} else {
-				writers++;
-				for (const path of hit) writersOn.add(path);
-			}
+			rels.push("files");
+			for (const path of hit) on.add(path);
 		}
-		if (rels.length > 0)
+		// a writer's pull request is context only: it is counted, never named
+		if (rels.length > 0 && !p.trusted) {
+			writers++;
+			for (const path of on) writersOn.add(path);
+		} else if (rels.length > 0)
 			lines.push(
 				`pull ${p.number} rel=${rels.join(",")} on=${list(sorted(on))} comments=${p.comments}`,
 			);
@@ -677,6 +676,17 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 			? "unread pulls"
 			: `read pulls synced=${snap.pullsAt}`,
 	);
+	const bare = snap.pulls.filter((p) => p.files === null);
+	if (bare.length > 0)
+		lines.push(
+			`unread files trusted=${list(
+				bare
+					.filter((p) => p.trusted)
+					.map((p) => p.number)
+					.sort(ascending)
+					.map(String),
+			)} writers=${bare.filter((p) => !p.trusted).length}`,
+		);
 	for (const path of paths) {
 		const [first, second] = [heard.get(path), atTip.get(path)];
 		if (first?.from != null)

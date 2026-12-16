@@ -454,6 +454,8 @@ describe("open pull requests", () => {
 			addPull(db, 23, { issues: [], files: ["src/a.ts"], trusted: false });
 			addPull(db, 24, { issues: [], files: ["src/a.ts"], trusted: false });
 			addPull(db, 25, { issues: [], files: ["src/none.ts"], trusted: false });
+			// a writer's pull request of the work is counted, never named
+			addPull(db, 26, { issues: [1], files: [], trusted: false });
 		});
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
 	}
@@ -466,7 +468,7 @@ describe("open pull requests", () => {
 			"pull 21 rel=source on=src/a.ts comments=0",
 			"pull 22 rel=files on=src/a.ts comments=0",
 		]);
-		expect(group(r, "pulls")).toEqual(["pulls writers=2 on=src/a.ts"]);
+		expect(group(r, "pulls")).toEqual(["pulls writers=3 on=src/a.ts"]);
 	});
 
 	test("the absence of a pull request on the paths needs a cache synced in this entry with the files of every pull request", async () => {
@@ -480,8 +482,21 @@ describe("open pull requests", () => {
 			"pulls none on=src/a.ts kept=trusted,writers",
 		]);
 		expect(group(await ask({ since: null }), "pulls")).toEqual([]);
-		seed((db) => addPull(db, 21, { files: null }));
-		expect(group(await ask(), "pulls")).toEqual([]);
+		seed((db) => {
+			addPull(db, 21, { files: null });
+			addPull(db, 22, { files: null, trusted: false });
+			addPull(db, 19, { files: null });
+		});
+		const bare = await ask();
+		expect(group(bare, "pulls")).toEqual([]);
+		// the pull requests without files are named as not read, after the cache's own line
+		const at = bare.lines.indexOf(`read pulls synced=${SYNCED}`);
+		expect(bare.lines[at + 1]).toBe("unread files trusted=19,21 writers=1");
+		expect(
+			group(await ask({ since: null }), "unread").filter((l) =>
+				l.startsWith("unread files"),
+			),
+		).toHaveLength(1);
 	});
 
 	test("a pull request as the work is not related to itself", async () => {
