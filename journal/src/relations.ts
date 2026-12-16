@@ -307,11 +307,12 @@ type Commit = {
 	unknown: boolean;
 };
 
-function commitsOf(histories: Map<string, History>, since?: Set<string>) {
+// the commits of the histories; those whose id is in `seen` were already listed
+function commitsOf(histories: Map<string, History>, seen?: Set<string>) {
 	const commits = new Map<string, Commit>();
 	for (const [path, h] of histories) {
 		for (const change of h.changes) {
-			if (since?.has(`${path} ${change.id}`)) continue;
+			if (seen?.has(change.id)) continue;
 			const c = commits.get(change.id) ?? {
 				id: change.id,
 				time: change.time,
@@ -501,7 +502,7 @@ type Facts = {
 	owners: Map<string, string[]>;
 	// the paths read at <ref>
 	read: string[];
-	// each range stands under its path when the block has several paths
+	// each range stands under its path when the block has several work paths
 	qualify: boolean;
 	earlier: Map<string, Commit>;
 	after: Map<string, Commit>;
@@ -543,10 +544,18 @@ async function factsOf(req: RelationsRequest): Promise<Facts> {
 		);
 	const upTo = histories(heard.atRef);
 	const earlier = commitsOf(upTo);
+	// a commit seen at <ref> under any path is no change after it
 	const earlierIds = new Set(
-		[...upTo].flatMap(([path, h]) => h.changes.map((c) => `${path} ${c.id}`)),
+		[...upTo.values()].flatMap((h) => h.changes.map((c) => c.id)),
 	);
-	const after = commitsOf(histories(heard.atTip), earlierIds);
+	// a history read in part may have dropped the commit, so only a path read whole at <ref>
+	// establishes that a commit of its tip history is new
+	const wholeAtRef = new Map(
+		[...histories(heard.atTip)].filter(
+			([path]) => upTo.get(path)?.partial === false,
+		),
+	);
+	const after = commitsOf(wholeAtRef, earlierIds);
 	const asked = sorted([...earlier.keys(), ...after.keys()]);
 	const links = asked.length === 0 ? null : await linksOf(precinct, asked);
 	const notRead = new Map<string, Block>();
@@ -565,7 +574,7 @@ async function factsOf(req: RelationsRequest): Promise<Facts> {
 		names,
 		owners,
 		read,
-		qualify: read.length > 1,
+		qualify: scope.paths.length > 1,
 		earlier,
 		after,
 		asked,
@@ -845,31 +854,23 @@ async function changeLines(f: Facts, foreign: Foreign): Promise<string[]> {
 	return lines;
 }
 
-// group 6: the changes after <ref> up to the tip; without a read of every path at the tip it
-// closes as incomplete, because a gap is no absence
+// group 6: the changes after <ref> up to the tip. The changes that the paths read whole stand;
+// a gap in any path closes the group as incomplete after them, because a gap is no absence.
 async function afterLines(f: Facts, foreign: Foreign): Promise<string[]> {
 	const { req, reads, linked, emptied, qualify } = f;
 	if (f.scope.paths.length === 0) return [];
 	const states = [...reads.history.values()];
 	const gaps = sorted([
 		...(states.some((s) => s.atTip === "unread") ? ["history-unread"] : []),
-		...(states.some((s) => s.atTip === "partial") ? ["history-partial"] : []),
+		...(states.some((s) => s.atTip === "partial" || s.atRef === "partial")
+			? ["history-partial"]
+			: []),
 	]);
-	const incomplete = [
-		`after incomplete on=${list(f.scope.paths)} because=${gaps.join(",")}`,
-	];
-	if (
-		f.read.length === 0 ||
-		(req.tip !== req.ref && gaps.includes("history-unread"))
-	)
-		return incomplete;
-	const changes = [...f.after.values()].sort(newestFirst);
-	if (changes.length === 0)
-		return req.tip === req.ref || gaps.length === 0
-			? ["after none"]
-			: incomplete;
+	const incomplete = `after incomplete on=${list(f.scope.paths)} because=${gaps.join(",")}`;
+	if (f.read.length === 0) return [incomplete];
+	if (req.tip === req.ref) return ["after none"];
 	const lines: string[] = [];
-	for (const c of changes) {
+	for (const c of [...f.after.values()].sort(newestFirst)) {
 		const link = linked.get(c.id);
 		const pull = link
 			? list(
@@ -885,7 +886,8 @@ async function afterLines(f: Facts, foreign: Foreign): Promise<string[]> {
 			`after ${c.id} at=${c.time} pull=${pull} lines=${linesOf(c, qualify)} text=${await foreign(c.subject)}`,
 		);
 	}
-	return lines;
+	if (gaps.length > 0) return [...lines, incomplete];
+	return lines.length === 0 ? ["after none"] : lines;
 }
 
 // a history line names its revision; the tip's line also says whether the path is there

@@ -686,6 +686,20 @@ describe("the changes up to <ref>", () => {
 		]);
 	});
 
+	test("with several work paths each range stands under its path, also when only one was read", async () => {
+		seed((db) => workIssue(db));
+		histories({
+			[`${REF} src/a.ts`]: history(
+				[change(A, day(8), "src/a.ts", "One")],
+				[[A, 1, 3]],
+			),
+		});
+		const r = await ask({ paths: ["src/b.ts"] });
+		expect(group(r, "unlinked")).toEqual([
+			`unlinked ${A} at=${day(8)} lines=src/a.ts:1-3 text="One"`,
+		]);
+	});
+
 	test("without a links command every commit is unlinked and group 7 says so", async () => {
 		world();
 		command(configs("main"), "links", "exit 9");
@@ -887,6 +901,7 @@ describe("a history read in part", () => {
 		const r = await ask({ tip: TIP });
 		expect(group(r, "after")).toEqual([
 			`after ${X1} at=${day(12)} pull=unread lines=unknown text="After one"`,
+			"after incomplete on=src/a.ts because=history-partial",
 		]);
 		expect(r.lines).toContain(
 			`read history src/a.ts at=${TIP} present=yes partial`,
@@ -894,7 +909,58 @@ describe("a history read in part", () => {
 	});
 });
 
+describe("a history read in part at <ref>", () => {
+	test("a commit of its tip history is not new, the paths read whole still print, and the group closes as incomplete", async () => {
+		seed((db) => workIssue(db));
+		histories({
+			[`${REF} src/a.ts`]: history(
+				[
+					change(A, day(8), "src/a.ts", "Old"),
+					change(B, day(7), "src/with space.ts", "Bad"),
+				],
+				[[A, 1, 3]],
+			),
+			[`${TIP} src/a.ts`]: history(
+				[
+					change(X1, day(12), "src/a.ts", "After one"),
+					change(A, day(8), "src/a.ts", "Old"),
+				],
+				[[X1, 4, 5]],
+			),
+			[`${REF} src/b.ts`]: history([change(C, day(5), "src/b.ts", "Whole")]),
+			[`${TIP} src/b.ts`]: history(
+				[
+					change(X2, day(13), "src/b.ts", "After two"),
+					change(C, day(5), "src/b.ts", "Whole"),
+				],
+				[[X2, 1, 2]],
+			),
+		});
+		const r = await ask({ tip: TIP, paths: ["src/b.ts"] });
+		expect(group(r, "after")).toEqual([
+			`after ${X2} at=${day(13)} pull=unread lines=src/b.ts:1-2 text="After two"`,
+			"after incomplete on=src/a.ts,src/b.ts because=history-partial",
+		]);
+	});
+});
+
 describe("the names after <ref>", () => {
+	test("a commit seen at <ref> under another name of the work is no change after it", async () => {
+		seed((db) => workIssue(db));
+		histories({
+			[`${REF} src/a.ts`]: history([change(A, day(8), "src/old.ts", "Moved")]),
+			[`${REF} src/b.ts`]: history([change(C, day(5), "src/b.ts", "Whole")]),
+			[`${TIP} src/a.ts`]: history([change(X1, day(12), "src/a.ts", "New")]),
+			[`${TIP} src/b.ts`]: history([
+				change(A, day(8), "src/b.ts", "Moved"),
+				change(C, day(5), "src/b.ts", "Whole"),
+			]),
+		});
+		const r = await ask({ tip: TIP, paths: ["src/b.ts"] });
+		expect(group(r, "after").map((l) => l.split(" ")[1])).toEqual([X1]);
+		expect(group(r, "unlinked").map((l) => l.split(" ")[1])).toEqual([A, C]);
+	});
+
 	const AT_TIP = (present = true) =>
 		history(
 			[
@@ -1079,8 +1145,9 @@ describe("the closing lines of the groups", () => {
 			"pulls incomplete on=src/a.ts,src/b.ts because=history-unread",
 			"after incomplete on=src/a.ts,src/b.ts because=history-unread",
 		]);
-		// the lines of the path that was read stay
+		// the changes of the path that was read stay, and the gap closes the group after them
 		expect(group(r, "after")).toEqual([
+			`after ${X1} at=${day(12)} pull=unread lines=- text="Next"`,
 			"after incomplete on=src/a.ts,src/b.ts because=history-unread",
 		]);
 	});
