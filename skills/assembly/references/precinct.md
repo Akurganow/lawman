@@ -125,8 +125,8 @@ The rows for an absent constitution:
 - TypeSafe: on or off, as `typesafe` says in `config.yaml` (current).
 - Catalog: yes or no, as `catalog` says in `config.yaml` (current).
 - Lint: the result of the lint step (found).
-- Commands of version control: one line for each of `fetch`, `file` and `files`, with how it runs, its source and its proof state. As "Commands of the precinct" says, an operation without a command reads "a step of the role" (found, current, proposed or yours).
-- Commands of the tracker: the same for `identity`, `issues`, `pulls` and `decider`. The row adds the place of the issues and pull requests (found, current, proposed or yours).
+- Commands of version control: one line for each of `fetch`, `file`, `files` and `history`, with how it runs, its source and its proof state. As "Commands of the precinct" says, an operation without a command reads "a step of the role" (found, current, proposed or yours).
+- Commands of the tracker: the same for `identity`, `issues`, `pulls`, `decider` and `links`. The row adds the place of the issues and pull requests (found, current, proposed or yours).
 - Facts to copy: the line of `host.md` or `config.yaml` that only a command of this precinct reads, or none. Show this row only when such a line exists (found).
 - Issue templates: the missing fields as a recommendation, or none (found).
 - Recommended documents: the typical documents the repository lacks, or none (found).
@@ -229,7 +229,7 @@ Ask in the question tool.
 5. Run the Issue templates section of the add path, using the tip of the default branch in place of `HEAD`.
 6. For a precinct with `yes` in `license_precincts` and without its own page `licenses`, run `references/licenses/update.md` at the tip of the default branch.
 6a. Offer to ask the use and source questions again, with the original first sentences. The answers replace the entry and the `use` value, and a changed section opens a pull request. This withdraws a consent.
-7. Run the section "Commands of the precinct" for both screens. Prove the commands that exist again, as "Prove a command" in `references/commands.md` says, and show each result. A command that was proven without `url` (see "Prove a command") is offered a rewrite once, so that the owner's alarms carry links. A `pulls` command without the `url` of a comment is offered one too. So is a command whose copy of a fact, such as the acting login or the logins of `trusted_authors`, does not match its line in `config.yaml` or `host.md`. So is a command whose repository differs from the new address of item 1a, or without one from the address that `bin/journal precinct list` prints. A command that lacks the fact does not match. A command that fails again keeps its file until the user chooses "Change" in the approval. The proof state "not proven in the tick environment" of a command stays visible. Ask the consent to paid proof runs by "Consent to paid runs" in `references/commands.md`.
+7. Run the section "Commands of the precinct" for both screens. Prove the commands that exist again, as "Prove a command" in `references/commands.md` says, and show each result. A command that was proven without `url` (see "Prove a command") is offered a rewrite once, so that the owner's alarms carry links. A `pulls` command without the `url` of a comment is offered one too, and so is a `pulls` command that gives no `files` while the host can list them whole. An empty `history` or `links` is offered a command once in this re-check, and the person may keep it empty. So is a command whose copy of a fact, such as the acting login or the logins of `trusted_authors`, does not match its line in `config.yaml` or `host.md`. So is a command whose repository differs from the new address of item 1a, or without one from the address that `bin/journal precinct list` prints. A command that lacks the fact does not match. A command that fails again keeps its file until the user chooses "Change" in the approval. The proof state "not proven in the tick environment" of a command stays visible. Ask the consent to paid proof runs by "Consent to paid runs" in `references/commands.md`.
 7a. Try the reads of the host notes against this repository, as "Try the reads" in `references/install.md` says. Tell the developer each refusal.
 8. Run part one of the section "Move the old precedents" only when the user asked to move the old precedents now. It asks when the repository still holds old lines or has open pull requests of the old form, and asks nothing otherwise.
 9. Show one proposal. Its rows are the lint result and the notes. It also holds the commands of version control, the commands of the tracker, the facts to copy and the old precedents. The section "The repository proposal" describes these rows. Add a row for each host action that the section "Move the old precedents" found and that `host.md` lacks. Add a row for a move of item 1a, with the old and the new address and each command that still names the old one. Add a row for each record of the action record of `host.md` that a changed command rewrites, as "Write the commands" says.
@@ -254,8 +254,8 @@ This section is no job. The add path and "Re-check a precinct" run it by name fo
 
 The two screens:
 
-- Version control: `fetch`, `file` and `files`.
-- Tracker: `identity`, `issues`, `pulls` and `decider`.
+- Version control: `fetch`, `file`, `files` and `history`.
+- Tracker: `identity`, `issues`, `pulls`, `decider` and `links`.
 
 Each screen is one cycle: find, propose, prove.
 

@@ -36,6 +36,8 @@ export const COMMANDS: Record<string, Handler> = {
 	commands: async (args) =>
 		(await import("./operations")).commandsCommand(args),
 	run: async (args) => (await import("./operations")).runCommand(args),
+	relations: async (args) =>
+		(await import("./relations")).relationsCommand(args),
 	"run-installation": async (args) =>
 		(await import("./run-installation")).runInstallationCommand(args),
 	leads,

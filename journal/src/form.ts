@@ -3,14 +3,23 @@ import { LIST_EXAMPLE, LIST_FORM } from "./catalog-entries";
 import { EXIT, Fail, normalizeTime, out } from "./db";
 import { asciiLower } from "./markers";
 
-export type FormKind = "issues" | "pulls" | "decider" | "catalog";
+export type FormKind =
+	| "issues"
+	| "pulls"
+	| "decider"
+	| "history"
+	| "links"
+	| "catalog";
 
-const FORM_USAGE = "form <issues|pulls|decider|catalog>";
+const FORM_USAGE = "form <issues|pulls|decider|history|links|catalog>";
+
+const TIME =
+	"The journal normalises every time to YYYY-MM-DDTHH:MM:SSZ, in UTC.";
 
 const COMMON = `A login compares ignoring ASCII case.
 One account has one spelling of its login in every field of every form. A host can spell one account differently across its interfaces.
 The acting login, acting_login of config.yaml, has the spelling that the operation identity prints. An account that trusted_authors of config.yaml names has the spelling of that key.
-The journal normalises every time to YYYY-MM-DDTHH:MM:SSZ, in UTC.
+${TIME}
 A list field is empty when the host has no such thing.
 An author is a login as text or an object with that login, and null when the host gives none.`;
 
@@ -60,6 +69,7 @@ Each entry of pulls:
   author: the login of its author
   body: its body text
   closes: the numbers of the issues of the same repository that it closes when merged
+  files: every path that the pull request changes, a renamed file under both names, the whole list. Leave the field out when the host cannot give the whole list
   comments: its conversation comments, oldest first
   changesRequested: each reviewer whose latest review asks for changes, with login and at
 
@@ -77,6 +87,42 @@ ${COMMON}
 Fields:
   lastActor: the login of whoever made the last close or reopen of the number in question, null when none
   writers: as in pulls`,
+	history: `history, for run history. One object.
+${TIME}
+${WHOLE}
+A clone that lacks part of the history makes the command exit non-zero.
+
+Fields:
+  present: true when the path exists at the revision, false when it does not
+  changes: every change that touched the path up to the revision, a rename followed to the names the path had before. One entry per change, in any order
+  owners: the lines of the path at the revision, as runs. One entry per run of consecutive lines that the same change last wrote. Empty when the path is not present
+
+Each change:
+  id: the full id of the change, 40 or 64 lowercase hexadecimal characters
+  time: when the change was made, a time
+  path: the name the path had in that change
+  subject: the first line of the change's message, without its line break
+
+Each owner:
+  id: the full id of the change that last wrote the lines, as in changes
+  from, to: the first and last line of the run, counted from 1, both included`,
+	links: `links, for run links. One object.
+${TIME}
+${WHOLE}
+An empty pulls list means that the host gave no link for the commit when it was asked. A commit that is missing from commits counts as not read.
+
+Fields:
+  commits: one entry per commit that the command was asked about
+
+Each entry of commits:
+  commit: the commit exactly as the command was given it
+  pulls: the pull requests whose merge brought the commit into the default branch
+
+Each pull:
+  number: the pull request number, an integer
+  mergedAt: when it was merged, a time
+  title: the title, one line
+  closes: the numbers of the issues of the same repository that the merge closed, empty when it closed none`,
 	catalog: LIST_FORM,
 };
 
@@ -116,6 +162,7 @@ const EXAMPLES: Record<FormKind, unknown> = {
 				author: "lawman-bot",
 				body: "Example body",
 				closes: [3],
+				files: ["src/new-name.ts", "src/old-name.ts"],
 				comments: [
 					{
 						id: "IC_example_1",
@@ -134,6 +181,43 @@ const EXAMPLES: Record<FormKind, unknown> = {
 	decider: {
 		lastActor: "maintainer",
 		writers: ["maintainer", "co-writer"],
+	},
+	history: {
+		present: true,
+		changes: [
+			{
+				id: "89abcdef0123456789abcdef0123456789abcdef",
+				time: "2026-10-14T09:00:00Z",
+				path: "src/new-name.ts",
+				subject: "Rename the module",
+			},
+			{
+				id: "0123456789abcdef0123456789abcdef01234567",
+				time: "2026-09-01T09:00:00Z",
+				path: "src/old-name.ts",
+				subject: "Add the module",
+			},
+		],
+		owners: [
+			{ id: "0123456789abcdef0123456789abcdef01234567", from: 1, to: 12 },
+			{ id: "89abcdef0123456789abcdef0123456789abcdef", from: 13, to: 40 },
+		],
+	},
+	links: {
+		commits: [
+			{
+				commit: "89abcdef0123456789abcdef0123456789abcdef",
+				pulls: [
+					{
+						number: 7,
+						mergedAt: "2026-10-14T09:30:00Z",
+						title: "Rename the module",
+						closes: [3],
+					},
+				],
+			},
+			{ commit: "0123456789abcdef0123456789abcdef01234567", pulls: [] },
+		],
 	},
 	catalog: LIST_EXAMPLE,
 };
@@ -156,6 +240,15 @@ export const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 export const text = (v: unknown) => (typeof v === "string" ? v : "");
 
+export function listOf(
+	value: unknown,
+	what: string,
+	reject: (why: string) => Fail,
+): unknown[] {
+	if (!Array.isArray(value)) throw reject(`${what} is not a list`);
+	return value;
+}
+
 export function timeOf(
 	value: unknown,
 	what: string,
@@ -171,8 +264,7 @@ export function loginList(
 	what: string,
 	reject: (why: string) => Fail,
 ): string[] {
-	if (!Array.isArray(value)) throw reject(`${what} is not a list`);
-	return value.map((login) => {
+	return listOf(value, what, reject).map((login) => {
 		if (typeof login !== "string")
 			throw reject(`${what} holds a non-text entry`);
 		return asciiLower(login);

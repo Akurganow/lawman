@@ -183,7 +183,8 @@ journal case <precinct> <issue>
 journal intake <precinct> --issue <n>
 journal pull <precinct> <pull request>
 journal decider < response.json
-journal form <issues|pulls|decider|catalog>
+journal form <issues|pulls|decider|history|links|catalog>
+journal relations <precinct> --ref <revision> --tip <revision> [--issue <n> | --pull <m>] [--part <k>] [--no-rulings] <path>...
 ```
 
 `--author` takes the acting login.
@@ -203,6 +204,7 @@ journal form <issues|pulls|decider|catalog>
   - `check` reads the issues form, without the cache. The precinct's `issues` command gives it. A precinct without that command takes the form on stdin. For each `<line>:<issue>` it prints `line <n> kind=<protects|condemns>` when every counted court ruling on the issue gives one kind. Otherwise it prints `line <n> ask reason=<reason>`. The reasons are `no-issue`, `absent`, `repeated`, `no-ruling`, `mixed`, and `form`. A marker of another stage is no ruling.
   - `move` takes the kind the same way, or the user's `--kind` when the rulings give none. It writes the file `<date>-<gist>.md` into `.lawman/precedents/` of the tree, or `<date>-<gist>-<k>.md` with the next free number `<k>` from 2 when that name is taken. The tree must be a folder that holds `.git`, as for `precedent`. It also takes the line out of `LAWMAN.md` of the tree: both stand, or neither does. A page that is not UTF-8 is refused. The rest of the page keeps its bytes, and a section with no item left reads `none`. The file holds `kind`, `departments: []`, `date` and `ruling`, the link of the line. A tail in parentheses that fails the link class is no link: it stays part of the rule, in the list and in the file. It prints `entry <name>` or `ask reason=<reason>`. A link or a folder in the place of `LAWMAN.md`, and a link or a file in the place of `.lawman` or `.lawman/precedents`, give a non-zero exit and no write. An existing folder `.lawman` or `.lawman/precedents` is used, and a missing one is created.
   - When the precinct's `issues` command itself fails, `check` and `move` print `issues failed reason=<reason>` and an `error` fence, as [Failures and their reasons](#failures-and-their-reasons) says. They exit with the code of that failure.
+- `relations`: prints the relations block of [The relations block](#the-relations-block) for the given paths at `--ref`, with the changes after it up to `--tip`, and for the issue or pull request when one is named. It needs no open tick. It runs `history` and `links` and keeps the links as a role entry does, and it runs no sync: it reads the caches as the last sync left them, and its read lines give that sync's time. It prints unfolded and states no absence from a cache: such a group closes with `incomplete … because=last-sync`. It prints in parts framed `lawman input 1 relations=<precinct> id=<hex8> part <k> of <n>`, and `--part <k>` prints part `k`. The id is the first 8 hexadecimal characters of the SHA-256 of the block's lines, so parts of one block share it and a block that changed between two calls shows another. Without an issue or a pull request it needs at least one path, and its head line reads `work=paths`. `--no-rulings` leaves out the rulings group, as the clerk's block does. It asks the host for links in batches of at most 500 commits.
 - `jev`: `request` builds the request body for TypeSafe Jev from a brief on stdin. `answer` turns the reply and its status line into one `jev` evidence line. The journal sends nothing.
 - `catalog`: checks a precinct's pinned dependencies against the OSV catalog. `request` builds each request and `answer` reads each reply, for the two kinds `batch` and `record`. The journal sends nothing. See [The catalog check](#the-catalog-check).
 
@@ -289,6 +291,8 @@ A command is an executable file named after its operation. No file means the ope
 | `decider` | the word `issue` or `pull`, and a number | the form of `journal form decider` |
 | `file` | a revision and a path of a precinct file | the text of the file at the revision |
 | `files` | a revision | the paths of the files at the revision, one per line |
+| `history` | a revision and a path | the form of `journal form history`: the changes of the path up to the revision with renames followed, whether the path is present, and which change last wrote each line |
+| `links` | one or more commits | the form of `journal form links`: for each commit, the merged pull requests that brought it into the default branch |
 
 - `issues`, `pulls` and `decider` use the forms that `journal form` prints. The same readers take them as take the standard input of `sync` and `decider`.
 - The output of `fetch` passes the revision class, the output of `identity` the login class.
@@ -297,6 +301,8 @@ A command is an executable file named after its operation. No file means the ope
 - The lines of `files` are not checked: the list prints inside a fence. A path from the list passes the path class when it goes to `file`.
 - A missing file at a revision has no mark of its own. Whoever reads a file takes the list of `files` first.
 - `fetch` updates the local clone of the precinct. That is not a write to the host.
+- `history` reads only the local clone. `links` reads the host. A change or a line run whose id is not a full commit id (40 or 64 lowercase hexadecimal characters), or whose path fails the path class, is dropped, and the answer counts as partial. A `links` answer that omits an asked commit leaves that commit not read, and an empty list for a commit means that the host gave no link when asked.
+- The `pulls` form has an optional `files` field per pull request: every path it changes, whole, or left out. A path outside the path class makes the pull request count as without files.
 
 The installation has three operations: `release`, `verify` and `law-version`. Their files sit in `shared/`. The update of the binary uses them. [The operations of the installation](#the-operations-of-the-installation) give their forms.
 
@@ -308,6 +314,7 @@ The installation has three operations: `release`, `verify` and `law-version`. Th
   - `fetch` prints `revision=<revision>`.
   - `identity` prints `login=<login>`.
   - `file` prints the text in a `file` fence, `files` the list in a `files` fence.
+  - `history` and `links` print the answer as the journal read it, as one JSON line in a `history` or `links` fence. A dropped value is gone, and `partial` says so. `links` lists the omitted commits under `unread`.
   - `decider` prints what `journal decider` prints on the same form.
   - An operation without a command prints `<operation> empty: do it yourself: <what>` and exits 0. The text after the second colon names the step in one line: the result the role gets itself, never a command.
   - The arguments pass their classes before the journal looks for the file. An argument for the command outside its class gives `reason=argument` even for an empty operation.
@@ -316,7 +323,7 @@ A wrong number of arguments, an unknown operation or a precinct that the journal
 
 ```
 journal commands [<precinct>]
-journal run <precinct> <fetch|identity|files <revision>|file <revision> <path>|decider <issue|pull> <number>|issues --author <login> [--reset]|pulls --author <login>>
+journal run <precinct> <fetch|identity|files <revision>|file <revision> <path>|history <revision> <path>|links <commit>...|decider <issue|pull> <number>|issues --author <login> [--reset]|pulls --author <login>>
 ```
 
 ### The operations of the installation
@@ -411,7 +418,13 @@ The text inside the `error` fence passes the character layer of the cleaning. Ev
 
 The journal prints foreign text inside a fence of `~` characters. The fence line carries the kind as its info string, such as `~~~file`. The fence is longer than any run of `~` in the cleaned text, so no line inside closes it. The fence adds no change to the text, except that it drops one final line break. A tilde fence also sits safely inside a harness that wraps the output in backticks.
 
-The kinds are `issue`, `comment`, `pull`, `file`, `files`, `error`, `title`, `constitution`, `department`, `lint`, `precedent` and `rule`. Other kinds join as the journal prints more foreign text.
+The kinds are `issue`, `comment`, `pull`, `file`, `files`, `history`, `links`, `relations`, `error`, `title`, `constitution`, `department`, `lint`, `precedent` and `rule`. Other kinds join as the journal prints more foreign text.
+
+### Kept links
+
+The journal keeps the links of commits to their merged pull requests, because a link comes from the host and never changes for a commit, so a role entry does not ask the host for it again. It keeps no `history` answer: that answer comes from the local clone and is read at every entry. A link is keyed by the precinct, the SHA-256 of the `links` command file and the full commit id; any other revision is asked each time. An empty link and an omitted commit are never kept, so they are asked again. A kept link passes its reader again when it is used, and one that no longer passes is replaced by the next answer. A link under another command's checksum is never read. Each commit is kept once, so the store grows only with the commits of the precinct and needs no pruning. The sync of issues and pull requests never touches the kept links.
+
+The pulls cache also keeps the `files` of each open pull request, whether its author is a trusted author or a writer, and the `paths` of its newest `spec` marker. It keeps no pull request of an author who is neither.
 
 ### Texts in the cache
 
@@ -587,7 +600,8 @@ The tick group:
 - the stage line as `case`, `intake` or `pull` prints it;
 - `link <precinct>#<number> <url>`, right after the stage line, when the cache holds the link of the order's issue or pull request. The role copies it onto an alarm about that case;
 - `department <d> place=<1|2|3>`;
-- `precedent <name> kind=<protects|condemns|dismissal|-> departments=<a,b|all|->` with ` finding=<id>` after it for a dismissal, and `precedents none`;
+- `precedent <name> kind=<protects|condemns|dismissal|-> departments=<a,b|all|->` with ` finding=<id>` after it for a dismissal, and `precedents none`. For investigation, the prosecutor, the defender, the court, the spec writer and the executor a dismissal line adds ` status=<decides-nothing|in-force|not-known>`: `decides-nothing` while the issue it names is open or closed as completed, `in-force` when that issue is closed otherwise or the dismissal names none, `not-known` when the issue is not in the cache or the cache was not synced in this tick. Patrol, the response unit and oversight get only the dismissals that apply, with no status;
+- `relations work=<issue <n>|pull <m>> ref=<ref> tip=<tip>` and a `relations` fence, right after the stage and link lines, for investigation, the prosecutor, the defender, the court, the clerk, the spec writer and the executor, as [The relations block](#the-relations-block) says; `relations rebuilt: run bin/journal relations <precinct> --ref <ref> --tip <tip> --issue <n>` or `--pull <m>` in a rebuilt group, with `--no-rulings` for the clerk; `self relations` when the block's text cannot be cleaned;
 - `comment at=<time>` as the print of the cache gives it;
 - `cut kept=<head>+<tail> of=<n> secrets=<s>` and `full text <precinct> <issue|pull> <number> body|comment <at> <j>` for a cut text, as [cut texts](#cut-texts) says;
 - `<operation> empty: do it yourself: <what>`, `<operation> failed reason=<reason>` and the `error` fence as `journal run` prints them;
@@ -669,9 +683,27 @@ It prints part `k` of the cached text as the sync stored it, 1 without the optio
 
 The input never prints:
 
-- the author and the labels of an issue, the state and the title of a pull request;
+- the author and the labels of an issue, the state and the title of an open pull request;
 - the files a role reads later in its work: `skills/clerk/references/jobs.md`, `skills/executor/references/work.md`, `skills/executor/references/gate.md`, `exhibits.md` and the license pages;
 - the tree of a precinct and the results of a search.
+
+A merged pull request prints in the relations block with its number, merge time, closed issues and title.
+
+### The relations block
+
+The block relates the work of a role to the records of its precinct. The journal builds it by its own code from the caches, the kept links and the operations `history` and `links`. The work's paths are its lead path, the `paths` of the newest marker of each role that carries one, and for a pull request the paths of its source cases, the `paths` of its newest spec and its own `files`. Every name a path had in its history counts, compared as whole paths. The prosecutor, the defender and the court read at the case's `sha`, the other roles at the fetched commit, and the tip is the fetched commit. A case without a `sha` reads at the fetched commit.
+
+Each line starts with its kind. Lists join with `,`. The value after `text=` is one JSON value of third-party text, after the character layer, and stands last. The groups and their lines, in this order:
+
+1. `path <path> names=<name>,… present=<yes|no|unknown>`.
+2. `case <n> state=<OPEN|CLOSED> lead=<id> on=<paths> rel=<kinds> cites=<cites> cited=<cites> own=<cites> comments=<k> text=<title>`. The kinds are `path` (its lead is on a name of a work path), `symbol` (also the same symbol), `paths` (a `paths` field joins them), `cites` (its lead text cites a work path, at the lines of `cites=`), `cited` (the work's lead text cites its path, at the lines of `cited=`) and `source` (a source case of the pull request). `own=` holds the lines that its lead text cites in its own lead path. A citation is `<path>:<line>`, `<path>:<a>-<b>` or `<path>:`, with the path as the text wrote it, and comes only from a lead text, from its text and inline code; the work's own citations of its own path are left out. The group ends with `cases none on=<paths>` when no case relates, or `cases incomplete on=<paths> because=<codes>` when the list may lack cases.
+3. `ruling <n> kind=<conviction|acquittal|referral> at=<time> url=<address|->`, the newest court decision of the case, or `ruling <n> none`; when the issues cache was not read whole, the cases whose missing ruling it cannot confirm close the group in one line, `rulings incomplete cases=<n,…> because=<codes>`. The clerk's block has no such group.
+4. `pull <m> rel=<source,files> on=<paths> comments=<k>` for a trusted author, by ascending number; `pulls writers=<k> on=<paths>` for the writers' pull requests on the paths; `pulls none on=<paths> kept=trusted,writers` when no pull request of either is on them, or `pulls incomplete on=<paths> because=<codes>` when the list may lack pull requests.
+5. The changes up to the ref, newest first: `merged <m> at=<time> closes=<n,…|-> commit=<id>:<lines> … text={"title":…,"subjects":[…]}`, the subjects in the order of the `commit=` fields; `direct <id> at=<time> lines=<lines> text=<subject>` for a commit with no link that still owns lines; `unlinked <id> …` for a commit whose link was not read; `fold count=<k> ids=<id>,…` for the commits with no link and no line left. The command prints no fold.
+6. The changes after the ref up to the tip: `after <id> at=<time> pull=<m|none|unread> lines=<lines> text=<subject>`, `after none`, or `after incomplete on=<paths> because=<codes>` when a history at the tip was not read whole.
+7. What was read: `read <issues|pulls> synced=<time>`, `unread files trusted=<m,…|-> writers=<k>`, `read history <path> at=<revision>`, with ` present=<yes|no>` for the tip and a last ` partial` when a value was dropped, `read links asked=<k> kept=<k> empty=<k> unread=<k>`, `unread history <path> at=<revision>`, and `unread <source>`.
+
+`<lines>` lists line numbers and ranges `a-b`, `-` for none, or `unknown` when the history of the path is partial; with more than one work path each range carries its path. A commit of a partial path never folds. A closing line `none` (`cases none`, `ruling <n> none`, `pulls none`, `after none`) prints only from a source read whole in this tick, or from a link kept under a full commit id. Where it may not print, the group closes with `incomplete` and `because=` lists, sorted and joined with `,`, the reasons: `history-unread`, `history-partial`, `path-gone-at-tip`, `path-absent-at-ref`, `files-unread`, `lead-unread` (a lead text that the cache withholds), `issues-unsynced`, `pulls-unsynced`, and `last-sync` for a cache that the command read as the last sync left it. A ruling depends only on the issues cache, so its reasons are `issues-unsynced` and `last-sync`. A source that was not read gets an `unread` line, and the not-read line of its operation stands beside the block. Without a `history` command the block keeps groups 2 to 4 on the given names and closes them with `incomplete … because=history-unread`, leaves out group 5, and closes group 6 with `after incomplete`. Without a `links` command every commit is `unlinked`.
 
 ## The catalog check
 

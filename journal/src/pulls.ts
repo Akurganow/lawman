@@ -1,4 +1,5 @@
 import type { Database } from "bun:sqlite";
+import { fits } from "./args";
 import {
 	cleanTexts,
 	dropComments,
@@ -12,13 +13,21 @@ import {
 	authorLogin,
 	inputRejected,
 	isRecord,
+	listOf,
 	loginList,
 	text,
 	timeOf,
 } from "./form";
 import { readConfig, trustedAuthors } from "./input-files";
 import { linkOrNull } from "./link";
-import { asciiLower, extractMarkers, isTrusted, stripCr } from "./markers";
+import {
+	asciiLower,
+	extractMarkers,
+	type Fields,
+	isTrusted,
+	pathsOf,
+	stripCr,
+} from "./markers";
 
 export type Vote = "none" | "waiting" | "up" | "down";
 export type Work = "todo" | "ready" | "returned";
@@ -45,6 +54,8 @@ type Pull = {
 	url: string | null;
 	body: string;
 	closes: number[];
+	// every path it changes, null when the host did not give the whole list
+	files: string[] | null;
 	comments: Comment[];
 	changesRequested: { login: string; at: string }[];
 };
@@ -61,11 +72,6 @@ const reject = (why: string) =>
 	inputRejected("pulls", `sync input rejected, cache untouched: ${why}`);
 const ascending = (a: number, b: number) => a - b;
 const logins = (v: unknown, what: string) => loginList(v, what, reject);
-
-function list(v: unknown, what: string): unknown[] {
-	if (!Array.isArray(v)) throw reject(`${what} is not a list`);
-	return v;
-}
 
 const timeField = (v: unknown, what: string) => timeOf(v, what, reject);
 
@@ -92,19 +98,34 @@ function readReview(raw: unknown): Pull["changesRequested"][number] {
 	};
 }
 
+// A path outside the class means the list is not whole, so the pull request counts as without files.
+function readFiles(value: unknown): string[] | null {
+	if (value === undefined || value === null) return null;
+	const paths = listOf(value, "files", reject).map((path) => {
+		if (typeof path !== "string") throw reject("files holds a non-text entry");
+		return path;
+	});
+	return paths.every((path) => fits("path", path))
+		? [...new Set(paths)].sort()
+		: null;
+}
+
 function readPull(raw: Obj): Pull {
 	return {
 		number: raw.number as number,
 		url: linkOrNull(raw.url),
 		body: text(raw.body),
-		closes: list(raw.closes, "closes").map((n) => {
+		closes: listOf(raw.closes, "closes", reject).map((n) => {
 			if (!Number.isInteger(n)) throw reject("closes holds a non-integer");
 			return n as number;
 		}),
-		comments: list(raw.comments, "comments").map(readComment),
-		changesRequested: list(raw.changesRequested, "changesRequested").map(
-			readReview,
-		),
+		files: readFiles(raw.files),
+		comments: listOf(raw.comments, "comments", reject).map(readComment),
+		changesRequested: listOf(
+			raw.changesRequested,
+			"changesRequested",
+			reject,
+		).map(readReview),
 	};
 }
 
@@ -118,7 +139,7 @@ function readForm(input: string): { writers: Set<string>; pulls: unknown[] } {
 	if (!isRecord(data)) throw reject("stdin is not a JSON object");
 	return {
 		writers: new Set(logins(data.writers, "writers")),
-		pulls: list(data.pulls, "pulls"),
+		pulls: listOf(data.pulls, "pulls", reject),
 	};
 }
 
@@ -130,7 +151,7 @@ function sourceNumbers(pull: Pull): string {
 	return [...new Set([...pull.closes, ...named])].sort(ascending).join(",");
 }
 
-type Counted = { ord: string; comment: Comment };
+type Counted = { ord: string; comment: Comment; fields: Fields };
 
 // the comment that carries the newest marker of a trusted author of a role and stage
 function newestMarker(
@@ -155,7 +176,7 @@ function newestMarker(
 				marker.stage === want.stage &&
 				(newest === null || ord > newest.ord)
 			)
-				newest = { ord, comment };
+				newest = { ord, comment, fields: marker.fields };
 	});
 	return newest;
 }
@@ -190,6 +211,9 @@ export type ReadPull = {
 	traced: boolean;
 	text: HostText;
 	url: string | null;
+	files: string[] | null;
+	trusted: boolean;
+	specPaths: string[];
 };
 type StoredPull = Omit<ReadPull, "text"> & { text: TextDone };
 
@@ -238,6 +262,9 @@ export function readPulls(
 					.some((line) => line === CLERK_TRACE || FINGERPRINT.test(line)),
 			text: pullText(pull),
 			url: pull.url,
+			files: pull.files,
+			trusted: byTrusted,
+			specPaths: spec === null ? [] : pathsOf(spec.fields),
 		});
 	}
 	return { read, skipped };
@@ -246,9 +273,9 @@ export function readPulls(
 function replacePulls(db: Database, name: string, read: StoredPull[]): void {
 	db.run("DELETE FROM pulls WHERE precinct = ?", [name]);
 	dropComments(db, name, "pull");
-	for (const { row, traced, text, url } of read) {
+	for (const { row, traced, text, url, files, trusted, specPaths } of read) {
 		db.run(
-			"INSERT INTO pulls (precinct, number, issues, spec, work, spec_id, traced, body, url, raw_sha, withheld) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+			"INSERT INTO pulls (precinct, number, issues, spec, work, spec_id, traced, body, url, raw_sha, withheld, files, trusted, spec_paths) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			[
 				name,
 				row.number,
@@ -261,6 +288,9 @@ function replacePulls(db: Database, name: string, read: StoredPull[]): void {
 				url,
 				text.body.sha,
 				Number(text.body.withheld),
+				files === null ? null : JSON.stringify(files),
+				Number(trusted),
+				JSON.stringify(specPaths),
 			],
 		);
 		storeComments(db, name, "pull", row.number, text.comments, reject);

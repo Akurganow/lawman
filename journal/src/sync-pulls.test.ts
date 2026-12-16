@@ -11,7 +11,9 @@ import {
 	cli,
 	dbFile,
 	dir,
+	mark,
 	rows,
+	SHA,
 	seed,
 	tempDb,
 } from "./test-helpers";
@@ -65,6 +67,36 @@ describe("sync --pulls", () => {
 		expect(stored().map((r) => r.number)).toEqual([7, 12]);
 		expect(stored("other")).toEqual([
 			{ number: 5, issues: "", spec: "none", work: "todo", spec_id: "-" },
+		]);
+	});
+
+	test("the cache keeps the files, the trusted mark and the spec paths of each pull request", () => {
+		const spec = mark(
+			"spec-writer",
+			"spec",
+			` sha=${SHA} paths=src/a.ts+src/b.ts`,
+		);
+		const input = hostPulls([
+			{
+				number: 1,
+				files: ["src/b.ts", "src/a.ts"],
+				comments: [{ body: spec }],
+			},
+			{ number: 2, author: "maint-a" },
+		]);
+		expect(feed(input).code).toBe(0);
+		expect(
+			rows(
+				"SELECT number, files, trusted, spec_paths FROM pulls ORDER BY number",
+			),
+		).toEqual([
+			{
+				number: 1,
+				files: '["src/a.ts","src/b.ts"]',
+				trusted: 1,
+				spec_paths: '["src/a.ts","src/b.ts"]',
+			},
+			{ number: 2, files: null, trusted: 0, spec_paths: "[]" },
 		]);
 	});
 

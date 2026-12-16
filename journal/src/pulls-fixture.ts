@@ -31,6 +31,7 @@ export type Pull = {
 	author?: string | { login: string };
 	body?: string;
 	closes?: number[];
+	files?: unknown;
 	comments?: Comment[];
 	reviews?: Review[];
 };
@@ -48,6 +49,7 @@ const pull = (p: Pull) => ({
 	author: p.author ?? BOT,
 	body: p.body ?? "",
 	closes: p.closes ?? [],
+	...(p.files === undefined ? {} : { files: p.files }),
 	comments: (p.comments ?? []).map(comment),
 	changesRequested: (p.reviews ?? []).map((r) => ({
 		login: r.author ?? "maint-a",

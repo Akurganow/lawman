@@ -125,6 +125,7 @@ Run this for each candidate of step 3. Candidates with one id are one candidate,
    Exit 1 means the id is not canonical. Fix the encoding and run it again.
 2. Apply the dismissals of the input as `LAW.md#precedents` says for oversight. The `finding` of a dismissal is an id. A dismissal that fits drops the candidate, and the report names the dismissal. When you see a difference, keep the candidate, and its lead names the difference.
 3. Apply no other precedent.
+4. For each candidate that remains, run the command of the `tick.md#read-the-relations` section on its paths, both texts for a finding about two texts, with the fetched commit as `--ref` and `--tip`, and read the block before you file.
 
 ### Step 6: file the leads
 

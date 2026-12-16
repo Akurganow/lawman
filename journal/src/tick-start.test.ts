@@ -7,7 +7,15 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { basename, join } from "node:path";
-import { handed, human, put, type Spec, T } from "./cases-fixture";
+import {
+	convicted,
+	handed,
+	human,
+	put,
+	ruled,
+	type Spec,
+	T,
+} from "./cases-fixture";
 import {
 	CONFIG,
 	config,
@@ -16,6 +24,7 @@ import {
 	lawVersion,
 	lines,
 } from "./input-test-fixture";
+import { emptyLine } from "./operations";
 import {
 	command,
 	configs,
@@ -26,6 +35,7 @@ import {
 import { SPEC } from "./pulls-fixture";
 import {
 	ACTING,
+	acquittal,
 	BASE,
 	cachePull,
 	call,
@@ -35,6 +45,7 @@ import {
 	dir,
 	JOURNAL,
 	later,
+	mark,
 	order,
 	precinct,
 	rows,
@@ -72,6 +83,15 @@ const REVISION = `revision=${SHA}`;
 const CONSTITUTION_FENCES = ["~lint", "~constitution"];
 const ISSUE_TEXT = ["~title", "~issue"];
 const END = "end part 1 of 1";
+// a rebuilt group leaves the block to the role's own run of the command
+const REBUILT = (work: string) =>
+	`relations rebuilt: run bin/journal relations main --ref <ref> --tip <tip> ${work}`;
+// the head line and fence of the relations; the fixtures have no history command, so a work with a path has the not-read line beside them
+const RELATIONS = (work: string, withPath = true) => [
+	`relations work=${work} ref=${SHA} tip=${SHA}`,
+	"~relations",
+	...(withPath ? [emptyLine("history")] : []),
+];
 // every role syncs the tracker and the pull requests
 const SYNCED = ["issues", "pulls"];
 const SPEC_PULL = {
@@ -144,6 +164,7 @@ const CASES: Record<string, Case> = {
 			REVISION,
 			...SYNCED,
 			"need=investigation",
+			...RELATIONS("issue 3"),
 			...CONSTITUTION_FENCES,
 			"precedents none",
 			...ISSUE_TEXT,
@@ -158,6 +179,7 @@ const CASES: Record<string, Case> = {
 			REVISION,
 			...SYNCED,
 			"need=prosecutor",
+			...RELATIONS("issue 3"),
 			...CONSTITUTION_FENCES,
 			"precedents none",
 			...ISSUE_TEXT,
@@ -181,6 +203,7 @@ const CASES: Record<string, Case> = {
 			REVISION,
 			...SYNCED,
 			"need=defender",
+			...RELATIONS("issue 3"),
 			...CONSTITUTION_FENCES,
 			"department fixtures place=2",
 			"~lint",
@@ -205,6 +228,7 @@ const CASES: Record<string, Case> = {
 			REVISION,
 			...SYNCED,
 			"need=court",
+			...RELATIONS("issue 3"),
 			...CONSTITUTION_FENCES,
 			"department logic place=3",
 			"~lint",
@@ -234,6 +258,7 @@ const CASES: Record<string, Case> = {
 			REVISION,
 			...SYNCED,
 			"need=clerk",
+			...RELATIONS("issue 3", false),
 			...ISSUE_TEXT,
 			"~pull",
 		],
@@ -252,6 +277,7 @@ const CASES: Record<string, Case> = {
 			REVISION,
 			...SYNCED,
 			"need=spec-writer",
+			...RELATIONS("pull 7", false),
 			...CONSTITUTION_FENCES,
 			"precedents none",
 			"~pull",
@@ -268,6 +294,7 @@ const CASES: Record<string, Case> = {
 			REVISION,
 			...SYNCED,
 			"need=executor",
+			...RELATIONS("pull 7", false),
 			...CONSTITUTION_FENCES,
 			"precedents none",
 			"~pull",
@@ -518,6 +545,7 @@ describe("a stale order", () => {
 			TREE(),
 			CONSENT,
 			"need=prosecutor",
+			REBUILT("--issue 3"),
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",
 			"~comment",
@@ -992,6 +1020,7 @@ describe("an operation that is empty or fails", () => {
 			TREE(),
 			CONSENT,
 			"need=defender",
+			REBUILT("--issue 3"),
 			...ISSUE_TEXT,
 			"comment at=2026-10-14T10:00:00Z",
 			"~comment",
@@ -1190,6 +1219,93 @@ describe("the link of the case", () => {
 		expect(lines(start("spec-writer").out)).toContain(
 			"link main#7 https://git.example/o/main/pull/7",
 		);
+	});
+});
+
+const OTHER = "fedcba9876543210fedcba9876543210fedcba98";
+// the lines of the fence of the relations
+const relationLines = (out: string) =>
+	/^(~+)relations\n([\s\S]*?)\n?\1$/m.exec(out)?.[2]?.split("\n") ?? [];
+
+describe("the relations of the tick group", () => {
+	// the fetched revision is another than the sha of the case, so each role's ref shows
+	const READ: [string, string, string][] = [
+		["investigation", "issue 3", OTHER],
+		["prosecutor", "issue 3", SHA],
+		["defender", "issue 3", SHA],
+		["court", "issue 3", SHA],
+		["clerk", "issue 3", OTHER],
+		["spec-writer", "pull 7", OTHER],
+		["executor", "pull 7", OTHER],
+	];
+	test.each(READ)(
+		"%s reads %s at its ref and the fetched revision as the tip",
+		(role, work, ref) => {
+			const c = CASES[role] as Case;
+			setUp();
+			orderOf(role, c.order);
+			c.setup();
+			command(configs("main"), "fetch", `echo ${OTHER}`);
+			const r = start(role);
+			expect(lines(r.out)).toContain(
+				`relations work=${work} ref=${ref} tip=${OTHER}`,
+			);
+		},
+	);
+
+	test("a case without a sha is read at the fetched revision", () => {
+		setUp();
+		orderOf("prosecutor", { issue: 3 });
+		host({
+			issues: { 3: withLead("fixtures", mark("investigation", "case")) },
+		});
+		command(configs("main"), "fetch", `echo ${OTHER}`);
+		const r = start("prosecutor");
+		expect(lines(r.out)).toContain(
+			`relations work=issue 3 ref=${OTHER} tip=${OTHER}`,
+		);
+	});
+
+	test("the clerk's block has no ruling line, and the block of another role has one", () => {
+		const acquitted = ruled(acquittal);
+		const startAs = (role: string, own: Spec) => {
+			rmSync(dir, { recursive: true, force: true });
+			mkdirSync(dir);
+			setUp();
+			orderOf(role, { issue: 3 });
+			host({ issues: { 3: own, 5: acquitted } });
+			return start(role).out;
+		};
+		const judge = relationLines(startAs("investigation", withLead("fixtures")));
+		expect(judge).toContainEqual(
+			expect.stringMatching(/^ruling 5 kind=acquittal /),
+		);
+		const clerk = startAs("clerk", convicted("P2"));
+		expect(clerk).toContain("\nneed=clerk ");
+		expect(relationLines(clerk).filter((l) => l.startsWith("case "))).toEqual([
+			expect.stringMatching(/^case 5 /),
+		]);
+		expect(relationLines(clerk).some((l) => l.startsWith("ruling "))).toBe(
+			false,
+		);
+	});
+
+	test("a pull request role's rebuilt group names the pull request, and the clerk's asks for no rulings", () => {
+		setUp();
+		orderOf("spec-writer", { issue: 7 });
+		CASES["spec-writer"]?.setup();
+		rmSync(join(configs("main"), "fetch"));
+		start("spec-writer");
+		expect(lines(input("1").out)).toContain(REBUILT("--pull 7"));
+		rmSync(dir, { recursive: true, force: true });
+		mkdirSync(dir);
+		const c = CASES.clerk as Case;
+		setUp();
+		orderOf("clerk", c.order);
+		c.setup();
+		rmSync(join(configs("main"), "fetch"));
+		start("clerk");
+		expect(lines(input("1").out)).toContain(REBUILT("--issue 3 --no-rulings"));
 	});
 });
 

@@ -92,7 +92,7 @@ When `answer` is `comment`, read the comment with the id `answer_id`. The tick g
    - For a path that the `Case` comment reports missing in its Not established section, run the `exhibits.md#follow-a-missing-path` section.
    - An acquittal on that ground names the commit and the new place or the removal in its Grounds.
    - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
-2. Read the history of each exhibit path that the court re-reads, up to `<ref>`. For each commit that touched it, read the short hash and the subject.
+2. Take the history of each exhibit path that the court re-reads, up to `<ref>`, from the `relations` block, as the `tick.md#read-the-relations` section says: the short hash and the subject of each commit that touched it. For exhibit paths that the block does not hold, run the command of that section once, as it says. When the history of a path was not read or is partial, read it yourself.
 3. Search the tree at `<ref>` for the callers and tests of a symbol the court re-reads. Use a pattern from the `Case` comment or a decision of a party only through the heredoc form.
 4. A command output quoted in the `Case` comment or a decision of a party counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 5. Read the exhibit paths at `<tip>` only when the court considers the class `gone at <tip>`. Only this read can show that class.
@@ -275,6 +275,8 @@ Marker, the last line of the comment. Nothing follows it:
 - `conviction`: `<!-- lawman: role=court stage=conviction sha=<sha> priority=<P> -->`
 - `acquittal`: `<!-- lawman: role=court stage=acquittal -->`
 - `referral`: `<!-- lawman: role=court stage=referral sha=<sha> -->`
+
+A ruling that decides places beyond the lead path adds `paths=<path>+<path>` to its marker with those paths, as `markers.md#defined-markers` defines the field.
 
 A realistic ruling:
 

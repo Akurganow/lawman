@@ -8,7 +8,7 @@ import {
 	type Reactions,
 	SPEC,
 } from "./pulls-fixture";
-import { mark, trustedOnly } from "./test-helpers";
+import { mark, SHA, trustedOnly } from "./test-helpers";
 
 const rowsOf = (input: string) =>
 	readPulls(input, trustedOnly(BOT)).read.map((p) => p.row);
@@ -148,6 +148,58 @@ describe("readPulls rows", () => {
 			false,
 			false,
 		]);
+	});
+});
+
+describe("readPulls files, trusted author and spec paths", () => {
+	const readAll = (pulls: Pull[]) =>
+		readPulls(JSON.stringify(hostPulls(pulls)), trustedOnly(BOT)).read;
+	const filesOf = (files: unknown) => readAll([{ number: 1, files }])[0]?.files;
+
+	test("files is the whole list, sorted without repeats; a missing or null field is without files", () => {
+		expect(filesOf(["b.ts", "a.ts", "b.ts"])).toEqual(["a.ts", "b.ts"]);
+		expect(filesOf([])).toEqual([]);
+		expect(filesOf(undefined)).toBeNull();
+		expect(filesOf(null)).toBeNull();
+	});
+
+	test("a path outside the class makes the pull request without files", () => {
+		expect(filesOf(["a.ts", "my file.ts"])).toBeNull();
+		expect(filesOf(["../a.ts"])).toBeNull();
+	});
+
+	test("files that is no list of text is rejected", () => {
+		rejects(
+			JSON.stringify(hostPulls([{ number: 1, files: "a.ts" }])),
+			/files is not a list/,
+		);
+		rejects(
+			JSON.stringify(hostPulls([{ number: 1, files: [7] }])),
+			/files holds a non-text entry/,
+		);
+	});
+
+	test("the author is trusted or a writer", () => {
+		const read = readAll([{ number: 1 }, { number: 2, author: "maint-a" }]);
+		expect(read.map((p) => p.trusted)).toEqual([true, false]);
+	});
+
+	test("spec paths are those of the newest Spec marker, each part that holds a path", () => {
+		const spec = (at: string, paths: string): Comment => ({
+			body: mark("spec-writer", "spec", ` sha=${SHA} paths=${paths}`),
+			at,
+		});
+		const [pull] = readAll([
+			{
+				number: 1,
+				comments: [
+					spec("2026-10-14T09:00:00Z", "old.ts"),
+					spec("2026-10-14T11:00:00Z", "src/a.ts+x:y+src/b.ts"),
+				],
+			},
+		]);
+		expect(pull?.specPaths).toEqual(["src/a.ts", "src/b.ts"]);
+		expect(readAll([{ number: 2 }])[0]?.specPaths).toEqual([]);
 	});
 });
 

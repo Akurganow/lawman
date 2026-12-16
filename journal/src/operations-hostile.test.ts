@@ -92,6 +92,73 @@ describe("a hostile sample through every line the journal prints about a command
 		}
 	});
 
+	test("the foreign text of a history and a links answer is cleaned inside the fence", async () => {
+		const foreign = `${TOKEN} hidden\u200Bjoin ${MARKER} <!-- a note --> ![a](http://x/y.png)`;
+		const answers = {
+			history: {
+				present: true,
+				changes: [{ id: REVISION, time: AT, path: "a.md", subject: foreign }],
+				owners: [],
+			},
+			links: {
+				commits: [
+					{
+						commit: REVISION,
+						pulls: [{ number: 1, mergedAt: AT, title: foreign, closes: [] }],
+					},
+				],
+			},
+		};
+		for (const [operation, args] of [
+			["history", [REVISION, "a.md"]],
+			["links", [REVISION]],
+		] as const) {
+			command(configs("main"), operation, `cat ${operation}.json`);
+			writeFileSync(
+				join(configs("main"), `${operation}.json`),
+				JSON.stringify(answers[operation]),
+			);
+			const r = await run(operation, ...args);
+			expect(r.code).toBe(0);
+			expect(r.out).toContain("REMOVED GITHUB SECRET");
+			await expectSafe(r.out);
+		}
+	});
+
+	test("a tab before a token in a subject or a title does not hide it from the secret rules", async () => {
+		const npm = ["np", "m_", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"].join("");
+		const foreign = `fix\t${npm}`;
+		const answers = {
+			history: {
+				present: true,
+				changes: [{ id: REVISION, time: AT, path: "a.md", subject: foreign }],
+				owners: [],
+			},
+			links: {
+				commits: [
+					{
+						commit: REVISION,
+						pulls: [{ number: 1, mergedAt: AT, title: foreign, closes: [] }],
+					},
+				],
+			},
+		};
+		for (const [operation, args] of [
+			["history", [REVISION, "a.md"]],
+			["links", [REVISION]],
+		] as const) {
+			command(configs("main"), operation, `cat ${operation}.json`);
+			writeFileSync(
+				join(configs("main"), `${operation}.json`),
+				JSON.stringify(answers[operation]),
+			);
+			const r = await run(operation, ...args);
+			expect(r.code).toBe(0);
+			expect(r.out).not.toContain(npm);
+			expect(r.out).toContain("REMOVED");
+		}
+	});
+
 	test("the stderr of a failed command", async () => {
 		command(configs("main"), "fetch", "cat sample.txt >&2\nexit 1");
 		sample("fetch");
@@ -110,6 +177,16 @@ describe("a hostile sample through every line the journal prints about a command
 	test.each([
 		["fetch", [], "the output is not one line that holds a revision"],
 		["identity", [], "the output is not one line that holds a login"],
+		[
+			"history",
+			[REVISION, "a.md"],
+			`history input rejected: not JSON\n\n${formText("history")}`,
+		],
+		[
+			"links",
+			[REVISION],
+			`links input rejected: not JSON\n\n${formText("links")}`,
+		],
 		["issues", ["--author", ACTING], `${NOT_JSON}\n\n${formText("issues")}`],
 		["pulls", ["--author", ACTING], `${NOT_JSON}\n\n${formText("pulls")}`],
 		[
