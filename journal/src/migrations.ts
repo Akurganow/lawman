@@ -142,5 +142,8 @@ export const MIGRATIONS: string[] = [
     key      TEXT NOT NULL,
     answer   TEXT NOT NULL,
     PRIMARY KEY (precinct, checksum, kind, key));
+  -- the rows that were cached before the new columns hold no files and no author mark, so every
+  -- precinct counts as not synced for pull requests until its next sync fills them
+  UPDATE precincts SET pulls_synced_at = NULL;
   `,
 ];

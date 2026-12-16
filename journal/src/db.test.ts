@@ -350,6 +350,24 @@ describe("migration 9", () => {
 	});
 });
 
+describe("the last migration", () => {
+	test("clears the pulls sync time of every precinct and keeps the issues sync time", () => {
+		const last = MIGRATIONS.length - 1;
+		const old = new Database(dbFile);
+		for (const sql of MIGRATIONS.slice(0, last)) old.run(sql);
+		old.run(`PRAGMA user_version = ${last}`);
+		old.run(
+			"INSERT INTO precincts (name, repo, weight, synced_at, pulls_synced_at) VALUES ('p', 'o/p', 1, 'i', 'p')",
+		);
+		old.close();
+		const db = open(dbFile);
+		expect(
+			db.query("SELECT synced_at, pulls_synced_at FROM precincts").all(),
+		).toEqual([{ synced_at: "i", pulls_synced_at: null }]);
+		db.close();
+	});
+});
+
 describe("probe", () => {
 	test("probe prints the version, schema and journal mode, leaves no row and refuses an argument", () => {
 		const db = open(dbFile);

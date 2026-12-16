@@ -139,9 +139,13 @@ function readPull(entry: unknown, reject: (why: string) => Fail): LinkedPull {
 		number: countOf(pull.number, "a pull request number", reject),
 		mergedAt: timeOf(pull.mergedAt, "a pull request mergedAt", reject),
 		title: lineOf(pull.title, "a pull request title", reject),
-		closes: listOf(pull.closes, "closes", reject).map((n) =>
-			countOf(n, "a closed issue number", reject),
-		),
+		closes: [
+			...new Set(
+				listOf(pull.closes, "closes", reject).map((n) =>
+					countOf(n, "a closed issue number", reject),
+				),
+			),
+		],
 	};
 }
 
@@ -153,10 +157,14 @@ export function readLinks(raw: string, asked: string[]): Links {
 	const data = objectOf(raw, reject);
 	const entries = listOf(data.commits, "commits", reject).map((entry) => {
 		const item = recordOf(entry, "an entry of commits", reject);
+		const pulls = listOf(item.pulls, "pulls", reject).map((p) =>
+			readPull(p, reject),
+		);
 		return {
 			commit: textOf(item.commit, "a commit", reject),
-			pulls: listOf(item.pulls, "pulls", reject).map((p) =>
-				readPull(p, reject),
+			// a pull request that the host lists twice stands once
+			pulls: pulls.filter(
+				(p, i) => pulls.findIndex((q) => q.number === p.number) === i,
 			),
 		};
 	});

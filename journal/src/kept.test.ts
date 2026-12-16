@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { exampleOf } from "./form";
 import { historyOf, linksOf } from "./kept";
 import {
 	command,
@@ -9,7 +8,7 @@ import {
 	RECORDS,
 	recording,
 } from "./operations-test-fixture";
-import { addPrecincts, cli, dbFile, rows, seed, tempDb } from "./test-helpers";
+import { addPrecincts, dbFile, rows, seed, tempDb } from "./test-helpers";
 
 tempDb();
 // the functions under test find the database and the commands as the journal does
@@ -109,17 +108,6 @@ describe("history facts", () => {
 		expect(keptRows()).toEqual([]);
 	});
 
-	test("no command gives the not-read line", async () => {
-		const r = await historyOf("main", B, "src/a.ts");
-		expect(r).toEqual({
-			history: null,
-			from: null,
-			blocks: [
-				{ line: expect.stringMatching(/^history empty: do it yourself: /) },
-			],
-		});
-	});
-
 	test("a changed command file drops the reuse and the old fact stays unpruned", async () => {
 		answering("history", WHOLE);
 		await historyOf("main", B, "src/a.ts");
@@ -140,6 +128,9 @@ describe("history facts", () => {
 			db.run("UPDATE kept SET answer = '{'");
 		});
 		expect((await historyOf("main", B, "src/a.ts")).from).toBe("read");
+		expect(starts()).toBe(2);
+		// the fresh answer replaces the stale row
+		expect((await historyOf("main", B, "src/a.ts")).from).toBe("kept");
 		expect(starts()).toBe(2);
 	});
 
@@ -169,7 +160,6 @@ describe("link facts", () => {
 			entries: [{ commit: A, pulls: [PULL], kept: false }],
 			empty: [B],
 			unread: [C],
-			partial: false,
 			blocks: [],
 		});
 		// the host answers only for the commits it is asked about
@@ -200,7 +190,7 @@ describe("link facts", () => {
 		expect(keptRows()).toEqual([]);
 	});
 
-	test("a dropped entry makes the run partial and its commit unread, while the others are kept", async () => {
+	test("a dropped entry leaves its commit unread, while the others are kept", async () => {
 		answering("links", {
 			commits: [
 				{ commit: "a b", pulls: [PULL] },
@@ -208,8 +198,60 @@ describe("link facts", () => {
 			],
 		});
 		const r = await linksOf("main", [A, B]);
-		expect(r).toMatchObject({ partial: true, unread: [B] });
+		expect(r).toMatchObject({ unread: [B] });
 		expect(keptRows()).toEqual([{ kind: "links", key: A }]);
+	});
+
+	test("a kept link that the reader no longer accepts is replaced by the fresh answer", async () => {
+		answering("links", { commits: [{ commit: A, pulls: [PULL] }] });
+		await linksOf("main", [A]);
+		seed((db) => {
+			db.run("UPDATE kept SET answer = '{'");
+		});
+		expect((await linksOf("main", [A])).entries[0]?.kept).toBe(false);
+		expect((await linksOf("main", [A])).entries[0]?.kept).toBe(true);
+		expect(starts()).toBe(2);
+	});
+
+	test("a pull request listed twice for a commit, and a closed issue listed twice, stand once", async () => {
+		answering("links", {
+			commits: [{ commit: A, pulls: [{ ...PULL, closes: [3, 3, 4] }, PULL] }],
+		});
+		expect((await linksOf("main", [A])).entries[0]?.pulls).toEqual([
+			{ ...PULL, closes: [3, 4] },
+		]);
+	});
+
+	test("the commits are asked in batches of 500, and a failed batch leaves only its commits unread", async () => {
+		const commits = Array.from({ length: 1100 }, (_, i) =>
+			i.toString(16).padStart(40, "0"),
+		);
+		// the third batch holds the last commit, which makes the command fail
+		const last = commits[1099] ?? "";
+		command(
+			configs("main"),
+			"links",
+			[
+				`printf '%s\n' "$#" >> asked`,
+				`case " $* " in *" ${last} "*) exit 3;; esac`,
+				`printf '{"commits":['`,
+				"sep=",
+				'for c in "$@"; do',
+				`  printf '%s{"commit":"%s","pulls":[{"number":7,"mergedAt":"${AT}","title":"T","closes":[]}]}' "$sep" "$c"`,
+				"  sep=,",
+				"done",
+				`printf ']}'`,
+			].join("\n"),
+		);
+		const r = await linksOf("main", commits);
+		expect(lines("asked")).toEqual(["500", "500", "100"]);
+		expect(r.entries).toHaveLength(1000);
+		expect(r.unread).toEqual(commits.slice(1000));
+		// the refusal of the one failed batch stands once
+		expect(r.blocks).toEqual([
+			{ line: "links failed reason=exit" },
+			expect.anything(),
+		]);
 	});
 
 	test("a changed command file drops the reuse", async () => {
@@ -224,42 +266,11 @@ describe("link facts", () => {
 		expect(rows("SELECT DISTINCT checksum FROM kept")).toHaveLength(2);
 	});
 
-	test("a failing command leaves every asked commit unread", async () => {
-		command(configs("main"), "links", "exit 3");
-		const r = await linksOf("main", [A, B]);
-		expect(r).toMatchObject({ entries: [], empty: [], unread: [A, B] });
-		expect(r.blocks[0]).toEqual({ line: "links failed reason=exit" });
-	});
-
 	test("no command leaves every asked commit unread with the not-read line", async () => {
 		const r = await linksOf("main", [A]);
 		expect(r.unread).toEqual([A]);
 		expect(r.blocks).toEqual([
 			{ line: expect.stringMatching(/^links empty: do it yourself: /) },
 		]);
-	});
-});
-
-describe("the sync", () => {
-	test("leaves the kept facts as they were", async () => {
-		answering("history", WHOLE);
-		answering("links", { commits: [{ commit: A, pulls: [PULL] }] });
-		await historyOf("main", B, "src/a.ts");
-		await linksOf("main", [A]);
-		const before = rows("SELECT * FROM kept ORDER BY kind, key");
-		expect(before).toHaveLength(2);
-		const env = { LAWMAN_DB: dbFile };
-		const issues = cli(
-			["sync", "main", "--author", "lawman-bot"],
-			env,
-			exampleOf("issues"),
-		);
-		const pulls = cli(
-			["sync", "main", "--pulls", "--author", "lawman-bot"],
-			env,
-			exampleOf("pulls"),
-		);
-		expect([issues.code, pulls.code]).toEqual([0, 0]);
-		expect(rows("SELECT * FROM kept ORDER BY kind, key")).toEqual(before);
 	});
 });

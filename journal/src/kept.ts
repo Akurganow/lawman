@@ -52,18 +52,20 @@ const kept = (
 					),
 			);
 
-// A row that exists is kept as it is, so two writers at once do no harm.
+// A row that exists is kept as it is, so two writers at once do no harm. A row that no
+// longer passes its reader is the one case that a fresh answer replaces.
 function keep(
 	precinct: string,
 	checksum: string | null,
 	kind: Kind,
 	facts: [key: string, answer: string][],
+	stale: Set<string> = new Set(),
 ): void {
 	if (checksum === null || facts.length === 0) return;
 	withDb((db) => {
 		for (const [key, answer] of facts)
 			db.run(
-				"INSERT OR IGNORE INTO kept (precinct, checksum, kind, key, answer) VALUES (?, ?, ?, ?, ?)",
+				`INSERT OR ${stale.has(key) ? "REPLACE" : "IGNORE"} INTO kept (precinct, checksum, kind, key, answer) VALUES (?, ?, ?, ?, ?)`,
 				[precinct, checksum, kind, key, answer],
 			);
 	});
@@ -78,6 +80,9 @@ function again<T>(read: () => T): T | null {
 		throw e;
 	}
 }
+
+// the commits asked of the links command in one call
+const BATCH = 500;
 
 const call = (args: string[]) => ({ args, author: "", reset: false });
 
@@ -109,7 +114,13 @@ export async function historyOf(
 		return { history: null, from: null, blocks: ran.blocks };
 	const history = readHistory(ran.text);
 	if (key !== null && !history.partial)
-		keep(precinct, checksum, "history", [[key, ran.text]]);
+		keep(
+			precinct,
+			checksum,
+			"history",
+			[[key, ran.text]],
+			stored === undefined ? undefined : new Set([key]),
+		);
 	return { history, from: "read", blocks: [] };
 }
 
@@ -126,14 +137,12 @@ export type LinksReading = {
 	empty: string[];
 	// the asked commits that were not read: omitted, refused, or no command
 	unread: string[];
-	// a value was dropped from the answer of this run
-	partial: boolean;
 	// without an answer: what the operation printed, the not-read line or the refusal
 	blocks: Block[];
 };
 
-// The links of commits. Only a full commit id is a key, and only a non-empty link is kept,
-// so an empty link and an omitted commit are asked again at the next call.
+// The links of commits, asked in batches. Only a full commit id is a key, and only a non-empty
+// link is kept, so an empty link and an omitted commit are asked again at the next call.
 export async function linksOf(
 	precinct: string,
 	commits: string[],
@@ -148,37 +157,41 @@ export async function linksOf(
 			found.set(commit, { ...entry, kept: true });
 	}
 	const missing = asked.filter((commit) => !found.has(commit));
+	const stale = new Set([...stored.keys()].filter((key) => !found.has(key)));
 	const reading: LinksReading = {
 		entries: [],
 		empty: [],
 		unread: [],
-		partial: false,
 		blocks: [],
 	};
-	if (missing.length > 0) {
-		const ran = await operate(precinct, "links", call(missing));
+	const none = new Set<string>();
+	// the same refusal of each batch stands once
+	const refused = new Map<string, Block>();
+	for (let at = 0; at < missing.length; at += BATCH) {
+		const batch = missing.slice(at, at + BATCH);
+		const ran = await operate(precinct, "links", call(batch));
 		if (ran.text === null) {
-			reading.unread = missing;
-			reading.blocks = ran.blocks;
-		} else {
-			const read = readLinks(ran.text, missing);
-			const none = new Set<string>();
-			for (const entry of read.commits)
-				if (entry.pulls.length === 0) none.add(entry.commit);
-				else found.set(entry.commit, { ...entry, kept: false });
-			reading.empty = missing.filter((commit) => none.has(commit));
-			reading.unread = read.unread;
-			reading.partial = read.partial;
-			keep(
-				precinct,
-				checksum,
-				"links",
-				read.commits
-					.filter((e) => e.pulls.length > 0 && isFullCommit(e.commit))
-					.map((e) => [e.commit, JSON.stringify({ commits: [e] })]),
-			);
+			reading.unread.push(...batch);
+			for (const b of ran.blocks) refused.set(JSON.stringify(b), b);
+			continue;
 		}
+		const read = readLinks(ran.text, batch);
+		for (const entry of read.commits)
+			if (entry.pulls.length === 0) none.add(entry.commit);
+			else found.set(entry.commit, { ...entry, kept: false });
+		reading.unread.push(...read.unread);
+		keep(
+			precinct,
+			checksum,
+			"links",
+			read.commits
+				.filter((e) => e.pulls.length > 0 && isFullCommit(e.commit))
+				.map((e) => [e.commit, JSON.stringify({ commits: [e] })]),
+			stale,
+		);
 	}
+	reading.blocks = [...refused.values()];
+	reading.empty = missing.filter((commit) => none.has(commit));
 	reading.entries = asked.flatMap((commit) => found.get(commit) ?? []);
 	return reading;
 }
