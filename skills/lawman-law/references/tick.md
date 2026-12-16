@@ -265,6 +265,8 @@ bin/journal relations <p> --ref <ref> --tip <tip> [--issue <n> | --pull <m>] [--
 
 A rebuilt tick group prints `relations rebuilt: run …` in place of the block. Run the command that the line names, with your `<ref>` in place of `<ref>` and the fetched commit in place of `<tip>`, and read its output as the block. For paths that the block does not hold, run the command once with all of them, with the `ref` and `tip` of the block's head line, and `--issue <n>` or `--pull <m>` for your work.
 
+Each part of the command's output carries `id=` in its first line. When two parts show different ids, the block changed between the calls: run the command again from part 1. When the command refuses a path or fails, read yourself the records that your skill needs for that path and name the refusal in Blockers.
+
 Each line starts with its kind. The groups come in this order:
 
 1. `path`: a path of the work, every name it had, and whether it is present at `ref`.
