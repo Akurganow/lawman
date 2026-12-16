@@ -13,6 +13,7 @@ import { type Block, fencedBlock, framed, pack } from "./input-parts";
 import {
 	type HistoryReading,
 	historyOf,
+	type LinkEntry,
 	type LinksReading,
 	linksOf,
 } from "./kept";
@@ -36,8 +37,8 @@ export type RelationsRequest = {
 	rulings: boolean;
 	// the command prints every commit on a line of its own
 	fold: boolean;
-	// a cache synced at or after this time counts as synced whole in this entry; null: none does
-	since: string | null;
+	// the caches that this entry synced; the command syncs none
+	synced: { issues: boolean; pulls: boolean };
 };
 export type Relations = {
 	// the line before the fence
@@ -67,7 +68,7 @@ type Case = {
 	lead: { id: string; ord: string } | null;
 	leadPath: string | null;
 	symbol: string;
-	// paths= of the newest marker of each role that wrote one
+	// paths= of the newest marker of each role
 	paths: string[];
 	ruling: { kind: string; at: string; ord: string } | null;
 };
@@ -86,18 +87,9 @@ type Snapshot = {
 	pulls: PullFacts[];
 };
 
-function pathList(json: string | null): string[] | null {
-	if (json === null) return null;
-	try {
-		const list: unknown = JSON.parse(json);
-		return Array.isArray(list) &&
-			list.every((p) => typeof p === "string" && fits("path", p))
-			? list
-			: null;
-	} catch {
-		return null;
-	}
-}
+// the cache stored these lists after the path class
+const pathList = (json: string | null): string[] | null =>
+	json === null ? null : (JSON.parse(json) as string[]);
 
 function counts(db: Database, precinct: string, kind: "issue" | "pull") {
 	return new Map(
@@ -180,11 +172,10 @@ function snapshotOf(db: Database, precinct: string): Snapshot {
 		const c = cases.get(r.issue);
 		if (c === undefined) continue;
 		const fields = JSON.parse(r.fields) as Record<string, string>;
-		if (Object.hasOwn(fields, "paths")) {
-			const byRole = written.get(r.issue) ?? new Map<string, string[]>();
-			byRole.set(r.role, pathsOf(fields));
-			written.set(r.issue, byRole);
-		}
+		// a newer marker of the role without paths= withdraws the list of an older one
+		const byRole = written.get(r.issue) ?? new Map<string, string[]>();
+		byRole.set(r.role, Object.hasOwn(fields, "paths") ? pathsOf(fields) : []);
+		written.set(r.issue, byRole);
 		if (r.role === "court" && COURT_KINDS.includes(r.stage))
 			c.ruling = { kind: r.stage, at: fields.at ?? "", ord: r.ord };
 	}
@@ -196,7 +187,7 @@ function snapshotOf(db: Database, precinct: string): Snapshot {
 	const pulls = (
 		db
 			.query(
-				"SELECT number, issues, files, trusted, spec_paths FROM pulls WHERE precinct = ?",
+				"SELECT number, issues, files, trusted, spec_paths FROM pulls WHERE precinct = ? ORDER BY number",
 			)
 			.all(precinct) as {
 			number: number;
@@ -289,6 +280,8 @@ type Commit = {
 	subject: string;
 	// the lines it still owns, by work path
 	owned: Map<string, Range[]>;
+	// a path that lists it was read in part, so the lines it owns there are not known
+	unknown: boolean;
 };
 
 function commitsOf(histories: Map<string, History>, since?: Set<string>) {
@@ -296,13 +289,15 @@ function commitsOf(histories: Map<string, History>, since?: Set<string>) {
 	for (const [path, h] of histories) {
 		for (const change of h.changes) {
 			if (since?.has(`${path} ${change.id}`)) continue;
-			if (!commits.has(change.id))
-				commits.set(change.id, {
-					id: change.id,
-					time: change.time,
-					subject: change.subject,
-					owned: new Map(),
-				});
+			const c = commits.get(change.id) ?? {
+				id: change.id,
+				time: change.time,
+				subject: change.subject,
+				owned: new Map<string, Range[]>(),
+				unknown: false,
+			};
+			c.unknown ||= h.partial;
+			commits.set(change.id, c);
 		}
 		for (const o of h.owners) {
 			const c = commits.get(o.id);
@@ -328,29 +323,33 @@ function ownedText(c: Commit, qualify: boolean): string {
 		.join(",");
 }
 const owns = (c: Commit) => [...c.owned.values()].some((r) => r.length > 0);
+const linesOf = (c: Commit, qualify: boolean) =>
+	c.unknown ? "unknown" : ownedText(c, qualify) || NONE;
 
 type Item = { at: string; rank: number; key: string; line: string };
 // newest first; ties by the pull request number, then by the commit id
 const newestItems = (a: Item, b: Item) =>
 	byText(b.at, a.at) || a.rank - b.rank || byText(a.key, b.key);
 
-export async function relationsOf(req: RelationsRequest): Promise<Relations> {
-	const { precinct, ref, tip } = req;
-	check("precinct", precinct);
-	check("revision", ref);
-	check("revision", tip);
-	for (const path of req.paths) check("path", path);
-	const snap = withDb((db) => snapshotOf(db, precinct));
-	const [work, issue] = [
-		req.work,
-		req.work?.kind === "issue" ? snap.cases.get(req.work.number) : undefined,
-	];
+// What the work is: its case or pull request, its source cases and its paths.
+type Scope = {
+	issue: Case | undefined;
+	ownPull: PullFacts | undefined;
+	sources: Case[];
+	paths: string[];
+	// the paths that a marker or a spec wrote
+	written: Set<string>;
+};
+
+// the work's paths; those that a marker or a spec wrote join the cases that name them
+function scopeOf(req: RelationsRequest, snap: Snapshot): Scope {
+	const { work } = req;
+	const issue =
+		work?.kind === "issue" ? snap.cases.get(work.number) : undefined;
 	const ownPull =
 		work?.kind === "pull"
 			? snap.pulls.find((p) => p.number === work.number)
 			: undefined;
-
-	// the work's paths; those that a marker or a spec wrote join the cases that name them
 	const workPaths = new Set<string>();
 	const written = new Set<string>();
 	const sources = (ownPull?.sources ?? []).flatMap(
@@ -364,71 +363,200 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 	for (const p of ownPull?.files ?? []) workPaths.add(p);
 	for (const p of req.paths) workPaths.add(p);
 	for (const p of written) workPaths.add(p);
-	const paths = sorted(workPaths);
+	return { issue, ownPull, sources, paths: sorted(workPaths), written };
+}
 
-	// the history of each path up to <ref> gives its names
-	const heard = new Map<string, HistoryReading>();
+// the history of each path at <ref>, and at the tip when it differs, for the paths read at <ref>
+type Heard = {
+	atRef: Map<string, HistoryReading>;
+	atTip: Map<string, HistoryReading>;
+};
+
+async function heardOf(req: RelationsRequest, paths: string[]): Promise<Heard> {
+	const { precinct, ref, tip } = req;
+	const atRef = new Map<string, HistoryReading>();
 	for (const path of paths)
-		heard.set(path, await historyOf(precinct, ref, path));
-	const names = new Map<string, string[]>();
-	for (const path of paths) {
-		const h = heard.get(path)?.history;
-		names.set(path, sorted([path, ...(h?.changes.map((c) => c.path) ?? [])]));
-	}
+		atRef.set(path, await historyOf(precinct, ref, path));
+	const atTip = new Map<string, HistoryReading>();
+	if (tip !== ref)
+		for (const path of paths)
+			if (atRef.get(path)?.history != null)
+				atTip.set(path, await historyOf(precinct, tip, path));
+	return { atRef, atTip };
+}
+
+type State = "whole" | "partial" | "unread";
+// What each source gave in this entry; an absence line stands only on a source read whole.
+type Reads = {
+	// synced in this entry
+	issues: boolean;
+	// synced in this entry, and every pull request but the work's own carries its files
+	pulls: boolean;
+	// some link was read, or none was asked
+	links: boolean;
+	// a path with no tip of its own to read has the state of <ref>
+	history: Map<string, { atRef: State; atTip: State }>;
+	// every work path was read whole and is present at <ref> and at the tip
+	paths: boolean;
+};
+
+const stateOf = (r: HistoryReading | undefined): State =>
+	r?.history == null ? "unread" : r.history.partial ? "partial" : "whole";
+const holds = (r: HistoryReading | undefined) => r?.history?.present === true;
+
+function readsOf(
+	req: RelationsRequest,
+	snap: Snapshot,
+	scope: Scope,
+	heard: Heard,
+	links: LinksReading | null,
+): Reads {
+	const same = req.tip === req.ref;
+	const history = new Map(
+		scope.paths.map((path) => {
+			const atRef = stateOf(heard.atRef.get(path));
+			const atTip =
+				same || atRef === "unread" ? atRef : stateOf(heard.atTip.get(path));
+			return [path, { atRef, atTip }] as const;
+		}),
+	);
+	return {
+		issues: req.synced.issues && snap.issuesAt !== null,
+		pulls:
+			req.synced.pulls &&
+			snap.pullsAt !== null &&
+			snap.pulls.every(
+				(p) => p.files !== null || p.number === scope.ownPull?.number,
+			),
+		links:
+			links === null ||
+			links.blocks.length === 0 ||
+			links.entries.length + links.empty.length > 0,
+		history,
+		paths: scope.paths.every((path) => {
+			const s = history.get(path);
+			return (
+				s?.atRef === "whole" &&
+				s.atTip === "whole" &&
+				holds(heard.atRef.get(path)) &&
+				(same || holds(heard.atTip.get(path)))
+			);
+		}),
+	};
+}
+
+// Everything the groups print from, read once.
+type Facts = {
+	req: RelationsRequest;
+	snap: Snapshot;
+	scope: Scope;
+	heard: Heard;
+	// each work path with the names that its history gave up to <ref> and up to the tip
+	names: Map<string, string[]>;
 	// a name to the work paths that hold it
+	owners: Map<string, string[]>;
+	// the paths read at <ref>
+	read: string[];
+	// each range stands under its path when the block has several paths
+	qualify: boolean;
+	earlier: Map<string, Commit>;
+	after: Map<string, Commit>;
+	asked: string[];
+	links: LinksReading | null;
+	linked: Map<string, LinkEntry>;
+	emptied: Set<string>;
+	reads: Reads;
+	// what the operations printed where they gave no answer
+	notRead: Block[];
+};
+
+async function factsOf(req: RelationsRequest): Promise<Facts> {
+	const { precinct } = req;
+	const snap = withDb((db) => snapshotOf(db, precinct));
+	const scope = scopeOf(req, snap);
+	const heard = await heardOf(req, scope.paths);
+	const names = new Map(
+		scope.paths.map((path) => [
+			path,
+			sorted([
+				path,
+				...[heard.atRef.get(path), heard.atTip.get(path)].flatMap(
+					(r) => r?.history?.changes.map((c) => c.path) ?? [],
+				),
+			]),
+		]),
+	);
 	const owners = new Map<string, string[]>();
 	for (const [path, all] of names)
 		for (const name of all)
 			owners.set(name, [...(owners.get(name) ?? []), path]);
-	const whole = paths.every((p) => {
-		const r = heard.get(p);
-		return r?.history != null && !r.history.partial;
-	});
-	const synced = (at: string | null) =>
-		req.since !== null && at !== null && at >= req.since;
-	const clean = new Map<string, string>();
-	const cleaned = async (text: string) => {
-		const known = clean.get(text);
-		if (known !== undefined) return known;
-		const done = await cleaning(() => cleanCharacters(text));
-		clean.set(text, done);
-		return done;
-	};
-	const foreign = async (text: string) => json(await cleaned(text));
 
-	const lines: string[] = [];
-	const blocks = new Map<string, Block>();
-	const addBlocks = (reading: { blocks: Block[] }) => {
-		for (const b of reading.blocks) blocks.set(JSON.stringify(b), b);
-	};
-	for (const r of heard.values()) addBlocks(r);
-
-	// group 1: the paths
-	for (const path of paths) {
-		const h = heard.get(path)?.history;
-		lines.push(
-			`path ${path} names=${list(names.get(path) ?? [])} present=${h == null ? "unknown" : h.present ? "yes" : "no"}`,
+	const histories = (from: Map<string, HistoryReading>) =>
+		new Map(
+			[...from].flatMap(([path, r]) =>
+				r.history == null ? [] : [[path, r.history] as const],
+			),
 		);
-	}
+	const upTo = histories(heard.atRef);
+	const earlier = commitsOf(upTo);
+	const earlierIds = new Set(
+		[...upTo].flatMap(([path, h]) => h.changes.map((c) => `${path} ${c.id}`)),
+	);
+	const after = commitsOf(histories(heard.atTip), earlierIds);
+	const asked = sorted([...earlier.keys(), ...after.keys()]);
+	const links = asked.length === 0 ? null : await linksOf(precinct, asked);
+	const notRead = new Map<string, Block>();
+	for (const r of [
+		...heard.atRef.values(),
+		...heard.atTip.values(),
+		...(links === null ? [] : [links]),
+	])
+		for (const b of r.blocks) notRead.set(JSON.stringify(b), b);
+	const read = [...upTo.keys()];
+	return {
+		req,
+		snap,
+		scope,
+		heard,
+		names,
+		owners,
+		read,
+		qualify: read.length > 1,
+		earlier,
+		after,
+		asked,
+		links,
+		linked: new Map((links?.entries ?? []).map((e) => [e.commit, e])),
+		emptied: new Set(links?.empty ?? []),
+		reads: readsOf(req, snap, scope, heard, links),
+		notRead: [...notRead.values()],
+	};
+}
 
-	// group 2: other cases
+type Related = {
+	c: Case;
+	on: Set<string>;
+	rels: string[];
+	cites: Cite[];
+	cited: Cite[];
+	own: Cite[];
+	url: string | null;
+};
+
+// Group 2: the cases that relate to a path of the work.
+function relatedOf(f: Facts): Related[] {
+	const { snap, scope, owners, names } = f;
+	const { issue, sources, written } = scope;
+	const { precinct } = f.req;
 	const fieldNames = new Set([...written].flatMap((p) => names.get(p) ?? []));
 	const leadNames = new Set(
 		issue?.leadPath == null ? [] : (names.get(issue.leadPath) ?? []),
 	);
 	const sourceNumbers = new Set(sources.map((c) => c.issue));
-	const related = withDb((db) => {
+	return withDb((db) => {
 		const workText = issue === undefined ? null : leadText(db, precinct, issue);
 		const workCites = workText === null ? [] : citationsIn(workText);
-		const found: {
-			c: Case;
-			on: Set<string>;
-			rels: string[];
-			cites: Cite[];
-			cited: Cite[];
-			own: Cite[];
-			url: string | null;
-		}[] = [];
+		const found: Related[] = [];
 		for (const c of [...snap.cases.values()].sort(
 			(a, b) => a.issue - b.issue,
 		)) {
@@ -454,35 +582,22 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 				rels.add("paths");
 				for (const p of owners.get(c.leadPath) ?? []) on.add(p);
 			}
-			let cites: Cite[] = [];
-			let own: Cite[] = [];
+			// the citations stand as the lead text wrote them; `on` names the work path
 			const text = leadText(db, precinct, c);
-			const mentions = (all: Iterable<string>) =>
-				text !== null && [...all].some((name) => text.includes(name));
-			if (
-				mentions([
-					...owners.keys(),
-					...(c.leadPath === null ? [] : [c.leadPath]),
-				])
-			) {
-				const found = citationsIn(text ?? "");
-				cites = found
-					.filter((f) => owners.has(f.path))
-					.flatMap((f) =>
-						(owners.get(f.path) ?? []).map((path) => ({ ...f, path })),
-					);
-				own = found.filter((f) => f.path === c.leadPath);
-			}
-			for (const f of cites) on.add(f.path);
+			const citations = text === null ? [] : citationsIn(text);
+			const cites = citations.filter((x) => owners.has(x.path));
+			const own = citations.filter((x) => x.path === c.leadPath);
+			for (const x of cites)
+				for (const p of owners.get(x.path) ?? []) on.add(p);
 			if (cites.length > 0) rels.add("cites");
 			const known = new Set([
 				...(c.leadPath === null ? [] : [c.leadPath]),
 				...c.paths,
 			]);
 			const cited = workCites.filter(
-				(f) => known.has(f.path) && !owners.has(f.path),
+				(x) => known.has(x.path) && !owners.has(x.path),
 			);
-			for (const f of cited) on.add(f.path);
+			for (const x of cited) on.add(x.path);
 			if (cited.length > 0) rels.add("cited");
 			if (sourceNumbers.has(c.issue)) {
 				rels.add("source");
@@ -505,42 +620,79 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 		}
 		return found;
 	});
-	const REL_ORDER = ["path", "symbol", "paths", "cites", "cited", "source"];
+}
+
+const REL_ORDER = ["path", "symbol", "paths", "cites", "cited", "source"];
+type Foreign = (text: string) => Promise<string>;
+
+// a foreign string stands as one JSON string after the character layer
+function foreigner(): Foreign {
+	const clean = new Map<string, string>();
+	return async (text) => {
+		const known = clean.get(text);
+		if (known !== undefined) return json(known);
+		const done = await cleaning(() => cleanCharacters(text));
+		clean.set(text, done);
+		return json(done);
+	};
+}
+
+// group 1: the paths
+function pathLines(f: Facts): string[] {
+	return f.scope.paths.map((path) => {
+		const h = f.heard.atRef.get(path)?.history;
+		return `path ${path} names=${list(f.names.get(path) ?? [])} present=${h == null ? "unknown" : h.present ? "yes" : "no"}`;
+	});
+}
+
+async function caseLines(
+	related: Related[],
+	foreign: Foreign,
+): Promise<string[]> {
+	const lines: string[] = [];
 	for (const { c, on, rels, cites, cited, own } of related)
 		lines.push(
 			`case ${c.issue} state=${c.state} lead=${c.lead?.id ?? NONE} on=${list(sorted(on))} rel=${REL_ORDER.filter((r) => rels.includes(r)).join(",")} cites=${citeList(cites)} cited=${citeList(cited)} own=${citeList(own)} comments=${c.comments} text=${await foreign(c.title)}`,
 		);
+	return lines;
+}
 
-	// group 3: rulings
-	if (req.rulings)
-		for (const { c, url } of related) {
-			if (c.ruling !== null)
-				lines.push(
-					`ruling ${c.issue} kind=${c.ruling.kind} at=${c.ruling.at} url=${url ?? NONE}`,
-				);
-			else if (synced(snap.issuesAt) && whole)
-				lines.push(`ruling ${c.issue} none`);
-		}
+// group 3: rulings, and none only from an issues cache synced whole and paths known whole
+function rulingLines(f: Facts, related: Related[]): string[] {
+	if (!f.req.rulings) return [];
+	return related.flatMap(({ c, url }) => {
+		if (c.ruling !== null)
+			return [
+				`ruling ${c.issue} kind=${c.ruling.kind} at=${c.ruling.at} url=${url ?? NONE}`,
+			];
+		return f.reads.issues && f.reads.paths ? [`ruling ${c.issue} none`] : [];
+	});
+}
 
-	// group 4: open pull requests
+// group 4: open pull requests
+function pullLines(f: Facts, related: Related[]): string[] {
+	const { snap, scope, owners, reads } = f;
 	const relatedOn = new Map(related.map((r) => [r.c.issue, r.on]));
-	const others = snap.pulls.filter((p) => p.number !== ownPull?.number);
+	const lines: string[] = [];
 	let writers = 0;
 	const writersOn = new Set<string>();
-	let touching = 0;
-	for (const p of others) {
+	for (const p of snap.pulls) {
+		if (p.number === scope.ownPull?.number) continue;
 		const rels: string[] = [];
 		const on = new Set<string>();
 		for (const n of p.sources) {
 			const via =
-				n === issue?.issue ? paths : relatedOn.has(n) ? relatedOn.get(n) : null;
+				n === scope.issue?.issue
+					? scope.paths
+					: relatedOn.has(n)
+						? relatedOn.get(n)
+						: null;
 			if (via == null) continue;
 			if (!rels.includes("source")) rels.push("source");
 			for (const path of via) on.add(path);
 		}
-		const hit = (p.files ?? []).flatMap((f) => owners.get(f) ?? []);
+		const hit = (p.files ?? []).flatMap((file) => owners.get(file) ?? []);
 		if (hit.length > 0) {
-			touching++;
 			rels.push("files");
 			for (const path of hit) on.add(path);
 		}
@@ -555,129 +707,128 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 	}
 	if (writers > 0)
 		lines.push(`pulls writers=${writers} on=${list(sorted(writersOn))}`);
+	// nothing printed above touches the paths, so a pull request is no absence only from this
 	if (
-		touching === 0 &&
-		paths.length > 0 &&
-		whole &&
-		synced(snap.pullsAt) &&
-		others.every((p) => p.files !== null)
+		lines.length === 0 &&
+		scope.paths.length > 0 &&
+		reads.paths &&
+		reads.pulls
 	)
-		lines.push(`pulls none on=${list(paths)} kept=trusted,writers`);
+		lines.push(`pulls none on=${list(scope.paths)} kept=trusted,writers`);
+	return lines;
+}
 
-	// groups 5 and 6: the changes up to <ref>, and after it up to the tip
-	const read = paths.filter((p) => heard.get(p)?.history != null);
-	const unread = new Set(paths.filter((p) => !read.includes(p)));
-	const upTo = new Map(
-		read.flatMap((p) => {
-			const h = heard.get(p)?.history;
-			return h == null ? [] : [[p, h] as const];
-		}),
-	);
-	const atTip = new Map<string, HistoryReading>();
-	if (tip !== ref)
-		for (const path of read)
-			atTip.set(path, await historyOf(precinct, tip, path));
-	for (const r of atTip.values()) addBlocks(r);
-	const later = new Map<string, History>();
-	for (const [path, r] of atTip) {
-		if (r.history == null) unread.add(path);
-		else later.set(path, r.history);
-	}
-	const earlier = commitsOf(upTo);
-	const earlierIds = new Set(
-		[...upTo].flatMap(([path, h]) => h.changes.map((c) => `${path} ${c.id}`)),
-	);
-	const after = commitsOf(later, earlierIds);
-	const asked = sorted([...earlier.keys(), ...after.keys()]);
-	const reading: LinksReading | null =
-		asked.length === 0 ? null : await linksOf(precinct, asked);
-	if (reading !== null) addBlocks(reading);
-	const linked = new Map((reading?.entries ?? []).map((e) => [e.commit, e]));
-	const emptied = new Set(reading?.empty ?? []);
-	const qualify = read.length > 1;
-
-	if (read.length > 0) {
-		const merged = new Map<
-			number,
-			{ at: string; title: string; closes: number[]; commits: Commit[] }
-		>();
-		const items: Item[] = [];
-		const folded: Commit[] = [];
-		for (const c of [...earlier.values()].sort(newestFirst)) {
-			const link = linked.get(c.id);
-			if (link !== undefined) {
-				for (const p of link.pulls) {
-					const m = merged.get(p.number) ?? {
-						at: p.mergedAt,
-						title: p.title,
-						closes: p.closes,
-						commits: [],
-					};
-					m.commits.push(c);
-					merged.set(p.number, m);
-				}
-			} else if (emptied.has(c.id) && !owns(c) && req.fold) folded.push(c);
-			else
-				items.push({
-					at: c.time,
-					rank: 1,
-					key: c.id,
-					line: `${emptied.has(c.id) ? "direct" : "unlinked"} ${c.id} at=${c.time} lines=${ownedText(c, qualify) || NONE} text=${await foreign(c.subject)}`,
-				});
-		}
-		for (const [number, m] of merged) {
-			const subjects = await Promise.all(
-				m.commits.map((c) => foreign(c.subject)),
-			);
-			items.push({
-				at: m.at,
-				rank: 0,
-				key: String(number).padStart(20, "0"),
-				line: `merged ${number} at=${m.at} closes=${list(m.closes.toSorted(ascending).map(String))} ${m.commits.map((c) => `commit=${c.id}:${ownedText(c, qualify) || NONE}`).join(" ")} text={"title":${await foreign(m.title)},"subjects":[${subjects.join(",")}]}`,
-			});
-		}
-		lines.push(...items.sort(newestItems).map((i) => i.line));
-		if (folded.length > 0)
-			lines.push(
-				`fold count=${folded.length} ids=${folded.map((c) => c.id).join(",")}`,
-			);
-
-		// group 6: only when every path's history at the tip was read, a gap is no absence
-		if (tip === ref || (atTip.size === read.length && unread.size === 0)) {
-			const changes = [...after.values()].sort(newestFirst);
-			if (
-				changes.length === 0 &&
-				(tip === ref || [...later.values()].every((h) => !h.partial))
-			)
-				lines.push("after none");
-			for (const c of changes) {
-				const link = linked.get(c.id);
-				const pull = link
-					? list(
-							link.pulls
-								.map((p) => p.number)
-								.toSorted(ascending)
-								.map(String),
-						)
-					: emptied.has(c.id)
-						? "none"
-						: "unread";
-				lines.push(
-					`after ${c.id} at=${c.time} pull=${pull} lines=${ownedText(c, qualify) || NONE} text=${await foreign(c.subject)}`,
-				);
+// group 5: the changes up to <ref>, newest first
+async function changeLines(f: Facts, foreign: Foreign): Promise<string[]> {
+	const { earlier, linked, emptied, qualify } = f;
+	if (f.read.length === 0) return [];
+	const merged = new Map<
+		number,
+		{ at: string; title: string; closes: number[]; commits: Commit[] }
+	>();
+	const items: Item[] = [];
+	const folded: Commit[] = [];
+	for (const c of [...earlier.values()].sort(newestFirst)) {
+		const link = linked.get(c.id);
+		if (link !== undefined) {
+			for (const p of link.pulls) {
+				const m = merged.get(p.number) ?? {
+					at: p.mergedAt,
+					title: p.title,
+					closes: p.closes,
+					commits: [],
+				};
+				m.commits.push(c);
+				merged.set(p.number, m);
 			}
-		}
+		} else if (emptied.has(c.id) && !owns(c) && !c.unknown && f.req.fold)
+			folded.push(c);
+		else
+			items.push({
+				at: c.time,
+				rank: 1,
+				key: c.id,
+				line: `${emptied.has(c.id) ? "direct" : "unlinked"} ${c.id} at=${c.time} lines=${linesOf(c, qualify)} text=${await foreign(c.subject)}`,
+			});
 	}
+	for (const [number, m] of merged) {
+		const subjects = await Promise.all(
+			m.commits.map((c) => foreign(c.subject)),
+		);
+		items.push({
+			at: m.at,
+			rank: 0,
+			key: String(number).padStart(20, "0"),
+			line: `merged ${number} at=${m.at} closes=${list(m.closes.toSorted(ascending).map(String))} ${m.commits.map((c) => `commit=${c.id}:${linesOf(c, qualify)}`).join(" ")} text={"title":${await foreign(m.title)},"subjects":[${subjects.join(",")}]}`,
+		});
+	}
+	const lines = items.sort(newestItems).map((i) => i.line);
+	if (folded.length > 0)
+		lines.push(
+			`fold count=${folded.length} ids=${folded.map((c) => c.id).join(",")}`,
+		);
+	return lines;
+}
 
-	// group 7: what was read
-	lines.push(
+// group 6: the changes after <ref> up to the tip; only when every path was read at both,
+// because a gap is no absence
+async function afterLines(f: Facts, foreign: Foreign): Promise<string[]> {
+	const { req, reads, linked, emptied, qualify } = f;
+	const states = [...reads.history.values()];
+	if (
+		f.read.length === 0 ||
+		(req.tip !== req.ref && states.some((s) => s.atTip === "unread"))
+	)
+		return [];
+	const changes = [...f.after.values()].sort(newestFirst);
+	if (
+		changes.length === 0 &&
+		(req.tip === req.ref || states.every((s) => s.atTip === "whole"))
+	)
+		return ["after none"];
+	const lines: string[] = [];
+	for (const c of changes) {
+		const link = linked.get(c.id);
+		const pull = link
+			? list(
+					link.pulls
+						.map((p) => p.number)
+						.toSorted(ascending)
+						.map(String),
+				)
+			: emptied.has(c.id)
+				? "none"
+				: "unread";
+		lines.push(
+			`after ${c.id} at=${c.time} pull=${pull} lines=${linesOf(c, qualify)} text=${await foreign(c.subject)}`,
+		);
+	}
+	return lines;
+}
+
+// a history line names its revision; the tip's line also says whether the path is there
+function historyLine(
+	path: string,
+	revision: string,
+	r: HistoryReading | undefined,
+	tip: boolean,
+): string {
+	const h = r?.history;
+	if (h == null) return `unread history ${path} at=${revision}`;
+	return `read history ${path} at=${revision} ${r?.from}${tip ? ` present=${h.present ? "yes" : "no"}` : ""}${h.partial ? " partial" : ""}`;
+}
+
+// group 7: what was read
+function readLines(f: Facts): string[] {
+	const { req, snap, reads } = f;
+	const lines = [
 		snap.issuesAt === null
 			? "unread issues"
 			: `read issues synced=${snap.issuesAt}`,
 		snap.pullsAt === null
 			? "unread pulls"
 			: `read pulls synced=${snap.pullsAt}`,
-	);
+	];
 	const bare = snap.pulls.filter((p) => p.files === null);
 	if (bare.length > 0)
 		lines.push(
@@ -689,46 +840,75 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 					.map(String),
 			)} writers=${bare.filter((p) => !p.trusted).length}`,
 		);
-	for (const path of paths) {
-		const [first, second] = [heard.get(path), atTip.get(path)];
-		if (first?.from != null)
-			lines.push(`read history ${path} at=${ref} ${first.from}`);
-		if (second?.from != null)
-			lines.push(`read history ${path} at=${tip} ${second.from}`);
-		if (unread.has(path)) lines.push(`unread history ${path}`);
+	for (const path of f.scope.paths) {
+		const atRef = f.heard.atRef.get(path);
+		lines.push(historyLine(path, req.ref, atRef, false));
+		// the tip is read only for a path that was read at <ref>
+		if (req.tip !== req.ref && atRef?.history != null)
+			lines.push(historyLine(path, req.tip, f.heard.atTip.get(path), true));
 	}
-	if (reading !== null) {
-		const kept = reading.entries.filter((e) => e.kept).length;
+	if (f.links !== null) {
+		const kept = f.links.entries.filter((e) => e.kept).length;
 		lines.push(
-			reading.blocks.length > 0
-				? "unread links"
-				: `read links asked=${asked.length} kept=${kept} empty=${reading.empty.length} unread=${reading.unread.length}`,
+			reads.links
+				? `read links asked=${f.asked.length} kept=${kept} empty=${f.links.empty.length} unread=${f.links.unread.length}`
+				: "unread links",
 		);
 	}
+	return lines;
+}
 
+export async function relationsOf(req: RelationsRequest): Promise<Relations> {
+	check("precinct", req.precinct);
+	check("revision", req.ref);
+	check("revision", req.tip);
+	for (const path of req.paths) check("path", path);
+	const f = await factsOf(req);
+	const foreign = foreigner();
+	const related = relatedOf(f);
+	const lines = [
+		...pathLines(f),
+		...(await caseLines(related, foreign)),
+		...rulingLines(f, related),
+		...pullLines(f, related),
+		...(await changeLines(f, foreign)),
+		...(await afterLines(f, foreign)),
+		...readLines(f),
+	];
+	const { work, ref, tip } = req;
 	const head = `relations work=${work === null ? "paths" : `${work.kind} ${work.number}`} ref=${ref} tip=${tip}`;
-	const notRead = [...blocks.values()];
 	return {
 		head,
 		lines,
-		notRead,
-		blocks: [{ line: head }, fencedBlock(FENCE, lines.join("\n")), ...notRead],
+		notRead: f.notRead,
+		blocks: [
+			{ line: head },
+			fencedBlock(FENCE, lines.join("\n")),
+			...f.notRead,
+		],
 	};
 }
 
 const RELATIONS_USAGE =
-	"relations <precinct> --ref <revision> --tip <revision> [--issue <n> | --pull <m>] [--part <k>] <path>...";
+	"relations <precinct> --ref <revision> --tip <revision> [--issue <n> | --pull <m>] [--part <k>] [--no-rulings] <path>...";
 const OPTIONS = ["ref", "tip", "issue", "pull", "part"];
+const NO_RULINGS = "no-rulings";
 
-// The block for given paths, unfolded and with the rulings, as the last sync left the
+// The block for given paths, unfolded and with the rulings unless --no-rulings, as the last sync left the
 // caches. It needs no open tick; the parts are those of `tick input`.
 export async function relationsCommand(args: string[]): Promise<number> {
 	const [name, ...rest] = args;
 	if (name === undefined) throw usage(RELATIONS_USAGE);
 	const opt: Record<string, string> = {};
+	let rulings = true;
 	let at = 0;
 	while (rest[at]?.startsWith("--")) {
 		const flag = (rest[at] ?? "").slice(2);
+		if (flag === NO_RULINGS && rulings) {
+			rulings = false;
+			at += 1;
+			continue;
+		}
 		const value = rest[at + 1];
 		if (!OPTIONS.includes(flag) || flag in opt || value === undefined)
 			throw usage(RELATIONS_USAGE);
@@ -747,10 +927,6 @@ export async function relationsCommand(args: string[]): Promise<number> {
 	// the work's own paths come from its records, so paths may be left out beside a work
 	if (number === undefined && paths.length === 0) throw usage(RELATIONS_USAGE);
 	const k = parsePart(opt.part, RELATIONS_USAGE);
-	check("precinct", name);
-	check("revision", ref);
-	check("revision", tip);
-	for (const path of paths) check("path", path);
 	const work =
 		number === undefined
 			? null
@@ -769,9 +945,9 @@ export async function relationsCommand(args: string[]): Promise<number> {
 				ref,
 				tip,
 				paths,
-				rulings: true,
+				rulings,
 				fold: false,
-				since: null,
+				synced: { issues: false, pulls: false },
 			})
 		).blocks;
 	} catch (e) {

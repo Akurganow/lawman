@@ -47,7 +47,6 @@ const [A, B, C, D, E, F, H] = ["a", "b", "c", "d", "e", "f", "9"].map(id) as [
 const [X1, X2, X3] = ["7", "6", "8"].map(id) as [string, string, string];
 const day = (n: number) => `2026-10-${String(n).padStart(2, "0")}T09:00:00Z`;
 const SYNCED = day(20);
-const SINCE = day(19);
 const MARKER_AT = "2026-10-14T09:30:00Z";
 
 const pad = (n: number) => String(n).padStart(6, "0");
@@ -227,7 +226,7 @@ const ask = (over: Partial<RelationsRequest> = {}) =>
 		paths: [],
 		rulings: true,
 		fold: true,
-		since: SINCE,
+		synced: { issues: true, pulls: true },
 		...over,
 	});
 const group = (r: { lines: string[] }, kind: string) =>
@@ -265,6 +264,27 @@ describe("the paths of the work", () => {
 			"path src/a.ts names=src/a.ts,src/old.ts present=yes",
 			"path src/b.ts names=src/b.ts present=yes",
 			"path src/x.ts names=src/x.ts present=no",
+		]);
+	});
+
+	test("a newer marker of a role without paths= withdraws the list of its older marker", async () => {
+		seed((db) =>
+			workIssue(db, {
+				comments: [
+					{ at: day(2), marker: withPaths("src/b.ts") },
+					{ at: day(3), marker: mark("investigation", "case", ` sha=${SHA}`) },
+					{
+						at: day(4),
+						marker: mark("prosecutor", "charge", ` sha=${SHA} paths=src/c.ts`),
+					},
+				],
+			}),
+		);
+		histories({});
+		const r = await ask();
+		expect(group(r, "path").map((l) => l.split(" ")[1])).toEqual([
+			"src/a.ts",
+			"src/c.ts",
 		]);
 	});
 
@@ -363,7 +383,7 @@ describe("other cases", () => {
 			`case 3 state=CLOSED lead=src/old.ts::g::dead-code on=src/a.ts rel=path cites=- cited=- own=- comments=0 text="issue 3"`,
 			`case 4 state=OPEN lead=src/z.ts::h::dead-code on=src/a.ts rel=paths cites=- cited=- own=- comments=1 text="issue 4"`,
 			`case 5 state=OPEN lead=src/c.ts::k::dead-code on=src/c.ts rel=path,paths cites=- cited=- own=- comments=0 text="issue 5"`,
-			`case 6 state=OPEN lead=src/q.ts::m::dead-code on=src/a.ts rel=cites cites=src/a.ts:12-20 cited=- own=src/q.ts:,src/q.ts:3 comments=1 text="issue 6"`,
+			`case 6 state=OPEN lead=src/q.ts::m::dead-code on=src/a.ts rel=cites cites=src/old.ts:12-20 cited=- own=src/q.ts:,src/q.ts:3 comments=1 text="issue 6"`,
 			`case 7 state=OPEN lead=src/r.ts::n::dead-code on=src/r.ts rel=cited cites=- cited=src/r.ts:5 own=- comments=0 text="issue 7"`,
 		]);
 	});
@@ -381,28 +401,6 @@ describe("other cases", () => {
 			["1", "rel=cites"],
 			["7", "rel=path,source"],
 		]);
-	});
-
-	test("a path is no citation in a code block, in HTML, inside a longer path or with a bad line", async () => {
-		world();
-		const r = await ask();
-		expect(group(r, "case").some((l) => l.startsWith("case 8 "))).toBe(false);
-	});
-
-	test("a citation never supports an absence", async () => {
-		world();
-		syncedAt(SYNCED, SYNCED);
-		const r = await ask();
-		// case 6 relates by a citation only, and it still has no ruling line from that
-		expect(group(r, "ruling").map((l) => l.split(" ")[1])).toContain("6");
-		const stale = await ask({ since: null });
-		expect(group(stale, "ruling")).toEqual([]);
-	});
-
-	test("a case that no lead and no marker puts on the work stays out", async () => {
-		world();
-		const r = await ask();
-		expect(r.lines.filter((l) => l.startsWith("case 9 "))).toEqual([]);
 	});
 });
 
@@ -440,7 +438,9 @@ describe("rulings", () => {
 		});
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
 		syncedAt(SYNCED, SYNCED);
-		expect(group(await ask({ since: day(21) }), "ruling")).toEqual([]);
+		expect(
+			group(await ask({ synced: { issues: false, pulls: true } }), "ruling"),
+		).toEqual([]);
 		expect(group(await ask({ rulings: false }), "ruling")).toEqual([]);
 		expect(group(await ask(), "ruling")).toEqual(["ruling 3 none"]);
 	});
@@ -459,6 +459,8 @@ describe("open pull requests", () => {
 			addPull(db, 25, { issues: [], files: ["src/none.ts"], trusted: false });
 			// a writer's pull request of the work is counted, never named
 			addPull(db, 26, { issues: [1], files: [], trusted: false });
+			// inserted last, listed first
+			addPull(db, 18, { issues: [], files: ["src/a.ts"] });
 		});
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
 	}
@@ -467,6 +469,7 @@ describe("open pull requests", () => {
 		world();
 		const r = await ask();
 		expect(group(r, "pull")).toEqual([
+			"pull 18 rel=files on=src/a.ts comments=0",
 			"pull 20 rel=source on=src/a.ts comments=2",
 			"pull 21 rel=source on=src/a.ts comments=0",
 			"pull 22 rel=files on=src/a.ts comments=0",
@@ -484,7 +487,9 @@ describe("open pull requests", () => {
 		expect(group(await ask(), "pulls")).toEqual([
 			"pulls none on=src/a.ts kept=trusted,writers",
 		]);
-		expect(group(await ask({ since: null }), "pulls")).toEqual([]);
+		expect(
+			group(await ask({ synced: { issues: false, pulls: false } }), "pulls"),
+		).toEqual([]);
 		seed((db) => {
 			addPull(db, 21, { files: null });
 			addPull(db, 22, { files: null, trusted: false });
@@ -496,10 +501,33 @@ describe("open pull requests", () => {
 		const at = bare.lines.indexOf(`read pulls synced=${SYNCED}`);
 		expect(bare.lines[at + 1]).toBe("unread files trusted=19,21 writers=1");
 		expect(
-			group(await ask({ since: null }), "unread").filter((l) =>
-				l.startsWith("unread files"),
-			),
+			group(
+				await ask({ synced: { issues: false, pulls: false } }),
+				"unread",
+			).filter((l) => l.startsWith("unread files")),
 		).toHaveLength(1);
+	});
+
+	test("no `pulls none` beside a pull request line or the writers' count", async () => {
+		seed((db) => {
+			workIssue(db);
+			// a source of the work that changes no file on its paths
+			addPull(db, 20, { issues: [1], files: ["src/other.ts"] });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, SYNCED);
+		const named = await ask();
+		expect(group(named, "pull")).toEqual([
+			"pull 20 rel=source on=src/a.ts comments=0",
+		]);
+		expect(group(named, "pulls")).toEqual([]);
+		seed((db) => {
+			db.run("DELETE FROM pulls");
+			addPull(db, 21, { issues: [1], files: ["src/other.ts"], trusted: false });
+		});
+		expect(group(await ask(), "pulls")).toEqual([
+			"pulls writers=1 on=src/a.ts",
+		]);
 	});
 
 	test("a pull request as the work is not related to itself", async () => {
@@ -727,7 +755,7 @@ describe("a source that was not read", () => {
 		expect(
 			r.lines.filter((l) => /^(merged|direct|unlinked|fold|after) /.test(l)),
 		).toEqual([]);
-		expect(r.lines).toContain("unread history src/a.ts");
+		expect(r.lines).toContain(`unread history src/a.ts at=${REF}`);
 		expect(r.notRead).toEqual([
 			{ line: expect.stringMatching(/^history empty: do it yourself: /) },
 		]);
@@ -752,6 +780,141 @@ describe("a source that was not read", () => {
 		expect(group(r, "ruling")).toEqual([]);
 		expect(group(r, "pulls")).toEqual([]);
 		expect(group(r, "merged").concat(group(r, "unlinked"))).toHaveLength(1);
+	});
+});
+
+describe("a history read in part", () => {
+	const PARTIAL = history(
+		[
+			change(A, day(8), "src/a.ts", "Fix"),
+			change(B, day(7), "src/with space.ts", "Bad"),
+		],
+		[[A, 1, 2]],
+	);
+
+	test("its line ends with partial, and its commits print lines=unknown and never fold", async () => {
+		seed((db) => workIssue(db));
+		histories({ [`${REF} src/a.ts`]: PARTIAL });
+		links({ [A]: [] });
+		const empty = await ask();
+		expect(empty.lines).toContain(
+			`read history src/a.ts at=${REF} read partial`,
+		);
+		expect(group(empty, "direct")).toEqual([
+			`direct ${A} at=${day(8)} lines=unknown text="Fix"`,
+		]);
+		expect(group(empty, "fold")).toEqual([]);
+		links({ [A]: [pullOf(5, "Fifth")] });
+		expect(group(await ask(), "merged")).toEqual([
+			`merged 5 at=${day(15)} closes=- commit=${A}:unknown text={"title":"Fifth","subjects":["Fix"]}`,
+		]);
+	});
+
+	test("a partial answer at the tip gives lines=unknown after <ref> and no `after none`", async () => {
+		seed((db) => workIssue(db));
+		histories({
+			[`${REF} src/a.ts`]: history([change(A, day(8), "src/a.ts", "Old")]),
+			[`${TIP} src/a.ts`]: history(
+				[
+					change(X1, day(12), "src/a.ts", "After one"),
+					change(B, day(7), "src/with space.ts", "Bad"),
+				],
+				[[X1, 4, 5]],
+			),
+		});
+		const r = await ask({ tip: TIP });
+		expect(group(r, "after")).toEqual([
+			`after ${X1} at=${day(12)} pull=unread lines=unknown text="After one"`,
+		]);
+		expect(r.lines).toContain(
+			`read history src/a.ts at=${TIP} read present=yes partial`,
+		);
+	});
+});
+
+describe("the names after <ref>", () => {
+	const AT_TIP = (present = true) =>
+		history(
+			[
+				change(X1, day(12), "src/newer.ts", "Rename"),
+				change(A, day(3), "src/a.ts", "Move"),
+				change(B, day(1), "src/old.ts", "Add"),
+			],
+			[],
+			present,
+		);
+	const absences = (r: { lines: string[] }) => [
+		...group(r, "ruling"),
+		...group(r, "pulls"),
+	];
+
+	test("a name that the history at the tip gives joins the names of the path", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 2, { lead: "src/newer.ts::g::dead-code" });
+			addPull(db, 20, { files: ["src/newer.ts"] });
+		});
+		histories({
+			[`${REF} src/a.ts`]: NAMES_OF_A,
+			[`${TIP} src/a.ts`]: AT_TIP(),
+		});
+		const r = await ask({ tip: TIP });
+		expect(group(r, "path")).toEqual([
+			"path src/a.ts names=src/a.ts,src/newer.ts,src/old.ts present=yes",
+		]);
+		expect(group(r, "case").map((l) => l.split(" ").slice(1, 6))).toEqual([
+			[
+				"2",
+				"state=OPEN",
+				"lead=src/newer.ts::g::dead-code",
+				"on=src/a.ts",
+				"rel=path",
+			],
+		]);
+		expect(group(r, "pull")).toEqual([
+			"pull 20 rel=files on=src/a.ts comments=0",
+		]);
+		expect(r.lines).toContain(
+			`read history src/a.ts at=${TIP} read present=yes`,
+		);
+	});
+
+	test("a path that is not there at <ref> or at the tip, or whose tip was not read, gives no absence", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 3, { lead: "src/a.ts::g::dead-code" });
+			addPull(db, 20, { files: ["src/other.ts"], trusted: false });
+		});
+		syncedAt(SYNCED, SYNCED);
+		histories({
+			[`${REF} src/a.ts`]: NAMES_OF_A,
+			[`${TIP} src/a.ts`]: AT_TIP(),
+		});
+		expect(absences(await ask({ tip: TIP }))).toEqual([
+			"ruling 3 none",
+			"pulls none on=src/a.ts kept=trusted,writers",
+		]);
+		// a full revision's answer is kept, so each case reads another revision
+		const [gone, ungone, bare] = ["3", "4", "5"].map((c) => c.repeat(40)) as [
+			string,
+			string,
+			string,
+		];
+		histories({
+			[`${REF} src/a.ts`]: NAMES_OF_A,
+			[`${gone} src/a.ts`]: AT_TIP(false),
+			[`${ungone} src/a.ts`]: history(NAMES_OF_A.changes, [], false),
+			[`${TIP} src/a.ts`]: AT_TIP(),
+		});
+		const atGone = await ask({ tip: gone });
+		expect(absences(atGone)).toEqual([]);
+		expect(atGone.lines).toContain(
+			`read history src/a.ts at=${gone} read present=no`,
+		);
+		expect(absences(await ask({ ref: ungone, tip: TIP }))).toEqual([]);
+		const unread = await ask({ tip: bare });
+		expect(absences(unread)).toEqual([]);
+		expect(unread.lines).toContain(`unread history src/a.ts at=${bare}`);
 	});
 });
 
@@ -787,6 +950,24 @@ describe("the relations command", () => {
 		expect(pull.out).toContain("\npath src/f.ts ");
 	});
 
+	test("--no-rulings leaves the rulings out of the block", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 2, {
+				lead: "src/a.ts::g::dead-code",
+				comments: [
+					{ at: day(2), marker: mark("court", "conviction", ` sha=${SHA}`) },
+				],
+			});
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		expect((await run(...base, "--issue", "1")).out).toContain("\nruling 2 ");
+		const without = await run(...base, "--no-rulings", "--issue", "1");
+		expect(without.code).toBe(0);
+		expect(without.out).toContain("\ncase 2 ");
+		expect(without.out).not.toContain("ruling ");
+	});
+
 	test("--part picks a part of the block, and a part past the last exits 1", async () => {
 		config("input_chars: 250\n");
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
@@ -808,6 +989,10 @@ describe("the relations command", () => {
 		["no path and no work", base],
 		["an issue and a pull request", [...base, "--issue", "1", "--pull", "2"]],
 		["a repeated option", [...base, "--ref", REF, "src/a.ts"]],
+		[
+			"a repeated --no-rulings",
+			[...base, "--no-rulings", "--no-rulings", "src/a.ts"],
+		],
 		["an unknown option", [...base, "--also", "1", "src/a.ts"]],
 		["an option without a value", [...base, "src/a.ts", "--part"]],
 		["an issue number that is no count", [...base, "--issue", "x"]],

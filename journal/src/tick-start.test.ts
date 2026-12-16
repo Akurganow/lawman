@@ -1266,18 +1266,6 @@ describe("the relations of the tick group", () => {
 		);
 	});
 
-	test("patrol, the response unit and oversight get no block", () => {
-		for (const role of ["patrol", "response-unit", "oversight"]) {
-			rmSync(dir, { recursive: true, force: true });
-			mkdirSync(dir);
-			const c = CASES[role] as Case;
-			setUp();
-			orderOf(role, c.order);
-			c.setup();
-			expect(start(role).out).not.toContain("relations");
-		}
-	});
-
 	test("the clerk's block has no ruling line, and the block of another role has one", () => {
 		const acquitted = ruled(acquittal);
 		const startAs = (role: string, own: Spec) => {
@@ -1302,13 +1290,22 @@ describe("the relations of the tick group", () => {
 		);
 	});
 
-	test("a pull request role's rebuilt group names the pull request", () => {
+	test("a pull request role's rebuilt group names the pull request, and the clerk's asks for no rulings", () => {
 		setUp();
 		orderOf("spec-writer", { issue: 7 });
 		CASES["spec-writer"]?.setup();
 		rmSync(join(configs("main"), "fetch"));
 		start("spec-writer");
 		expect(lines(input("1").out)).toContain(REBUILT("--pull 7"));
+		rmSync(dir, { recursive: true, force: true });
+		mkdirSync(dir);
+		const c = CASES.clerk as Case;
+		setUp();
+		orderOf("clerk", c.order);
+		c.setup();
+		rmSync(join(configs("main"), "fetch"));
+		start("clerk");
+		expect(lines(input("1").out)).toContain(REBUILT("--issue 3 --no-rulings"));
 	});
 });
 

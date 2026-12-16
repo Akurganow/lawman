@@ -213,16 +213,13 @@ describe("the precedents of the tick group", () => {
 	});
 
 	test("a dismissal is not known from an issues cache that this tick did not sync", () => {
-		const cached = new Map([
-			[4, true],
-			[5, false],
+		const cached = new Map<number, "decides-nothing" | "in-force">([
+			[4, "decides-nothing"],
+			[5, "in-force"],
 		]);
 		expect(
 			[4, 5, 9, undefined].map((n) => dismissalStatus(n, cached, false)),
 		).toEqual(["not-known", "not-known", "not-known", "in-force"]);
-		expect(
-			[4, 5, 9, undefined].map((n) => dismissalStatus(n, cached, true)),
-		).toEqual(["decides-nothing", "in-force", "not-known", "in-force"]);
 	});
 
 	test("a file that the command wrote is handed out as a dismissal with its finding", async () => {

@@ -60,6 +60,7 @@ const CASE_TEXTS = [
 	"relations",
 ];
 const SYNC_STEPS = ["fetch", "issues", "pulls"];
+const RELATIONS_SLOT = "relations";
 const CACHES = ["issues", "pulls"] as const;
 
 type Stage = StageFields & {
@@ -193,13 +194,29 @@ async function withDbAsync<T>(body: (db: Database) => Promise<T>): Promise<T> {
 }
 
 class Output {
-	readonly blocks: Block[] = [];
+	// a string in the list names a slot that a later step fills
+	private readonly items: (Block | string)[] = [];
+	private readonly filled = new Map<string, Block[]>();
 	readonly selfs: string[] = [];
+	get blocks(): Block[] {
+		return this.items.flatMap((item) =>
+			typeof item === "string" ? (this.filled.get(item) ?? []) : [item],
+		);
+	}
 	add(...blocks: Block[]) {
-		this.blocks.push(...blocks);
+		this.items.push(...blocks);
+	}
+	prepend(...blocks: Block[]) {
+		this.items.unshift(...blocks);
 	}
 	line(line: string) {
-		this.blocks.push({ line });
+		this.items.push({ line });
+	}
+	reserve(slot: string) {
+		this.items.push(slot);
+	}
+	fill(slot: string, blocks: Block[]) {
+		this.filled.set(slot, blocks);
 	}
 	all(): Block[] {
 		return [...this.blocks, ...this.selfs.map((s) => ({ line: `self ${s}` }))];
@@ -328,9 +345,11 @@ const precedentsOf = (input: RoleInput, order: Taken, stage: Stage | null) =>
 		? null
 		: departmentFrom(input.precedents, order, stage);
 
-// Each cached issue of the precinct: true when its lead is open or fixed, so a dismissal
-// naming it does not apply.
-const issueLife = (db: Database, precinct: string): Map<number, boolean> =>
+type Status = "decides-nothing" | "in-force";
+
+// Each cached issue of the precinct with the status of a dismissal naming it: a dismissal
+// decides nothing while its issue is open or fixed.
+const issueLife = (db: Database, precinct: string): Map<number, Status> =>
 	new Map(
 		(
 			db
@@ -345,7 +364,9 @@ const issueLife = (db: Database, precinct: string): Map<number, boolean> =>
 		).map((r) => [
 			r.issue,
 			r.state === "OPEN" ||
-				(r.state === "CLOSED" && r.state_reason === "COMPLETED"),
+			(r.state === "CLOSED" && r.state_reason === "COMPLETED")
+				? "decides-nothing"
+				: "in-force",
 		]),
 	);
 
@@ -353,16 +374,11 @@ const issueLife = (db: Database, precinct: string): Map<number, boolean> =>
 // hold, or a cache that this tick did not sync, leaves the status unknown.
 export function dismissalStatus(
 	issue: number | undefined,
-	life: Map<number, boolean>,
+	life: Map<number, Status>,
 	synced: boolean,
-): "decides-nothing" | "in-force" | "not-known" {
+): Status | "not-known" {
 	if (issue === undefined) return "in-force";
-	const live = synced ? life.get(issue) : undefined;
-	return live === undefined
-		? "not-known"
-		: live
-			? "decides-nothing"
-			: "in-force";
+	return (synced ? life.get(issue) : undefined) ?? "not-known";
 }
 
 // Each direct file of the folder, by name, when it serves the department and the
@@ -425,13 +441,13 @@ async function precedentBlocks(
 // its analysis when it has one, else at the fetched revision, which is always the tip.
 async function relationsBlocks(
 	input: RoleInput,
+	read: NonNullable<RoleInput["relations"]>,
 	order: Taken,
+	number: number,
 	stage: Stage | null,
 	revision: string,
-	since: string,
+	behind: readonly string[],
 ): Promise<Block[] | null> {
-	const read = input.relations;
-	if (read === null || order.issue === null) return null;
 	const sha = stage?.sha ?? NONE;
 	const ref =
 		read.ref === "case" && fits("revision", sha) && sha !== NONE
@@ -444,14 +460,17 @@ async function relationsBlocks(
 				precinct: order.precinct,
 				work: {
 					kind: input.number === "pull" ? "pull" : "issue",
-					number: order.issue,
+					number,
 				},
 				ref,
 				tip: revision,
 				paths: [],
 				rulings: read.rulings,
 				fold: true,
-				since,
+				synced: {
+					issues: !behind.includes("issues"),
+					pulls: !behind.includes("pulls"),
+				},
 			})
 		).blocks;
 	} catch (e) {
@@ -497,7 +516,7 @@ export async function tickStart(args: string[]): Promise<number> {
 	// They are judged once, in the take transaction or at a stop before it. A take or a
 	// stop ends the count of no-progress first, so a repeated wake of this run never counts.
 	const judge = (db: Database) =>
-		o.blocks.unshift(
+		o.prepend(
 			...reconcileAlarms(db, now(), false, "journal").map((line) => ({ line })),
 		);
 	const stop = (outcome: string, report: string) => {
@@ -574,7 +593,7 @@ export async function tickStart(args: string[]): Promise<number> {
 			return ended(t, o, "silent", `Order stale: ${stage.line}`, id);
 	}
 	// the relations stand here, after the stage; they are built last, so a tick that ends first runs no command
-	const relationsAt = o.blocks.length;
+	o.reserve(RELATIONS_SLOT);
 	let files: string | null = null;
 	// the Departments lines of the constitution that passed its check; null when the role reads it
 	let departments: [string, string][] | null = null;
@@ -662,23 +681,33 @@ export async function tickStart(args: string[]): Promise<number> {
 	if (pd !== null) {
 		const life =
 			input.dismissals === null
-				? new Map<number, boolean>()
+				? new Map<number, Status>()
 				: withDb((db) => issueLife(db, p));
+		// An applying role has no status line to say not-known, so it goes by the cache as
+		// the sync left it: only an issue cached as open or fixed withholds a dismissal.
 		const handed = (h: Header) =>
 			h.kind !== DISMISSAL ||
 			input.dismissals === "status" ||
 			(input.dismissals === "applying" &&
-				(h.issue === undefined || life.get(h.issue) !== true));
+				(h.issue === undefined || life.get(h.issue) !== "decides-nothing"));
 		const statusOf = (h: Header) =>
 			input.dismissals === "status"
 				? dismissalStatus(h.issue, life, !head.behind.includes("issues"))
 				: null;
 		await precedentBlocks(o, p, revision, files, pd, handed, statusOf);
 	}
-	if (input.relations !== null) {
-		const read = await relationsBlocks(input, order, stage, revision, stamp);
+	if (input.relations !== null && order.issue !== null) {
+		const read = await relationsBlocks(
+			input,
+			input.relations,
+			order,
+			order.issue,
+			stage,
+			revision,
+			head.behind,
+		);
 		if (read === null) o.selfs.push("relations");
-		else o.blocks.splice(relationsAt, 0, ...read);
+		else o.fill(RELATIONS_SLOT, read);
 	}
 	const texts = await withDbAsync((db) =>
 		caseTexts(db, p, textsOf(input, order, stage), size),
@@ -760,7 +789,7 @@ export async function tickInput(args: string[]): Promise<number> {
 	// a rebuilt group has no fetched revision, so the role fills in its ref and tip and runs the command
 	if (input.relations !== null && order.issue !== null)
 		o.line(
-			`relations rebuilt: run bin/journal relations ${order.precinct} --ref <ref> --tip <tip> --${input.number === "pull" ? "pull" : "issue"} ${order.issue}`,
+			`relations rebuilt: run bin/journal relations ${order.precinct} --ref <ref> --tip <tip> --${input.number === "pull" ? "pull" : "issue"} ${order.issue}${input.relations.rulings ? "" : " --no-rulings"}`,
 		);
 	if (input.constitution) o.selfs.push("constitution");
 	const d = departmentOf(input, order, stage);
