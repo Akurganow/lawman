@@ -13,6 +13,7 @@ import {
 	authorLogin,
 	inputRejected,
 	isRecord,
+	listOf,
 	loginList,
 	text,
 	timeOf,
@@ -72,11 +73,6 @@ const reject = (why: string) =>
 const ascending = (a: number, b: number) => a - b;
 const logins = (v: unknown, what: string) => loginList(v, what, reject);
 
-function list(v: unknown, what: string): unknown[] {
-	if (!Array.isArray(v)) throw reject(`${what} is not a list`);
-	return v;
-}
-
 const timeField = (v: unknown, what: string) => timeOf(v, what, reject);
 
 function readComment(raw: unknown): Comment {
@@ -105,7 +101,7 @@ function readReview(raw: unknown): Pull["changesRequested"][number] {
 // A path outside the class means the list is not whole, so the pull request counts as without files.
 function readFiles(value: unknown): string[] | null {
 	if (value === undefined || value === null) return null;
-	const paths = list(value, "files").map((path) => {
+	const paths = listOf(value, "files", reject).map((path) => {
 		if (typeof path !== "string") throw reject("files holds a non-text entry");
 		return path;
 	});
@@ -119,15 +115,17 @@ function readPull(raw: Obj): Pull {
 		number: raw.number as number,
 		url: linkOrNull(raw.url),
 		body: text(raw.body),
-		closes: list(raw.closes, "closes").map((n) => {
+		closes: listOf(raw.closes, "closes", reject).map((n) => {
 			if (!Number.isInteger(n)) throw reject("closes holds a non-integer");
 			return n as number;
 		}),
 		files: readFiles(raw.files),
-		comments: list(raw.comments, "comments").map(readComment),
-		changesRequested: list(raw.changesRequested, "changesRequested").map(
-			readReview,
-		),
+		comments: listOf(raw.comments, "comments", reject).map(readComment),
+		changesRequested: listOf(
+			raw.changesRequested,
+			"changesRequested",
+			reject,
+		).map(readReview),
 	};
 }
 
@@ -141,7 +139,7 @@ function readForm(input: string): { writers: Set<string>; pulls: unknown[] } {
 	if (!isRecord(data)) throw reject("stdin is not a JSON object");
 	return {
 		writers: new Set(logins(data.writers, "writers")),
-		pulls: list(data.pulls, "pulls"),
+		pulls: listOf(data.pulls, "pulls", reject),
 	};
 }
 
