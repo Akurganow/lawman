@@ -3,6 +3,7 @@ import { CleanFailed, cleaning } from "./cache-text";
 import { cleanCharacters } from "./clean";
 import { EXIT, Fail, out, withDb } from "./db";
 import { decide } from "./decider";
+import { readHistory, readLinks } from "./history";
 import { type Block, fencedBlock, renderAll } from "./input-parts";
 import {
 	commandFolder,
@@ -25,7 +26,7 @@ export type Call = { args: string[]; author: string; reset: boolean };
 
 const COMMANDS_USAGE = "commands [<precinct>]";
 const RUN_USAGE =
-	"run <precinct> <fetch|identity|files <revision>|file <revision> <path>|decider <issue|pull> <number>|issues --author <login> [--reset]|pulls --author <login>>";
+	"run <precinct> <fetch|identity|files <revision>|file <revision> <path>|history <revision> <path>|links <commit>...|decider <issue|pull> <number>|issues --author <login> [--reset]|pulls --author <login>>";
 const RESET = "--reset";
 const WORDS = ["issue", "pull"];
 const SLOTS: Record<Operation, Slot[]> = {
@@ -36,7 +37,14 @@ const SLOTS: Record<Operation, Slot[]> = {
 	decider: ["word", "number"],
 	file: ["revision", "path"],
 	files: ["revision"],
+	history: ["revision", "path"],
+	links: ["revision"],
 };
+// the last slot of these operations repeats, one or more times
+const VARIADIC: Operation[] = ["links"];
+const slotAt = (operation: Operation, i: number) =>
+	SLOTS[operation][i] ??
+	(VARIADIC.includes(operation) ? SLOTS[operation].at(-1) : undefined);
 
 export class Refused {
 	constructor(
@@ -61,6 +69,10 @@ export const SELF_TASK: Record<
 	decider: "read from the host who last closed or merged it",
 	files: "list the files of the clone at that commit",
 	file: "read that file of the clone at that commit",
+	history:
+		"read from the clone the changes of that path up to that commit with renames followed, whether the path is there and which change last wrote each line",
+	links:
+		"read from the host, for each of those commits, the pull requests whose merge brought it into the default branch",
 	release: "put the release files of that tag into that folder",
 	verify: "check the signature of the release asset",
 	"law-version":
@@ -98,7 +110,13 @@ const isOperation = (name: string | undefined): name is Operation =>
 // the journal's own flags of issues and pulls, as sync takes them
 function parseCall(operation: Operation, rest: string[]): Call {
 	if (operation !== "issues" && operation !== "pulls") {
-		if (rest.length !== SLOTS[operation].length) throw usage(RUN_USAGE);
+		const wanted = SLOTS[operation].length;
+		if (
+			VARIADIC.includes(operation)
+				? rest.length < wanted
+				: rest.length !== wanted
+		)
+			throw usage(RUN_USAGE);
 		return { args: rest, author: "", reset: false };
 	}
 	const flags = operation === "issues" ? rest.filter((a) => a !== RESET) : rest;
@@ -116,6 +134,10 @@ const fitsSlot = (slot: Slot, value: string) =>
 
 const characters = (text: string) => cleaning(() => cleanCharacters(text));
 
+// the text of an answer as a fence, after the character layer
+const fenced = async (label: string, text: string) =>
+	renderAll([fencedBlock(label, await characters(text))]);
+
 function oneLine(text: string, kind: "revision" | "login"): string {
 	const line = text.replace(/\r?\n$/, "");
 	if (/[\r\n]/.test(line) || !fits(kind, line))
@@ -132,10 +154,12 @@ const READERS: Record<
 	issues: (text, name, call) => syncIssues(name, call.author, text, call.reset),
 	pulls: (text, name, call) => syncPulls(name, call.author, text),
 	decider: async (text) => decide(text),
-	file: async (text) =>
-		renderAll([fencedBlock("file", await characters(text))]),
-	files: async (text) =>
-		renderAll([fencedBlock("files", await characters(text))]),
+	file: (text) => fenced("file", text),
+	files: (text) => fenced("files", text),
+	// the answer as the journal read it, so a dropped value is gone and `partial` says so
+	history: (text) => fenced("history", JSON.stringify(readHistory(text))),
+	links: (text, _name, call) =>
+		fenced("links", JSON.stringify(readLinks(text, call.args))),
 };
 
 // the standard output of a file that ran and exited 0
@@ -210,7 +234,11 @@ export async function operate(
 ): Promise<Operated> {
 	try {
 		if (
-			!SLOTS[operation].every((slot, i) => fitsSlot(slot, call.args[i] ?? ""))
+			call.args.length < SLOTS[operation].length ||
+			!call.args.every((arg, i) => {
+				const slot = slotAt(operation, i);
+				return slot !== undefined && fitsSlot(slot, arg);
+			})
 		)
 			throw new Refused("argument", EXIT.COMMAND);
 		if (!hasCommand(precinctPlace(name), operation))

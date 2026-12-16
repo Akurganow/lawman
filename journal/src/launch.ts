@@ -10,6 +10,8 @@ export const PRECINCT_OPERATIONS = [
 	"decider",
 	"file",
 	"files",
+	"history",
+	"links",
 ] as const;
 export const LAW_VERSION = "law-version";
 export const INSTALLATION_OPERATIONS = [

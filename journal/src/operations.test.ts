@@ -166,6 +166,8 @@ describe("run: the arguments", () => {
 		["file", [SHA, "../a.md"]],
 		["file", [SHA, "/etc/a"]],
 		["files", ["a;b"]],
+		["history", [SHA, "a b"]],
+		["links", [SHA, "-x"]],
 		["decider", ["issue", "01"]],
 		["decider", ["issue", "-1"]],
 		["decider", ["review", "3"]],
@@ -208,6 +210,147 @@ describe("run: the operations", () => {
 		expect((await run("files", SHA)).out).toBe("~~~files\na.md\nb c.md\n~~~\n");
 	});
 
+	const A = "a".repeat(40);
+	const B = "b".repeat(40);
+	const C = "c".repeat(40);
+	const answer = (operation: string, body: unknown, guard = "") =>
+		command(
+			configs("main"),
+			operation,
+			`${guard}printf '%s' '${JSON.stringify(body)}'`,
+		);
+	const change = (id: string, path: string) => ({
+		id,
+		time: "2026-10-14T09:00:00Z",
+		path,
+		subject: "Subject",
+	});
+
+	test("history prints the answer as read; a value outside its class is dropped and the answer is partial", async () => {
+		answer("history", {
+			present: true,
+			changes: [
+				change(A, "src/a.ts"),
+				change(B, "src/a b.ts"),
+				change("abc", "src/c.ts"),
+			],
+			owners: [
+				{ id: A, from: 1, to: 2 },
+				{ id: "ABC", from: 3, to: 3 },
+			],
+		});
+		expect(await run("history", SHA, "src/a.ts")).toEqual({
+			code: EXIT.OK,
+			out: `~~~history\n${JSON.stringify({
+				present: true,
+				changes: [change(A, "src/a.ts")],
+				owners: [{ id: A, from: 1, to: 2 }],
+				partial: true,
+			})}\n~~~\n`,
+			err: "",
+		});
+	});
+
+	test("links takes many commits; one that the answer omits is unread, not empty", async () => {
+		const pull = {
+			number: 7,
+			mergedAt: "2026-10-14T09:30:00Z",
+			title: "Title",
+			closes: [3],
+		};
+		answer(
+			"links",
+			{
+				commits: [
+					{ commit: A, pulls: [pull] },
+					{ commit: B, pulls: [] },
+				],
+			},
+			`[ "$*" = "${A} ${B} ${C}" ] || exit 9\n`,
+		);
+		expect(await run("links", A, B, C)).toEqual({
+			code: EXIT.OK,
+			out: `~~~links\n${JSON.stringify({
+				commits: [
+					{ commit: A, pulls: [pull] },
+					{ commit: B, pulls: [] },
+				],
+				unread: [C],
+				partial: false,
+			})}\n~~~\n`,
+			err: "",
+		});
+	});
+
+	test("a links entry whose commit fails the class is dropped and the answer is partial", async () => {
+		answer("links", { commits: [{ commit: "a b", pulls: [] }] });
+		expect((await run("links", A)).out).toBe(
+			`~~~links\n${JSON.stringify({ commits: [], unread: [A], partial: true })}\n~~~\n`,
+		);
+	});
+
+	test.each([
+		["history", [SHA, "a.md"], "{", "not JSON"],
+		["history", [SHA, "a.md"], "[]", "the input is not an object"],
+		[
+			"history",
+			[SHA, "a.md"],
+			JSON.stringify({
+				present: false,
+				changes: [],
+				owners: [{ id: A, from: 1, to: 1 }],
+			}),
+			"owners is not empty although the path is not present",
+		],
+		[
+			"history",
+			[SHA, "a.md"],
+			JSON.stringify({
+				present: true,
+				changes: [{ ...change(A, "a.md"), time: "x" }],
+				owners: [],
+			}),
+			"a change time is not a time",
+		],
+		[
+			"history",
+			[SHA, "a.md"],
+			JSON.stringify({
+				present: true,
+				changes: [{ ...change(A, "a.md"), subject: "a\nb" }],
+				owners: [],
+			}),
+			"a change subject is not one line",
+		],
+		[
+			"links",
+			[A],
+			JSON.stringify({ commits: [{ commit: B, pulls: [] }] }),
+			"commits holds a commit that was not asked",
+		],
+		[
+			"links",
+			[A],
+			JSON.stringify({
+				commits: [
+					{ commit: A, pulls: [] },
+					{ commit: A, pulls: [] },
+				],
+			}),
+			"commits holds a commit twice",
+		],
+	])(
+		"%s output outside its form is refused: %j %#",
+		async (operation, args, body, why) => {
+			command(configs("main"), operation, `printf '%s' '${body}'`);
+			const r = await run(operation, ...args);
+			expect(r.code).toBe(EXIT.SYNC_INPUT);
+			expect(r.out).toStartWith(
+				`${operation} failed reason=form\n~~~error\n${operation} input rejected: ${why}\n`,
+			);
+		},
+	);
+
 	test("decider prints what the decider command prints on the same form", async () => {
 		command(
 			configs("main"),
@@ -241,7 +384,7 @@ describe("commands", () => {
 		command(configs("main"), "file", "true");
 		expect(await inprocAsync(BASE, ["commands", "main"])).toEqual({
 			code: EXIT.OK,
-			out: `folder ${dir}\nfetch empty\nidentity empty\nissues command\npulls empty\ndecider empty\nfile command\nfiles empty\n`,
+			out: `folder ${dir}\nfetch empty\nidentity empty\nissues command\npulls empty\ndecider empty\nfile command\nfiles empty\nhistory empty\nlinks empty\n`,
 			err: "",
 		});
 	});
@@ -256,9 +399,17 @@ describe("commands", () => {
 	test("a folder without configs makes every operation empty", async () => {
 		const out = (await inprocAsync(BASE, ["commands", "main"])).out;
 		expect(out.split("\n").slice(1, -1)).toEqual(
-			["fetch", "identity", "issues", "pulls", "decider", "file", "files"].map(
-				(op) => `${op} empty`,
-			),
+			[
+				"fetch",
+				"identity",
+				"issues",
+				"pulls",
+				"decider",
+				"file",
+				"files",
+				"history",
+				"links",
+			].map((op) => `${op} empty`),
 		);
 	});
 });
@@ -331,6 +482,8 @@ test("the arguments %j are a usage error", async () => {
 	for (const args of [
 		["fetch", "x"],
 		["file", SHA],
+		["history", SHA],
+		["links"],
 		["decider", "issue"],
 		["issues"],
 		["issues", "--author", ACTING, "--reset", "--reset"],

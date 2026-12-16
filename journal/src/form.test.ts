@@ -9,6 +9,7 @@ import {
 	inputRejected,
 	loginList,
 } from "./form";
+import { readHistory, readLinks } from "./history";
 import { inproc, inprocAsync } from "./inproc";
 import { readPulls } from "./pulls";
 import {
@@ -23,7 +24,11 @@ import {
 
 tempDb();
 
-const KINDS: Exclude<FormKind, "catalog">[] = ["issues", "pulls", "decider"];
+const KINDS: Extract<FormKind, "issues" | "pulls" | "decider">[] = [
+	"issues",
+	"pulls",
+	"decider",
+];
 const FIELDS = {
 	issues: [
 		"writers",
@@ -113,7 +118,7 @@ describe("form command", () => {
 			const r = inproc(BASE, ["form", ...args]);
 			expect(r.code).toBe(EXIT.USAGE);
 			expect(r.err).toContain(
-				"usage: journal form <issues|pulls|decider|catalog>",
+				"usage: journal form <issues|pulls|decider|history|links|catalog>",
 			);
 		}
 	});
@@ -142,6 +147,25 @@ describe("each example passes its reader", () => {
 		expect(parsed.refused).toEqual([]);
 		expect(parsed.entries).toHaveLength(2);
 		expect(parsed.unresolved).toEqual([3]);
+	});
+
+	test("history", () => {
+		const read = readHistory(exampleOf("history"));
+		expect(read).toMatchObject({ present: true, partial: false });
+		expect(read.changes.map((c) => c.path)).toEqual([
+			"src/new-name.ts",
+			"src/old-name.ts",
+		]);
+		expect(read.owners).toHaveLength(2);
+	});
+
+	test("links", () => {
+		const asked = JSON.parse(exampleOf("links")).commits.map(
+			(c: { commit: string }) => c.commit,
+		);
+		const read = readLinks(exampleOf("links"), asked);
+		expect(read).toMatchObject({ unread: [], partial: false });
+		expect(read.commits.map((c) => c.pulls.length)).toEqual([1, 0]);
 	});
 
 	test("issues", () => {
