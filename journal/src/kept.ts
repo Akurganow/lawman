@@ -12,16 +12,16 @@ import type { Block } from "./input-parts";
 import { hasCommand, precinctPlace } from "./launch";
 import { operate } from "./operations";
 
-// The facts of history and links that never change for a known commit, kept across role entries.
-type Kind = "history" | "links";
+// The links of a commit never change, so they are kept across role entries. A history is read
+// each time: the local clone answers it fast, and a kept copy per commit would grow without end.
 
-// the checksum of the command file as the installation holds it, null when there is none
-function checksumOf(precinct: string, kind: Kind): string | null {
+// the checksum of the links command file as the installation holds it, null when there is none
+function checksumOf(precinct: string): string | null {
 	const place = precinctPlace(precinct);
-	if (!hasCommand(place, kind)) return null;
+	if (!hasCommand(place, "links")) return null;
 	try {
 		return new Bun.CryptoHasher("sha256")
-			.update(readFileSync(join(place, kind)))
+			.update(readFileSync(join(place, "links")))
 			.digest("hex");
 	} catch {
 		return null;
@@ -31,7 +31,6 @@ function checksumOf(precinct: string, kind: Kind): string | null {
 const kept = (
 	precinct: string,
 	checksum: string | null,
-	kind: Kind,
 	keys: string[],
 ): Map<string, string> =>
 	checksum === null
@@ -42,9 +41,9 @@ const kept = (
 						keys.flatMap((key) => {
 							const row = db
 								.query(
-									"SELECT answer FROM kept WHERE precinct = ? AND checksum = ? AND kind = ? AND key = ?",
+									"SELECT answer FROM kept WHERE precinct = ? AND checksum = ? AND key = ?",
 								)
-								.get(precinct, checksum, kind, key) as {
+								.get(precinct, checksum, key) as {
 								answer: string;
 							} | null;
 							return row === null ? [] : [[key, row.answer] as const];
@@ -57,7 +56,6 @@ const kept = (
 function keep(
 	precinct: string,
 	checksum: string | null,
-	kind: Kind,
 	facts: [key: string, answer: string][],
 	stale: Set<string> = new Set(),
 ): void {
@@ -65,8 +63,8 @@ function keep(
 	withDb((db) => {
 		for (const [key, answer] of facts)
 			db.run(
-				`INSERT OR ${stale.has(key) ? "REPLACE" : "IGNORE"} INTO kept (precinct, checksum, kind, key, answer) VALUES (?, ?, ?, ?, ?)`,
-				[precinct, checksum, kind, key, answer],
+				`INSERT OR ${stale.has(key) ? "REPLACE" : "IGNORE"} INTO kept (precinct, checksum, key, answer) VALUES (?, ?, ?, ?)`,
+				[precinct, checksum, key, answer],
 			);
 	});
 }
@@ -88,40 +86,19 @@ const call = (args: string[]) => ({ args, author: "", reset: false });
 
 export type HistoryReading = {
 	history: History | null;
-	// kept: from the store, read: from a command run now
-	from: "kept" | "read" | null;
 	// without an answer: what the operation printed, the not-read line or the refusal
 	blocks: Block[];
 };
 
-// The history of a path at a revision. Only a full commit id is a key, and only a whole
-// answer is kept, so any other revision and a partial answer are read each time.
+// The history of a path at a revision, read from a command run now and kept nowhere.
 export async function historyOf(
 	precinct: string,
 	revision: string,
 	path: string,
 ): Promise<HistoryReading> {
-	const checksum = checksumOf(precinct, "history");
-	const key = isFullCommit(revision) ? `${revision} ${path}` : null;
-	const stored =
-		key === null
-			? undefined
-			: kept(precinct, checksum, "history", [key]).get(key);
-	const known = stored === undefined ? null : again(() => readHistory(stored));
-	if (known !== null) return { history: known, from: "kept", blocks: [] };
 	const ran = await operate(precinct, "history", call([revision, path]));
-	if (ran.text === null)
-		return { history: null, from: null, blocks: ran.blocks };
-	const history = readHistory(ran.text);
-	if (key !== null && !history.partial)
-		keep(
-			precinct,
-			checksum,
-			"history",
-			[[key, ran.text]],
-			stored === undefined ? undefined : new Set([key]),
-		);
-	return { history, from: "read", blocks: [] };
+	if (ran.text === null) return { history: null, blocks: ran.blocks };
+	return { history: readHistory(ran.text), blocks: [] };
 }
 
 export type LinkEntry = {
@@ -148,8 +125,8 @@ export async function linksOf(
 	commits: string[],
 ): Promise<LinksReading> {
 	const asked = [...new Set(commits)];
-	const checksum = checksumOf(precinct, "links");
-	const stored = kept(precinct, checksum, "links", asked.filter(isFullCommit));
+	const checksum = checksumOf(precinct);
+	const stored = kept(precinct, checksum, asked.filter(isFullCommit));
 	const found = new Map<string, LinkEntry>();
 	for (const [commit, answer] of stored) {
 		const entry = again(() => readLinks(answer, [commit]).commits[0]);
@@ -183,7 +160,6 @@ export async function linksOf(
 		keep(
 			precinct,
 			checksum,
-			"links",
 			read.commits
 				.filter((e) => e.pulls.length > 0 && isFullCommit(e.commit))
 				.map((e) => [e.commit, JSON.stringify({ commits: [e] })]),

@@ -815,7 +815,7 @@ function historyLine(
 ): string {
 	const h = r?.history;
 	if (h == null) return `unread history ${path} at=${revision}`;
-	return `read history ${path} at=${revision} ${r?.from}${tip ? ` present=${h.present ? "yes" : "no"}` : ""}${h.partial ? " partial" : ""}`;
+	return `read history ${path} at=${revision}${tip ? ` present=${h.present ? "yes" : "no"}` : ""}${h.partial ? " partial" : ""}`;
 }
 
 // group 7: what was read

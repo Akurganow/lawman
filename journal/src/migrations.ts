@@ -133,15 +133,14 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE pulls ADD COLUMN files TEXT;
   ALTER TABLE pulls ADD COLUMN trusted INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE pulls ADD COLUMN spec_paths TEXT NOT NULL DEFAULT '[]';
-  -- kept facts: the answer of a history or links command for a key that never changes,
+  -- kept facts: the answer of the links command for a commit, which never changes,
   -- under the checksum of the command file that gave it
   CREATE TABLE kept (
     precinct TEXT NOT NULL,
     checksum TEXT NOT NULL,
-    kind     TEXT NOT NULL CHECK (kind IN ('history', 'links')),
     key      TEXT NOT NULL,
     answer   TEXT NOT NULL,
-    PRIMARY KEY (precinct, checksum, kind, key));
+    PRIMARY KEY (precinct, checksum, key));
   -- the rows that were cached before the new columns hold no files and no author mark, so every
   -- precinct counts as not synced for pull requests until its next sync fills them
   UPDATE precincts SET pulls_synced_at = NULL;

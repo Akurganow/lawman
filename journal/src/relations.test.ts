@@ -704,7 +704,7 @@ describe("the changes after <ref>", () => {
 });
 
 describe("what was read", () => {
-	test("each source with its time or its count, and the kept facts of a second build", async () => {
+	test("each source with its time or its count, and the kept links of a second build", async () => {
 		seed((db) => workIssue(db));
 		histories({
 			[`${REF} src/a.ts`]: history(
@@ -721,16 +721,16 @@ describe("what was read", () => {
 		expect(first.lines.slice(-4)).toEqual([
 			`read issues synced=${SYNCED}`,
 			"unread pulls",
-			`read history src/a.ts at=${REF} read`,
+			`read history src/a.ts at=${REF}`,
 			"read links asked=2 kept=0 empty=1 unread=0",
 		]);
 		const second = await ask();
 		expect(second.lines.slice(-2)).toEqual([
-			`read history src/a.ts at=${REF} kept`,
+			`read history src/a.ts at=${REF}`,
 			"read links asked=2 kept=1 empty=1 unread=0",
 		]);
-		// the history ran once, the empty link is asked again
-		expect(starts("history")).toBe(1);
+		// a history is read each time, and the empty link is asked again
+		expect(starts("history")).toBe(2);
 		expect(starts("links")).toBe(2);
 	});
 });
@@ -797,9 +797,7 @@ describe("a history read in part", () => {
 		histories({ [`${REF} src/a.ts`]: PARTIAL });
 		links({ [A]: [] });
 		const empty = await ask();
-		expect(empty.lines).toContain(
-			`read history src/a.ts at=${REF} read partial`,
-		);
+		expect(empty.lines).toContain(`read history src/a.ts at=${REF} partial`);
 		expect(group(empty, "direct")).toEqual([
 			`direct ${A} at=${day(8)} lines=unknown text="Fix"`,
 		]);
@@ -827,7 +825,7 @@ describe("a history read in part", () => {
 			`after ${X1} at=${day(12)} pull=unread lines=unknown text="After one"`,
 		]);
 		expect(r.lines).toContain(
-			`read history src/a.ts at=${TIP} read present=yes partial`,
+			`read history src/a.ts at=${TIP} present=yes partial`,
 		);
 	});
 });
@@ -874,9 +872,7 @@ describe("the names after <ref>", () => {
 		expect(group(r, "pull")).toEqual([
 			"pull 20 rel=files on=src/a.ts comments=0",
 		]);
-		expect(r.lines).toContain(
-			`read history src/a.ts at=${TIP} read present=yes`,
-		);
+		expect(r.lines).toContain(`read history src/a.ts at=${TIP} present=yes`);
 	});
 
 	test("a path that is not there at <ref> or at the tip, or whose tip was not read, gives no absence", async () => {
@@ -894,7 +890,6 @@ describe("the names after <ref>", () => {
 			"ruling 3 none",
 			"pulls none on=src/a.ts kept=trusted,writers",
 		]);
-		// a full revision's answer is kept, so each case reads another revision
 		const [gone, ungone, bare] = ["3", "4", "5"].map((c) => c.repeat(40)) as [
 			string,
 			string,
@@ -909,7 +904,7 @@ describe("the names after <ref>", () => {
 		const atGone = await ask({ tip: gone });
 		expect(absences(atGone)).toEqual([]);
 		expect(atGone.lines).toContain(
-			`read history src/a.ts at=${gone} read present=no`,
+			`read history src/a.ts at=${gone} present=no`,
 		);
 		expect(absences(await ask({ ref: ungone, tip: TIP }))).toEqual([]);
 		const unread = await ask({ tip: bare });
