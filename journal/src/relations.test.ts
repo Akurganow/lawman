@@ -2,6 +2,7 @@ import type { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { WITHHELD } from "./clean-run";
 import { inprocAsync } from "./inproc";
 import { config } from "./input-test-fixture";
 import { parseMarker } from "./markers";
@@ -77,13 +78,21 @@ function putMarker(
 	);
 }
 
-type Comment = { at: string; body?: string; marker?: string };
+type Comment = {
+	at: string;
+	body?: string;
+	marker?: string;
+	// the cleaning withheld the text, so the cache holds the notice in its place
+	withheld?: boolean;
+};
 type IssueSpec = {
 	state?: string;
 	title?: string;
 	body?: string;
 	// the lead id; the lead stands in the body unless a comment carries it
 	lead?: string;
+	// the cleaning withheld the body, so the cache holds the notice in its place
+	withheld?: boolean;
 	comments?: Comment[];
 };
 const joined = (...parts: (string | undefined)[]) =>
@@ -94,15 +103,29 @@ function addIssue(db: Database, n: number, o: IssueSpec = {}) {
 	const inBody = (o.comments ?? []).every((c) => c.marker !== raw);
 	const body = joined(o.body, inBody ? raw : undefined);
 	db.run(
-		"INSERT INTO issues (precinct, issue, state, title, created_at, body) VALUES ('main', ?, ?, ?, ?, ?)",
-		[n, o.state ?? "OPEN", o.title ?? `issue ${n}`, day(1), body],
+		"INSERT INTO issues (precinct, issue, state, title, created_at, body, withheld) VALUES ('main', ?, ?, ?, ?, ?, ?)",
+		[
+			n,
+			o.state ?? "OPEN",
+			o.title ?? `issue ${n}`,
+			day(1),
+			o.withheld ? WITHHELD : body,
+			Number(o.withheld ?? false),
+		],
 	);
 	if (raw !== undefined && inBody) putMarker(db, n, day(1), 0, body, raw);
 	(o.comments ?? []).forEach((c, i) => {
 		const text = joined(c.body, c.marker);
 		db.run(
-			"INSERT INTO comments (precinct, kind, number, id, at, body, url) VALUES ('main', 'issue', ?, ?, ?, ?, ?)",
-			[n, `IC_${n}_${i}`, c.at, text, `https://host.test/${n}#c${i}`],
+			"INSERT INTO comments (precinct, kind, number, id, at, body, url, withheld) VALUES ('main', 'issue', ?, ?, ?, ?, ?, ?)",
+			[
+				n,
+				`IC_${n}_${i}`,
+				c.at,
+				c.withheld ? WITHHELD : text,
+				`https://host.test/${n}#c${i}`,
+				Number(c.withheld ?? false),
+			],
 		);
 		if (c.marker !== undefined) putMarker(db, n, c.at, i + 1, text, c.marker);
 	});
@@ -385,6 +408,33 @@ describe("other cases", () => {
 			`case 5 state=OPEN lead=src/c.ts::k::dead-code on=src/c.ts rel=path,paths cites=- cited=- own=- comments=0 text="issue 5"`,
 			`case 6 state=OPEN lead=src/q.ts::m::dead-code on=src/a.ts rel=cites cites=src/old.ts:12-20 cited=- own=src/q.ts:,src/q.ts:3 comments=1 text="issue 6"`,
 			`case 7 state=OPEN lead=src/r.ts::n::dead-code on=src/r.ts rel=cited cites=- cited=src/r.ts:5 own=- comments=0 text="issue 7"`,
+		]);
+	});
+
+	test("a path that ends in a full stop is cited in inline code as written, and in a sentence beside the path without it", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 2, {
+				lead: "src/z.ts::g::dead-code",
+				body: "Look at `src/file.`",
+			});
+			addIssue(db, 3, {
+				lead: "src/y.ts::g::dead-code",
+				body: "Look at src/a.ts.",
+			});
+		});
+		histories({
+			[`${REF} src/a.ts`]: NAMES_OF_A,
+			[`${REF} src/file.`]: history([change(C, day(1), "src/file.", "Add")]),
+		});
+		const r = await ask({ paths: ["src/file."] });
+		expect(
+			group(r, "case").map((l) =>
+				l.split(" ").filter((f) => /^(\d+|on=.*|cites=.*)$/.test(f)),
+			),
+		).toEqual([
+			["2", "on=src/file.", "cites=src/file.:"],
+			["3", "on=src/a.ts", "cites=src/a.ts:"],
 		]);
 	});
 
@@ -1049,6 +1099,54 @@ describe("the closing lines of the groups", () => {
 		expect(closings(r)).toContain(
 			"pulls incomplete on=src/a.ts because=history-partial",
 		);
+	});
+
+	test("a lead text that cleaning withheld is a gap, so no `cases none` and no `pulls none` stand on it", async () => {
+		seed((db) => {
+			workIssue(db);
+			// the lead marker is cached, the text that carries it is withheld
+			addIssue(db, 2, { lead: "src/z.ts::g::dead-code", withheld: true });
+			addIssue(db, 3, {
+				lead: "src/y.ts::g::dead-code",
+				comments: [
+					{
+						at: day(2),
+						marker: lead("", "src/y.ts::g::dead-code"),
+						withheld: true,
+					},
+				],
+			});
+			addPull(db, 20, { issues: [2], files: ["src/other.ts"] });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, SYNCED);
+		const r = await ask();
+		expect(group(r, "case")).toEqual([]);
+		expect(closings(r)).toEqual([
+			"cases incomplete on=src/a.ts because=lead-unread",
+			"pulls incomplete on=src/a.ts because=lead-unread",
+			"after none",
+		]);
+		expect(r.lines.join("\n")).not.toContain(WITHHELD);
+	});
+
+	test("a sync that commits while a host operation runs changes none of the facts already read", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 2, { lead: "src/z.ts::g::dead-code" });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, SYNCED);
+		// the history command rewrites the lead text of case 2 to cite the work path, as a sync would
+		const place = configs("main");
+		const answer = `cat "history-$1-$(printf %s "$2" | tr / _)"`;
+		command(
+			place,
+			"history",
+			`LAWMAN_DB="${dbFile}" "${process.execPath}" -e 'import { Database } from "bun:sqlite"; new Database(process.env.LAWMAN_DB).run("UPDATE issues SET body = ? WHERE issue = 2", ["see src/a.ts:3"])'\n${answer}`,
+		);
+		const r = await ask();
+		expect(group(r, "case")).toEqual([]);
 	});
 
 	test("the command syncs no cache and gives last-sync in place of the unsynced codes", async () => {

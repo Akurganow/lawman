@@ -71,6 +71,10 @@ type Case = {
 	// paths= of the newest marker of each role
 	paths: string[];
 	ruling: { kind: string; at: string; ord: string } | null;
+	// the text that carries the lead; null when there is no lead or the text was not read
+	leadText: string | null;
+	// the link of the ruling's comment
+	rulingUrl: string | null;
 };
 type PullFacts = {
 	number: number;
@@ -109,7 +113,12 @@ function idPlace(id: string): { path: string | null; symbol: string } {
 	return { path: path !== null && fits("path", path) ? path : null, symbol };
 }
 
-function snapshotOf(db: Database, precinct: string): Snapshot {
+// One read of the caches: the case facts, the lead texts and the rulings' links come from the
+// same state, so a sync that commits meanwhile cannot mix two of them.
+const snapshotOf = (db: Database, precinct: string): Snapshot =>
+	db.transaction(() => readSnapshot(db, precinct))();
+
+function readSnapshot(db: Database, precinct: string): Snapshot {
 	const synced = (db
 		.query("SELECT synced_at, pulls_synced_at FROM precincts WHERE name = ?")
 		.get(precinct) as {
@@ -139,6 +148,8 @@ function snapshotOf(db: Database, precinct: string): Snapshot {
 			symbol: NONE,
 			paths: [],
 			ruling: null,
+			leadText: null,
+			rulingUrl: null,
 		});
 	for (const r of db
 		.query(
@@ -182,6 +193,12 @@ function snapshotOf(db: Database, precinct: string): Snapshot {
 	for (const [issue, byRole] of written) {
 		const c = cases.get(issue);
 		if (c !== undefined) c.paths = [...new Set([...byRole.values()].flat())];
+	}
+	for (const c of cases.values()) {
+		c.leadText = leadText(db, precinct, c);
+		if (c.ruling !== null)
+			c.rulingUrl =
+				rulingCommentOf(db, precinct, c.issue, c.ruling.ord)?.url ?? null;
 	}
 	const pullComments = counts(db, precinct, "pull");
 	const pulls = (
@@ -229,25 +246,31 @@ function leadText(db: Database, precinct: string, c: Case): string | null {
 const TOKEN = /[A-Za-z0-9._/:-]+/g;
 const CITED = /^([^:]+)(?::([1-9][0-9]*)(?:-([1-9][0-9]*))?)?$/;
 
+const citeOf = (token: string): Cite | null => {
+	const [path = "", a, b] = token.match(CITED)?.slice(1) ?? [];
+	const from = a === undefined ? 0 : Number(a);
+	const to = b === undefined ? from : Number(b);
+	return fits("path", path) && Number.isSafeInteger(to) && from <= to
+		? { path, from, to }
+		: null;
+};
+
 // The paths that a Markdown text writes in its text and inline code, each with its line or
 // range. Code blocks and HTML are no text, so a marker or a quote in them never counts.
+// Inline code is exact, so its token stands as written and only then loses a trailing full
+// stop or colon. In running text a trailing full stop may end the sentence or belong to the
+// path, so both readings stand.
 function citationsIn(text: string): Cite[] {
 	const found: Cite[] = [];
 	visit(unified().use(remarkParse).parse(text), (node) => {
 		if (node.type !== "text" && node.type !== "inlineCode") return;
 		for (const token of node.value.match(TOKEN) ?? []) {
-			// a sentence's full stop or colon is no part of the citation
-			const m = token.replace(/[.:]+$/, "").match(CITED);
-			const [path = "", a, b] = m?.slice(1) ?? [];
-			const from = a === undefined ? 0 : Number(a);
-			const to = b === undefined ? from : Number(b);
-			if (
-				m !== null &&
-				fits("path", path) &&
-				Number.isSafeInteger(to) &&
-				from <= to
-			)
-				found.push({ path, from, to });
+			const readings = [token, token.replace(/[.:]+$/, "")]
+				.map(citeOf)
+				.filter((c) => c !== null);
+			found.push(
+				...(node.type === "inlineCode" ? readings.slice(0, 1) : readings),
+			);
 		}
 	});
 	return found;
@@ -391,6 +414,8 @@ type State = "whole" | "partial" | "unread";
 type Reads = {
 	// the issues cache was not synced in this entry
 	issues: string | null;
+	// the text of some case's lead was withheld or missing, so what it cites is not known
+	leads: string | null;
 	// the pulls cache was not synced in this entry
 	pulls: string | null;
 	// some pull request but the work's own carries no files
@@ -446,6 +471,11 @@ function readsOf(
 				: code;
 	return {
 		issues: unsynced(req.synced?.issues, snap.issuesAt, "issues-unsynced"),
+		leads: [...snap.cases.values()].some(
+			(c) => c.lead !== null && c.leadText === null,
+		)
+			? "lead-unread"
+			: null,
 		pulls: unsynced(req.synced?.pulls, snap.pullsAt, "pulls-unsynced"),
 		files: snap.pulls.some(
 			(p) => p.files === null && p.number !== scope.ownPull?.number,
@@ -561,79 +591,67 @@ type Related = {
 function relatedOf(f: Facts): Related[] {
 	const { snap, scope, owners, names } = f;
 	const { issue, sources, written } = scope;
-	const { precinct } = f.req;
 	const fieldNames = new Set([...written].flatMap((p) => names.get(p) ?? []));
 	const leadNames = new Set(
 		issue?.leadPath == null ? [] : (names.get(issue.leadPath) ?? []),
 	);
 	const sourceNumbers = new Set(sources.map((c) => c.issue));
-	return withDb((db) => {
-		const workText = issue === undefined ? null : leadText(db, precinct, issue);
-		const workCites = workText === null ? [] : citationsIn(workText);
-		const found: Related[] = [];
-		for (const c of [...snap.cases.values()].sort(
-			(a, b) => a.issue - b.issue,
-		)) {
-			if (c.issue === issue?.issue) continue;
-			const rels = new Set<string>();
-			const on = new Set<string>();
-			const meet = (rel: string, name: string | null) => {
-				for (const p of name === null ? [] : (owners.get(name) ?? [])) {
-					rels.add(rel);
-					on.add(p);
-				}
-			};
-			meet("path", c.leadPath);
-			if (
-				c.leadPath !== null &&
-				leadNames.has(c.leadPath) &&
-				c.symbol !== NONE &&
-				c.symbol === issue?.symbol
-			)
-				rels.add("symbol");
-			for (const p of c.paths) meet("paths", p);
-			if (c.leadPath !== null && fieldNames.has(c.leadPath)) {
-				rels.add("paths");
-				for (const p of owners.get(c.leadPath) ?? []) on.add(p);
+	const workCites = citationsIn(issue?.leadText ?? "");
+	const found: Related[] = [];
+	for (const c of [...snap.cases.values()].sort((a, b) => a.issue - b.issue)) {
+		if (c.issue === issue?.issue) continue;
+		const rels = new Set<string>();
+		const on = new Set<string>();
+		const meet = (rel: string, name: string | null) => {
+			for (const p of name === null ? [] : (owners.get(name) ?? [])) {
+				rels.add(rel);
+				on.add(p);
 			}
-			// the citations stand as the lead text wrote them; `on` names the work path
-			const text = leadText(db, precinct, c);
-			const citations = text === null ? [] : citationsIn(text);
-			const cites = citations.filter((x) => owners.has(x.path));
-			const own = citations.filter((x) => x.path === c.leadPath);
-			for (const x of cites)
-				for (const p of owners.get(x.path) ?? []) on.add(p);
-			if (cites.length > 0) rels.add("cites");
-			const known = new Set([
-				...(c.leadPath === null ? [] : [c.leadPath]),
-				...c.paths,
-			]);
-			const cited = workCites.filter(
-				(x) => known.has(x.path) && !owners.has(x.path),
-			);
-			for (const x of cited) on.add(x.path);
-			if (cited.length > 0) rels.add("cited");
-			if (sourceNumbers.has(c.issue)) {
-				rels.add("source");
-				for (const p of [c.leadPath, ...c.paths]) if (p !== null) on.add(p);
-			}
-			if (rels.size === 0) continue;
-			const ruled =
-				c.ruling === null
-					? undefined
-					: rulingCommentOf(db, precinct, c.issue, c.ruling.ord);
-			found.push({
-				c,
-				on,
-				rels: sorted(rels),
-				cites,
-				cited,
-				own,
-				url: ruled?.url ?? null,
-			});
+		};
+		meet("path", c.leadPath);
+		if (
+			c.leadPath !== null &&
+			leadNames.has(c.leadPath) &&
+			c.symbol !== NONE &&
+			c.symbol === issue?.symbol
+		)
+			rels.add("symbol");
+		for (const p of c.paths) meet("paths", p);
+		if (c.leadPath !== null && fieldNames.has(c.leadPath)) {
+			rels.add("paths");
+			for (const p of owners.get(c.leadPath) ?? []) on.add(p);
 		}
-		return found;
-	});
+		// the citations stand as the lead text wrote them; `on` names the work path
+		const citations = citationsIn(c.leadText ?? "");
+		const cites = citations.filter((x) => owners.has(x.path));
+		const own = citations.filter((x) => x.path === c.leadPath);
+		for (const x of cites) for (const p of owners.get(x.path) ?? []) on.add(p);
+		if (cites.length > 0) rels.add("cites");
+		const known = new Set([
+			...(c.leadPath === null ? [] : [c.leadPath]),
+			...c.paths,
+		]);
+		const cited = workCites.filter(
+			(x) => known.has(x.path) && !owners.has(x.path),
+		);
+		for (const x of cited) on.add(x.path);
+		if (cited.length > 0) rels.add("cited");
+		if (sourceNumbers.has(c.issue)) {
+			rels.add("source");
+			for (const p of [c.leadPath, ...c.paths]) if (p !== null) on.add(p);
+		}
+		if (rels.size === 0) continue;
+		found.push({
+			c,
+			on,
+			rels: sorted(rels),
+			cites,
+			cited,
+			own,
+			url: c.rulingUrl,
+		});
+	}
+	return found;
 }
 
 const REL_ORDER = ["path", "symbol", "paths", "cites", "cited", "source"];
@@ -691,7 +709,12 @@ function closing(
 
 // group 2 closes after its case lines
 const caseClosing = (f: Facts, related: Related[]): string[] =>
-	closing(f, "cases", [f.reads.issues, ...f.reads.paths], related.length > 0);
+	closing(
+		f,
+		"cases",
+		[f.reads.issues, f.reads.leads, ...f.reads.paths],
+		related.length > 0,
+	);
 
 // group 3: rulings; a case without one has none only from an issues cache synced in this entry
 function rulingLines(f: Facts, related: Related[]): string[] {
@@ -757,7 +780,12 @@ function pullLines(f: Facts, related: Related[]): string[] {
 		...closing(
 			f,
 			"pulls",
-			[reads.pulls, reads.files ? "files-unread" : null, ...reads.paths],
+			[
+				reads.pulls,
+				reads.leads,
+				reads.files ? "files-unread" : null,
+				...reads.paths,
+			],
 			lines.length > 0,
 			" kept=trusted,writers",
 		),
