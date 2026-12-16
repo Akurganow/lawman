@@ -14,6 +14,7 @@ import {
 	LEAD_ID,
 	tempDb,
 } from "./test-helpers";
+import { dismissalStatus } from "./tick-start";
 import {
 	CONSTITUTION,
 	departmentPage,
@@ -58,8 +59,11 @@ const LINES = {
 	k: "precedent k kind=dismissal departments=logic finding=-",
 };
 const ALL = Object.values(LINES);
-// the roles that do not receive a dismissal
-const PLAIN = ALL.filter((l) => l !== LINES.j && l !== LINES.k);
+// a dismissal that names no issue stands in force; the roles with a status print it
+const IN_FORCE = (line: string) => `${line} status=in-force`;
+const WITH_STATUS = ALL.map((l) =>
+	l === LINES.j || l === LINES.k ? IN_FORCE(l) : l,
+);
 const FIXTURES = [LINES.a, LINES.b, LINES.d, LINES.e, LINES.h, LINES.i];
 const SELF = "self precedents .lawman/precedents/";
 
@@ -105,13 +109,13 @@ const ROLES: Record<string, Role> = {
 	investigation: {
 		order: { issue: 3 },
 		setup: (t) => host({ tree: t, issues: { 3: withLead("fixtures") } }),
-		expected: FIXTURES,
+		expected: [...FIXTURES, IN_FORCE(LINES.j)],
 	},
 	prosecutor: {
 		order: { issue: 3 },
 		setup: (t) =>
 			host({ tree: t, issues: { 3: withLead("fixtures", caseMark()) } }),
-		expected: PLAIN,
+		expected: WITH_STATUS,
 	},
 	clerk: {
 		order: { issue: 3 },
@@ -166,6 +170,59 @@ describe("the precedents of the tick group", () => {
 			(l) => l.split(" ")[1],
 		);
 		expect(handedOut).toEqual(["3-declined", "4-absent", "5-bare"]);
+	});
+
+	test("a role with a status gets every dismissal of its department, each with the status of the issue it names", async () => {
+		const dismissal = (issue?: number) =>
+			file(
+				`kind: dismissal\ndepartments: []\n${issue === undefined ? "" : `issue: ${issue}\n`}finding: ${LEAD_ID}`,
+			);
+		setUp();
+		orderOf("prosecutor", { issue: 3 });
+		host({
+			tree: tree({
+				"1-open.md": dismissal(4),
+				"2-done.md": dismissal(5),
+				"3-declined.md": dismissal(6),
+				"4-absent.md": dismissal(9),
+				"5-bare.md": dismissal(),
+			}),
+		});
+		// a sync replaces the cache rows, so the closed reasons go in through the host
+		const form = JSON.parse(
+			issuesJson({
+				3: withLead("fixtures", caseMark()),
+				4: { state: "OPEN" },
+				5: { state: "CLOSED" },
+				6: { state: "CLOSED" },
+			}),
+		);
+		form.issues[2].stateReason = "COMPLETED";
+		form.issues[3].stateReason = "NOT_PLANNED";
+		writeFileSync(join(configs("main"), "issues.json"), JSON.stringify(form));
+		const statuses = precedentLines(await start("prosecutor")).map((l) =>
+			l.replace(/^precedent (\S+) .* status=/, "$1 "),
+		);
+		expect(statuses).toEqual([
+			"1-open decides-nothing",
+			"2-done decides-nothing",
+			"3-declined in-force",
+			"4-absent not-known",
+			"5-bare in-force",
+		]);
+	});
+
+	test("a dismissal is not known from an issues cache that this tick did not sync", () => {
+		const cached = new Map([
+			[4, true],
+			[5, false],
+		]);
+		expect(
+			[4, 5, 9, undefined].map((n) => dismissalStatus(n, cached, false)),
+		).toEqual(["not-known", "not-known", "not-known", "in-force"]);
+		expect(
+			[4, 5, 9, undefined].map((n) => dismissalStatus(n, cached, true)),
+		).toEqual(["decides-nothing", "in-force", "not-known", "in-force"]);
 	});
 
 	test("a file that the command wrote is handed out as a dismissal with its finding", async () => {
@@ -263,6 +320,8 @@ describe("the precedents of the tick group", () => {
 			LINES.e,
 			LINES.h,
 			LINES.i,
+			IN_FORCE(LINES.j),
+			IN_FORCE(LINES.k),
 			SELF,
 		]);
 		expect(out).not.toContain("bad name");

@@ -67,21 +67,38 @@ describe("the role table", () => {
 		});
 	});
 
-	test("only patrol, the response unit and oversight receive a dismissal", () => {
-		const dismissals = Object.fromEntries(
-			ROLE_NAMES.map((role) => [role, inputOf(role)?.dismissals]),
+	test("patrol, the response unit and oversight get the dismissals that apply, six roles all with a status, and seven roles a relations block", () => {
+		expect(
+			Object.fromEntries(
+				ROLE_NAMES.map((role) => [role, inputOf(role)?.dismissals]),
+			),
+		).toEqual({
+			patrol: "applying",
+			"response-unit": "applying",
+			investigation: "status",
+			prosecutor: "status",
+			defender: "status",
+			court: "status",
+			clerk: null,
+			"spec-writer": "status",
+			executor: "status",
+			oversight: "applying",
+			[DUTY_DESK]: undefined,
+		});
+		const relations = Object.fromEntries(
+			ROLE_NAMES.map((role) => [role, inputOf(role)?.relations]),
 		);
-		expect(dismissals).toEqual({
-			patrol: true,
-			"response-unit": true,
-			investigation: false,
-			prosecutor: false,
-			defender: false,
-			court: false,
-			clerk: false,
-			"spec-writer": false,
-			executor: false,
-			oversight: true,
+		expect(relations).toEqual({
+			patrol: null,
+			"response-unit": null,
+			investigation: { ref: "fetched", rulings: true },
+			prosecutor: { ref: "case", rulings: true },
+			defender: { ref: "case", rulings: true },
+			court: { ref: "case", rulings: true },
+			clerk: { ref: "fetched", rulings: false },
+			"spec-writer": { ref: "fetched", rulings: true },
+			executor: { ref: "fetched", rulings: true },
+			oversight: null,
 			[DUTY_DESK]: undefined,
 		});
 	});

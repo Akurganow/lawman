@@ -290,6 +290,8 @@ const NO_LEAD = {
 type CaseStage = {
 	need: Need;
 	department: string;
+	// the analysed commit of the newest case marker, `-` when there is none
+	sha: string;
 	state: string;
 	pull: string;
 	line: string;
@@ -333,6 +335,7 @@ export function caseStage(
 	return {
 		need,
 		department: String(l.department),
+		sha: l.sha,
 		state: row.state,
 		pull: clerk.pull,
 		line: `need=${need} round=${l.round} returned=${l.returned} department=${l.department} sha=${l.sha} state=${row.state} lead=${l.lead} related=${l.related} priority=${clerk.priority} job=${clerk.job} action=${clerk.action} pull=${clerk.pull} sources=${clerk.sources} branch=${clerk.branch} kind=${l.kind} answer=${row.answer ?? "-"} answer_id=${row.answer_id ?? "-"}`,

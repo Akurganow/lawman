@@ -2,6 +2,8 @@ import type { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { inprocAsync } from "./inproc";
+import { config } from "./input-test-fixture";
 import { parseMarker } from "./markers";
 import {
 	command,
@@ -12,6 +14,7 @@ import {
 import { type RelationsRequest, relationsOf } from "./relations";
 import {
 	addPrecincts,
+	BASE,
 	dbFile,
 	lead,
 	mark,
@@ -749,5 +752,84 @@ describe("a source that was not read", () => {
 		expect(group(r, "ruling")).toEqual([]);
 		expect(group(r, "pulls")).toEqual([]);
 		expect(group(r, "merged").concat(group(r, "unlinked"))).toHaveLength(1);
+	});
+});
+
+describe("the relations command", () => {
+	const run = (...args: string[]) =>
+		inprocAsync(BASE, ["relations", "main", ...args]);
+	const base = ["--ref", REF, "--tip", TIP];
+
+	test("prints part 1 of the block of the paths with no open tick, and the work's head line beside an issue or a pull request", async () => {
+		seed((db) => {
+			workIssue(db);
+			addPull(db, 9, { files: ["src/f.ts"] });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		const paths = await run(...base, "src/a.ts");
+		expect(paths.code).toBe(0);
+		expect(paths.out.split("\n")[0]).toBe(
+			"lawman input 1 relations=main part 1 of 1",
+		);
+		expect(paths.out).toContain(
+			`\nrelations work=paths ref=${REF} tip=${TIP}\n`,
+		);
+		expect(paths.out).toContain("\npath src/a.ts names=src/a.ts,src/old.ts ");
+		const issue = await run(...base, "--issue", "1");
+		expect(issue.out).toContain(
+			`\nrelations work=issue 1 ref=${REF} tip=${TIP}\n`,
+		);
+		expect(issue.out).toContain("\npath src/a.ts ");
+		const pull = await run(...base, "--pull", "9");
+		expect(pull.out).toContain(
+			`\nrelations work=pull 9 ref=${REF} tip=${TIP}\n`,
+		);
+		expect(pull.out).toContain("\npath src/f.ts ");
+	});
+
+	test("--part picks a part of the block, and a part past the last exits 1", async () => {
+		config("input_chars: 250\n");
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		const first = await run(...base, "src/a.ts");
+		const n = Number(/ of (\d+)\n/.exec(first.out)?.[1]);
+		expect(n).toBeGreaterThan(1);
+		const second = await run(...base, "--part", "2", "src/a.ts");
+		expect(second.out.split("\n")[0]).toBe(
+			`lawman input 1 relations=main part 2 of ${n}`,
+		);
+		const past = await run(...base, "--part", String(n + 1), "src/a.ts");
+		expect(past.code).toBe(1);
+		expect(past.err).toContain(`part ${n + 1} is out of range`);
+	});
+
+	test.each([
+		["no revision pair", ["src/a.ts"]],
+		["no tip", ["--ref", REF, "src/a.ts"]],
+		["no path and no work", base],
+		["an issue and a pull request", [...base, "--issue", "1", "--pull", "2"]],
+		["a repeated option", [...base, "--ref", REF, "src/a.ts"]],
+		["an unknown option", [...base, "--also", "1", "src/a.ts"]],
+		["an option without a value", [...base, "src/a.ts", "--part"]],
+		["an issue number that is no count", [...base, "--issue", "x"]],
+		["a part that is no count", [...base, "--part", "0", "src/a.ts"]],
+		["a path outside its class", [...base, "src/a b.ts"]],
+		["a revision outside its class", ["--ref", "-x", "--tip", TIP, "src/a.ts"]],
+	])("%s is a usage error", async (_, args) => {
+		const r = await run(...args);
+		expect(r.code).toBe(1);
+		expect(r.out).toBe("");
+		expect(r.err.length).toBeGreaterThan(0);
+	});
+
+	test("an unknown precinct and a missing precinct are usage errors", async () => {
+		const unknown = await inprocAsync(BASE, [
+			"relations",
+			"other",
+			...base,
+			"src/a.ts",
+		]);
+		expect(unknown.code).toBe(1);
+		expect(unknown.err).toContain("unknown precinct: other");
+		expect((await inprocAsync(BASE, ["relations"])).code).toBe(1);
 	});
 });

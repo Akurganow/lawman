@@ -57,11 +57,17 @@ const CASE_TEXTS = [
 	"issue",
 	"pull",
 	"comment",
+	"relations",
 ];
 const SYNC_STEPS = ["fetch", "issues", "pulls"];
 const CACHES = ["issues", "pulls"] as const;
 
-type Stage = StageFields & { department: string; pull: string; line: string };
+type Stage = StageFields & {
+	department: string;
+	pull: string;
+	sha: string;
+	line: string;
+};
 type Tick = { id: number; role: string };
 
 // the stage of an order from the cache, null when the cache cannot give it
@@ -78,6 +84,7 @@ export function stageFor(
 				...intakeStage(db, o.precinct, n),
 				department: NONE,
 				pull: NONE,
+				sha: NONE,
 			};
 		if (input.stage === "pull") {
 			const s = stageOf(db, o.precinct, n);
@@ -86,6 +93,7 @@ export function stageFor(
 				state: NONE,
 				department: NONE,
 				pull: NONE,
+				sha: NONE,
 				line: pullLine(s),
 			};
 		}
@@ -246,23 +254,23 @@ function ended(
 const call = (args: string[], author = "") => ({ args, author, reset: false });
 
 // The host alarms of a precinct whose cache this tick refreshed, else none, and a line for
-// each sync of the precinct that this tick did not refresh.
+// each sync of the precinct that this tick did not refresh; `behind` names those caches.
 function cacheHead(
 	db: Database,
 	p: string,
 	started: string,
-): { alarms: string[]; stale: string[] } {
+): { alarms: string[]; stale: string[]; behind: (typeof CACHES)[number][] } {
 	const row = (db
 		.query("SELECT synced_at, pulls_synced_at FROM precincts WHERE name = ?")
 		.get(p) as Synced | null) ?? { synced_at: null, pulls_synced_at: null };
 	const at = { issues: row.synced_at, pulls: row.pulls_synced_at };
+	const behind = CACHES.filter((k) => (at[k] ?? "") < started);
 	return {
 		alarms: isFresh(row, started)
 			? reconcileAlarms(db, now(), false, new Set([p]))
 			: [],
-		stale: CACHES.filter((k) => (at[k] ?? "") < started).map(
-			(k) => `unsynced ${p} ${k} synced=${at[k] ?? "never"}`,
-		),
+		stale: behind.map((k) => `unsynced ${p} ${k} synced=${at[k] ?? "never"}`),
+		behind,
 	};
 }
 
@@ -320,17 +328,42 @@ const precedentsOf = (input: RoleInput, order: Taken, stage: Stage | null) =>
 		? null
 		: departmentFrom(input.precedents, order, stage);
 
-// the issues of the precinct whose lead is open or fixed, so a dismissal naming one does not apply
-const liveIssues = (db: Database, precinct: string): Set<number> =>
-	new Set(
+// Each cached issue of the precinct: true when its lead is open or fixed, so a dismissal
+// naming it does not apply.
+const issueLife = (db: Database, precinct: string): Map<number, boolean> =>
+	new Map(
 		(
 			db
 				.query(
-					"SELECT issue FROM issues WHERE precinct = ? AND (state = 'OPEN' OR (state = 'CLOSED' AND state_reason = 'COMPLETED'))",
+					"SELECT issue, state, state_reason FROM issues WHERE precinct = ?",
 				)
-				.all(precinct) as { issue: number }[]
-		).map((r) => r.issue),
+				.all(precinct) as {
+				issue: number;
+				state: string;
+				state_reason: string | null;
+			}[]
+		).map((r) => [
+			r.issue,
+			r.state === "OPEN" ||
+				(r.state === "CLOSED" && r.state_reason === "COMPLETED"),
+		]),
 	);
+
+// The status of a dismissal for a role that gets all of them. An issue the cache does not
+// hold, or a cache that this tick did not sync, leaves the status unknown.
+export function dismissalStatus(
+	issue: number | undefined,
+	life: Map<number, boolean>,
+	synced: boolean,
+): "decides-nothing" | "in-force" | "not-known" {
+	if (issue === undefined) return "in-force";
+	const live = synced ? life.get(issue) : undefined;
+	return live === undefined
+		? "not-known"
+		: live
+			? "decides-nothing"
+			: "in-force";
+}
 
 // Each direct file of the folder, by name, when it serves the department and the
 // header passes. A file the journal cannot read leaves one self line, so the role
@@ -342,6 +375,7 @@ async function precedentBlocks(
 	files: string | null,
 	department: string,
 	handed: (header: Header) => boolean,
+	statusOf: (header: Header) => string | null,
 ): Promise<void> {
 	if (files === null) {
 		o.selfs.push(SELF_PRECEDENTS);
@@ -375,14 +409,55 @@ async function precedentBlocks(
 			missed = true;
 			continue;
 		}
+		const status = header.kind === DISMISSAL ? statusOf(header) : null;
 		o.line(
-			`precedent ${name} kind=${header.kind} departments=${departmentsField(header.departments)}${header.kind === DISMISSAL ? ` finding=${header.finding ?? NONE}` : ""}`,
+			`precedent ${name} kind=${header.kind} departments=${departmentsField(header.departments)}${header.kind === DISMISSAL ? ` finding=${header.finding ?? NONE}` : ""}${status === null ? "" : ` status=${status}`}`,
 		);
 		o.add(fencedBlock("precedent", text));
 		shown++;
 	}
 	if (missed) o.selfs.push(SELF_PRECEDENTS);
 	else if (shown === 0) o.line("precedents none");
+}
+
+// The head line, the fence and the not-read lines of the relations of the order's case or
+// pull request; null when the character layer failed. A role reads a case at the sha of
+// its analysis when it has one, else at the fetched revision, which is always the tip.
+async function relationsBlocks(
+	input: RoleInput,
+	order: Taken,
+	stage: Stage | null,
+	revision: string,
+	since: string,
+): Promise<Block[] | null> {
+	const read = input.relations;
+	if (read === null || order.issue === null) return null;
+	const sha = stage?.sha ?? NONE;
+	const ref =
+		read.ref === "case" && fits("revision", sha) && sha !== NONE
+			? sha
+			: revision;
+	const { relationsOf } = await import("./relations");
+	try {
+		return (
+			await relationsOf({
+				precinct: order.precinct,
+				work: {
+					kind: input.number === "pull" ? "pull" : "issue",
+					number: order.issue,
+				},
+				ref,
+				tip: revision,
+				paths: [],
+				rulings: read.rulings,
+				fold: true,
+				since,
+			})
+		).blocks;
+	} catch (e) {
+		if (e instanceof CleanFailed) return null;
+		throw e;
+	}
 }
 
 export async function tickStart(args: string[]): Promise<number> {
@@ -498,6 +573,8 @@ export async function tickStart(args: string[]): Promise<number> {
 		if (input.stale?.(stage))
 			return ended(t, o, "silent", `Order stale: ${stage.line}`, id);
 	}
+	// the relations stand here, after the stage; they are built last, so a tick that ends first runs no command
+	const relationsAt = o.blocks.length;
 	let files: string | null = null;
 	// the Departments lines of the constitution that passed its check; null when the role reads it
 	let departments: [string, string][] | null = null;
@@ -583,13 +660,25 @@ export async function tickStart(args: string[]): Promise<number> {
 	}
 	const pd = precedentsOf(input, order, stage);
 	if (pd !== null) {
-		const live = input.dismissals
-			? withDb((db) => liveIssues(db, p))
-			: new Set<number>();
+		const life =
+			input.dismissals === null
+				? new Map<number, boolean>()
+				: withDb((db) => issueLife(db, p));
 		const handed = (h: Header) =>
 			h.kind !== DISMISSAL ||
-			(input.dismissals && (h.issue === undefined || !live.has(h.issue)));
-		await precedentBlocks(o, p, revision, files, pd, handed);
+			input.dismissals === "status" ||
+			(input.dismissals === "applying" &&
+				(h.issue === undefined || life.get(h.issue) !== true));
+		const statusOf = (h: Header) =>
+			input.dismissals === "status"
+				? dismissalStatus(h.issue, life, !head.behind.includes("issues"))
+				: null;
+		await precedentBlocks(o, p, revision, files, pd, handed, statusOf);
+	}
+	if (input.relations !== null) {
+		const read = await relationsBlocks(input, order, stage, revision, stamp);
+		if (read === null) o.selfs.push("relations");
+		else o.blocks.splice(relationsAt, 0, ...read);
 	}
 	const texts = await withDbAsync((db) =>
 		caseTexts(db, p, textsOf(input, order, stage), size),
@@ -668,6 +757,11 @@ export async function tickInput(args: string[]): Promise<number> {
 				o.line(line);
 		}
 	}
+	// a rebuilt group has no fetched revision, so the role runs the command itself
+	if (input.relations !== null && order.issue !== null)
+		o.line(
+			`relations rebuilt: run bin/journal relations ${order.precinct} --ref <ref> --tip <tip> --${input.number === "pull" ? "pull" : "issue"} ${order.issue} <paths>`,
+		);
 	if (input.constitution) o.selfs.push("constitution");
 	const d = departmentOf(input, order, stage);
 	// a name outside its class stays out of the output, the role's own check refuses it

@@ -2,13 +2,14 @@ import type { Database } from "bun:sqlite";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
-import { check, fits } from "./args";
-import { cleaning } from "./cache-text";
+import { check, count, fits, parsePart, partOutOfRange, usage } from "./args";
+import { CleanFailed, cleaning } from "./cache-text";
 import { leadPlace, rulingCommentOf } from "./cases";
 import { cleanCharacters } from "./clean";
-import { LEAD_ORIGIN_FROM, withDb } from "./db";
+import { EXIT, Fail, LEAD_ORIGIN_FROM, out, withDb } from "./db";
 import type { History } from "./history";
-import { type Block, fencedBlock } from "./input-parts";
+import { inputChars, readConfig } from "./input-files";
+import { type Block, fencedBlock, framed, pack } from "./input-parts";
 import {
 	type HistoryReading,
 	historyOf,
@@ -17,6 +18,7 @@ import {
 } from "./kept";
 import { symbolOf } from "./leads";
 import { byText, decodeIdPart, pathsOf } from "./markers";
+import { registered } from "./operations";
 
 // The relations of a piece of work: how other records relate to its paths, as lines of the
 // journal's own. The facts come from the caches as the last sync left them and from the
@@ -712,4 +714,80 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 		notRead,
 		blocks: [{ line: head }, fencedBlock(FENCE, lines.join("\n")), ...notRead],
 	};
+}
+
+const RELATIONS_USAGE =
+	"relations <precinct> --ref <revision> --tip <revision> [--issue <n> | --pull <m>] [--part <k>] <path>...";
+const OPTIONS = ["ref", "tip", "issue", "pull", "part"];
+
+// The block for given paths, unfolded and with the rulings, as the last sync left the
+// caches. It needs no open tick; the parts are those of `tick input`.
+export async function relationsCommand(args: string[]): Promise<number> {
+	const [name, ...rest] = args;
+	if (name === undefined) throw usage(RELATIONS_USAGE);
+	const opt: Record<string, string> = {};
+	let at = 0;
+	while (rest[at]?.startsWith("--")) {
+		const flag = (rest[at] ?? "").slice(2);
+		const value = rest[at + 1];
+		if (!OPTIONS.includes(flag) || flag in opt || value === undefined)
+			throw usage(RELATIONS_USAGE);
+		opt[flag] = value;
+		at += 2;
+	}
+	const paths = rest.slice(at);
+	const [ref, tip] = [opt.ref, opt.tip];
+	if (
+		ref === undefined ||
+		tip === undefined ||
+		(opt.issue !== undefined && opt.pull !== undefined)
+	)
+		throw usage(RELATIONS_USAGE);
+	const number = opt.issue ?? opt.pull;
+	// the work's own paths come from its records, so paths may be left out beside a work
+	if (number === undefined && paths.length === 0) throw usage(RELATIONS_USAGE);
+	const k = parsePart(opt.part, RELATIONS_USAGE);
+	check("precinct", name);
+	check("revision", ref);
+	check("revision", tip);
+	for (const path of paths) check("path", path);
+	const work =
+		number === undefined
+			? null
+			: {
+					kind:
+						opt.issue === undefined ? ("pull" as const) : ("issue" as const),
+					number: count(number, opt.issue === undefined ? "pull" : "issue", 1),
+				};
+	registered(name);
+	let blocks: Block[];
+	try {
+		blocks = (
+			await relationsOf({
+				precinct: name,
+				work,
+				ref,
+				tip,
+				paths,
+				rulings: true,
+				fold: false,
+				since: null,
+			})
+		).blocks;
+	} catch (e) {
+		if (e instanceof CleanFailed)
+			throw new Fail(
+				EXIT.COMMAND,
+				"the character layer could not clean a value; read the records yourself",
+			);
+		throw e;
+	}
+	const parts = framed(
+		pack(blocks, inputChars(readConfig())),
+		() => `relations=${name}`,
+	);
+	const part = parts[k - 1];
+	if (part === undefined) throw partOutOfRange(k, parts.length);
+	out(part);
+	return EXIT.OK;
 }

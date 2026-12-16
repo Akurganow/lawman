@@ -23,8 +23,12 @@ export type RoleInput = {
 	department: "order" | "stage" | null;
 	// whose department picks the precedents: all of them, the order's, the stage's, or none
 	precedents: "all" | "order" | "stage" | null;
-	// whether the role receives a dismissal among its precedents
-	dismissals: boolean;
+	// the dismissals among its precedents: those that still apply (a dismissal whose issue
+	// is open or fixed is left out), all with their status, or none
+	dismissals: "applying" | "status" | null;
+	// the relations block: the revision it reads at, the fetched one or the case's own,
+	// and whether it has the group of rulings; null for a role without a block
+	relations: { ref: "fetched" | "case"; rulings: boolean } | null;
 	texts: TextKind[];
 };
 
@@ -261,7 +265,8 @@ const ISSUE_ROLE: Shared = {
 	constitution: true,
 	department: null,
 	precedents: "all",
-	dismissals: false,
+	dismissals: "status",
+	relations: { ref: "fetched", rulings: true },
 	texts: ["issue"],
 };
 const PULL_ROLE: Shared = {
@@ -270,7 +275,8 @@ const PULL_ROLE: Shared = {
 	constitution: true,
 	department: null,
 	precedents: "all",
-	dismissals: false,
+	dismissals: "status",
+	relations: { ref: "fetched", rulings: true },
 	texts: ["pull"],
 };
 
@@ -286,7 +292,8 @@ export const ROLES: Record<string, RoleInput> = {
 		constitution: true,
 		department: "order",
 		precedents: "order",
-		dismissals: true,
+		dismissals: "applying",
+		relations: null,
 		texts: [],
 	},
 	"response-unit": {
@@ -305,7 +312,8 @@ export const ROLES: Record<string, RoleInput> = {
 		stage: "intake",
 		stale: either((s) => s.need === "none", closed),
 		precedents: "stage",
-		dismissals: true,
+		dismissals: "applying",
+		relations: null,
 	},
 	investigation: {
 		...ISSUE_ROLE,
@@ -316,17 +324,20 @@ export const ROLES: Record<string, RoleInput> = {
 	prosecutor: {
 		...ISSUE_ROLE,
 		law: law("prosecutor", JUDGING_STEPS, [EXHIBITS]),
+		relations: { ref: "case", rulings: true },
 		stale: either(needNot("prosecutor"), closed),
 	},
 	defender: {
 		...ISSUE_ROLE,
 		law: law("defender", JUDGING_STEPS, [EXHIBITS]),
+		relations: { ref: "case", rulings: true },
 		stale: either(needNot("defender"), notOpen),
 		department: "stage",
 	},
 	court: {
 		...ISSUE_ROLE,
 		law: law("court", JUDGING_STEPS, [["markers.md", ["Precedent"]], EXHIBITS]),
+		relations: { ref: "case", rulings: true },
 		stale: either(needNot("court"), notOpen),
 		department: "stage",
 	},
@@ -342,6 +353,8 @@ export const ROLES: Record<string, RoleInput> = {
 		stale: needNot("clerk"),
 		constitution: false,
 		precedents: null,
+		dismissals: null,
+		relations: { ref: "fetched", rulings: false },
 		texts: ["issue", "pull"],
 	},
 	"spec-writer": {
@@ -361,7 +374,8 @@ export const ROLES: Record<string, RoleInput> = {
 		constitution: true,
 		department: null,
 		precedents: "all",
-		dismissals: true,
+		dismissals: "applying",
+		relations: null,
 		texts: [],
 	},
 };
