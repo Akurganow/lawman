@@ -37,8 +37,8 @@ export type RelationsRequest = {
 	rulings: boolean;
 	// the command prints every commit on a line of its own
 	fold: boolean;
-	// the caches that this entry synced; the command syncs none
-	synced: { issues: boolean; pulls: boolean };
+	// the caches that this entry synced; null for the command, which syncs none
+	synced: { issues: boolean; pulls: boolean } | null;
 };
 export type Relations = {
 	// the line before the fence
@@ -387,17 +387,20 @@ async function heardOf(req: RelationsRequest, paths: string[]): Promise<Heard> {
 
 type State = "whole" | "partial" | "unread";
 // What each source gave in this entry; an absence line stands only on a source read whole.
+// A gap is a reason code of the closing lines, so a line that cannot stand names why.
 type Reads = {
-	// synced in this entry
-	issues: boolean;
-	// synced in this entry, and every pull request but the work's own carries its files
-	pulls: boolean;
+	// the issues cache was not synced in this entry
+	issues: string | null;
+	// the pulls cache was not synced in this entry
+	pulls: string | null;
+	// some pull request but the work's own carries no files
+	files: boolean;
 	// some link was read, or none was asked
 	links: boolean;
 	// a path with no tip of its own to read has the state of <ref>
 	history: Map<string, { atRef: State; atTip: State }>;
-	// every work path was read whole and is present at <ref> and at the tip
-	paths: boolean;
+	// why the work paths were not all read whole and present at <ref> and at the tip
+	paths: string[];
 };
 
 const stateOf = (r: HistoryReading | undefined): State =>
@@ -420,28 +423,39 @@ function readsOf(
 			return [path, { atRef, atTip }] as const;
 		}),
 	);
+	const gaps = new Set<string>();
+	for (const [path, s] of history) {
+		if (s.atRef === "unread" || s.atTip === "unread")
+			gaps.add("history-unread");
+		if (s.atRef === "partial" || s.atTip === "partial")
+			gaps.add("history-partial");
+		if (s.atRef !== "unread" && !holds(heard.atRef.get(path)))
+			gaps.add("path-absent-at-ref");
+		if (!same && s.atTip !== "unread" && !holds(heard.atTip.get(path)))
+			gaps.add("path-gone-at-tip");
+	}
+	const unsynced = (
+		done: boolean | undefined,
+		at: string | null,
+		code: string,
+	) =>
+		req.synced === null
+			? "last-sync"
+			: done === true && at !== null
+				? null
+				: code;
 	return {
-		issues: req.synced.issues && snap.issuesAt !== null,
-		pulls:
-			req.synced.pulls &&
-			snap.pullsAt !== null &&
-			snap.pulls.every(
-				(p) => p.files !== null || p.number === scope.ownPull?.number,
-			),
+		issues: unsynced(req.synced?.issues, snap.issuesAt, "issues-unsynced"),
+		pulls: unsynced(req.synced?.pulls, snap.pullsAt, "pulls-unsynced"),
+		files: snap.pulls.some(
+			(p) => p.files === null && p.number !== scope.ownPull?.number,
+		),
 		links:
 			links === null ||
 			links.blocks.length === 0 ||
 			links.entries.length + links.empty.length > 0,
 		history,
-		paths: scope.paths.every((path) => {
-			const s = history.get(path);
-			return (
-				s?.atRef === "whole" &&
-				s.atTip === "whole" &&
-				holds(heard.atRef.get(path)) &&
-				(same || holds(heard.atTip.get(path)))
-			);
-		}),
+		paths: sorted(gaps),
 	};
 }
 
@@ -657,16 +671,38 @@ async function caseLines(
 	return lines;
 }
 
-// group 3: rulings, and none only from an issues cache synced whole and paths known whole
+// The closing line of a group, from the gaps that the group depends on: none when the whole
+// source was read and nothing was found, incomplete with the reasons when it was not read whole.
+// Nothing is closed for a block without paths.
+function closing(
+	f: Facts,
+	name: string,
+	gaps: (string | null)[],
+	found: boolean,
+	more = "",
+): string[] {
+	const paths = f.scope.paths;
+	if (paths.length === 0) return [];
+	const codes = sorted(gaps.filter((g) => g !== null));
+	if (codes.length > 0)
+		return [`${name} incomplete on=${list(paths)} because=${codes.join(",")}`];
+	return found ? [] : [`${name} none on=${list(paths)}${more}`];
+}
+
+// group 2 closes after its case lines
+const caseClosing = (f: Facts, related: Related[]): string[] =>
+	closing(f, "cases", [f.reads.issues, ...f.reads.paths], related.length > 0);
+
+// group 3: rulings; a case without one has none only from an issues cache synced in this entry
 function rulingLines(f: Facts, related: Related[]): string[] {
 	if (!f.req.rulings) return [];
-	return related.flatMap(({ c, url }) => {
-		if (c.ruling !== null)
-			return [
-				`ruling ${c.issue} kind=${c.ruling.kind} at=${c.ruling.at} url=${url ?? NONE}`,
-			];
-		return f.reads.issues && f.reads.paths ? [`ruling ${c.issue} none`] : [];
-	});
+	return related.map(({ c, url }) =>
+		c.ruling !== null
+			? `ruling ${c.issue} kind=${c.ruling.kind} at=${c.ruling.at} url=${url ?? NONE}`
+			: f.reads.issues === null
+				? `ruling ${c.issue} none`
+				: `ruling ${c.issue} incomplete because=${f.reads.issues}`,
+	);
 }
 
 // group 4: open pull requests
@@ -707,14 +743,16 @@ function pullLines(f: Facts, related: Related[]): string[] {
 	}
 	if (writers > 0)
 		lines.push(`pulls writers=${writers} on=${list(sorted(writersOn))}`);
-	// nothing printed above touches the paths, so a pull request is no absence only from this
-	if (
-		lines.length === 0 &&
-		scope.paths.length > 0 &&
-		reads.paths &&
-		reads.pulls
-	)
-		lines.push(`pulls none on=${list(scope.paths)} kept=trusted,writers`);
+	// a pull request is no absence unless the cache, the files and the paths were read whole
+	lines.push(
+		...closing(
+			f,
+			"pulls",
+			[reads.pulls, reads.files ? "files-unread" : null, ...reads.paths],
+			lines.length > 0,
+			" kept=trusted,writers",
+		),
+	);
 	return lines;
 }
 
@@ -770,22 +808,29 @@ async function changeLines(f: Facts, foreign: Foreign): Promise<string[]> {
 	return lines;
 }
 
-// group 6: the changes after <ref> up to the tip; only when every path was read at both,
-// because a gap is no absence
+// group 6: the changes after <ref> up to the tip; without a read of every path at the tip it
+// closes as incomplete, because a gap is no absence
 async function afterLines(f: Facts, foreign: Foreign): Promise<string[]> {
 	const { req, reads, linked, emptied, qualify } = f;
+	if (f.scope.paths.length === 0) return [];
 	const states = [...reads.history.values()];
+	const gaps = sorted([
+		...(states.some((s) => s.atTip === "unread") ? ["history-unread"] : []),
+		...(states.some((s) => s.atTip === "partial") ? ["history-partial"] : []),
+	]);
+	const incomplete = [
+		`after incomplete on=${list(f.scope.paths)} because=${gaps.join(",")}`,
+	];
 	if (
 		f.read.length === 0 ||
-		(req.tip !== req.ref && states.some((s) => s.atTip === "unread"))
+		(req.tip !== req.ref && gaps.includes("history-unread"))
 	)
-		return [];
+		return incomplete;
 	const changes = [...f.after.values()].sort(newestFirst);
-	if (
-		changes.length === 0 &&
-		(req.tip === req.ref || states.every((s) => s.atTip === "whole"))
-	)
-		return ["after none"];
+	if (changes.length === 0)
+		return req.tip === req.ref || gaps.length === 0
+			? ["after none"]
+			: incomplete;
 	const lines: string[] = [];
 	for (const c of changes) {
 		const link = linked.get(c.id);
@@ -869,6 +914,7 @@ export async function relationsOf(req: RelationsRequest): Promise<Relations> {
 	const lines = [
 		...pathLines(f),
 		...(await caseLines(related, foreign)),
+		...caseClosing(f, related),
 		...rulingLines(f, related),
 		...pullLines(f, related),
 		...(await changeLines(f, foreign)),
@@ -947,7 +993,7 @@ export async function relationsCommand(args: string[]): Promise<number> {
 				paths,
 				rulings,
 				fold: false,
-				synced: { issues: false, pulls: false },
+				synced: null,
 			})
 		).blocks;
 	} catch (e) {

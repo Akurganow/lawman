@@ -431,7 +431,7 @@ describe("rulings", () => {
 		]);
 	});
 
-	test("no `none` from a cache not synced in this entry, and none for a clerk", async () => {
+	test("`incomplete` in place of `none` from a cache not synced in this entry, and no line for a clerk", async () => {
 		seed((db) => {
 			workIssue(db);
 			addIssue(db, 3, { lead: "src/a.ts::g::dead-code" });
@@ -440,7 +440,7 @@ describe("rulings", () => {
 		syncedAt(SYNCED, SYNCED);
 		expect(
 			group(await ask({ synced: { issues: false, pulls: true } }), "ruling"),
-		).toEqual([]);
+		).toEqual(["ruling 3 incomplete because=issues-unsynced"]);
 		expect(group(await ask({ rulings: false }), "ruling")).toEqual([]);
 		expect(group(await ask(), "ruling")).toEqual(["ruling 3 none"]);
 	});
@@ -463,6 +463,7 @@ describe("open pull requests", () => {
 			addPull(db, 18, { issues: [], files: ["src/a.ts"] });
 		});
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, SYNCED);
 	}
 
 	test("the pull requests of the work and of a related case, those of a trusted author on a name of the path, and the writers' count", async () => {
@@ -489,14 +490,16 @@ describe("open pull requests", () => {
 		]);
 		expect(
 			group(await ask({ synced: { issues: false, pulls: false } }), "pulls"),
-		).toEqual([]);
+		).toEqual(["pulls incomplete on=src/a.ts because=pulls-unsynced"]);
 		seed((db) => {
 			addPull(db, 21, { files: null });
 			addPull(db, 22, { files: null, trusted: false });
 			addPull(db, 19, { files: null });
 		});
 		const bare = await ask();
-		expect(group(bare, "pulls")).toEqual([]);
+		expect(group(bare, "pulls")).toEqual([
+			"pulls incomplete on=src/a.ts because=files-unread",
+		]);
 		// the pull requests without files are named as not read, after the cache's own line
 		const at = bare.lines.indexOf(`read pulls synced=${SYNCED}`);
 		expect(bare.lines[at + 1]).toBe("unread files trusted=19,21 writers=1");
@@ -749,11 +752,20 @@ describe("a source that was not read", () => {
 			"path src/a.ts names=src/a.ts present=unknown",
 		]);
 		expect(group(r, "case").map((l) => l.split(" ")[1])).toEqual(["3"]);
-		expect(group(r, "ruling")).toEqual([]);
+		// the rulings need only the issues cache, which was synced whole
+		expect(group(r, "ruling")).toEqual(["ruling 3 none"]);
+		expect(group(r, "cases")).toEqual([
+			"cases incomplete on=src/a.ts because=history-unread",
+		]);
 		expect(group(r, "pull")).toEqual([]);
-		expect(group(r, "pulls")).toEqual([]);
+		expect(group(r, "pulls")).toEqual([
+			"pulls incomplete on=src/a.ts because=history-unread",
+		]);
+		expect(group(r, "after")).toEqual([
+			"after incomplete on=src/a.ts because=history-unread",
+		]);
 		expect(
-			r.lines.filter((l) => /^(merged|direct|unlinked|fold|after) /.test(l)),
+			r.lines.filter((l) => /^(merged|direct|unlinked|fold) /.test(l)),
 		).toEqual([]);
 		expect(r.lines).toContain(`unread history src/a.ts at=${REF}`);
 		expect(r.notRead).toEqual([
@@ -777,8 +789,10 @@ describe("a source that was not read", () => {
 		});
 		syncedAt(SYNCED, SYNCED);
 		const r = await ask();
-		expect(group(r, "ruling")).toEqual([]);
-		expect(group(r, "pulls")).toEqual([]);
+		expect(group(r, "ruling")).toEqual(["ruling 3 none"]);
+		expect(group(r, "pulls")).toEqual([
+			"pulls incomplete on=src/a.ts because=history-partial",
+		]);
 		expect(group(r, "merged").concat(group(r, "unlinked"))).toHaveLength(1);
 	});
 });
@@ -875,7 +889,7 @@ describe("the names after <ref>", () => {
 		expect(r.lines).toContain(`read history src/a.ts at=${TIP} present=yes`);
 	});
 
-	test("a path that is not there at <ref> or at the tip, or whose tip was not read, gives no absence", async () => {
+	test("a path that is not there at <ref> or at the tip, or whose tip was not read, gives `incomplete` and no `pulls none`", async () => {
 		seed((db) => {
 			workIssue(db);
 			addIssue(db, 3, { lead: "src/a.ts::g::dead-code" });
@@ -902,14 +916,168 @@ describe("the names after <ref>", () => {
 			[`${TIP} src/a.ts`]: AT_TIP(),
 		});
 		const atGone = await ask({ tip: gone });
-		expect(absences(atGone)).toEqual([]);
+		expect(absences(atGone)).toEqual([
+			"ruling 3 none",
+			"pulls incomplete on=src/a.ts because=path-gone-at-tip",
+		]);
 		expect(atGone.lines).toContain(
 			`read history src/a.ts at=${gone} present=no`,
 		);
-		expect(absences(await ask({ ref: ungone, tip: TIP }))).toEqual([]);
+		expect(absences(await ask({ ref: ungone, tip: TIP }))).toEqual([
+			"ruling 3 none",
+			"pulls incomplete on=src/a.ts because=path-absent-at-ref",
+		]);
 		const unread = await ask({ tip: bare });
-		expect(absences(unread)).toEqual([]);
+		expect(absences(unread)).toEqual([
+			"ruling 3 none",
+			"pulls incomplete on=src/a.ts because=history-unread",
+		]);
 		expect(unread.lines).toContain(`unread history src/a.ts at=${bare}`);
+	});
+});
+
+describe("the closing lines of the groups", () => {
+	const closings = (r: { lines: string[] }) =>
+		r.lines.filter((l) =>
+			/^(cases|ruling \d+|pulls|after) (none|incomplete)/.test(l),
+		);
+	const TIP_ONLY_BAD = history([change(B, day(7), "src/with space.ts", "Bad")]);
+
+	test("none when every source was read whole and nothing was found", async () => {
+		seed((db) => {
+			workIssue(db);
+			addPull(db, 20, { files: ["src/other.ts"] });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, SYNCED);
+		expect(closings(await ask())).toEqual([
+			"cases none on=src/a.ts",
+			"pulls none on=src/a.ts kept=trusted,writers",
+			"after none",
+		]);
+	});
+
+	test("nothing more after case, ruling and pull request lines from sources read whole", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 3, {
+				lead: "src/a.ts::g::dead-code",
+				comments: [
+					{ at: day(2), marker: mark("court", "acquittal", ` sha=${SHA}`) },
+				],
+			});
+			addPull(db, 20, { issues: [1], files: ["src/other.ts"] });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, SYNCED);
+		const r = await ask();
+		expect(group(r, "case")).toHaveLength(1);
+		expect(group(r, "pull")).toHaveLength(1);
+		expect(closings(r)).toEqual(["after none"]);
+	});
+
+	test("incomplete from caches not synced in this entry, also beside the lines that were printed", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 3, { lead: "src/a.ts::g::dead-code" });
+			addPull(db, 20, { issues: [1], files: ["src/other.ts"] });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		const r = await ask();
+		expect(group(r, "case")).toHaveLength(1);
+		expect(group(r, "pull")).toHaveLength(1);
+		expect(closings(r)).toEqual([
+			"cases incomplete on=src/a.ts because=issues-unsynced",
+			"ruling 3 incomplete because=issues-unsynced",
+			"pulls incomplete on=src/a.ts because=pulls-unsynced",
+			"after none",
+		]);
+		// a cache that the sync of this entry did not reach is as unsynced as one never synced
+		syncedAt(SYNCED, SYNCED);
+		expect(
+			closings(await ask({ synced: { issues: false, pulls: false } })),
+		).toEqual([
+			"cases incomplete on=src/a.ts because=issues-unsynced",
+			"ruling 3 incomplete because=issues-unsynced",
+			"pulls incomplete on=src/a.ts because=pulls-unsynced",
+			"after none",
+		]);
+	});
+
+	test("a pull request without files is named, with every other reason sorted beside it", async () => {
+		seed((db) => {
+			workIssue(db);
+			addPull(db, 20, { files: null });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, null);
+		expect(group(await ask(), "pulls")).toEqual([
+			"pulls incomplete on=src/a.ts because=files-unread,pulls-unsynced",
+		]);
+	});
+
+	test("a path with no history read, at one level of the paths and the tip", async () => {
+		seed((db) => workIssue(db, { comments: [] }));
+		syncedAt(SYNCED, SYNCED);
+		histories({
+			[`${REF} src/a.ts`]: NAMES_OF_A,
+			[`${TIP} src/a.ts`]: history([change(X1, day(12), "src/a.ts", "Next")]),
+		});
+		const r = await ask({ tip: TIP, paths: ["src/b.ts"] });
+		expect(closings(r)).toEqual([
+			"cases incomplete on=src/a.ts,src/b.ts because=history-unread",
+			"pulls incomplete on=src/a.ts,src/b.ts because=history-unread",
+			"after incomplete on=src/a.ts,src/b.ts because=history-unread",
+		]);
+		// the lines of the path that was read stay
+		expect(group(r, "after")).toEqual([
+			"after incomplete on=src/a.ts,src/b.ts because=history-unread",
+		]);
+	});
+
+	test("a partial history at the tip with no change after <ref> closes as incomplete", async () => {
+		seed((db) => workIssue(db));
+		syncedAt(SYNCED, SYNCED);
+		histories({
+			[`${REF} src/a.ts`]: NAMES_OF_A,
+			[`${TIP} src/a.ts`]: TIP_ONLY_BAD,
+		});
+		const r = await ask({ tip: TIP });
+		expect(closings(r)).toContain(
+			"after incomplete on=src/a.ts because=history-partial",
+		);
+		expect(closings(r)).toContain(
+			"pulls incomplete on=src/a.ts because=history-partial",
+		);
+	});
+
+	test("the command syncs no cache and gives last-sync in place of the unsynced codes", async () => {
+		seed((db) => {
+			workIssue(db);
+			addIssue(db, 3, { lead: "src/a.ts::g::dead-code" });
+			addPull(db, 20, { files: null });
+		});
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		syncedAt(SYNCED, SYNCED);
+		const out = (
+			await inprocAsync(BASE, [
+				"relations",
+				"main",
+				"--ref",
+				REF,
+				"--tip",
+				REF,
+				"--issue",
+				"1",
+			])
+		).out;
+		for (const line of [
+			"cases incomplete on=src/a.ts because=last-sync",
+			"ruling 3 incomplete because=last-sync",
+			"pulls incomplete on=src/a.ts because=files-unread,last-sync",
+			"after none",
+		])
+			expect(out).toContain(`\n${line}\n`);
 	});
 });
 
