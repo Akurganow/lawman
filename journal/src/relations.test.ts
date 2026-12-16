@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { WITHHELD } from "./clean-run";
 import { inprocAsync } from "./inproc";
+import { render } from "./input-parts";
 import { config } from "./input-test-fixture";
 import { parseMarker } from "./markers";
 import {
@@ -1259,8 +1260,8 @@ describe("the relations command", () => {
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
 		const paths = await run(...base, "src/a.ts");
 		expect(paths.code).toBe(0);
-		expect(paths.out.split("\n")[0]).toBe(
-			"lawman input 1 relations=main part 1 of 1",
+		expect(paths.out.split("\n")[0]).toMatch(
+			/^lawman input 1 relations=main id=[0-9a-f]{8} part 1 of 1$/,
 		);
 		expect(paths.out).toContain(
 			`\nrelations work=paths ref=${REF} tip=${TIP}\n`,
@@ -1303,12 +1304,58 @@ describe("the relations command", () => {
 		const n = Number(/ of (\d+)\n/.exec(first.out)?.[1]);
 		expect(n).toBeGreaterThan(1);
 		const second = await run(...base, "--part", "2", "src/a.ts");
-		expect(second.out.split("\n")[0]).toBe(
-			`lawman input 1 relations=main part 2 of ${n}`,
+		expect(second.out.split("\n")[0]).toMatch(
+			new RegExp(
+				`^lawman input 1 relations=main id=[0-9a-f]{8} part 2 of ${n}$`,
+			),
 		);
 		const past = await run(...base, "--part", String(n + 1), "src/a.ts");
 		expect(past.code).toBe(1);
 		expect(past.err).toContain(`part ${n + 1} is out of range`);
+	});
+
+	test("every part names the whole block by the hash of its lines, and no line of the block is cut", async () => {
+		config("input_chars: 250\n");
+		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		const block = await ask({
+			work: null,
+			tip: TIP,
+			paths: ["src/a.ts"],
+			fold: false,
+			synced: null,
+		});
+		const id = new Bun.CryptoHasher("sha256")
+			.update(block.lines.join("\n"))
+			.digest("hex")
+			.slice(0, 8);
+		const parts = [];
+		for (let k = 1; ; k++) {
+			const r = await run(...base, "--part", String(k), "src/a.ts");
+			if (r.code !== 0) break;
+			parts.push(r.out.trimEnd().split("\n"));
+		}
+		expect(parts.length).toBeGreaterThan(1);
+		expect(parts.map((lines) => lines[0])).toEqual(
+			parts.map(
+				(_, i) =>
+					`lawman input 1 relations=main id=${id} part ${i + 1} of ${parts.length}`,
+			),
+		);
+		// the lines of the fence, whole and in order, across the parts
+		const outside = [block.head, ...block.notRead.flatMap(render)];
+		expect(
+			parts.flatMap((lines) =>
+				lines
+					.slice(1, -1)
+					.filter((l) => !l.startsWith("~~~") && !outside.includes(l)),
+			),
+		).toEqual(block.lines);
+		// a changed block gives another id
+		histories({
+			[`${REF} src/a.ts`]: history([change(C, day(1), "src/a.ts", "Other")]),
+		});
+		const changed = await run(...base, "src/a.ts");
+		expect(changed.out.split("\n")[0]).not.toContain(`id=${id}`);
 	});
 
 	test.each([

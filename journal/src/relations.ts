@@ -1021,20 +1021,18 @@ export async function relationsCommand(args: string[]): Promise<number> {
 					number: count(number, opt.issue === undefined ? "pull" : "issue", 1),
 				};
 	registered(name);
-	let blocks: Block[];
+	let block: Relations;
 	try {
-		blocks = (
-			await relationsOf({
-				precinct: name,
-				work,
-				ref,
-				tip,
-				paths,
-				rulings,
-				fold: false,
-				synced: null,
-			})
-		).blocks;
+		block = await relationsOf({
+			precinct: name,
+			work,
+			ref,
+			tip,
+			paths,
+			rulings,
+			fold: false,
+			synced: null,
+		});
 	} catch (e) {
 		if (e instanceof CleanFailed)
 			throw new Fail(
@@ -1043,9 +1041,15 @@ export async function relationsCommand(args: string[]): Promise<number> {
 			);
 		throw e;
 	}
+	// The command builds the block anew at each call, so each part names the whole block: parts
+	// that carry different ids come from different blocks.
+	const id = new Bun.CryptoHasher("sha256")
+		.update(block.lines.join("\n"))
+		.digest("hex")
+		.slice(0, 8);
 	const parts = framed(
-		pack(blocks, inputChars(readConfig())),
-		() => `relations=${name}`,
+		pack(block.blocks, inputChars(readConfig())),
+		() => `relations=${name} id=${id}`,
 	);
 	const part = parts[k - 1];
 	if (part === undefined) throw partOutOfRange(k, parts.length);

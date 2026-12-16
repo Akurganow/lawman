@@ -61,7 +61,7 @@ const COMMIT = "a".repeat(40);
 
 // the lines a fence leaves outside: the journal's own words only
 const OWN =
-	/^(lawman input 1 (role=defender tick=1|relations=main) part \d+ of \d+|relations work=issue 3 ref=[0-9a-f]+ tip=[0-9a-f]+|end part \d+ of \d+|language=.+|tree=.+|consent jev=(yes|no) catalog=(yes|no) licenses=(yes|no)|login=.+|order 1 main o\/main - 3|revision=[0-9a-f]+|(issues|pulls)=.+|need=defender .+|department fixtures place=1|precedent hostile kind=- departments=-|comment at=\S+|[a-z]+ failed reason=[a-z]+|self [a-z].*|ALARM foreign-markers main \d+ marker lines .+)$/;
+	/^(lawman input 1 (role=defender tick=1|relations=main id=[0-9a-f]{8}) part \d+ of \d+|relations work=issue 3 ref=[0-9a-f]+ tip=[0-9a-f]+|end part \d+ of \d+|language=.+|tree=.+|consent jev=(yes|no) catalog=(yes|no) licenses=(yes|no)|login=.+|order 1 main o\/main - 3|revision=[0-9a-f]+|(issues|pulls)=.+|need=defender .+|department fixtures place=1|precedent hostile kind=- departments=-|comment at=\S+|[a-z]+ failed reason=[a-z]+|self [a-z].*|ALARM foreign-markers main \d+ marker lines .+)$/;
 
 async function expectSafe(printed: string) {
 	expect(await lintBody(printed, false)).toEqual([]);
