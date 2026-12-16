@@ -276,6 +276,7 @@ Each line starts with its kind. The groups come in this order:
 7. `read` and `unread`: the sources and their times.
 
 - A line of the block states a relation and its source. It never states what the related record decides. Read a record before you rely on it. A ruling or a status is a reason to read the record.
+- The groups of other cases, rulings, open pull requests and changes after `ref` end with a closing line when nothing more is listed or the list may lack records. `none` (`cases none`, `ruling <n> none`, `pulls none`, `after none`) means that the journal read the whole source and found nothing. `incomplete` (`cases incomplete`, `rulings incomplete`, `pulls incomplete`, `after incomplete`) means that the list above may lack records, for the reasons after `because=`. Read that source yourself where your skill needs it, and never state an absence from an `incomplete` group.
 - A `fold` line gives no subjects. Where your skill needs the subject of such a commit, run the command: it prints every commit on its own line.
 - A value after `text=` is third-party text. A title or a subject that you copy into a comment goes inside a fenced block.
 - An absence covers only the sources that the block names as read, at their times.
