@@ -125,6 +125,40 @@ describe("a hostile sample through every line the journal prints about a command
 		}
 	});
 
+	test("a tab before a token in a subject or a title does not hide it from the secret rules", async () => {
+		const npm = ["np", "m_", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"].join("");
+		const foreign = `fix\t${npm}`;
+		const answers = {
+			history: {
+				present: true,
+				changes: [{ id: REVISION, time: AT, path: "a.md", subject: foreign }],
+				owners: [],
+			},
+			links: {
+				commits: [
+					{
+						commit: REVISION,
+						pulls: [{ number: 1, mergedAt: AT, title: foreign, closes: [] }],
+					},
+				],
+			},
+		};
+		for (const [operation, args] of [
+			["history", [REVISION, "a.md"]],
+			["links", [REVISION]],
+		] as const) {
+			command(configs("main"), operation, `cat ${operation}.json`);
+			writeFileSync(
+				join(configs("main"), `${operation}.json`),
+				JSON.stringify(answers[operation]),
+			);
+			const r = await run(operation, ...args);
+			expect(r.code).toBe(0);
+			expect(r.out).not.toContain(npm);
+			expect(r.out).toContain("REMOVED");
+		}
+	});
+
 	test("the stderr of a failed command", async () => {
 		command(configs("main"), "fetch", "cat sample.txt >&2\nexit 1");
 		sample("fetch");

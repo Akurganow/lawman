@@ -156,10 +156,33 @@ const READERS: Record<
 	decider: async (text) => decide(text),
 	file: (text) => fenced("file", text),
 	files: (text) => fenced("files", text),
-	// the answer as the journal read it, so a dropped value is gone and `partial` says so
-	history: (text) => fenced("history", JSON.stringify(readHistory(text))),
-	links: (text, _name, call) =>
-		fenced("links", JSON.stringify(readLinks(text, call.args))),
+	// the answer as the journal read it, so a dropped value is gone and `partial` says so;
+	// each foreign line is cleaned before the JSON escapes its tabs, which hide a secret
+	history: async (text) => {
+		const h = readHistory(text);
+		const changes = await Promise.all(
+			h.changes.map(async (c) => ({
+				...c,
+				subject: await characters(c.subject),
+			})),
+		);
+		return fenced("history", JSON.stringify({ ...h, changes }));
+	},
+	links: async (text, _name, call) => {
+		const l = readLinks(text, call.args);
+		const commits = await Promise.all(
+			l.commits.map(async (e) => ({
+				...e,
+				pulls: await Promise.all(
+					e.pulls.map(async (p) => ({
+						...p,
+						title: await characters(p.title),
+					})),
+				),
+			})),
+		);
+		return fenced("links", JSON.stringify({ ...l, commits }));
+	},
 };
 
 // the standard output of a file that ran and exited 0
