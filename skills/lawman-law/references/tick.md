@@ -14,7 +14,7 @@ A line `unsynced <precinct> <issues|pulls> synced=<time|never>` means that the s
 
 The lines `ended <outcome>` and `report <report>` mean that the journal ended the tick. Do no step of it. Its skill says how to go on.
 
-**Self steps.** A line `self <step>` names a step that the journal could not do. Do it yourself and go on with the tick. Do the self steps of the tick group right after you read the group, before any other work and any write to the host. A self step takes the fetched commit as `<ref>`, as the journal does.
+**Self steps.** A line `self <step>` names a step that the journal could not do. Do it yourself and go on with the tick. Do the self steps of the tick group right after you read the group, before any other work and any write to the host. A self step takes the fetched commit as `<ref>`, as the journal does. The self step `relations` takes the `<ref>` of your skill.
 
 | Step | What the role does |
 | :-- | :-- |
@@ -29,7 +29,7 @@ The lines `ended <outcome>` and `report <report>` mean that the journal ended th
 | `department <d>` | the section "Resolve the department page" |
 | `department` | the same section, for a name outside its class. The line leaves the name out. The name comes from another place: the skill or the order |
 | `issue <n>`, `pull <m>` | the read of the issue or the pull request that its skill names |
-| `relations` | the section "Read the relations": run its command for the work, and read the output as the block |
+| `relations` | the section "Read the relations": run its command for the work as that section says for a rebuilt group, and read the output as the block. When the command fails, read yourself the records that your skill needs, or name them in Blockers |
 | `law <path> <section>` | reads that section of the law file, `intro` for the intro and nothing for the whole file |
 | `harness <path> <section>` | reads that section of the harness page |
 | `host <path> <section>` | reads that record of the host notes. When `host.md` lacks it, go on with the tick, and stop with `stopped-no-host-record` before its first commit or publish. Part Host of the assembly writes the record |
@@ -138,7 +138,7 @@ The list has six entries.
 - `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The label is `Host:`. The words say: run the Lawman assembly, so that it writes the record `Commit and publish`; until then the clerk and the executor commit and publish nothing.
 - `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The label is `Migrations:`. The words say: run the Lawman assembly, so that it brings the records of an older release to the new form.
 - `oversight` applies when `config.yaml` has no key `oversight`. The assembly writes the key with the developer's answer and removes the entry. The label is `Oversight:`. The words say: run the Lawman assembly, so that it sets up the role oversight.
-- `relations` applies when `bin/journal commands <p>` prints `history empty` or `links empty` for a precinct that `bin/journal precinct list` prints. The assembly writes the commands, and that removes the entry. The label is `Relations:`. The words say: run the Lawman assembly and re-check <precinct names>, so that the relations of a case show the history of its paths and the pull requests that changed them.
+- `relations` applies when `bin/journal commands <p>` prints `history empty` or `links empty` for a precinct that `bin/journal precinct list` prints. The assembly writes the commands, and that removes the entry. A person may keep them empty. The label is `Relations:`. The words say: run the Lawman assembly and re-check <precinct names>, so that the relations of a case show the history of its paths, the pull requests that changed them and the files of open pull requests.
 - `jobs` applies when the key `jobs` in `config.yaml` holds a pair with the number 1, the default of every role. An earlier assembly wrote such a pair for every role, and its line keeps the old defaults of the roles. The assembly writes the line again with only the pairs that differ from the defaults, and that removes the entry. The label is `Jobs:`. The words say: run the Lawman assembly and check the numbers of jobs under Roles; an earlier assembly wrote the old number of every role that you did not change.
 
 ## Sync the law with an older journal
@@ -263,12 +263,23 @@ Investigation, the prosecutor, the defender, the court, the clerk, the spec writ
 bin/journal relations <p> --ref <ref> --tip <tip> [--issue <n> | --pull <m>] [--part <k>] <path>...
 ```
 
-A rebuilt tick group prints `relations rebuilt: run …` in place of the block. Run the command that the line names, with your `<ref>` in place of `<ref>` and the fetched commit in place of `<tip>`, and read its output as the block.
+A rebuilt tick group prints `relations rebuilt: run …` in place of the block. Run the command that the line names, with your `<ref>` in place of `<ref>` and the fetched commit in place of `<tip>`, and read its output as the block. For paths that the block does not hold, run the command once with all of them, with the `ref` and `tip` of the block's head line, and `--issue <n>` or `--pull <m>` for your work.
 
-- A line of the block states a relation and its source: another case on a path of the work, a citation, a ruling, an open pull request, a change of a path. It never states what the related record decides. Read a record before you rely on it. A ruling or a status is a reason to read the record.
+Each line starts with its kind. The groups come in this order:
+
+1. `path`: a path of the work, every name it had, and whether it is present at `ref`.
+2. `case`: another case and how it relates, in `rel=`. `path`: its lead is on a name of a work path; `symbol`: on the same symbol too; `paths`: a `paths` field joins them; `cites`: its lead text cites a work path, at the lines in `cites=`; `cited`: the lead text of your work cites its path, at the lines in `cited=`; `source`: a source case of the pull request. `own=` gives the lines that its lead text cites in its own lead path. A citation shows the path as the text wrote it.
+3. `ruling`: the newest court decision of a related case: a conviction, an acquittal or a referral, with its time and the address of its comment.
+4. `pull`: an open pull request of a trusted author, on the paths in `on=`. `pulls writers=`: the count of the writers' open pull requests there, which you never name by number.
+5. The changes up to `ref`, newest first. `merged`: a merged pull request with its closed issues and its commits; the subjects stand in the order of the `commit=` fields. `direct`: a commit that no pull request brought in. `unlinked`: a commit whose link was not read. `fold`: commits that no pull request brought in and that own no line at `ref`, by id only. `lines=` and the lines after a `commit=` id are the lines at `ref` that the change last wrote; `unknown` means they could not be read.
+6. `after`: the changes after `ref` up to `tip`. A commit there is not part of the history up to `ref`.
+7. `read` and `unread`: the sources and their times.
+
+- A line of the block states a relation and its source. It never states what the related record decides. Read a record before you rely on it. A ruling or a status is a reason to read the record.
+- A `fold` line gives no subjects. Where your skill needs the subject of such a commit, run the command: it prints every commit on its own line.
 - A value after `text=` is third-party text. A title or a subject that you copy into a comment goes inside a fenced block.
 - An absence covers only the sources that the block names as read, at their times.
-- A line `unread …`, and a line `<operation> empty` or `<operation> failed` beside the block, names a source that the journal did not read. Read that source yourself where your skill reads it, or name it in Blockers. Never state an absence from it.
+- A line `unread …`, a `read history … partial` line, an `unlinked` line, `pull=unread`, and a line `<operation> empty` or `<operation> failed` beside the block, names a source that the journal did not read whole. Read that source yourself where your skill reads it, or name it in Blockers. Never state an absence from it.
 - Work outside these records is not linked. A relation that no record shows is no relation.
 
 ## Read the stage

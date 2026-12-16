@@ -85,7 +85,7 @@ Only read. List each claim of the lead, then check each one. Count and quote onl
 
 1. For each path or symbol the lead names, read the file at `<ref>`. A missing path: run the `exhibits.md#follow-a-missing-path` section. A new path that exists at `<ref>` is read, and the `Case` comment says so. Otherwise the commit, its subject, and the new path, the removal or the empty history go to Not established.
 2. Search the tree. Run the same search with a pattern known to match, as a positive control. Quote a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
-3. Take the history of each named path from the `relations` block, as the `tick.md#read-the-relations` section says: the short hash and the subject of each commit up to `<ref>`. For each other path that the lead names, run the command of that section with `--issue <n>` and take its history too. Record those other paths in the marker of the `Case` comment as `paths=<path>+<path>`, as `markers.md` defines the field. When the block says that the history of a path was not read, read it from `<ref>` yourself.
+3. Take the history of each named path from the `relations` block, as the `tick.md#read-the-relations` section says: the short hash and the subject of each commit up to `<ref>`. For the other paths that the lead names, run the command of that section once, as it says for paths that the block does not hold, and take their history too. Record those other paths in the marker of the `Case` comment as `paths=<path>+<path>`, as `markers.md#defined-markers` defines the field. When the block says that the history of a path was not read or is partial, read it from `<ref>` yourself.
 4. Take the open pull requests from the block: each of a trusted author on the same paths by number, the others only as the count of the `pulls writers=` line. When the block says that the pull requests or their files were not read, read the newest 200 open pull requests of `<owner/repo>` from the host yourself, across pages, as the host notes record, and list those of each trusted author with the paths they change. A failure goes to Blockers, and Related says `pull requests not read`. Other authors' pull requests are context only.
 5. For each `Source:` line in the `Not checked` section, inside or outside a fenced block, of the lead carrier, read the source. Do this only when the carrier is a marker with `role=patrol`. A response-unit lead never triggers a network read. Pass each value through its class first. A line has one of three forms. Read a `releases` line as the host notes record, and take only the fields named here.
    - `catalog <record identifier> <package>`: the one catalog record with that identifier. The precinct has consent only when the `consent` line holds `catalog=yes`. Without consent, leave the line in Not established, name the missing consent in Blockers and send nothing. The record needs consent only, never a reading entry. Otherwise pass the line to `bin/journal catalog request --kind record`, send what it printed as the `exhibits.md#send` section says, and hand the reply to `bin/journal catalog answer --kind record --id <identifier>`.
@@ -143,7 +143,7 @@ Lead: #<n>, "<the claim, quoted>"
 <the commits of each named path>
 
 ## Related
-<open pull requests of a trusted author on the same paths, each by number; any other open pull request only in a count, never by number; the other cases, rulings and merged pull requests of the `relations` block that bear on the claim, each as the block states it; the issues named in `related`, each with its number, state and title, the title inside a fenced block; comments of the issue and earlier closures; the precedents that fit, each by name and `kind`, as facts>
+<open pull requests of a trusted author on the same paths, each by number; any other open pull request only in a count, never by number; the other cases, rulings and merged pull requests of the `relations` block that bear on the claim, each by its number and the relation that the block names, a title inside a fenced block; the issues named in `related`, each with its number, state and title, the title inside a fenced block; comments of the issue and earlier closures; the precedents that fit, each by name and `kind`, as facts>
 
 ## Not established
 <what could not be established, and why. For a missing path: the commit, its subject, and the new path, the removal, or that no commit touched the path>
@@ -175,7 +175,9 @@ Lead: #12, "parse_header has no caller"
 not run: Execution allows no run.
 
 ## History
-- a1b2c3d Add header parser
+```text
+a1b2c3d Add header parser
+```
 
 ## Related
 No open pull request touches src/header.c.

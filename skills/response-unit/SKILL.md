@@ -68,7 +68,7 @@ Read the tree only as the `tick.md#reading-without-a-worktree` section says, at 
 
 Read the lines that show the claim. Quote nothing the claim does not need.
 
-When you found the path, run the command of the `tick.md#read-the-relations` section on it with `--issue <n>`, with `<ref>` as `--ref` and `--tip`, and read the block before you decide. A case on the same path or a ruling there is a reason to read that record.
+When you found the path, run the command of the `tick.md#read-the-relations` section on it with `--issue <n>`, with `<ref>` as `--ref` and `--tip`, and read the block before you decide.
 
 ### Step 5: decide
 

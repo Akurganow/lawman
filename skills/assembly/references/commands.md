@@ -2,7 +2,7 @@
 
 A command is an executable file that the journal runs by itself. The commands of the installation lie in `shared/`. The commands of a precinct lie in `configs/<precinct>/`. The assembly writes a command with the developer's consent, and only after it proved the file. Both kinds of command only read: a command never writes to the host. `fetch` updates the local clone, which is no write to the host.
 
-Part Host reads "Prove a command", "Commands of the installation" and "Host limits". The precinct jobs read "Prove a command", "Commands of a precinct", "Host limits", "Facts of the precinct" and "Leave empty". The forms of the files are in `docs/journal.md`. The forms of the output are those of `journal form issues|pulls|decider`.
+Part Host reads "Prove a command", "Commands of the installation" and "Host limits". The precinct jobs read "Prove a command", "Commands of a precinct", "Host limits", "Facts of the precinct" and "Leave empty". The forms of the files are in `docs/journal.md`. The forms of the output are those of `journal form issues|pulls|decider|history|links`.
 
 ## Prove a command
 
@@ -162,11 +162,11 @@ For each screen, run this cycle: find, propose, prove.
 3. Prove each command by "Prove a command".
 4. After the approval, write each command that passed its proof, and keep one that already exists. The approval names the files. "Change" there asks for a new proof.
 
-**The screen of version control.** Operations `fetch`, `file`, `files` and `history`. The proof of `history` compares the changes of one path without renames with the host's count of commits on that path.
+**The screen of version control.** Operations `fetch`, `file`, `files` and `history`. The proof of `history` passes when, for a path that no commit renamed, its count of changes up to a revision equals the host's count of commits on that path up to the same revision.
 
-**The relations of a path.** After `history` and `links` pass their proofs, run `bin/journal relations <precinct> --ref <revision> --tip <revision> <path>` on the throwaway base for the proven path, and show the size of its output in characters in the summary. The size is a measure, not a limit.
+**The relations of a path.** After `history` and `links` pass their proofs, run `bin/journal relations <precinct> --ref <revision> --tip <revision> <path>` on the throwaway base for the proven path, with the fetched commit as both revisions, and show the size of its output in characters in the summary. The size is a measure, not a limit.
 
-**The screen of the tracker.** Operations `identity`, `issues`, `pulls`, `decider` and `links`. The `pulls` command gives the `files` of each open pull request when the host can list them whole. The proof of `links` compares its answer for one commit with the host's merged pull request for that commit. The place of the issues and the pull requests is the repository's host. Ask first where they live only when the host notes name no place or the developer named another place. The list of answers is open. For example:
+**The screen of the tracker.** Operations `identity`, `issues`, `pulls`, `decider` and `links`. The `pulls` command gives the `files` of each open pull request when the host can list them whole. The proof of `links` passes when, for a commit that a merged pull request brought in, it gives the number and the merge time that the host reports for that pull request. The place of the issues and the pull requests is the repository's host. Ask first where they live only when the host notes name no place or the developer named another place. The list of answers is open. For example:
 
 - The repository's host (found, recommended).
 - Another tracker, which the developer names with its tool.

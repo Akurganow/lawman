@@ -189,7 +189,7 @@ The marker is the last line of the comment. Nothing follows it:
 
 `<!-- lawman: role=spec-writer stage=spec sha=<ref> -->`
 
-Add `paths=<path>+<path>` to the marker with the files that the Change names, as `markers.md` defines the field.
+When the Change names files that the field can hold, add `paths=<path>+<path>` to the marker with them, as `markers.md#defined-markers` defines the field. Otherwise the marker carries no `paths` field.
 
 Rules:
 

@@ -319,7 +319,11 @@ export const ROLES: Record<string, RoleInput> = {
 	},
 	investigation: {
 		...ISSUE_ROLE,
-		law: law("investigation", [...CASE_STEPS, "Resolve the department page"]),
+		law: law(
+			"investigation",
+			[...CASE_STEPS, "Resolve the department page"],
+			[["markers.md", ["Defined markers"]]],
+		),
 		stale: either(needNot("investigation"), closed),
 		precedents: "stage",
 	},
@@ -338,7 +342,10 @@ export const ROLES: Record<string, RoleInput> = {
 	},
 	court: {
 		...ISSUE_ROLE,
-		law: law("court", JUDGING_STEPS, [["markers.md", ["Precedent"]], EXHIBITS]),
+		law: law("court", JUDGING_STEPS, [
+			["markers.md", ["Defined markers", "Precedent"]],
+			EXHIBITS,
+		]),
 		relations: { ref: "case", rulings: true },
 		stale: either(needNot("court"), notOpen),
 		department: "stage",
@@ -361,7 +368,11 @@ export const ROLES: Record<string, RoleInput> = {
 	},
 	"spec-writer": {
 		...PULL_ROLE,
-		law: law("spec-writer", [...PULL_STEPS, "Reading without a worktree"]),
+		law: law(
+			"spec-writer",
+			[...PULL_STEPS, "Reading without a worktree"],
+			[["markers.md", ["Defined markers"]]],
+		),
 		stale: needNot("spec-writer"),
 	},
 	executor: {
