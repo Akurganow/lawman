@@ -88,13 +88,13 @@ function funnelOf(markers: CaseMarker[], answered: boolean): Funnel {
 export type CaseView = { need: Need; clerk: ClerkCase };
 
 // The cached comment whose last line is the counted marker with this ord, with its
-// time. The rank of the ord is the comment's place among the comments by time.
+// time and address. The rank of the ord is the comment's place among the comments by time.
 export function rulingCommentOf(
 	db: Database,
 	precinct: string,
 	issue: number,
 	ord: string,
-): { body: string; at: string } | undefined {
+): { body: string; at: string; url: string | null } | undefined {
 	const rank = Number(ord.split("|")[ORD_RANK_PART]);
 	if (rank < 1) return undefined;
 	const raw = (
@@ -106,9 +106,13 @@ export function rulingCommentOf(
 	)?.raw;
 	const comment = db
 		.query(
-			"SELECT body, at FROM comments WHERE precinct = ? AND kind = 'issue' AND number = ? ORDER BY at, rowid LIMIT 1 OFFSET ?",
+			"SELECT body, at, url FROM comments WHERE precinct = ? AND kind = 'issue' AND number = ? ORDER BY at, rowid LIMIT 1 OFFSET ?",
 		)
-		.get(precinct, issue, rank - 1) as { body: string; at: string } | null;
+		.get(precinct, issue, rank - 1) as {
+		body: string;
+		at: string;
+		url: string | null;
+	} | null;
 	return comment?.body.trimEnd().split("\n").at(-1)?.trim() === raw
 		? (comment ?? undefined)
 		: undefined;
@@ -214,7 +218,7 @@ export function markersOf(db: Database, precinct: string, issue: number) {
 	}));
 }
 
-const leadPlace = (ord: string) =>
+export const leadPlace = (ord: string) =>
 	Number(ord.split("|")[ORD_RANK_PART]) === BODY_RANK ? "body" : "comment";
 
 const NO_PLACE = "-::-";
