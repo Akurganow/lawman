@@ -153,7 +153,7 @@ A command is never written from a value that the developer typed. See "Find the 
 
 ## Commands of a precinct
 
-A precinct has seven commands in `configs/<precinct>/`, in two screens. The operations are `fetch`, `identity`, `issues`, `pulls`, `decider`, `file` and `files`.
+A precinct has nine commands in `configs/<precinct>/`, in two screens. The operations are `fetch`, `identity`, `issues`, `pulls`, `decider`, `file`, `files`, `history` and `links`.
 
 For each screen, run this cycle: find, propose, prove.
 
@@ -162,9 +162,11 @@ For each screen, run this cycle: find, propose, prove.
 3. Prove each command by "Prove a command".
 4. After the approval, write each command that passed its proof, and keep one that already exists. The approval names the files. "Change" there asks for a new proof.
 
-**The screen of version control.** Operations `fetch`, `file` and `files`.
+**The screen of version control.** Operations `fetch`, `file`, `files` and `history`. The proof of `history` compares the changes of one path without renames with the host's count of commits on that path.
 
-**The screen of the tracker.** Operations `identity`, `issues`, `pulls` and `decider`. The place of the issues and the pull requests is the repository's host. Ask first where they live only when the host notes name no place or the developer named another place. The list of answers is open. For example:
+**The relations of a path.** After `history` and `links` pass their proofs, run `bin/journal relations <precinct> --ref <revision> --tip <revision> <path>` on the throwaway base for the proven path, and show the size of its output in characters in the summary. The size is a measure, not a limit.
+
+**The screen of the tracker.** Operations `identity`, `issues`, `pulls`, `decider` and `links`. The `pulls` command gives the `files` of each open pull request when the host can list them whole. The proof of `links` compares its answer for one commit with the host's merged pull request for that commit. The place of the issues and the pull requests is the repository's host. Ask first where they live only when the host notes name no place or the developer named another place. The list of answers is open. For example:
 
 - The repository's host (found, recommended).
 - Another tracker, which the developer names with its tool.

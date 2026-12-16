@@ -189,6 +189,8 @@ The marker is the last line of the comment. Nothing follows it:
 
 `<!-- lawman: role=spec-writer stage=spec sha=<ref> -->`
 
+Add `paths=<path>+<path>` to the marker with the files that the Change names, as `markers.md` defines the field.
+
 Rules:
 
 - The title line is `Spec`. One blank line, the card for the owner and one blank line follow it.

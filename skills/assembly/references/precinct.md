@@ -125,8 +125,8 @@ The rows for an absent constitution:
 - TypeSafe: on or off, as `typesafe` says in `config.yaml` (current).
 - Catalog: yes or no, as `catalog` says in `config.yaml` (current).
 - Lint: the result of the lint step (found).
-- Commands of version control: one line for each of `fetch`, `file` and `files`, with how it runs, its source and its proof state. As "Commands of the precinct" says, an operation without a command reads "a step of the role" (found, current, proposed or yours).
-- Commands of the tracker: the same for `identity`, `issues`, `pulls` and `decider`. The row adds the place of the issues and pull requests (found, current, proposed or yours).
+- Commands of version control: one line for each of `fetch`, `file`, `files` and `history`, with how it runs, its source and its proof state. As "Commands of the precinct" says, an operation without a command reads "a step of the role" (found, current, proposed or yours).
+- Commands of the tracker: the same for `identity`, `issues`, `pulls`, `decider` and `links`. The row adds the place of the issues and pull requests (found, current, proposed or yours).
 - Facts to copy: the line of `host.md` or `config.yaml` that only a command of this precinct reads, or none. Show this row only when such a line exists (found).
 - Issue templates: the missing fields as a recommendation, or none (found).
 - Recommended documents: the typical documents the repository lacks, or none (found).
@@ -254,8 +254,8 @@ This section is no job. The add path and "Re-check a precinct" run it by name fo
 
 The two screens:
 
-- Version control: `fetch`, `file` and `files`.
-- Tracker: `identity`, `issues`, `pulls` and `decider`.
+- Version control: `fetch`, `file`, `files` and `history`.
+- Tracker: `identity`, `issues`, `pulls`, `decider` and `links`.
 
 Each screen is one cycle: find, propose, prove.
 

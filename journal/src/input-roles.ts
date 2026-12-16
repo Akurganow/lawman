@@ -173,6 +173,7 @@ export const TICK_ORDER = [
 	"Fetch the precinct",
 	"Sync the tracker",
 	"Sync the pull requests",
+	"Read the relations",
 	"Read the stage",
 	"Check the decider",
 	"Read the pull stage",
@@ -195,6 +196,7 @@ const EVERY_ROLE = [
 	"Fetch the precinct",
 	"Sync the tracker",
 	"Sync the pull requests",
+	"Read the relations",
 	"End the tick",
 ];
 

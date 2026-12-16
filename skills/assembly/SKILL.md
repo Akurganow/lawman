@@ -89,7 +89,8 @@ Take the first mode that holds. After amend, catalog, licenses, roles or migrati
         - A harness setting that refuses a write the roles send, found as "Part Scheduled commands" in `references/roles.md` says: "Roles".
         - An installation with every command empty in `bin/journal commands`: "Host".
         - A precinct with every command empty in `bin/journal commands <precinct>`: "Precincts".
-    - One empty command among others is the person's choice. Offer nothing for it.
+        - A precinct whose `history` or `links` is empty while its other commands are set: "Precincts", to re-check it, once after the release that added them.
+    - Apart from that, one empty command among others is the person's choice. Offer nothing for it.
     - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a state remains, the choice that mends the first state carries the recommendation in its place. After that part ends, ask again. A state that the part left unmended is said again.
     - For "Keep as is", end the run. Say "Nothing changed" only when this run applied nothing.
     - For "Precincts", ask in the question tool, with four jobs: add a precinct, raise a weight, add a department and re-check a precinct. When a precinct has no command, put "re-check a precinct" first. This question offers no "Keep as is". Read `references/precinct.md` and follow the section with the job's name.

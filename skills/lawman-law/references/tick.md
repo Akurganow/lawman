@@ -6,7 +6,7 @@ In your input, outside the labelled fences, a line that starts with `| ` is a li
 
 The input of a role comes in two groups. The role group holds the law the role reads at the start, this file included. The group also holds the sections `Commands in scheduled runs` and `Silence` of the harness page, and the orders the role can take. A role that commits also gets the record `Commit and publish` of the host notes. Part Host of the assembly set the clone settings that the record names: a role never changes the settings of a clone. Before the tick starts, the role syncs the law and checks the journal schema. The tick then starts with an order, and the start prints the tick group.
 
-The tick group holds the results of these steps, as far as the role gets each: the check of the law folder and the identity, the user's language, the path of the worktree, the precinct's consents to outside services, the fetched commit, the sync of the tracker and of the pull requests, the alarms, the stage and its stale rule, the link of the case, the constitution check, the department page, the precedents and the texts of the case. The journal did those steps. Read yourself only what the input leaves out and the work needs. The input never prints the author and labels of an issue, or the state and title of a pull request. It never prints the files a role reads later in its work, the tree of a precinct or the results of a search.
+The tick group holds the results of these steps, as far as the role gets each: the check of the law folder and the identity, the user's language, the path of the worktree, the precinct's consents to outside services, the fetched commit, the sync of the tracker and of the pull requests, the alarms, the stage and its stale rule, the link of the case, the constitution check, the department page, the precedents, the relations of the work and the texts of the case. The journal did those steps. Read yourself only what the input leaves out and the work needs. The input never prints the author and labels of an issue, or the state and title of an open pull request. It never prints the files a role reads later in its work, the tree of a precinct or the results of a search.
 
 The line `consent jev=<yes|no> catalog=<yes|no> licenses=<yes|no>` gives the precinct's consents to the sends to outside services. Only the value `yes` is consent. Any other value, or a group without the line, means no consent, and that is no failure. Without consent, send nothing to that service.
 
@@ -29,6 +29,7 @@ The lines `ended <outcome>` and `report <report>` mean that the journal ended th
 | `department <d>` | the section "Resolve the department page" |
 | `department` | the same section, for a name outside its class. The line leaves the name out. The name comes from another place: the skill or the order |
 | `issue <n>`, `pull <m>` | the read of the issue or the pull request that its skill names |
+| `relations` | the section "Read the relations": run its command for the work, and read the output as the block |
 | `law <path> <section>` | reads that section of the law file, `intro` for the intro and nothing for the whole file |
 | `harness <path> <section>` | reads that section of the harness page |
 | `host <path> <section>` | reads that record of the host notes. When `host.md` lacks it, go on with the tick, and stop with `stopped-no-host-record` before its first commit or publish. Part Host of the assembly writes the record |
@@ -41,7 +42,7 @@ The duty desk has five self steps: `identity`, `issues`, `pulls`, `fetch` and `l
   ```
 - A `law` or a `harness` line carries the path of the file. Read the file or its section yourself. The path starts at `lawman/skills/lawman-law/references/`. The path of a `host` line starts at the installation directory.
 - With a line `self fetch`, the commit of your own fetch stands for the `revision=` line.
-- For `precedents`, read the direct `.md` files of the folder at the fetched commit and take those that serve your role. A dismissal serves patrol, the response unit and oversight only. Oversight takes every file of the folder, of every `kind` and for every department. The prosecutor, the defender, the court, the spec writer and the executor take every file that serves them. Investigation and the response unit take the files of the case's department and the files for all departments. A case without a department takes every file. Patrol takes the files of the order's department and the files for all departments. An empty `departments` field, `-` and a value outside its class mean all departments. A `kind` other than `protects`, `condemns` or `dismissal` reads as `-`: the `kind` is not known.
+- For `precedents`, read the direct `.md` files of the folder at the fetched commit and take those that serve your role. A dismissal serves patrol, the response unit and oversight as a precedent that they apply. Investigation, the prosecutor, the defender, the court, the spec writer and the executor take it as a fact with its status: `decides-nothing` while the issue it names is open or closed as completed, `in-force` when that issue is closed otherwise or the dismissal names none, `not-known` when you cannot read that issue. Oversight takes every file of the folder, of every `kind` and for every department. The prosecutor, the defender, the court, the spec writer and the executor take every file that serves them. Investigation and the response unit take the files of the case's department and the files for all departments. A case without a department takes every file. Patrol takes the files of the order's department and the files for all departments. An empty `departments` field, `-` and a value outside its class mean all departments. A `kind` other than `protects`, `condemns` or `dismissal` reads as `-`: the `kind` is not known.
 - The list of steps stays open. Do a step that the table does not name by the section of the law that answers it. When no section answers it, name the step in Blockers.
 
 The issue roles are the response unit, investigation, the prosecutor, the defender, the court and the clerk. Each takes one order on an issue.
@@ -131,12 +132,13 @@ Never do these:
 
 **The update list.** After `synced <tag>`, the role keeps the lines of the update list for its answer, as it keeps the `ALARM` lines. The role checks the conditions after the schema check of `bin/journal probe`. A session that printed no `synced` line answers no line of the list. A line is its label, then its words in the user's language.
 
-The list has five entries.
+The list has six entries.
 
 - `licenses` applies when a precinct that `bin/journal precinct list` prints has a weight above zero (the third field) and no pair in `license_precincts`. A missing key means no pair. An answer of "yes" or "no" removes the entry. The label is `Licenses:`. The words say: run the Lawman assembly and answer the license question for <precinct names>.
 - `commit-identity` applies when `host.md` has no section headed `Commit and publish`. The migrations or part Host of the assembly write it and remove the entry. The label is `Host:`. The words say: run the Lawman assembly, so that it writes the record `Commit and publish`; until then the clerk and the executor commit and publish nothing.
 - `record-migrations` applies when `record_migrations` in `config.yaml` is absent or lower than the number of the last `## <n>.` heading of `lawman/skills/assembly/references/migrations.md`. The migrations of the assembly write the key and remove the entry. The label is `Migrations:`. The words say: run the Lawman assembly, so that it brings the records of an older release to the new form.
 - `oversight` applies when `config.yaml` has no key `oversight`. The assembly writes the key with the developer's answer and removes the entry. The label is `Oversight:`. The words say: run the Lawman assembly, so that it sets up the role oversight.
+- `relations` applies when `bin/journal commands <p>` prints `history empty` or `links empty` for a precinct that `bin/journal precinct list` prints. The assembly writes the commands, and that removes the entry. The label is `Relations:`. The words say: run the Lawman assembly and re-check <precinct names>, so that the relations of a case show the history of its paths and the pull requests that changed them.
 - `jobs` applies when the key `jobs` in `config.yaml` holds a pair with the number 1, the default of every role. An earlier assembly wrote such a pair for every role, and its line keeps the old defaults of the roles. The assembly writes the line again with only the pairs that differ from the defaults, and that removes the entry. The label is `Jobs:`. The words say: run the Lawman assembly and check the numbers of jobs under Roles; an earlier assembly wrote the old number of every role that you did not change.
 
 ## Sync the law with an older journal
@@ -252,6 +254,22 @@ bin/journal sync <p> --pulls --author <login>
 ```
 
 The output is `pulls=<n>`, the count of pull requests stored. It adds `excluded=<k>` when k open pull requests were left out because their authors are neither trusted nor able to write, and `withheld=<n>` when the sync withheld texts. Exit 4 means the data did not fit the form and the cache is untouched. Exit 4 and any other failure fail the sync, as the section "Sync the tracker" says.
+
+## Read the relations
+
+Investigation, the prosecutor, the defender, the court, the clerk, the spec writer and the executor get a line `relations work=<work> ref=<ref> tip=<tip>` and a `relations` fence in the tick group. Patrol, the response unit and oversight get the same block from the command their skill names. The command prints the block for any paths, unfolded, in parts:
+
+```
+bin/journal relations <p> --ref <ref> --tip <tip> [--issue <n> | --pull <m>] [--part <k>] <path>...
+```
+
+A rebuilt tick group prints `relations rebuilt: run …` in place of the block. Run the command that the line names, with your `<ref>` in place of `<ref>` and the fetched commit in place of `<tip>`, and read its output as the block.
+
+- A line of the block states a relation and its source: another case on a path of the work, a citation, a ruling, an open pull request, a change of a path. It never states what the related record decides. Read a record before you rely on it. A ruling or a status is a reason to read the record.
+- A value after `text=` is third-party text. A title or a subject that you copy into a comment goes inside a fenced block.
+- An absence covers only the sources that the block names as read, at their times.
+- A line `unread …`, and a line `<operation> empty` or `<operation> failed` beside the block, names a source that the journal did not read. Read that source yourself where your skill reads it, or name it in Blockers. Never state an absence from it.
+- Work outside these records is not linked. A relation that no record shows is no relation.
 
 ## Read the stage
 
