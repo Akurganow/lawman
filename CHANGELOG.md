@@ -4,6 +4,37 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.0 - 2026-12-16
+#### Features
+- (**journal**) name the whole relations block in the frame of each part (269fdc7)
+- (**journal**) close each relations group with none or incomplete (3126ea4)
+- (**journal**) hand the relations to seven roles and add the relations command (9ceb2e8)
+- (**journal**) build the relations block of a piece of work (2ccbbac)
+- (**journal**) keep the history and link facts that never change (bca6c2e)
+- (**journal**) cache the files of open pull requests (8537632)
+- (**journal**) add the history and links operations (dc6cfe7)
+- (**law**) give the roles the relations of their work (a5970be)
+#### Bug Fixes
+- (**journal**) list the changes after ref only where the sources establish them (72d8b64)
+- (**journal**) treat an unread lead text as a gap and read the cases in one snapshot (fbc00dc)
+- (**journal**) clean each foreign line of history and links before JSON escapes it (e14833e)
+- (**journal**) close the rulings group with one incomplete line (b5accdd)
+- (**journal**) print no relation line that the reads do not support (04b49a1)
+- (**journal**) batch the links calls, replace stale kept rows, clear old pull sync (9dacf4b)
+- (**journal**) let the rebuilt line name only what the tick knows (c936b61)
+- (**journal**) count writers' pull requests and name the ones without files (9d2dc4b)
+#### Documentation
+- (**law**) answer the review of the relations text (7896994)
+- (**law**) describe the kept links and the closing lines of the block (5e9a456)
+- (**law**) explain each line of the relations block to the roles (d3aa6ea)
+#### Refactoring
+- (**journal**) keep only the links of a commit, read each history anew (b0e1007)
+- (**journal**) read the pulls form lists with listOf (33f75e0)
+- (**journal**) keep the store apart from the readers (fac5295)
+
+- - -
+
+
 ## v4.9.0 - 2026-12-15
 #### Features
 - (**law**) define the acts that roles do and use them across the law (fb836dd)
