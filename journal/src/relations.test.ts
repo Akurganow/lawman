@@ -439,8 +439,8 @@ describe("rulings", () => {
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
 		syncedAt(SYNCED, SYNCED);
 		expect(
-			group(await ask({ synced: { issues: false, pulls: true } }), "ruling"),
-		).toEqual(["ruling 3 incomplete because=issues-unsynced"]);
+			group(await ask({ synced: { issues: false, pulls: true } }), "rulings"),
+		).toEqual(["rulings incomplete cases=3 because=issues-unsynced"]);
 		expect(group(await ask({ rulings: false }), "ruling")).toEqual([]);
 		expect(group(await ask(), "ruling")).toEqual(["ruling 3 none"]);
 	});
@@ -939,7 +939,7 @@ describe("the names after <ref>", () => {
 describe("the closing lines of the groups", () => {
 	const closings = (r: { lines: string[] }) =>
 		r.lines.filter((l) =>
-			/^(cases|ruling \d+|pulls|after) (none|incomplete)/.test(l),
+			/^(cases|ruling \d+|rulings|pulls|after) (none|incomplete)/.test(l),
 		);
 	const TIP_ONLY_BAD = history([change(B, day(7), "src/with space.ts", "Bad")]);
 
@@ -988,7 +988,7 @@ describe("the closing lines of the groups", () => {
 		expect(group(r, "pull")).toHaveLength(1);
 		expect(closings(r)).toEqual([
 			"cases incomplete on=src/a.ts because=issues-unsynced",
-			"ruling 3 incomplete because=issues-unsynced",
+			"rulings incomplete cases=3 because=issues-unsynced",
 			"pulls incomplete on=src/a.ts because=pulls-unsynced",
 			"after none",
 		]);
@@ -998,7 +998,7 @@ describe("the closing lines of the groups", () => {
 			closings(await ask({ synced: { issues: false, pulls: false } })),
 		).toEqual([
 			"cases incomplete on=src/a.ts because=issues-unsynced",
-			"ruling 3 incomplete because=issues-unsynced",
+			"rulings incomplete cases=3 because=issues-unsynced",
 			"pulls incomplete on=src/a.ts because=pulls-unsynced",
 			"after none",
 		]);
@@ -1073,7 +1073,7 @@ describe("the closing lines of the groups", () => {
 		).out;
 		for (const line of [
 			"cases incomplete on=src/a.ts because=last-sync",
-			"ruling 3 incomplete because=last-sync",
+			"rulings incomplete cases=3 because=last-sync",
 			"pulls incomplete on=src/a.ts because=files-unread,last-sync",
 			"after none",
 		])

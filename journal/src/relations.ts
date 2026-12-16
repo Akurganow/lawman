@@ -696,13 +696,22 @@ const caseClosing = (f: Facts, related: Related[]): string[] =>
 // group 3: rulings; a case without one has none only from an issues cache synced in this entry
 function rulingLines(f: Facts, related: Related[]): string[] {
 	if (!f.req.rulings) return [];
-	return related.map(({ c, url }) =>
-		c.ruling !== null
-			? `ruling ${c.issue} kind=${c.ruling.kind} at=${c.ruling.at} url=${url ?? NONE}`
-			: f.reads.issues === null
-				? `ruling ${c.issue} none`
-				: `ruling ${c.issue} incomplete because=${f.reads.issues}`,
-	);
+	const lines: string[] = [];
+	const unknown: number[] = [];
+	for (const { c, url } of related) {
+		if (c.ruling !== null)
+			lines.push(
+				`ruling ${c.issue} kind=${c.ruling.kind} at=${c.ruling.at} url=${url ?? NONE}`,
+			);
+		else if (f.reads.issues === null) lines.push(`ruling ${c.issue} none`);
+		else unknown.push(c.issue);
+	}
+	// one line for every case whose missing ruling the cache cannot confirm
+	if (unknown.length > 0)
+		lines.push(
+			`rulings incomplete cases=${unknown.join(",")} because=${f.reads.issues}`,
+		);
+	return lines;
 }
 
 // group 4: open pull requests
