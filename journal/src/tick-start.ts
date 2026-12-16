@@ -757,10 +757,10 @@ export async function tickInput(args: string[]): Promise<number> {
 				o.line(line);
 		}
 	}
-	// a rebuilt group has no fetched revision, so the role runs the command itself
+	// a rebuilt group has no fetched revision, so the role fills in its ref and tip and runs the command
 	if (input.relations !== null && order.issue !== null)
 		o.line(
-			`relations rebuilt: run bin/journal relations ${order.precinct} --ref <ref> --tip <tip> --${input.number === "pull" ? "pull" : "issue"} ${order.issue} <paths>`,
+			`relations rebuilt: run bin/journal relations ${order.precinct} --ref <ref> --tip <tip> --${input.number === "pull" ? "pull" : "issue"} ${order.issue}`,
 		);
 	if (input.constitution) o.selfs.push("constitution");
 	const d = departmentOf(input, order, stage);

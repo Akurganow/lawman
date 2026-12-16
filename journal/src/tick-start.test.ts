@@ -85,7 +85,7 @@ const ISSUE_TEXT = ["~title", "~issue"];
 const END = "end part 1 of 1";
 // a rebuilt group leaves the block to the role's own run of the command
 const REBUILT = (work: string) =>
-	`relations rebuilt: run bin/journal relations main --ref <ref> --tip <tip> ${work} <paths>`;
+	`relations rebuilt: run bin/journal relations main --ref <ref> --tip <tip> ${work}`;
 // the head line and fence of the relations; the fixtures have no history command, so a work with a path has the not-read line beside them
 const RELATIONS = (work: string, withPath = true) => [
 	`relations work=${work} ref=${SHA} tip=${SHA}`,
