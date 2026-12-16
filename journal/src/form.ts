@@ -69,6 +69,7 @@ Each entry of pulls:
   author: the login of its author
   body: its body text
   closes: the numbers of the issues of the same repository that it closes when merged
+  files: every path that the pull request changes, a renamed file under both names, the whole list. Leave the field out when the host cannot give the whole list
   comments: its conversation comments, oldest first
   changesRequested: each reviewer whose latest review asks for changes, with login and at
 
@@ -161,6 +162,7 @@ const EXAMPLES: Record<FormKind, unknown> = {
 				author: "lawman-bot",
 				body: "Example body",
 				closes: [3],
+				files: ["src/new-name.ts", "src/old-name.ts"],
 				comments: [
 					{
 						id: "IC_example_1",

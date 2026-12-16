@@ -144,6 +144,9 @@ describe("open", () => {
 				raw_sha: null,
 				withheld: 0,
 				traced: 0,
+				files: null,
+				trusted: 0,
+				spec_paths: "[]",
 			},
 		]);
 		expect(() =>
@@ -177,6 +180,9 @@ describe("open", () => {
 				raw_sha: null,
 				withheld: 0,
 				traced: 0,
+				files: null,
+				trusted: 0,
+				spec_paths: "[]",
 			},
 		]);
 		db.run(
@@ -257,7 +263,16 @@ describe("open", () => {
 		expect(userVersion(db)).toBe(MIGRATIONS.length);
 		const added: Record<string, object> = {
 			issues: { body: "", url: null, raw_sha: null, withheld: 0 },
-			pulls: { body: "", url: null, raw_sha: null, withheld: 0, traced: 0 },
+			pulls: {
+				body: "",
+				url: null,
+				raw_sha: null,
+				withheld: 0,
+				traced: 0,
+				files: null,
+				trusted: 0,
+				spec_paths: "[]",
+			},
 			ticks: { dispatch: null, parts: null },
 			precincts: {
 				pulls_synced_at: null,
@@ -314,7 +329,15 @@ describe("migration 9", () => {
 			},
 			roles: { checks: 0 },
 			issues: { url: null, raw_sha: null, withheld: 0 },
-			pulls: { url: null, raw_sha: null, withheld: 0, traced: 0 },
+			pulls: {
+				url: null,
+				raw_sha: null,
+				withheld: 0,
+				traced: 0,
+				files: null,
+				trusted: 0,
+				spec_paths: "[]",
+			},
 			comments: { raw_sha: null, withheld: 0, url: null },
 		};
 		for (const [table, list] of Object.entries(before)) {

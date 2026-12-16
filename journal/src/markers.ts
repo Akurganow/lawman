@@ -1,4 +1,4 @@
-import { REVISION } from "./args";
+import { fits, REVISION } from "./args";
 
 export type Fields = {
 	role: string;
@@ -128,6 +128,13 @@ function readFields(body: string): Record<string, string> | null {
 		fields[key] = pair.slice(eq + 1);
 	}
 	return fields;
+}
+
+// The paths of a marker's paths= value: parts joined by `+`, each part that holds a path kept,
+// the rest dropped. A marker with a dropped part still counts.
+export function pathsOf(fields: Record<string, string | undefined>): string[] {
+	const parts = (fields.paths ?? "").split("+").filter((p) => fits("path", p));
+	return [...new Set(parts)];
 }
 
 const LEAD_ROLES = ["patrol", "response-unit", "oversight"];

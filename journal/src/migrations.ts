@@ -126,4 +126,12 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE pulls ADD COLUMN traced INTEGER NOT NULL DEFAULT 0;
   `,
 	"ALTER TABLE precincts ADD COLUMN foreign_markers INTEGER NOT NULL DEFAULT 0",
+	// files: JSON list of every path the pull request changes, null when the host could not give it whole
+	// trusted: 1 when the author is a trusted author, 0 for a writer
+	// spec_paths: JSON list of the paths in paths= of the newest counting spec marker
+	`
+  ALTER TABLE pulls ADD COLUMN files TEXT;
+  ALTER TABLE pulls ADD COLUMN trusted INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE pulls ADD COLUMN spec_paths TEXT NOT NULL DEFAULT '[]';
+  `,
 ];

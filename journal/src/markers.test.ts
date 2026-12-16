@@ -7,6 +7,7 @@ import {
 	encodeIdPart,
 	extractMarkers,
 	parseMarker,
+	pathsOf,
 } from "./markers";
 import {
 	ACTING,
@@ -462,5 +463,30 @@ describe("law examples", () => {
 		expect(found).toMatchObject({ role: "response-unit", stage: "lead" });
 		expect(found.fields.department).toBe("-");
 		expect(found.fields.id).toBe("SECURITY.md::-::required");
+	});
+});
+
+describe("pathsOf", () => {
+	test("keeps each part that holds a path, in order and without repeats, and drops the rest", () => {
+		const line = mark(
+			"spec-writer",
+			"spec",
+			` sha=${SHA} paths=src/a.ts+src/b.ts+src/a.ts+x:y++docs/c-d.md+%2F`,
+		);
+		const found = extractMarkers(
+			{ text: line, createdAt: AT, rank: 0, author: ACTING },
+			trustedOnly(ACTING),
+		);
+		// a dropped part leaves the marker counting
+		expect(found).toHaveLength(1);
+		expect(pathsOf(must(found[0]).marker.fields)).toEqual([
+			"src/a.ts",
+			"src/b.ts",
+			"docs/c-d.md",
+		]);
+	});
+
+	test("a marker without paths gives none", () => {
+		expect(pathsOf({ role: "spec-writer" })).toEqual([]);
 	});
 });
