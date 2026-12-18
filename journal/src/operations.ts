@@ -1,7 +1,7 @@
 import { check, fits, parseArgs, usage } from "./args";
 import { CleanFailed, cleaning } from "./cache-text";
 import { cleanCharacters } from "./clean";
-import { EXIT, Fail, out, withDb } from "./db";
+import { EXIT, Fail, out, registered } from "./db";
 import { decide } from "./decider";
 import { readHistory, readLinks } from "./history";
 import { type Block, fencedBlock, renderAll } from "./input-parts";
@@ -82,13 +82,6 @@ export const emptyLine = (operation: keyof typeof SELF_TASK) =>
 	`${operation} empty: do it yourself: ${SELF_TASK[operation]}`;
 
 const formRefused = (why: string) => new Refused("form", EXIT.SYNC_INPUT, why);
-
-export function registered(name: string): void {
-	withDb((db) => {
-		if (!db.query("SELECT 1 FROM precincts WHERE name = ?").get(name))
-			throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
-	});
-}
 
 export function commandsCommand(args: string[]): number {
 	const [name] = args;

@@ -1,0 +1,6 @@
+{
+	"format": ["typescript"],
+	"minLines": 5,
+	"minTokens": 50,
+	"exitCode": 1
+}

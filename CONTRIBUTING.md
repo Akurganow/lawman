@@ -34,6 +34,15 @@ bun run test
 
 `bun run test` also checks the links from the skills to the law. A red result there means a skill names a section that its role does not read, or that left the law.
 
+### Checks before each commit
+
+`bun install` in `journal/` also installs a git pre-commit hook with [lefthook](https://lefthook.dev). Git keeps one hook for every worktree of a clone, and the hook runs the tools of the worktree's own `journal/node_modules/`. Run `bun install` in each worktree: without it a commit fails with `No such file or directory`. A commit that prints `Can't find lefthook in PATH` ran no check: run `./node_modules/.bin/lefthook install` in `journal/`. The hook is set in `lefthook.yml` at the repository root and runs two checks:
+
+- Biome on the staged files in `journal/`, the folder of its configuration, with warnings as errors.
+- jscpd with `.jscpd.json`, when a `.ts` file is staged. It reads every TypeScript file of the working tree that git does not ignore, staged or not. A repeated block of at least 5 lines and 50 tokens fails the commit.
+
+A failed check stops the commit. Fix what the check names, stage the fix and commit again. `bun run fix` applies the Biome fixes. Move a repeated block into one function or fixture that both places use.
+
 ## Update the documentation
 
 Every change updates the documentation it affects in the same pull request. A change that reverses a design decision also updates [the design page](docs/design.md). An open question goes to an issue.

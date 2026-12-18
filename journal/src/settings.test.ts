@@ -1,25 +1,24 @@
 import { describe, expect, test } from "bun:test";
 import { jobsOf, PROGRESS_CHECKS, progressChecks } from "./settings";
 
-const DEFAULT_JOBS: Record<string, number> = {
-	patrol: 1,
-	"response-unit": 1,
-	investigation: 1,
-	prosecutor: 1,
-	defender: 1,
-	court: 1,
-	clerk: 1,
-	"spec-writer": 1,
-	executor: 1,
-	oversight: 1,
-};
+const ROLES = [
+	"patrol",
+	"response-unit",
+	"investigation",
+	"prosecutor",
+	"defender",
+	"court",
+	"clerk",
+	"spec-writer",
+	"executor",
+	"oversight",
+];
 
 describe("jobsOf", () => {
 	test.each([undefined, "none", "", "   "])(
 		"%p gives every role its default",
 		(value) => {
-			for (const [role, n] of Object.entries(DEFAULT_JOBS))
-				expect(jobsOf(value, role)).toBe(n);
+			for (const role of ROLES) expect(jobsOf(value, role)).toBe(1);
 		},
 	);
 

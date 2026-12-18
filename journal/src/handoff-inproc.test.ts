@@ -4,6 +4,7 @@ import * as db from "./db";
 import { EXIT } from "./db";
 import { handoffCommand } from "./handoff";
 import { capturedAsync } from "./inproc";
+import { expectQuietRefusal } from "./operations-test-fixture";
 import { tempDb } from "./test-helpers";
 
 const AT = "2026-10-17T10:45:00Z";
@@ -54,12 +55,7 @@ describe("handoff command in process", () => {
 			new Error(`rules failed on ${body}`),
 		);
 		try {
-			const r = await adopted(body);
-			expect(r.code).toBe(EXIT.USAGE);
-			expect(r.out).toBe("");
-			expect(r.err).not.toBe("");
-			expect(r.err).not.toContain("secret words");
-			expect(r.err).not.toContain(TOKEN);
+			expectQuietRefusal(await adopted(body), TOKEN);
 		} finally {
 			mask.mockRestore();
 		}

@@ -11,12 +11,12 @@ import {
 } from "./cache-text";
 import {
 	EXIT,
-	Fail,
 	inTransaction,
 	isConstraint,
 	now,
 	out,
 	readStdin,
+	requirePrecinct,
 	withDb,
 } from "./db";
 import { excludedAuthors, readConfig, trustedAuthors } from "./input-files";
@@ -168,8 +168,7 @@ function replaceCache(
 		invalid: 0,
 		foreign: 0,
 	};
-	if (!db.query("SELECT 1 FROM precincts WHERE name = ?").get(name))
-		throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
+	requirePrecinct(db, name);
 	const cached = db
 		.query("SELECT count(*) AS n FROM issues WHERE precinct = ?")
 		.get(name) as { n: number };

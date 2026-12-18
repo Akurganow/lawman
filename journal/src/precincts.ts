@@ -1,6 +1,14 @@
 import type { Database } from "bun:sqlite";
 import { check, count, parseArgs, subcommand, usage } from "./args";
-import { EXIT, Fail, inTransaction, isConstraint, out, withDb } from "./db";
+import {
+	EXIT,
+	Fail,
+	inTransaction,
+	isConstraint,
+	out,
+	requirePrecinct,
+	withDb,
+} from "./db";
 
 const PRECINCT_USAGE =
 	"precinct <add <name> --repo <owner/repo> --weight <n>|set <name> [--weight <n>] [--repo <owner/repo>]|list>";
@@ -38,8 +46,7 @@ function precinctSet(db: Database, args: string[]): void {
 		opt.weight === undefined ? undefined : count(opt.weight, "weight", 0);
 	const repo = opt.repo === undefined ? undefined : check("repo", opt.repo);
 	inTransaction(db, () => {
-		if (db.query("SELECT 1 FROM precincts WHERE name = ?").get(name) === null)
-			throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
+		requirePrecinct(db, name);
 		if (repo !== undefined) {
 			try {
 				db.run("UPDATE precincts SET repo = ? WHERE name = ?", [repo, name]);

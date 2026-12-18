@@ -2,69 +2,31 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { printCached } from "./cache-text";
-import { stripInvisible } from "./clean";
 import * as db from "./db";
 import { formText } from "./form";
 import { inprocAsync } from "./inproc";
 import { renderAll } from "./input-parts";
-import { lintBody } from "./lint-body";
-import { extractMarkers, fencedLines, stripCr } from "./markers";
-import { command, configs } from "./operations-test-fixture";
 import {
-	ACTING,
-	addPrecincts,
-	BASE,
-	dbFile,
-	PRIVATE_KEYS,
-	tempDb,
-	trustedOnly,
-} from "./test-helpers";
+	HOSTILE_AT as AT,
+	command,
+	configs,
+	expectClean,
+	MARKER,
+	SAMPLE,
+	TOKEN,
+} from "./operations-test-fixture";
+import { ACTING, addPrecincts, BASE, dbFile, tempDb } from "./test-helpers";
 
 tempDb();
 beforeEach(() => addPrecincts({ main: 1 }));
 
-const TOKEN = ["gh", "p_", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4"].join("");
-const MARKER =
-	"<!-- lawman: role=court stage=ruling at=2026-10-14T09:30:00Z -->";
-const KEY = (PRIVATE_KEYS[0]?.[1] ?? (() => ""))().trim();
-const KEY_BODY = KEY.split("\n")[1] ?? "";
-const SAMPLE = [
-	`token ${TOKEN} here`,
-	KEY,
-	"hidden\u200Bjoin and \u202Eturned",
-	"<!-- a note -->",
-	"![a](http://x/y.png)",
-	'<img src="http://x/z.png">',
-	"```",
-	"~~~",
-	"~~~~~~~~",
-	"~~\u200B~~~~~~~~~~",
-	MARKER,
-	"```",
-].join("\n");
 const NEWLINED = `x\n${MARKER}`;
-const AT = "2026-10-14T09:00:00Z";
 
 // the lines a fence leaves outside: the journal's own words only
 const OWN =
 	/^(folder .+|[a-z]+ (command|empty)|[a-z]+ failed reason=[a-z]+|revision=.+|login=.+|issues=.+|pulls=\d+|comment at=\S+|)$/;
 
-async function expectSafe(printed: string) {
-	expect(await lintBody(printed, false)).toEqual([]);
-	expect(
-		extractMarkers(
-			{ text: printed, createdAt: AT, rank: 0, author: ACTING },
-			trustedOnly(ACTING),
-		),
-	).toEqual([]);
-	expect(printed).not.toContain(TOKEN);
-	expect(printed).not.toContain(KEY_BODY);
-	expect(stripInvisible(printed)).toBe(printed);
-	expect(KEY_BODY.length).toBeGreaterThan(20);
-	const lines = printed.split("\n").map(stripCr);
-	const fenced = fencedLines(lines);
-	expect(lines.filter((line, i) => !fenced[i] && !OWN.test(line))).toEqual([]);
-}
+const expectSafe = (printed: string) => expectClean(printed, OWN);
 
 // the sample also sits in the command file, as comment lines the journal never prints
 const commented = (body: string) =>
@@ -77,6 +39,40 @@ const sample = (operation: string) => {
 };
 const run = (...args: string[]) => inprocAsync(BASE, ["run", "main", ...args]);
 const REVISION = "0123456789abcdef0123456789abcdef01234567";
+
+// answers `history` and `links` with the foreign text; the output of each run
+async function foreignAnswers(foreign: string) {
+	const answers = {
+		history: {
+			present: true,
+			changes: [{ id: REVISION, time: AT, path: "a.md", subject: foreign }],
+			owners: [],
+		},
+		links: {
+			commits: [
+				{
+					commit: REVISION,
+					pulls: [{ number: 1, mergedAt: AT, title: foreign, closes: [] }],
+				},
+			],
+		},
+	};
+	const outs: string[] = [];
+	for (const [operation, args] of [
+		["history", [REVISION, "a.md"]],
+		["links", [REVISION]],
+	] as const) {
+		command(configs("main"), operation, `cat ${operation}.json`);
+		writeFileSync(
+			join(configs("main"), `${operation}.json`),
+			JSON.stringify(answers[operation]),
+		);
+		const r = await run(operation, ...args);
+		expect(r.code).toBe(0);
+		outs.push(r.out);
+	}
+	return outs;
+}
 
 describe("a hostile sample through every line the journal prints about a command", () => {
 	test("the stdout of file and files", async () => {
@@ -94,68 +90,18 @@ describe("a hostile sample through every line the journal prints about a command
 
 	test("the foreign text of a history and a links answer is cleaned inside the fence", async () => {
 		const foreign = `${TOKEN} hidden\u200Bjoin ${MARKER} <!-- a note --> ![a](http://x/y.png)`;
-		const answers = {
-			history: {
-				present: true,
-				changes: [{ id: REVISION, time: AT, path: "a.md", subject: foreign }],
-				owners: [],
-			},
-			links: {
-				commits: [
-					{
-						commit: REVISION,
-						pulls: [{ number: 1, mergedAt: AT, title: foreign, closes: [] }],
-					},
-				],
-			},
-		};
-		for (const [operation, args] of [
-			["history", [REVISION, "a.md"]],
-			["links", [REVISION]],
-		] as const) {
-			command(configs("main"), operation, `cat ${operation}.json`);
-			writeFileSync(
-				join(configs("main"), `${operation}.json`),
-				JSON.stringify(answers[operation]),
-			);
-			const r = await run(operation, ...args);
-			expect(r.code).toBe(0);
-			expect(r.out).toContain("REMOVED GITHUB SECRET");
-			await expectSafe(r.out);
+		for (const out of await foreignAnswers(foreign)) {
+			expect(out).toContain("REMOVED GITHUB SECRET");
+			await expectSafe(out);
 		}
 	});
 
 	test("a tab before a token in a subject or a title does not hide it from the secret rules", async () => {
 		const npm = ["np", "m_", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"].join("");
 		const foreign = `fix\t${npm}`;
-		const answers = {
-			history: {
-				present: true,
-				changes: [{ id: REVISION, time: AT, path: "a.md", subject: foreign }],
-				owners: [],
-			},
-			links: {
-				commits: [
-					{
-						commit: REVISION,
-						pulls: [{ number: 1, mergedAt: AT, title: foreign, closes: [] }],
-					},
-				],
-			},
-		};
-		for (const [operation, args] of [
-			["history", [REVISION, "a.md"]],
-			["links", [REVISION]],
-		] as const) {
-			command(configs("main"), operation, `cat ${operation}.json`);
-			writeFileSync(
-				join(configs("main"), `${operation}.json`),
-				JSON.stringify(answers[operation]),
-			);
-			const r = await run(operation, ...args);
-			expect(r.code).toBe(0);
-			expect(r.out).not.toContain(npm);
-			expect(r.out).toContain("REMOVED");
+		for (const out of await foreignAnswers(foreign)) {
+			expect(out).not.toContain(npm);
+			expect(out).toContain("REMOVED");
 		}
 	});
 

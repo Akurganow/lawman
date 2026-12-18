@@ -1,9 +1,22 @@
-import { expect, spyOn } from "bun:test";
+import { beforeEach, expect, spyOn } from "bun:test";
 import * as fs from "node:fs";
+import { join } from "node:path";
 import { issuesJson, T } from "./cases-fixture";
 import { EXIT } from "./db";
 import { inprocAsync } from "./inproc";
-import { ACTING, BASE, lead } from "./test-helpers";
+import { config } from "./input-test-fixture";
+import { ACTING, BASE, dir, lead, precinct, seed } from "./test-helpers";
+
+// a clone of the main precinct, made before each test
+export let tree: string;
+export function treeBeforeEach(): void {
+	beforeEach(() => {
+		seed((db) => precinct(db, "main"));
+		config(`acting_login: ${ACTING}\n`);
+		tree = join(dir, "tree");
+		fs.mkdirSync(join(tree, ".git"), { recursive: true });
+	});
+}
 
 export type Comment = { body: string; author?: string };
 

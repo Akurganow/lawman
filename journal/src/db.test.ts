@@ -28,6 +28,36 @@ describe("exit codes", () => {
 	});
 });
 
+const pullRow = {
+	precinct: "p",
+	number: 3,
+	spec: "up",
+	work: "todo",
+	spec_id: "-",
+	body: "",
+	url: null,
+	raw_sha: null,
+	withheld: 0,
+	traced: 0,
+	files: null,
+	trusted: 0,
+	spec_paths: "[]",
+};
+
+const migrateFrom = (version: number, inserts: string[]) => {
+	const old = new Database(dbFile);
+	for (const sql of MIGRATIONS.slice(0, version)) old.run(sql);
+	old.run(`PRAGMA user_version = ${version}`);
+	for (const sql of inserts) old.run(sql);
+	const before = Object.fromEntries(
+		tables(old).map((t) => [t, old.query(`SELECT * FROM ${t}`).all()]),
+	);
+	old.close();
+	const db = open(dbFile);
+	expect(userVersion(db)).toBe(MIGRATIONS.length);
+	return { before, db };
+};
+
 describe("open", () => {
 	const seedSchema = (version: number) => {
 		const old = new Database(dbFile);
@@ -132,22 +162,7 @@ describe("open", () => {
 			"INSERT INTO pulls (precinct, number, issues, spec) VALUES ('p', 3, '7,9', 'up')",
 		);
 		expect(db.query("SELECT * FROM pulls").all()).toEqual([
-			{
-				precinct: "p",
-				number: 3,
-				issues: "7,9",
-				spec: "up",
-				work: "todo",
-				spec_id: "-",
-				body: "",
-				url: null,
-				raw_sha: null,
-				withheld: 0,
-				traced: 0,
-				files: null,
-				trusted: 0,
-				spec_paths: "[]",
-			},
+			{ ...pullRow, issues: "7,9" },
 		]);
 		expect(() =>
 			db.run(
@@ -168,22 +183,7 @@ describe("open", () => {
 		const db = open(dbFile);
 		expect(userVersion(db)).toBe(MIGRATIONS.length);
 		expect(db.query("SELECT * FROM pulls").all()).toEqual([
-			{
-				precinct: "p",
-				number: 3,
-				issues: "7",
-				spec: "up",
-				work: "todo",
-				spec_id: "-",
-				body: "",
-				url: null,
-				raw_sha: null,
-				withheld: 0,
-				traced: 0,
-				files: null,
-				trusted: 0,
-				spec_paths: "[]",
-			},
+			{ ...pullRow, issues: "7" },
 		]);
 		db.run(
 			"INSERT INTO pulls (precinct, number, issues, spec, work, spec_id) VALUES ('p', 4, '', 'up', 'ready', 'IC_1')",
@@ -240,10 +240,7 @@ describe("open", () => {
 	});
 
 	test("migration 8 keeps every row of a schema 7 database and adds empty texts", () => {
-		const old = new Database(dbFile);
-		for (const sql of MIGRATIONS.slice(0, 7)) old.run(sql);
-		old.run("PRAGMA user_version = 7");
-		for (const sql of [
+		const { before, db } = migrateFrom(7, [
 			"INSERT INTO precincts (name, repo, weight, credit, synced_at) VALUES ('p', 'o/p', 2, 1, 't')",
 			"INSERT INTO roles (name, every_minutes, checked_at) VALUES ('patrol', 30, 't')",
 			"INSERT INTO dispatches (at, precinct, role, issue) VALUES ('t', 'p', 'patrol', 7)",
@@ -253,14 +250,7 @@ describe("open", () => {
 			"INSERT INTO issues (precinct, issue, state, title, created_at, replied_at, answer, answer_id) VALUES ('p', 7, 'OPEN', 't', 'c', 'r', 'up', 'IC_1')",
 			"INSERT INTO markers (precinct, issue, ord, role, stage, fields, raw) VALUES ('p', 7, 'o', 'patrol', 'lead', '{}', 'raw')",
 			"INSERT INTO pulls (precinct, number, issues, spec, work, spec_id) VALUES ('p', 3, '7', 'up', 'ready', 'IC_2')",
-		])
-			old.run(sql);
-		const before = Object.fromEntries(
-			tables(old).map((t) => [t, old.query(`SELECT * FROM ${t}`).all()]),
-		);
-		old.close();
-		const db = open(dbFile);
-		expect(userVersion(db)).toBe(MIGRATIONS.length);
+		]);
 		const added: Record<string, object> = {
 			issues: { body: "", url: null, raw_sha: null, withheld: 0 },
 			pulls: {
@@ -296,10 +286,7 @@ describe("open", () => {
 
 describe("migration 9", () => {
 	test("keeps every row of a schema 8 database and adds no order and no parts to its ticks", () => {
-		const old = new Database(dbFile);
-		for (const sql of MIGRATIONS.slice(0, 8)) old.run(sql);
-		old.run("PRAGMA user_version = 8");
-		for (const sql of [
+		const { before, db } = migrateFrom(8, [
 			"INSERT INTO precincts (name, repo, weight, credit, synced_at) VALUES ('p', 'o/p', 2, 1, 't')",
 			"INSERT INTO roles (name, every_minutes, checked_at) VALUES ('patrol', 30, 't')",
 			"INSERT INTO dispatches (at, precinct, role, issue, taken_at) VALUES ('t', 'p', 'patrol', 7, 't')",
@@ -311,14 +298,7 @@ describe("migration 9", () => {
 			"INSERT INTO markers (precinct, issue, ord, role, stage, fields, raw) VALUES ('p', 7, 'o', 'patrol', 'lead', '{}', 'raw')",
 			"INSERT INTO pulls (precinct, number, issues, spec, work, spec_id, body) VALUES ('p', 3, '7', 'up', 'ready', 'IC_2', 'b')",
 			"INSERT INTO comments (precinct, kind, number, id, author, at, body) VALUES ('p', 'issue', 7, 'IC_1', 'a', 't', 'b')",
-		])
-			old.run(sql);
-		const before = Object.fromEntries(
-			tables(old).map((t) => [t, old.query(`SELECT * FROM ${t}`).all()]),
-		);
-		old.close();
-		const db = open(dbFile);
-		expect(userVersion(db)).toBe(MIGRATIONS.length);
+		]);
 		const added: Record<string, object> = {
 			ticks: { dispatch: null, parts: null },
 			precincts: {

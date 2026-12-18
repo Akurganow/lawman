@@ -16,7 +16,7 @@ import { inprocAsync } from "./inproc";
 import { config, references } from "./input-test-fixture";
 import { oldLineToFile } from "./precedent";
 import { headerOf, splitPrecedent } from "./precedent-file";
-import { cache } from "./precedent-test-fixture";
+import { cache, tree, treeBeforeEach } from "./precedent-test-fixture";
 import {
 	ACTING,
 	acquittal,
@@ -24,9 +24,7 @@ import {
 	conviction,
 	dir,
 	mark,
-	precinct,
 	ROOT,
-	seed,
 	tempDb,
 } from "./test-helpers";
 import { CONSTITUTION, departmentPage } from "./tick-start-test-fixture";
@@ -41,14 +39,7 @@ const ruling = (section: string[], marker = ACQUITTAL) =>
 	["Ruling.", "", ...section, "", marker].join("\n");
 const precedentSection = (...lines: string[]) => ["## Precedent", "", ...lines];
 
-let tree: string;
-
-beforeEach(() => {
-	seed((db) => precinct(db, "main"));
-	config(`acting_login: ${ACTING}\n`);
-	tree = join(dir, "tree");
-	mkdirSync(join(tree, ".git"), { recursive: true });
-});
+treeBeforeEach();
 
 const folder = () => join(tree, ".lawman", "precedents");
 const file = (name: string) => join(folder(), `${name}.md`);

@@ -321,6 +321,13 @@ describe("decision-waiting", () => {
 			cleared_at: string | null;
 		}[];
 	const setPull = (sql: string) => seed((db) => db.run(sql));
+	const expectAlarmBack = (n: number) => {
+		expect(alarm(later(n)).out).toBe(line("main#7", WAITS_SPEC));
+		expect(open()).toEqual([
+			{ ref: "main#7", cleared_at: later(1) },
+			{ ref: "main#7", cleared_at: null },
+		]);
+	};
 
 	test("a handed pull request that waits for a vote on its spec alarms", () => {
 		waitingSpec();
@@ -421,11 +428,7 @@ describe("decision-waiting", () => {
 		setPull("UPDATE pulls SET spec = 'up'");
 		expect(alarm(later(1)).out).toBe("");
 		setPull("UPDATE pulls SET spec = 'waiting'");
-		expect(alarm(later(2)).out).toBe(line("main#7", WAITS_SPEC));
-		expect(open()).toEqual([
-			{ ref: "main#7", cleared_at: later(1) },
-			{ ref: "main#7", cleared_at: null },
-		]);
+		expectAlarmBack(2);
 	});
 
 	test("a newer spec on finished work raises the vote alarm in place of the review alarm", () => {
@@ -433,11 +436,7 @@ describe("decision-waiting", () => {
 		cachePull("main", 7, [3], "up", "ready");
 		alarm(BASE);
 		setPull("UPDATE pulls SET spec = 'waiting', work = 'todo'");
-		expect(alarm(later(1)).out).toBe(line("main#7", WAITS_SPEC));
-		expect(open()).toEqual([
-			{ ref: "main#7", cleared_at: later(1) },
-			{ ref: "main#7", cleared_at: null },
-		]);
+		expectAlarmBack(1);
 		expect(alarm(later(2), "--repeat").out).toBe(line("main#7", WAITS_SPEC));
 	});
 

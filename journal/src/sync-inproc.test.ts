@@ -1,13 +1,11 @@
-import { beforeEach, describe, expect, spyOn, test } from "bun:test";
-import * as fs from "node:fs";
+import { beforeEach, describe, expect, test } from "bun:test";
+import { fed } from "./cases-fixture";
 import { EXIT } from "./db";
 import { formText } from "./form";
-import { inprocAsync } from "./inproc";
 import { readIssues } from "./sync-issues";
 import {
 	ACTING,
 	addPrecincts,
-	BASE,
 	issuesForm,
 	mark,
 	rows,
@@ -18,19 +16,6 @@ import {
 tempDb();
 
 const CREATED = "2026-10-14T09:00:00Z";
-const ARGS = ["sync", "main", "--author", ACTING];
-
-// readStdin reads file descriptor 0, so the test answers that read
-const fed = async (stdin: unknown, args = ARGS) => {
-	const spy = spyOn(fs, "readFileSync").mockReturnValue(
-		typeof stdin === "string" ? stdin : JSON.stringify(stdin),
-	);
-	try {
-		return await inprocAsync(BASE, args);
-	} finally {
-		spy.mockRestore();
-	}
-};
 
 beforeEach(() => addPrecincts({ main: 1 }));
 

@@ -22,6 +22,19 @@ tempDb();
 const patrolOn = (precinct: string) =>
 	openOrders().filter((o) => o.precinct === precinct && o.role === "patrol");
 
+// Only the shared page of privacy stays, marked as requiring the document.
+const privacyOnly = () => {
+	setUp({ main: 1 });
+	for (const f of readdirSync(references("departments")))
+		if (f !== "privacy.md" && f.endsWith(".md"))
+			rmSync(references("departments", f));
+};
+const WITH = (line: string) =>
+	CONSTITUTION.replace(
+		/## Departments\n\n(- .*\n)+/,
+		`## Departments\n\n${line}`,
+	);
+
 describe("the patrol department", () => {
 	test("a department page that fails the check is skipped, the next department takes the visit", () => {
 		setUp({ main: 1 });
@@ -151,19 +164,6 @@ describe("the consent to the licenses department", () => {
 });
 
 describe("a department page that requires a judging document", () => {
-	// Only the shared page of privacy stays, marked as requiring the document.
-	const privacyOnly = () => {
-		setUp({ main: 1 });
-		for (const f of readdirSync(references("departments")))
-			if (f !== "privacy.md" && f.endsWith(".md"))
-				rmSync(references("departments", f));
-	};
-	const WITH = (line: string) =>
-		CONSTITUTION.replace(
-			/## Departments\n\n(- .*\n)+/,
-			`## Departments\n\n${line}`,
-		);
-
 	test.each([
 		["no line", "none\n"],
 		[
@@ -196,18 +196,6 @@ describe("a department page that requires a judging document", () => {
 });
 
 describe("an untaken patrol order whose page needs a judging document", () => {
-	const onlyPrivacy = () => {
-		setUp({ main: 1 });
-		for (const f of readdirSync(references("departments")))
-			if (f !== "privacy.md" && f.endsWith(".md"))
-				rmSync(references("departments", f));
-	};
-	const WITH = (line: string) =>
-		CONSTITUTION.replace(
-			/## Departments\n\n(- .*\n)+/,
-			`## Departments\n\n${line}`,
-		);
-
 	test.each([
 		[
 			"names no document in the tree",
@@ -222,7 +210,7 @@ describe("an untaken patrol order whose page needs a judging document", () => {
 			null,
 		],
 	])("the tree %s", (_, line, extra, outcome) => {
-		onlyPrivacy();
+		privacyOnly();
 		hostOf("main", { ...WORK, tree: { "LAWMAN.md": WITH(line), ...extra } });
 		seed((d) => order(d, "main", "patrol", { department: "privacy" }));
 		startDesk();

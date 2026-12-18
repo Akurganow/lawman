@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { linksOf } from "./kept";
@@ -8,17 +8,9 @@ import {
 	RECORDS,
 	recording,
 } from "./operations-test-fixture";
-import { addPrecincts, dbFile, rows, seed, tempDb } from "./test-helpers";
+import { rows, seed, tempEnvDb } from "./test-helpers";
 
-tempDb();
-// the functions under test find the database and the commands as the journal does
-beforeEach(() => {
-	process.env.LAWMAN_DB = dbFile;
-	addPrecincts({ main: 1 });
-});
-afterEach(() => {
-	delete process.env.LAWMAN_DB;
-});
+tempEnvDb();
 
 const A = "a".repeat(40);
 const B = "b".repeat(40);

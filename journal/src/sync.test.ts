@@ -1,10 +1,9 @@
-import { beforeEach, describe, expect, spyOn, test } from "bun:test";
-import * as fs from "node:fs";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fed } from "./cases-fixture";
 import { EXIT } from "./db";
 import { formText } from "./form";
-import { inprocAsync } from "./inproc";
 import {
 	collectIssueMarkers,
 	fencedLines,
@@ -14,7 +13,6 @@ import {
 import {
 	ACTING,
 	addPrecincts,
-	BASE,
 	cli,
 	dbFile,
 	dir,
@@ -49,20 +47,6 @@ const EMPTY_FORM = JSON.stringify(issuesForm([]));
 const OLD_FORM_REASON =
 	"the issues form is one object with writers and issues. Run the assembly, finish any amendment it offers, then choose Host once to rewrite host.md.";
 
-// readStdin reads file descriptor 0, so the test answers that read
-const fed = async (
-	stdin: unknown,
-	args = ["sync", "main", "--author", ACTING],
-) => {
-	const spy = spyOn(fs, "readFileSync").mockReturnValue(
-		typeof stdin === "string" ? stdin : JSON.stringify(stdin),
-	);
-	try {
-		return await inprocAsync(BASE, args);
-	} finally {
-		spy.mockRestore();
-	}
-};
 const reacted = () => ({ approvedBy: [], rejectedBy: [] });
 const commented = (comment: Record<string, unknown>) => ({
 	writers: [],

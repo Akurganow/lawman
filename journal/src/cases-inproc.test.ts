@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { lined, pairMark, put, ruled } from "./cases-fixture";
-import { inproc } from "./inproc";
+import { line, lined, pairMark, put, ruled } from "./cases-fixture";
 import { config } from "./input-test-fixture";
 import {
 	acquittal,
 	addPrecincts,
-	BASE,
 	conviction,
 	lead,
 	mark,
@@ -15,12 +13,6 @@ import {
 
 tempDb();
 beforeEach(() => addPrecincts({ main: 1 }));
-
-const line = (issue: number) => {
-	const r = inproc(BASE, ["case", "main", String(issue)]);
-	expect(r.code).toBe(0);
-	return r.out.trim();
-};
 
 const answered = (answer: string, id: string) =>
 	seed((db) =>

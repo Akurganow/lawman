@@ -10,6 +10,7 @@ import {
 	now,
 	out,
 	readStdin,
+	requirePrecinct,
 	withDb,
 } from "./db";
 import { orderPriority, PULL_ROLES } from "./due";
@@ -31,9 +32,7 @@ function dispatchAdd(db: Database, args: string[]): void {
 	const department =
 		opt.department === undefined ? null : check("department", opt.department);
 	const issue = opt.issue === undefined ? null : count(opt.issue, "issue", 1);
-	if (!db.query("SELECT 1 FROM precincts WHERE name = ?").get(precinctName)) {
-		throw new Fail(EXIT.USAGE, `unknown precinct: ${precinctName}`);
-	}
+	requirePrecinct(db, precinctName);
 	try {
 		const r = db.run(
 			"INSERT INTO dispatches (at, precinct, role, department, issue) VALUES (?, ?, ?, ?, ?)",

@@ -65,6 +65,22 @@ const CASE_ROLES = [
 	"spec-writer",
 	"executor",
 ];
+const expectOrderedForMainOnly = (out: string, blockers: string) => {
+	expect(lines(out)).toContain("ended ordered");
+	expect([...new Set(openOrders().map((o) => o.precinct))]).toEqual(["main"]);
+	expect(reportOf(out, "Blockers")).toBe(blockers);
+};
+const setUpRecordedHosts = (...missing: string[]) => {
+	setUp({ alpha: 1, main: 1 });
+	for (const name of ["alpha", "main"]) hostOf(name, { ...WORK, record: true });
+	without("main", ...missing);
+};
+const expectPatrolOnAlpha = (out: string, blocker: string) => {
+	expect(
+		openOrders().some((o) => o.precinct === "alpha" && o.role === "patrol"),
+	).toBe(true);
+	expect(reportOf(out, "Blockers")).toContain(blocker);
+};
 const key = (o: Record<string, unknown>) =>
 	`${o.precinct} ${o.role} ${o.issue ?? "-"}`;
 
@@ -341,11 +357,8 @@ describe("the sync", () => {
 		const r = proceed(1, later(1));
 		expect(r.code).toBe(0);
 		expect(lines(r.out)).not.toContain("ended stopped-sync");
-		expect(lines(r.out)).toContain("ended ordered");
-		expect(new Set(openOrders().map((o) => o.precinct))).toEqual(
-			new Set(["main"]),
-		);
-		expect(reportOf(r.out, "Blockers")).toBe(
+		expectOrderedForMainOnly(
+			r.out,
 			`Blockers: alpha: not synced in this tick, issues never, pulls ${later(1)}`,
 		);
 		expect(r.out).not.toContain("ALARM");
@@ -416,14 +429,11 @@ describe("the sync", () => {
 		]);
 		const r = proceed(1);
 		expect(r.code).toBe(0);
-		expect(new Set(openOrders().map((o) => o.precinct))).toEqual(
-			new Set(["main"]),
-		);
-		expect(reportOf(r.out, "Blockers")).toBe(
+		expect(reportOf(r.out, "Coverage")).toContain("precincts: main");
+		expectOrderedForMainOnly(
+			r.out,
 			`Blockers: alpha: not synced in this tick, issues ${BASE}, pulls never`,
 		);
-		expect(reportOf(r.out, "Coverage")).toContain("precincts: main");
-		expect(lines(r.out)).toContain("ended ordered");
 	});
 
 	test("a pull request sync that failed closes no stale order of its precinct", () => {
@@ -463,10 +473,7 @@ describe("the sync", () => {
 
 describe("the self steps", () => {
 	test("the start prints each with its precinct and stops without orders", () => {
-		setUp({ alpha: 1, main: 1 });
-		hostOf("alpha", { ...WORK, record: true });
-		hostOf("main", { ...WORK, record: true });
-		without("main", "identity", "issues", "pulls");
+		setUpRecordedHosts("identity", "issues", "pulls");
 		const r = startDesk();
 		expect(r.code).toBe(0);
 		const out = lines(r.out);
@@ -482,10 +489,7 @@ describe("the self steps", () => {
 	});
 
 	test("the continuation after the model synced writes the orders", () => {
-		setUp({ alpha: 1, main: 1 });
-		hostOf("alpha", { ...WORK, record: true });
-		hostOf("main", { ...WORK, record: true });
-		without("main", "issues", "pulls");
+		setUpRecordedHosts("issues", "pulls");
 		const first = startDesk();
 		expect(lines(first.out).slice(1, -1)).toEqual([
 			"language=en",
@@ -883,10 +887,7 @@ describe("the failures of the start", () => {
 			expect(new Set(main.map((o) => o.role))).toEqual(
 				new Set([...CASE_ROLES, "oversight"]),
 			);
-			expect(
-				openOrders().some((o) => o.precinct === "alpha" && o.role === "patrol"),
-			).toBe(true);
-			expect(reportOf(r.out, "Blockers")).toContain(blocker);
+			expectPatrolOnAlpha(r.out, blocker);
 		},
 	);
 
@@ -916,10 +917,7 @@ describe("the failures of the start", () => {
 			expect(lines(r.out)).toContain("ended ordered");
 			const main = openOrders().filter((o) => o.precinct === "main");
 			expect(new Set(main.map((o) => o.role))).toEqual(new Set(["clerk"]));
-			expect(
-				openOrders().some((o) => o.precinct === "alpha" && o.role === "patrol"),
-			).toBe(true);
-			expect(reportOf(r.out, "Blockers")).toContain(blocker);
+			expectPatrolOnAlpha(r.out, blocker);
 		},
 	);
 

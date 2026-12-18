@@ -1,6 +1,8 @@
-import { expect } from "bun:test";
+import { expect, spyOn } from "bun:test";
+import * as fs from "node:fs";
 import { open } from "./db";
 import { dueEntries } from "./due";
+import { inproc, inprocAsync } from "./inproc";
 import {
 	ACTING,
 	BASE,
@@ -56,6 +58,21 @@ export function issuesJson(specs: Record<number, Spec>): string {
 	return JSON.stringify(issuesForm(data, [ACTING]));
 }
 
+// readStdin reads file descriptor 0, so the test answers that read
+export const fed = async (
+	stdin: unknown,
+	args = ["sync", "main", "--author", ACTING],
+) => {
+	const spy = spyOn(fs, "readFileSync").mockReturnValue(
+		typeof stdin === "string" ? stdin : JSON.stringify(stdin),
+	);
+	try {
+		return await inprocAsync(BASE, args);
+	} finally {
+		spy.mockRestore();
+	}
+};
+
 export function put(specs: Record<number, Spec>, precinct = "main") {
 	const r = call(
 		BASE,
@@ -67,6 +84,11 @@ export function put(specs: Record<number, Spec>, precinct = "main") {
 
 export const need = (n: number) => {
 	const r = call(BASE, ["case", "main", String(n)]);
+	expect(r.code).toBe(0);
+	return r.out.trim();
+};
+export const line = (issue: number) => {
+	const r = inproc(BASE, ["case", "main", String(issue)]);
 	expect(r.code).toBe(0);
 	return r.out.trim();
 };

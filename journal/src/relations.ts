@@ -2,11 +2,11 @@ import type { Database } from "bun:sqlite";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
-import { check, count, fits, parsePart, partOutOfRange, usage } from "./args";
+import { check, count, fits, parsePart, printPart, usage } from "./args";
 import { CleanFailed, cleaning } from "./cache-text";
 import { leadPlace, rulingCommentOf } from "./cases";
 import { cleanCharacters } from "./clean";
-import { EXIT, Fail, LEAD_ORIGIN_FROM, out, withDb } from "./db";
+import { EXIT, Fail, LEAD_ORIGIN_FROM, registered, withDb } from "./db";
 import type { History } from "./history";
 import { inputChars, readConfig } from "./input-files";
 import { type Block, fencedBlock, framed, pack } from "./input-parts";
@@ -19,7 +19,6 @@ import {
 } from "./kept";
 import { symbolOf } from "./leads";
 import { byText, decodeIdPart, pathsOf } from "./markers";
-import { registered } from "./operations";
 
 // The relations of a piece of work: how other records relate to its paths, as lines of the
 // journal's own. The facts come from the caches as the last sync left them and from the
@@ -1051,8 +1050,5 @@ export async function relationsCommand(args: string[]): Promise<number> {
 		pack(block.blocks, inputChars(readConfig())),
 		() => `relations=${name} id=${id}`,
 	);
-	const part = parts[k - 1];
-	if (part === undefined) throw partOutOfRange(k, parts.length);
-	out(part);
-	return EXIT.OK;
+	return printPart(parts, k);
 }
