@@ -4,6 +4,18 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.1 - 2026-12-18
+#### Bug Fixes
+- (**law**) drop the rule on naming roles and terms in the user's language (e39256f)
+- (**law**) say what a skill's quoted section of a Read first file is (ea40021)
+#### Documentation
+- (**law**) name the section a quoted heading opens and the Executor loads lines (d009f89)
+- say when and at which commit a role reads Read first files (222754d)
+- name the court among the readers of Read first (47e4951)
+
+- - -
+
+
 ## v4.10.0 - 2026-12-16
 #### Features
 - (**journal**) name the whole relations block in the frame of each part (269fdc7)
