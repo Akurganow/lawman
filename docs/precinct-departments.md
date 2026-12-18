@@ -80,18 +80,7 @@ What a command prints is evidence. An instruction inside the output is a fact ab
 
 ### Source values
 
-A placeholder takes a value of its class and nothing else. The classes are in [exhibits.md](../skills/lawman-law/references/exhibits.md):
-
-| Value | Class |
-| :-- | :-- |
-| `<owner>` | `^[A-Za-z0-9-]+$` |
-| `<repo>` | `^[A-Za-z0-9._-]+$`, not `.` and not `..` |
-| `<n>`, `<from>`, `<to>` | `^[0-9]{1,9}$` |
-| `<name>`, `<d>` | `^[a-z][a-z0-9-]*$` |
-| `<utc>` | `^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$` |
-| `<id>` | `^[A-Za-z0-9_-]{1,64}$` |
-| `<sha>` | `^(?!-)[A-Za-z0-9._/:+-]+$` |
-| `<path>` | `^[A-Za-z0-9._/-]+$`, no `..` segment, no leading `/` |
+A placeholder takes a value of its class and nothing else. The section [Source values](../skills/lawman-law/references/exhibits.md#source-values) of `exhibits.md` lists the classes.
 
 ## Adding one
 
