@@ -34,7 +34,7 @@ A section with nothing to say holds the single word `none`.
 
 ### Read first
 
-Files every role reads before work, in reading order. One per line:
+Files that a role reads for its work, in reading order. One per line:
 
 - `- <path>`
 - `- <path> "<heading>"`
