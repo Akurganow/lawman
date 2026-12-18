@@ -1,6 +1,8 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { expect } from "bun:test";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { issuesJson, type Spec } from "./cases-fixture";
+import { human, issuesJson, type Spec, T } from "./cases-fixture";
+import { inprocAsync } from "./inproc";
 import { CONFIG, installation, lines } from "./input-test-fixture";
 import { command, configs } from "./operations-test-fixture";
 import { hostPulls, type Pull } from "./pulls-fixture";
@@ -9,10 +11,13 @@ import {
 	AT,
 	BASE,
 	call,
+	dir,
+	issuesForm,
 	JOURNAL,
 	LEAD_ID,
 	order,
 	precinct,
+	rows,
 	SHA,
 	seed,
 } from "./test-helpers";
@@ -31,6 +36,11 @@ export const departmentPage = (name: string) =>
 
 export const leadIn = (department: string, role = "patrol") =>
 	`<!-- lawman: role=${role} stage=lead department=${department} id=${LEAD_ID} sha=${SHA} ${AT} -->`;
+
+export const withLead = (department: string, ...marks: string[]): Spec => ({
+	body: [leadIn(department)],
+	comments: marks.map((body, i) => [T(10 + i), body]),
+});
 
 type Host = {
 	login?: string;
@@ -100,3 +110,77 @@ export function skeleton(out: string): string[] {
 	}
 	return kept;
 }
+
+// a tick start in process that caches the case at the given `input_chars`: the parts it
+// stores; `edit` runs after the host is set up
+export async function startedAs(
+	size: number,
+	role: string,
+	order: Parameters<typeof orderOf>[1],
+	hostSpec: Parameters<typeof host>[0],
+	edit = () => {},
+) {
+	rmSync(dir, { recursive: true, force: true });
+	mkdirSync(dir);
+	setUp(`${CONFIG}input_chars: ${size}\n`);
+	orderOf(role, order);
+	host(hostSpec);
+	edit();
+	const r = await inprocAsync(BASE, [
+		"tick",
+		"start",
+		"--role",
+		role,
+		"--order",
+		"1",
+	]);
+	expect(r.code).toBe(0);
+	const parts = JSON.parse(
+		String(rows("SELECT parts FROM ticks")[0]?.parts),
+	) as string[];
+	return { parts, out: r.out };
+}
+
+export type Note = { id: string; login: string; at: string; body: string };
+
+// a tick start of the response unit on issue 3 with the given body and comments
+export const started = (
+	size: number,
+	body: string,
+	notes: Note[] = [],
+	tree?: Record<string, string>,
+) =>
+	startedAs(
+		size,
+		"response-unit",
+		{ issue: 3 },
+		{
+			issues: { 3: human("OPEN") },
+			...(tree === undefined ? {} : { tree }),
+		},
+		() =>
+			writeFileSync(
+				join(configs("main"), "issues.json"),
+				JSON.stringify(
+					issuesForm(
+						[
+							{
+								number: 3,
+								state: "OPEN",
+								title: "issue 3",
+								createdAt: T(9),
+								author: { login: ACTING },
+								body,
+								comments: notes.map((n) => ({
+									id: n.id,
+									author: { login: n.login },
+									body: n.body,
+									createdAt: n.at,
+								})),
+							},
+						],
+						[ACTING],
+					),
+				),
+			),
+	);

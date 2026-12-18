@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { WITHHELD } from "./clean-run";
@@ -14,25 +14,9 @@ import {
 	recording,
 } from "./operations-test-fixture";
 import { type RelationsRequest, relationsOf } from "./relations";
-import {
-	addPrecincts,
-	BASE,
-	dbFile,
-	lead,
-	mark,
-	SHA,
-	seed,
-	tempDb,
-} from "./test-helpers";
+import { BASE, dbFile, lead, mark, SHA, seed, tempEnvDb } from "./test-helpers";
 
-tempDb();
-beforeEach(() => {
-	process.env.LAWMAN_DB = dbFile;
-	addPrecincts({ main: 1 });
-});
-afterEach(() => {
-	delete process.env.LAWMAN_DB;
-});
+tempEnvDb();
 
 const REF = "1".repeat(40);
 const TIP = "2".repeat(40);
@@ -269,6 +253,16 @@ const NAMES_OF_A = history(
 		[B, 4, 9],
 	],
 );
+const OLD_A = history([change(A, day(8), "src/a.ts", "Old")], [[A, 1, 3]]);
+// the history of src/a.ts as read whole from caches synced at this entry
+const readWhole = () => {
+	histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+	syncedAt(SYNCED, SYNCED);
+};
+const oneCaseAndPull = (r: { lines: string[] }) => {
+	expect(group(r, "case")).toHaveLength(1);
+	expect(group(r, "pull")).toHaveLength(1);
+};
 
 describe("the paths of the work", () => {
 	test("the lead path, the paths= of each role and the given paths, each with its names and presence", async () => {
@@ -719,10 +713,7 @@ describe("the changes after <ref>", () => {
 	function world(answered = true) {
 		seed((db) => workIssue(db));
 		histories({
-			[`${REF} src/a.ts`]: history(
-				[change(A, day(8), "src/a.ts", "Old")],
-				[[A, 1, 3]],
-			),
+			[`${REF} src/a.ts`]: OLD_A,
 			[`${TIP} src/a.ts`]: history(
 				[
 					change(X2, day(13), "src/a.ts", "After two"),
@@ -758,14 +749,8 @@ describe("the changes after <ref>", () => {
 		world();
 		expect(group(await ask(), "after")).toEqual(["after none"]);
 		histories({
-			[`${REF} src/a.ts`]: history(
-				[change(A, day(8), "src/a.ts", "Old")],
-				[[A, 1, 3]],
-			),
-			[`${TIP} src/a.ts`]: history(
-				[change(A, day(8), "src/a.ts", "Old")],
-				[[A, 1, 3]],
-			),
+			[`${REF} src/a.ts`]: OLD_A,
+			[`${TIP} src/a.ts`]: OLD_A,
 		});
 		expect(group(await ask({ tip: TIP }), "after")).toEqual(["after none"]);
 	});
@@ -1085,11 +1070,9 @@ describe("the closing lines of the groups", () => {
 			});
 			addPull(db, 20, { issues: [1], files: ["src/other.ts"] });
 		});
-		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
-		syncedAt(SYNCED, SYNCED);
+		readWhole();
 		const r = await ask();
-		expect(group(r, "case")).toHaveLength(1);
-		expect(group(r, "pull")).toHaveLength(1);
+		oneCaseAndPull(r);
 		expect(closings(r)).toEqual(["after none"]);
 	});
 
@@ -1101,8 +1084,7 @@ describe("the closing lines of the groups", () => {
 		});
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
 		const r = await ask();
-		expect(group(r, "case")).toHaveLength(1);
-		expect(group(r, "pull")).toHaveLength(1);
+		oneCaseAndPull(r);
 		expect(closings(r)).toEqual([
 			"cases incomplete on=src/a.ts because=issues-unsynced",
 			"rulings incomplete cases=3 because=issues-unsynced",
@@ -1186,8 +1168,7 @@ describe("the closing lines of the groups", () => {
 			});
 			addPull(db, 20, { issues: [2], files: ["src/other.ts"] });
 		});
-		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
-		syncedAt(SYNCED, SYNCED);
+		readWhole();
 		const r = await ask();
 		expect(group(r, "case")).toEqual([]);
 		expect(closings(r)).toEqual([

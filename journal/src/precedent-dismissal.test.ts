@@ -129,14 +129,18 @@ function bodyOf(text: string) {
 const longestRun = (text: string) =>
 	Math.max(0, ...(text.match(/~+/g) ?? []).map((r) => r.length));
 
+const runFromSource = async (entries: string[]) => {
+	const r = await run("--source", SOURCE);
+	expect(r.err).toBe("");
+	expect(r.code).toBe(EXIT.OK);
+	expect(lines(r.out)).toEqual(entries);
+};
+
 describe("precedent: a dismissal through the command", () => {
 	test("a court acquittal quotes the verdict and takes the ruling from the source", async () => {
 		await cache([...funnel, acquitted("Not a defect.")]);
 		close();
-		const r = await run("--source", SOURCE);
-		expect(r.err).toBe("");
-		expect(r.code).toBe(EXIT.OK);
-		expect(lines(r.out)).toEqual([`entry\t${DISMISSAL_BASE}`]);
+		await runFromSource([`entry\t${DISMISSAL_BASE}`]);
 		const text = read(DISMISSAL_BASE);
 		expect(header(text)).toMatchObject({
 			kind: "dismissal",
@@ -176,13 +180,7 @@ describe("precedent: the ruling's files and a dismissal together", () => {
 
 	test("one call writes both into one tree with one body", async () => {
 		await both();
-		const r = await run("--source", SOURCE);
-		expect(r.err).toBe("");
-		expect(r.code).toBe(EXIT.OK);
-		expect(lines(r.out)).toEqual([
-			`cancel\t${OLD}`,
-			`entry\t${DISMISSAL_BASE}`,
-		]);
+		await runFromSource([`cancel\t${OLD}`, `entry\t${DISMISSAL_BASE}`]);
 		expect(names()).toEqual([DISMISSAL_BASE]);
 		expect(readFileSync(bodyFile(), "utf8")).toBe(
 			precedentBody(SOURCE, [

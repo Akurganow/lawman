@@ -63,14 +63,11 @@ import {
 	setUp,
 	skeleton,
 	start,
+	withLead,
 } from "./tick-start-test-fixture";
 
 tempDb();
 
-const withLead = (department: string, ...marks: string[]): Spec => ({
-	body: [leadIn(department)],
-	comments: marks.map((body, i) => [T(10 + i), body]),
-});
 const HEAD = (role: string, tick = 1) =>
 	`lawman input 1 role=${role} tick=${tick} part 1 of 1`;
 const TREE = (tick = 1) => `tree=${join(dir, "runs", String(tick), "tree")}`;
@@ -475,6 +472,13 @@ describe("tick start with an order", () => {
 	});
 });
 
+// the host holds the case, and the issues command is gone, so the role syncs the issues itself
+const investigationAfterItsSync = () => {
+	setUp();
+	orderOf("investigation", { issue: 3 });
+	host({ issues: { 3: withLead("fixtures", caseMark()) } });
+	rmSync(join(configs("main"), "issues"));
+};
 const STALE: [string, Record<number, Spec>, number][] = [
 	["response-unit", { 3: withLead("fixtures") }, 3],
 	["response-unit", { 3: human("CLOSED") }, 3],
@@ -530,10 +534,7 @@ describe("a stale order", () => {
 	);
 
 	test("after the role's own sync, tick input prints the stage and closes nothing", () => {
-		setUp();
-		orderOf("investigation", { issue: 3 });
-		host({ issues: { 3: withLead("fixtures", caseMark()) } });
-		rmSync(join(configs("main"), "issues"));
+		investigationAfterItsSync();
 		const r = start("investigation");
 		expect(lines(r.out).slice(-2)).toEqual(["self issues", END]);
 		put({ 3: withLead("fixtures", caseMark()) });
@@ -1097,6 +1098,16 @@ describe("a patrol order whose page needs a judging document", () => {
 			...extra,
 		},
 	});
+	const goesOnWithout = (name: string) => {
+		setUp();
+		orderOf("patrol", { department: "abstraction" });
+		host(tree());
+		rmSync(join(configs("main"), name));
+		const r = start("patrol");
+		expect(lines(r.out)).toContain("self constitution");
+		expect(lines(r.out)).not.toContain("ended silent");
+		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
+	};
 
 	test("the constitution names no document in the tree: the tick ends silent and closes the order", () => {
 		setUp();
@@ -1122,14 +1133,7 @@ describe("a patrol order whose page needs a judging document", () => {
 	});
 
 	test("without the file list the role checks by words and the tick goes on", () => {
-		setUp();
-		orderOf("patrol", { department: "abstraction" });
-		host(tree());
-		rmSync(join(configs("main"), "files"));
-		const r = start("patrol");
-		expect(lines(r.out)).toContain("self constitution");
-		expect(lines(r.out)).not.toContain("ended silent");
-		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
+		goesOnWithout("files");
 	});
 
 	test.each([
@@ -1148,14 +1152,7 @@ describe("a patrol order whose page needs a judging document", () => {
 	);
 
 	test("with the file list and the constitution left to the role, the tick goes on", () => {
-		setUp();
-		orderOf("patrol", { department: "abstraction" });
-		host(tree());
-		rmSync(join(configs("main"), "file"));
-		const r = start("patrol");
-		expect(lines(r.out)).toContain("self constitution");
-		expect(lines(r.out)).not.toContain("ended silent");
-		expect(orders()).toEqual([{ id: 1, taken_at: BASE, outcome: null }]);
+		goesOnWithout("file");
 	});
 });
 
@@ -1311,10 +1308,7 @@ describe("the relations of the tick group", () => {
 
 describe("tick input after a self step", () => {
 	test("--part 1 builds and stores the group like the form without a part, and a later part comes from the stored group", () => {
-		setUp();
-		orderOf("investigation", { issue: 3 });
-		host({ issues: { 3: withLead("fixtures", caseMark()) } });
-		rmSync(join(configs("main"), "issues"));
+		investigationAfterItsSync();
 		start("investigation");
 		put({ 3: withLead("fixtures", caseMark()) });
 		const first = input("1", "--part", "1");

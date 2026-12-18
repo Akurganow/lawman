@@ -790,35 +790,30 @@ describe("a read failure is a fault", () => {
 	});
 });
 
+const expectUnknownIssue = async (written: string) => {
+	seed((db) => db.run("DELETE FROM issues"));
+	const r = await record();
+	expect([r.code === EXIT.OK, r.out]).toEqual([false, ""]);
+	expect(r.err).toContain("unknown issue main #1");
+	expect(existsSync(written)).toBe(false);
+};
+
 describe("the case department", () => {
 	test("a missing issue ends a call that writes a file with an error", async () => {
 		await cache([RULING]);
-		seed((db) => db.run("DELETE FROM issues"));
-		const r = await record();
-		expect(r.code).not.toBe(EXIT.OK);
-		expect(r.out).toBe("");
-		expect(r.err).toContain("unknown issue main #1");
-		expect(existsSync(file())).toBe(false);
+		await expectUnknownIssue(file());
 	});
 
 	test("a refine of a missing file needs the case list: a missing issue is a fault", async () => {
 		await cache([ruling([`- refine gone: ${RULE}`])]);
-		seed((db) => db.run("DELETE FROM issues"));
-		const r = await record();
-		expect([r.code === EXIT.OK, r.out]).toEqual([false, ""]);
-		expect(r.err).toContain("unknown issue main #1");
-		expect(existsSync(file(`${DATE}-issue-1`))).toBe(false);
+		await expectUnknownIssue(file(`${DATE}-issue-1`));
 	});
 
 	test("a case fault after a good new line writes no file", async () => {
 		await cache([
 			ruling([`- new empty-doubles for beta: ${RULE}`, "- not a line"]),
 		]);
-		seed((db) => db.run("DELETE FROM issues"));
-		const r = await record();
-		expect([r.code === EXIT.OK, r.out]).toEqual([false, ""]);
-		expect(r.err).toContain("unknown issue main #1");
-		expect(existsSync(join(tree, ".lawman", "precedents"))).toBe(false);
+		await expectUnknownIssue(join(tree, ".lawman", "precedents"));
 	});
 
 	test("a name it knows needs no case: a missing issue fails nothing", async () => {

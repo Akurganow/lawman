@@ -1,23 +1,14 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { human, T } from "./cases-fixture";
+import { T } from "./cases-fixture";
 import { cleanHostText } from "./clean-host";
 import * as db from "./db";
 import { EXIT } from "./db";
 import { inprocAsync } from "./inproc";
 import { CONFIG, content } from "./input-test-fixture";
-import { configs } from "./operations-test-fixture";
-import {
-	ACTING,
-	BASE,
-	dir,
-	issuesForm,
-	rows,
-	seed,
-	tempDb,
-} from "./test-helpers";
-import { host, orderOf, setUp } from "./tick-start-test-fixture";
+import { BASE, dir, seed, tempDb } from "./test-helpers";
+import { started as startedAt } from "./tick-start-test-fixture";
 
 tempDb();
 
@@ -36,50 +27,15 @@ const cleaned = async (lines: string[]) =>
 
 type Note = { id: string; at: string; body: string };
 
-// a tick start that caches the case at the given `input_chars`: the parts it stores
-async function started(size: number, body: string, notes: Note[] = []) {
-	rmSync(dir, { recursive: true, force: true });
-	mkdirSync(dir);
-	setUp(`${CONFIG}input_chars: ${size}\n`);
-	orderOf("response-unit", { issue: 3 });
-	host({ issues: { 3: human("OPEN") } });
-	writeFileSync(
-		join(configs("main"), "issues.json"),
-		JSON.stringify(
-			issuesForm(
-				[
-					{
-						number: 3,
-						state: "OPEN",
-						title: "issue 3",
-						createdAt: T(9),
-						author: { login: ACTING },
-						body,
-						comments: notes.map((n) => ({
-							id: n.id,
-							author: { login: LOGIN },
-							body: n.body,
-							createdAt: n.at,
-						})),
-					},
-				],
-				[ACTING],
-			),
-		),
-	);
-	const r = await inprocAsync(BASE, [
-		"tick",
-		"start",
-		"--role",
-		"response-unit",
-		"--order",
-		"1",
-	]);
-	expect(r.code).toBe(0);
-	return JSON.parse(
-		String(rows("SELECT parts FROM ticks")[0]?.parts),
-	) as string[];
-}
+// the parts a tick start stores, every comment by the same login
+const started = async (size: number, body: string, notes: Note[] = []) =>
+	(
+		await startedAt(
+			size,
+			body,
+			notes.map((n) => ({ ...n, login: LOGIN })),
+		)
+	).parts;
 
 const text = (...args: string[]) => inprocAsync(BASE, ["text", ...args]);
 

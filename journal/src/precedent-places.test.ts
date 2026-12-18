@@ -80,8 +80,14 @@ const patrols = () =>
 		.map((o) => o.department);
 
 describe("the duty desk and the clerk read one page", () => {
-	test("a failing precinct page wins over a good law page for both", async () => {
-		const found = await fixture({ precinct: FAILING });
+	test.each([
+		["a failing precinct page wins over a good law page for both", "precinct"],
+		[
+			"a failing installation page wins over a good law page for both",
+			"installation",
+		],
+	] as const)("%s", async (_name, place) => {
+		const found = await fixture({ [place]: FAILING });
 		const r = startDesk();
 		expect(reportOf(r.out, "Blockers")).toContain(
 			"main: department gamma page check failed",
@@ -95,16 +101,6 @@ describe("the duty desk and the clerk read one page", () => {
 		startDesk();
 		expect(patrols()).toEqual(["gamma"]);
 		expect(found.map((c) => c.name)).toEqual(["gamma"]);
-	});
-
-	test("a failing installation page wins over a good law page for both", async () => {
-		const found = await fixture({ installation: FAILING });
-		const r = startDesk();
-		expect(reportOf(r.out, "Blockers")).toContain(
-			"main: department gamma page check failed",
-		);
-		expect(patrols()).toEqual([]);
-		expect(found).toEqual([]);
 	});
 
 	test("with no page before it, the law page is the one both take", async () => {

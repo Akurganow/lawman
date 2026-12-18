@@ -3,6 +3,7 @@ import * as clean from "./clean";
 import { EXIT } from "./db";
 import { inprocFed } from "./inproc";
 import { lintBody } from "./lint-body";
+import { expectQuietRefusal } from "./operations-test-fixture";
 import {
 	lead,
 	lintBodyAt,
@@ -303,12 +304,10 @@ describe("lint-body library failure", () => {
 			new Error(`rules failed on ${input}`),
 		);
 		try {
-			const r = await inprocFed("2026-10-17T10:45:00Z", ["lint-body"], input);
-			expect(r.code).toBe(EXIT.USAGE);
-			expect(r.out).toBe("");
-			expect(r.err).not.toBe("");
-			expect(r.err).not.toContain("secret words");
-			expect(r.err).not.toContain(TOKEN);
+			expectQuietRefusal(
+				await inprocFed("2026-10-17T10:45:00Z", ["lint-body"], input),
+				TOKEN,
+			);
 		} finally {
 			mask.mockRestore();
 		}

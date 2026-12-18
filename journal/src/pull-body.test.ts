@@ -1,9 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { inprocAsync } from "./inproc";
-import { config } from "./input-test-fixture";
-import { cache } from "./precedent-test-fixture";
+import { cache, tree, treeBeforeEach } from "./precedent-test-fixture";
 import { precedentBody } from "./pull-body";
 import { readPulls } from "./pulls";
 import {
@@ -11,8 +10,6 @@ import {
 	acquittal,
 	BASE,
 	dir,
-	precinct,
-	seed,
 	tempDb,
 	trustedOnly,
 } from "./test-helpers";
@@ -22,14 +19,7 @@ tempDb();
 const SOURCE = "https://git.example.com/o/main/issues/1#comment-7";
 const HEAD = `Records the precedents of the court ruling ${SOURCE}. Merge it to make them binding.`;
 
-let tree: string;
-
-beforeEach(() => {
-	seed((db) => precinct(db, "main"));
-	config(`acting_login: ${ACTING}\n`);
-	tree = join(dir, "tree");
-	mkdirSync(join(tree, ".git"), { recursive: true });
-});
+treeBeforeEach();
 
 const section = (name: string, ...lines: string[]) =>
 	[`## ${name}`, ...lines, ""].join("\n");

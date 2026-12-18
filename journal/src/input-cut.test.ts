@@ -1,18 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import {
 	fullLine,
 	parseTextWords,
 	printCached,
 	type TextKey,
 } from "./cache-text";
-import { human, T } from "./cases-fixture";
+import { T } from "./cases-fixture";
 import { countSecretMarks, MARK_LABELS } from "./clean";
 import { cleanHostText } from "./clean-host";
 import * as db from "./db";
 import { fenceOf } from "./fence";
-import { inprocAsync } from "./inproc";
 import {
 	cutBlock,
 	cutToFit,
@@ -21,26 +18,15 @@ import {
 	render,
 	renderAll,
 } from "./input-parts";
-import { CONFIG, content } from "./input-test-fixture";
-import { configs } from "./operations-test-fixture";
-import {
-	ACTING,
-	BASE,
-	dbFile,
-	dir,
-	issuesForm,
-	precinct,
-	rows,
-	seed,
-	tempDb,
-} from "./test-helpers";
+import { content } from "./input-test-fixture";
+import { dbFile, precinct, rows, seed, tempDb } from "./test-helpers";
 import {
 	CONSTITUTION,
 	departmentPage,
-	host,
 	input,
-	orderOf,
-	setUp,
+	type Note,
+	started,
+	startedAs,
 } from "./tick-start-test-fixture";
 
 tempDb();
@@ -158,62 +144,6 @@ const noCut = (parts: string[]) => {
 		events(text.split("\n")).some((e) => "line" in e && CUT.test(e.line)),
 	).toBe(false);
 };
-
-type Note = { id: string; login: string; at: string; body: string };
-
-// one tick start in process: the parts it stores
-async function started(
-	size: number,
-	body: string,
-	notes: Note[] = [],
-	tree?: Record<string, string>,
-) {
-	rmSync(dir, { recursive: true, force: true });
-	mkdirSync(dir);
-	setUp(`${CONFIG}input_chars: ${size}\n`);
-	orderOf("response-unit", { issue: 3 });
-	host({
-		issues: { 3: human("OPEN") },
-		...(tree === undefined ? {} : { tree }),
-	});
-	writeFileSync(
-		join(configs("main"), "issues.json"),
-		JSON.stringify(
-			issuesForm(
-				[
-					{
-						number: 3,
-						state: "OPEN",
-						title: "issue 3",
-						createdAt: T(9),
-						author: { login: ACTING },
-						body,
-						comments: notes.map((n) => ({
-							id: n.id,
-							author: { login: n.login },
-							body: n.body,
-							createdAt: n.at,
-						})),
-					},
-				],
-				[ACTING],
-			),
-		),
-	);
-	const r = await inprocAsync(BASE, [
-		"tick",
-		"start",
-		"--role",
-		"response-unit",
-		"--order",
-		"1",
-	]);
-	expect(r.code).toBe(0);
-	const parts = JSON.parse(
-		String(rows("SELECT parts FROM ticks")[0]?.parts),
-	) as string[];
-	return { parts, out: r.out };
-}
 
 const note = (body: string, id = LONG_ID, at = AT): Note => ({
 	id,
@@ -517,28 +447,17 @@ describe("a part smaller than the cut block", () => {
 			{ length: 150 },
 			(_, i) => `Filler rule ${i}.`,
 		).join("\n\n");
-		rmSync(dir, { recursive: true, force: true });
-		mkdirSync(dir);
-		setUp(`${CONFIG}input_chars: 1500\n`);
-		orderOf("patrol", { department: "fixtures" });
-		host({
-			tree: {
-				"LAWMAN.md": `${CONSTITUTION.trimEnd()}\n\n${filler}\n`,
-				".lawman/departments/fixtures.md": `${departmentPage("fixtures").trimEnd()}\n\n${filler}\n`,
-			},
-		});
-		const r = await inprocAsync(BASE, [
-			"tick",
-			"start",
-			"--role",
+		const { parts } = await startedAs(
+			1500,
 			"patrol",
-			"--order",
-			"1",
-		]);
-		expect(r.code).toBe(0);
-		const parts = JSON.parse(
-			String(rows("SELECT parts FROM ticks")[0]?.parts),
-		) as string[];
+			{ department: "fixtures" },
+			{
+				tree: {
+					"LAWMAN.md": `${CONSTITUTION.trimEnd()}\n\n${filler}\n`,
+					".lawman/departments/fixtures.md": `${departmentPage("fixtures").trimEnd()}\n\n${filler}\n`,
+				},
+			},
+		);
 		expect(parts.length).toBeGreaterThan(2);
 		noCut(parts);
 		expect(parts.join("\n")).not.toContain("full text");
@@ -562,29 +481,18 @@ describe("a run of tildes in an uncut page", () => {
 	};
 
 	test("it lengthens only the fence of its own part at 16000, and the text rebuilds", async () => {
-		rmSync(dir, { recursive: true, force: true });
-		mkdirSync(dir);
-		setUp(`${CONFIG}input_chars: ${SIZE}\n`);
-		orderOf("patrol", { department: "fixtures" });
-		host({
-			tree: {
-				"LAWMAN.md": texts.constitution,
-				".lawman/departments/fixtures.md": texts.department,
-				".lawman/precedents/a.md": texts.precedent,
-			},
-		});
-		const r = await inprocAsync(BASE, [
-			"tick",
-			"start",
-			"--role",
+		const { parts } = await startedAs(
+			SIZE,
 			"patrol",
-			"--order",
-			"1",
-		]);
-		expect(r.code).toBe(0);
-		const parts = JSON.parse(
-			String(rows("SELECT parts FROM ticks")[0]?.parts),
-		) as string[];
+			{ department: "fixtures" },
+			{
+				tree: {
+					"LAWMAN.md": texts.constitution,
+					".lawman/departments/fixtures.md": texts.department,
+					".lawman/precedents/a.md": texts.precedent,
+				},
+			},
+		);
 		// one fence for every piece made each part cost over 40 000 characters
 		expect(parts.length).toBeLessThan(20);
 		for (const part of parts)

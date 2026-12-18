@@ -4,16 +4,15 @@ import {
 	expectNeed,
 	expectRoundKept,
 	fields,
+	line,
 	lined,
 	put,
 	referral,
 	withLead,
 } from "./cases-fixture";
-import { inproc } from "./inproc";
 import {
 	acquittal,
 	addPrecincts,
-	BASE,
 	caseMark,
 	charge,
 	conviction,
@@ -71,11 +70,6 @@ const referred = (...rest: string[]) =>
 	withLead(caseMark(), charge(), defence(), referral(), ...rest);
 
 describe("case: referral answers", () => {
-	const line = (issue: number) => {
-		const r = inproc(BASE, ["case", "main", String(issue)]);
-		expect(r.code).toBe(0);
-		return r.out.trim();
-	};
 	const need = (issue: number) => line(issue).split(" ")[0];
 
 	test("an unanswered referral needs nobody", () => {

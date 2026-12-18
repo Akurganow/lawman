@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { human, issuesJson, ruled, type Spec, T } from "./cases-fixture";
+import { human, issuesJson, ruled, type Spec } from "./cases-fixture";
 import { inprocAsync, inprocFed } from "./inproc";
 import { CONFIG, lines } from "./input-test-fixture";
 import { command, configs } from "./operations-test-fixture";
@@ -23,14 +23,11 @@ import {
 	orderOf,
 	setUp,
 	skeleton,
+	withLead,
 } from "./tick-start-test-fixture";
 
 tempDb();
 
-const withLead = (department: string, ...marks: string[]): Spec => ({
-	body: [leadIn(department)],
-	comments: marks.map((body, i) => [T(10 + i), body]),
-});
 const file = (header: string, text = "A rule.") =>
 	`---\n${header}\n---\n\n${text}\n`;
 const PRECEDENTS: Record<string, string> = {

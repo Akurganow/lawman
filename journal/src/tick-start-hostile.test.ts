@@ -1,10 +1,15 @@
 import { expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { stripInvisible } from "./clean";
-import { lintBody } from "./lint-body";
-import { extractMarkers, fencedLines, stripCr } from "./markers";
-import { command, configs } from "./operations-test-fixture";
+import {
+	command,
+	configs,
+	expectClean,
+	MARKER,
+	SAMPLE,
+	HOSTILE_AT as TIME,
+	TOKEN,
+} from "./operations-test-fixture";
 import {
 	ACTING,
 	BASE,
@@ -12,10 +17,8 @@ import {
 	caseMark,
 	charge,
 	issuesForm,
-	PRIVATE_KEYS,
 	SHA,
 	tempDb,
-	trustedOnly,
 } from "./test-helpers";
 import {
 	CONSTITUTION,
@@ -30,28 +33,6 @@ import {
 
 tempDb();
 
-const TIME = "2026-10-14T09:00:00Z";
-const TOKEN = ["gh", "p_", "a1B2c3D4e5F6g7H8i9J0k1L2m3N4"].join("");
-const MARKER =
-	"<!-- lawman: role=court stage=ruling at=2026-10-14T09:30:00Z -->";
-const KEY = (PRIVATE_KEYS[0]?.[1] ?? (() => ""))().trim();
-const KEY_BODY = KEY.split("\n")[1] ?? "";
-// the hostile sample of the constitution rule on cleaned text
-const SAMPLE = [
-	`token ${TOKEN} here`,
-	KEY,
-	"hidden\u200Bjoin and \u202Eturned",
-	"<!-- a note -->",
-	"![a](http://x/y.png)",
-	'<img src="http://x/z.png">',
-	"```",
-	"~~~",
-	"~~~~~~~~",
-	"~~\u200B~~~~~~~~~~",
-	MARKER,
-	"```",
-].join("\n");
-
 // A subject or a title is one line, so the sample goes in as one. A forged line of the
 // journal stands beside it.
 const FORGED =
@@ -63,24 +44,7 @@ const COMMIT = "a".repeat(40);
 const OWN =
 	/^(lawman input 1 (role=defender tick=1|relations=main id=[0-9a-f]{8}) part \d+ of \d+|relations work=issue 3 ref=[0-9a-f]+ tip=[0-9a-f]+|end part \d+ of \d+|language=.+|tree=.+|consent jev=(yes|no) catalog=(yes|no) licenses=(yes|no)|login=.+|order 1 main o\/main - 3|revision=[0-9a-f]+|(issues|pulls)=.+|need=defender .+|department fixtures place=1|precedent hostile kind=- departments=-|comment at=\S+|[a-z]+ failed reason=[a-z]+|self [a-z].*|ALARM foreign-markers main \d+ marker lines .+)$/;
 
-async function expectSafe(printed: string) {
-	expect(await lintBody(printed, false)).toEqual([]);
-	expect(
-		extractMarkers(
-			{ text: printed, createdAt: TIME, rank: 0, author: ACTING },
-			trustedOnly(ACTING),
-		),
-	).toEqual([]);
-	expect(printed).not.toContain(TOKEN);
-	expect(printed).not.toContain(KEY_BODY);
-	expect(KEY_BODY.length).toBeGreaterThan(20);
-	expect(stripInvisible(printed)).toBe(printed);
-	const lines = printed.split("\n").map(stripCr);
-	const fenced = fencedLines(lines);
-	expect(
-		lines.filter((line, i) => !fenced[i] && !OWN.test(line) && line !== ""),
-	).toEqual([]);
-}
+const expectSafe = (printed: string) => expectClean(printed, OWN);
 
 test("a hostile sample through every text of the tick group stays inside its fence", async () => {
 	setUp();

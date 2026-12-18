@@ -63,6 +63,18 @@ export function tempDb(): void {
 	afterEach(() => rmSync(dir, { recursive: true, force: true }));
 }
 
+// the functions under test find the database as the journal does, with the main precinct added
+export function tempEnvDb(): void {
+	tempDb();
+	beforeEach(() => {
+		process.env.LAWMAN_DB = dbFile;
+		addPrecincts({ main: 1 });
+	});
+	afterEach(() => {
+		delete process.env.LAWMAN_DB;
+	});
+}
+
 export function env(
 	extra: Record<string, string> = {},
 ): Record<string, string> {
