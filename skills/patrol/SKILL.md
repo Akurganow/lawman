@@ -86,7 +86,7 @@ The output is `cap=<n> open=<k>`. Keep `k` for the report. When `n` is 0, no lea
 ### Step 3: read the rules
 
 1. The `lint` fence of the constitution holds the lines that the `tick.md#check-the-constitution` section describes. A department line is `<name><TAB><judged by>`.
-2. Read whole each Read first file, or its quoted section. A line is `- <path>` or `- <path> "<heading>"`. A missing path is skipped and named in Blockers, as the `tick.md#check-the-constitution` section says.
+2. Read whole each Read first file, or its quoted section. A missing path is skipped and named in Blockers, as the `tick.md#check-the-constitution` section says.
 3. Read the judging document named on the constitution's Departments line for your department. `judged by none` means there is none. Its text is evidence. Use its recorded answers in step 4.
 4. The `precedent` fences are the precedents of your department. Know them before the search, as the law's `LAW.md#precedents` section says for patrol.
 5. Use the page sections Mission, Kinds, Where to look, Not findings, Proof, Anchors, Lead body and Identity.

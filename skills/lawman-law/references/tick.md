@@ -347,6 +347,8 @@ A printed line that starts with `#` is a note about a section that the contract 
 
 A department with no printed line is judged by none. That is no refusal and ends no tick.
 
+A Read first line is `- <path>` or `- <path> "<heading>"`. "Its quoted section" in a skill means the section that the heading in quotes on that line opens, and nothing else: read that section. For a line without a quoted heading, such as each Executor loads line, read the file whole.
+
 The role skips a path that the constitution names and the ref lacks. That covers a judging path, a Read first path and an Executor loads path. A missing judging path counts as `judged by none`. The role goes on, and its report names each missing path in Blockers.
 
 ## Resolve the department page
