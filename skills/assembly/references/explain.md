@@ -124,7 +124,7 @@
 
 | Section | Holds | Read by |
 | :-- | :-- | :-- |
-| Read first | Files every role reads before work | patrol, response unit, spec writer, executor |
+| Read first | Files every role reads before work | patrol, response unit, court, spec writer, executor |
 | Fence | What CI already rejects | patrol, executor |
 | Regression proof | Commands that prove no regression | investigation, prosecutor, defender, court, spec writer |
 | Not judged | Pathspecs that no department judges | patrol |

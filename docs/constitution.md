@@ -12,7 +12,7 @@ The file starts with frontmatter that holds `contract_version: 4`. Next comes th
 
 | Section | Holds | Read by |
 | :-- | :-- | :-- |
-| Read first | Files every role reads before work, one per line. A quoted heading narrows the read to one section. | Patrol, response unit, spec writer, executor |
+| Read first | Files every role reads before work, one per line. A quoted heading narrows the read to one section. | Patrol, response unit, court, spec writer, executor |
 | Departments | Lines for the departments of this precinct, each with the document that judges it or `none`. | Duty desk, patrol, court |
 | Fence | What CI already rejects, each check with its workflow path. It may state what the fence does not prove. | Patrol, executor |
 | Regression proof | Commands that prove no regression, written verbatim. | Investigation, prosecutor, defender, court, spec writer |
