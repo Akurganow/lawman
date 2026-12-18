@@ -24,8 +24,6 @@ A tag, latest only. `fsf-libre` and `osi-approved` are flags and not licenses. `
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: pub-dev. Level: package. A finding rests on it: no.
 - Pin carries: name, version. The request sends only the name.
 - Request: GET https://pub.dev/api/packages/{name}/score

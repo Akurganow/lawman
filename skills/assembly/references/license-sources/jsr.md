@@ -24,8 +24,6 @@ A lockfile pins a JSR package. Read 2026-11-01.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: jsr. Level: version. A finding rests on it: yes.
 - Pin carries: name `@<scope>/<package>`, version.
 - Request: GET https://api.jsr.io/scopes/{scope}/packages/{package}/versions/{version}

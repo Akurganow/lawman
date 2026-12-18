@@ -24,8 +24,6 @@ A lock pins a rock. Read 2026-11-01.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: luarocks. Level: version. A finding rests on it: yes.
 - Pin carries: name, rockspec version, for example `2.0.2-6`.
 - Request: GET https://luarocks.org/{name}-{version}.rockspec

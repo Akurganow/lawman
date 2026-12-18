@@ -24,8 +24,6 @@ Named a public API by METACRAN. No terms and no limits found. robots.txt holds n
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: crandb. Level: version. A finding rests on it: yes.
 - Pin carries: name, version.
 - Request: GET https://crandb.r-pkg.org/{name}/{version}

@@ -24,8 +24,6 @@ A pin in these ecosystems. A `git` pin only on a github.com address. Read 2026-1
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: clearly-defined. Level: version. A finding rests on it: yes.
 - Pin carries: name, version. A git pin carries the commit hash.
 - Request: POST https://api.clearlydefined.io/definitions

@@ -24,8 +24,6 @@ None measured. Largest reply seen: 817 bytes.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: elm. Level: version. A finding rests on it: yes.
 - Pin carries: name `<author>/<name>`, version.
 - Request: GET https://package.elm-lang.org/packages/{author}/{name}/{version}/elm.json

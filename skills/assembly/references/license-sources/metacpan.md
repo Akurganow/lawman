@@ -24,8 +24,6 @@ Slugs such as `perl_5` are not SPDX and go down the text path. `perl_5` means tw
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: metacpan. Level: version. A finding rests on it: yes.
 - Pin carries: distribution name, version.
 - Request: POST https://fastapi.metacpan.org/v1/release/_search
