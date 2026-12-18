@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { check, parseArgs, usage } from "./args";
 import { CleanFailed, cleaning } from "./cache-text";
 import { cleanCharacters } from "./clean";
-import { EXIT, Fail, out, readStdin } from "./db";
+import { EXIT, Fail, out, readStdin, registered } from "./db";
 import { readConfig, trustedAuthors } from "./input-files";
 import { type Block, fencedBlock, renderAll } from "./input-parts";
 import { hasCommand, precinctPlace } from "./launch";
 import { collectIssueMarkers } from "./markers";
-import { output, Refused, refusal, registered } from "./operations";
+import { output, Refused, refusal } from "./operations";
 import {
 	actingLogin,
 	KIND_OF,

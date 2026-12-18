@@ -193,6 +193,14 @@ export function withDb<T = void>(body: (db: Database) => T): T {
 	}
 }
 
+export function requirePrecinct(db: Database, name: string): void {
+	if (!db.query("SELECT 1 FROM precincts WHERE name = ?").get(name))
+		throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
+}
+
+export const registered = (name: string) =>
+	withDb((db) => requirePrecinct(db, name));
+
 export function isConstraint(e: unknown): boolean {
 	return String((e as { code?: string }).code).startsWith("SQLITE_CONSTRAINT");
 }

@@ -1,6 +1,6 @@
-import { parsePart, partOutOfRange, usage } from "./args";
+import { parsePart, printPart, usage } from "./args";
 import { CleanFailed, parseTextWords, printText } from "./cache-text";
-import { EXIT, Fail, open, out } from "./db";
+import { EXIT, Fail, open } from "./db";
 import { inputChars, readConfig } from "./input-files";
 import { framed, packFenced } from "./input-parts";
 
@@ -31,8 +31,5 @@ export async function textCommand(args: string[]): Promise<number> {
 	}
 	if (block === null) throw new Fail(EXIT.USAGE, NO_TEXT);
 	const parts = framed(packFenced(block, size), () => "text");
-	const part = parts[k - 1];
-	if (part === undefined) throw partOutOfRange(k, parts.length);
-	out(part);
-	return EXIT.OK;
+	return printPart(parts, k);
 }

@@ -1,4 +1,5 @@
 import { fits, REVISION } from "./args";
+import { utf8 } from "./launch";
 
 export type Fields = {
 	role: string;
@@ -102,14 +103,7 @@ export function encodeIdPart(bytes: string): string {
 // a canonical part that holds bytes outside UTF-8 has no string form
 export function decodeIdPart(part: string): string | null {
 	const bytes = decodeBytes(part);
-	if (bytes === null) return null;
-	try {
-		return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
-			bytes,
-		);
-	} catch {
-		return null;
-	}
+	return bytes === null ? null : utf8(bytes);
 }
 
 export function canonicalId(id: string): boolean {

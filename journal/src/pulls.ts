@@ -8,7 +8,7 @@ import {
 	type TextDone,
 	withheldCount,
 } from "./cache-text";
-import { EXIT, Fail, inTransaction, isConstraint, now, withDb } from "./db";
+import { inTransaction, isConstraint, now, registered, withDb } from "./db";
 import {
 	authorLogin,
 	inputRejected,
@@ -303,10 +303,7 @@ export async function syncPulls(
 	login: string,
 	input: string,
 ): Promise<string> {
-	withDb((db) => {
-		if (!db.query("SELECT 1 FROM precincts WHERE name = ?").get(name))
-			throw new Fail(EXIT.USAGE, `unknown precinct: ${name}`);
-	});
+	registered(name);
 	const { read: parsed, skipped } = readPulls(
 		input,
 		trustedAuthors(readConfig(), login),

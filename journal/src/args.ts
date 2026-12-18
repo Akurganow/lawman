@@ -1,4 +1,4 @@
-import { EXIT, Fail } from "./db";
+import { EXIT, Fail, out } from "./db";
 
 const PATTERNS = {
 	precinct: /^[a-z][a-z0-9-]*$/,
@@ -53,6 +53,14 @@ export const partOutOfRange = (k: number, parts: number) =>
 		EXIT.USAGE,
 		`part ${k} is out of range; there ${parts === 1 ? "is 1 part" : `are ${parts} parts`}`,
 	);
+
+// prints part k of the parts, or fails when there is no such part
+export function printPart(parts: string[], k: number): number {
+	const part = parts[k - 1];
+	if (part === undefined) throw partOutOfRange(k, parts.length);
+	out(part);
+	return EXIT.OK;
+}
 
 type Parsed<P extends 0 | 1, N extends string, O extends string> = {
 	pos: P extends 1 ? [string] : [];

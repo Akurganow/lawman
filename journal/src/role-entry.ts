@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { check, fits, parseArgs, parsePart, partOutOfRange } from "./args";
+import { check, fits, parseArgs, parsePart, printPart } from "./args";
 import { EXIT, Fail, out, withDb } from "./db";
 import { type Taken, takeableOrders } from "./dispatch";
 import {
@@ -106,8 +106,5 @@ export function rolePartCommand(args: string[]): number {
 		roleParts(role, orders, readConfig()),
 		() => `role=${role}`,
 	);
-	const part = parts[k - 1];
-	if (part === undefined) throw partOutOfRange(k, parts.length);
-	out(part);
-	return EXIT.OK;
+	return printPart(parts, k);
 }

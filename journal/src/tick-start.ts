@@ -1,13 +1,6 @@
 import type { Database } from "bun:sqlite";
 import { isFresh, reconcileAlarms, type Synced } from "./alarms";
-import {
-	check,
-	count,
-	fits,
-	parseArgs,
-	parsePart,
-	partOutOfRange,
-} from "./args";
+import { check, count, fits, parseArgs, parsePart, printPart } from "./args";
 import { CleanFailed, printCached, type TextKind as Text } from "./cache-text";
 import { caseStage } from "./cases";
 import { cleanCharacters } from "./clean";
@@ -152,6 +145,20 @@ async function characters(text: string): Promise<string | null> {
 }
 
 // the title passes the character layer, the bodies the whole cleaning, as PR 2 prints them
+async function addCaseTexts(
+	o: Output,
+	input: RoleInput,
+	order: Taken,
+	stage: Stage | null,
+	size: number,
+): Promise<void> {
+	const texts = await withDbAsync((db) =>
+		caseTexts(db, order.precinct, textsOf(input, order, stage), size),
+	);
+	o.add(...texts.blocks);
+	o.selfs.push(...texts.selfs);
+}
+
 async function caseTexts(
 	db: Database,
 	precinct: string,
@@ -183,6 +190,18 @@ async function caseTexts(
 	}
 	return { blocks, selfs };
 }
+
+// the lines that open every group of a tick
+function opening(config: string | null, t: Tick, order: Taken): Output {
+	const o = new Output();
+	o.line(languageLine(config));
+	o.line(treeLine(t.id));
+	o.line(consentLine(config, order.precinct));
+	return o;
+}
+
+const cachedStage = (input: RoleInput, order: Taken) =>
+	input.stage === null ? null : withDb((db) => stageFor(db, input, order));
 
 async function withDbAsync<T>(body: (db: Database) => Promise<T>): Promise<T> {
 	const db = open();
@@ -508,10 +527,7 @@ export async function tickStart(args: string[]): Promise<number> {
 			),
 		),
 	};
-	const o = new Output();
-	o.line(languageLine(config));
-	o.line(treeLine(t.id));
-	o.line(consentLine(config, order.precinct));
+	const o = opening(config, t, order);
 	// The journal alarms need no host data: every output of the start carries them first.
 	// They are judged once, in the take transaction or at a stop before it. A take or a
 	// stop ends the count of no-progress first, so a repeated wake of this run never counts.
@@ -578,8 +594,7 @@ export async function tickStart(args: string[]): Promise<number> {
 	};
 	if (o.selfs.some((s) => SYNC_STEPS.includes(s))) return handOver();
 	const revision = (fetched.text ?? "").replace(/\r?\n$/, "");
-	const stage =
-		input.stage === null ? null : withDb((db) => stageFor(db, input, order));
+	const stage = cachedStage(input, order);
 	// a cache that cannot give the stage leaves it to the role, as `tick input` does
 	if (input.stage !== null && stage === null) {
 		o.selfs.push("stage");
@@ -709,11 +724,7 @@ export async function tickStart(args: string[]): Promise<number> {
 		if (read === null) o.selfs.push("relations");
 		else o.fill(RELATIONS_SLOT, read);
 	}
-	const texts = await withDbAsync((db) =>
-		caseTexts(db, p, textsOf(input, order, stage), size),
-	);
-	o.add(...texts.blocks);
-	o.selfs.push(...texts.selfs);
+	await addCaseTexts(o, input, order, stage, size);
 	out(storeParts(t, o.all(), size)[0] ?? "");
 	return EXIT.OK;
 }
@@ -745,12 +756,7 @@ export async function tickInput(args: string[]): Promise<number> {
 	// the part asked for; part 1 without the option
 	const k = parsePart(opt.part, TICK_INPUT_USAGE);
 	// a built group stays as it was, so its constitution and page are not lost
-	if (stored.length > 0) {
-		const part = stored[k - 1];
-		if (part === undefined) throw partOutOfRange(k, stored.length);
-		out(part);
-		return EXIT.OK;
-	}
+	if (stored.length > 0) return printPart(stored, k);
 	const input = inputOf(row.role);
 	const orderId = row.dispatch;
 	if (input === undefined || orderId === null)
@@ -769,16 +775,12 @@ export async function tickInput(args: string[]): Promise<number> {
 	const config = readConfig();
 	const size = inputChars(config);
 	const t: Tick = { id, role: row.role };
-	const o = new Output();
-	o.line(languageLine(config));
-	o.line(treeLine(t.id));
-	o.line(consentLine(config, order.precinct));
+	const o = opening(config, t, order);
 	const head = withDb((db) =>
 		inTransaction(db, () => cacheHead(db, order.precinct, row.started_at)),
 	);
 	for (const line of [...head.alarms, ...head.stale]) o.line(line);
-	const stage =
-		input.stage === null ? null : withDb((db) => stageFor(db, input, order));
+	const stage = cachedStage(input, order);
 	if (input.stage !== null) {
 		if (stage === null) o.selfs.push("stage");
 		else {
@@ -797,14 +799,6 @@ export async function tickInput(args: string[]): Promise<number> {
 	if (d !== NONE)
 		o.selfs.push(fits("department", d) ? `department ${d}` : "department");
 	if (input.precedents !== null) o.selfs.push(SELF_PRECEDENTS);
-	const texts = await withDbAsync((db) =>
-		caseTexts(db, order.precinct, textsOf(input, order, stage), size),
-	);
-	o.add(...texts.blocks);
-	o.selfs.push(...texts.selfs);
-	const built = storeParts(t, o.all(), size);
-	const asked = built[k - 1];
-	if (asked === undefined) throw partOutOfRange(k, built.length);
-	out(asked);
-	return EXIT.OK;
+	await addCaseTexts(o, input, order, stage, size);
+	return printPart(storeParts(t, o.all(), size), k);
 }
