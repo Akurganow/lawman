@@ -4,6 +4,19 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.2 - 2026-12-18
+#### Documentation
+- (**contributing**) say what the hook reads and when it cannot run (11bd61e)
+#### Tests
+- (**journal**) share the repeated setup and assertions of the tests (a7f7d77)
+#### Build system
+- run Biome and jscpd before each commit with lefthook (73ae70d)
+#### Refactoring
+- (**journal**) keep each repeated source block in one place (3328330)
+
+- - -
+
+
 ## v4.10.1 - 2026-12-18
 #### Bug Fixes
 - (**law**) drop the rule on naming roles and terms in the user's language (e39256f)
