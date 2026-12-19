@@ -37,7 +37,9 @@ Amend follows the shape in `SKILL.md`. Step 1 finds the change. Step 2 proposes,
    16. Use the branch lawman/constitution-v<n> in place of lawman/constitution.
    17. Use "Amend the Lawman constitution to version <n>" as the pull request title.
    18. On "Skip", write nothing for the precinct, the move included.
-       4a. Send a short proposal to a precinct that gets no draft and whose answer in item 2a was "Move". It gets no draft when its version is current or when a pull request from `lawman/constitution-v<n>` is open. It holds only the "Old precedents" row of "The repository proposal". Ask in the question tool with one call for the precinct, and offer "Apply" (recommended) and "Skip". On "Apply", run part two of the section "Move the old precedents". On "Skip", write nothing for the precinct.
+
+4a. Send a short proposal to a precinct that gets no draft and whose answer in item 2a was "Move". It gets no draft when its version is current or when a pull request from `lawman/constitution-v<n>` is open. It holds only the "Old precedents" row of "The repository proposal". Ask in the question tool with one call for the precinct, and offer "Apply" (recommended) and "Skip". On "Apply", run part two of the section "Move the old precedents". On "Skip", write nothing for the precinct.
+
 5. Tell the developer that the precinct's ticks end with `skipped-contract-version` until the amendment merges.
 6. When lint fails for another reason, show the reasons. The precinct's ticks then end with `skipped-bad-constitution`. The amendment answers both, so the version reason and a missing heading that the new contract added do not count as another reason.
 

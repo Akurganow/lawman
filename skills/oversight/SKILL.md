@@ -85,7 +85,8 @@ Add a new worktree of the clone `precincts/<p>` at `<ref>`, at the path on the `
    - `duplicate`: a text repeats another.
    - `conflict`: a text contradicts another, or contradicts the constitution.
    - `stale`: a text names a path or a shape that the tree at `<ref>` does not hold.
-     The list is open. For another fault, choose the word of the kind as the Lead format says.
+
+   The list is open. For another fault, choose the word of the kind as the Lead format says.
 3. Prove each `stale` candidate by a search of the tree. Quote the command and its verbatim output. Run the control that the law's `LAW.md#exhibits` section asks for a claim of absence.
 4. Attack each candidate once, as the law's `LAW.md#exhibits` section says. If a reading or a caller holds, drop the candidate.
 5. Quote each text of a candidate as `path:line` at `<ref>`, from output that prints the line number.

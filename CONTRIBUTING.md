@@ -28,7 +28,7 @@ bun run check
 bun run test
 ```
 
-- `bun run check` runs the strict type check, then Biome with warnings as errors over every file of the repository that Biome reads, Markdown included. `biome.jsonc` at the repository root holds its configuration. It leaves out `CHANGELOG.md`, because `cog bump` writes that file and finds its place by the separator `- - -`, which the formatter would rewrite.
+- `bun run check` runs the strict type check, then Biome with warnings as errors over every file of the repository that Biome reads, Markdown included. `biome.jsonc` at the repository root holds its configuration and says why it leaves out `CHANGELOG.md`. Biome reads every file under the root that git does not ignore, a git worktree inside the clone included, so keep a worktree outside the clone or in a folder that git ignores.
 - `bun run fix` applies the Biome fixes to the same files.
 - Use the Bun version that `.github/workflows/ci.yml` installs; an older one can hang a parallel run.
 
