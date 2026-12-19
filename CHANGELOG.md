@@ -4,6 +4,20 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.3 - 2026-12-19
+#### Documentation
+- (**law**) keep "no skill" on the delivery-check jobs and name the role group (4f9a5e2)
+- (**law**) keep only the harness's own facts in the one-off run and delivery check (2757fd6)
+- (**law**) drop the copy instruction that every licence source repeated (e2b3003)
+- (**law**) name the shared tick.md sections where the skills repeated them (3918930)
+- list the role groups as input-roles.ts builds them (66f892f)
+- link the law instead of copying its tables (8118b7f)
+#### Refactoring
+- (**journal**) give the judging roles, patrol and oversight their shared tick.md sections (a47721a)
+
+- - -
+
+
 ## v4.10.2 - 2026-12-18
 #### Documentation
 - (**contributing**) say what the hook reads and when it cannot run (11bd61e)
