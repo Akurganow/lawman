@@ -25,12 +25,7 @@ export type CaseMarker = {
 	ord: string;
 };
 export type Need =
-	| "investigation"
-	| "prosecutor"
-	| "defender"
-	| "court"
-	| "clerk"
-	| "none";
+	"investigation" | "prosecutor" | "defender" | "court" | "clerk" | "none";
 
 const RETURNING_ROLES = ["prosecutor", "defender"];
 const BODY_RANK = 0;
