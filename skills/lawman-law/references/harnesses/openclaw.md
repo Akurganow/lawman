@@ -327,7 +327,7 @@ input_chars: 15000
 - The setting `agents.defaults.contextPruning.mode: "cache-ttl"` trims old results after a time. It is off by default for providers other than Anthropic (stated by the docs, https://docs.openclaw.ai/concepts/session-pruning.md; not verified). Whether it acts inside one session is (not verified).
 - Exec keeps at most 200 000 characters of a command's output (read in the harness code, openclaw/src/agents/bash-tools.exec-runtime.ts). The size of 15 000 stays far below that.
 - With the code mode engaged, the model reaches `exec` through a cell whose output is capped at 64 KiB. A part of 15 000 characters passes both ways (read in the harness code, openclaw/src/agents/code-mode-runtime.ts).
-- A role's input comes in 8 to 10 parts at this size, and the duty desk's in 2 (measured with the journal on a throwaway installation, one order for each role).
+- A role group comes in 8 to 10 parts at this size, and the duty desk's in 2 (measured with the journal on a throwaway installation, one order for each role).
 
 **Reading `SKILL.md`.** No binding loads a skill into the run. The role reads its skill with `read`, a page at a time. The `read` tool takes an offset and a limit. It cuts a page by bytes and by the cap of a result. It adds a note such as `Use offset=N to continue` or `Use offset=N, cursor=K to continue` (read in the harness code, openclaw/src/agents/agent-tools.read.ts and openclaw/src/agents/sessions/tools/read-page.ts). The skills of `court` and `patrol` are each over 16 000 characters, so the role reads each of them in several pages. Whether `skills.read` of the code mode pages the same way is (not verified). The docs describe the call (stated by the docs, https://docs.openclaw.ai/tools/code-mode/guest-api.md; not verified).
 
@@ -429,7 +429,7 @@ openclaw sessions export-trajectory --session-key <session key> --json
 
 #### Check of the delivery
 
-The jobs take no entry script. `<channel>` and `<target>` are the route the user chose (see "Delivery targets").
+The jobs take no entry script and no skill. `<channel>` and `<target>` are the route the user chose (see "Delivery targets").
 
 The alarm branch:
 

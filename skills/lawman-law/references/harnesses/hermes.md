@@ -458,7 +458,7 @@ Run the job and remove it as the sequence above says.
 
 #### Check of the delivery
 
-The jobs take no `--workdir`, so no project file reaches the session. `<platform>` is the route the user chose (see "Delivery targets").
+The jobs take no skill and no `--workdir`, so no project file reaches the session. `<platform>` is the route the user chose (see "Delivery targets").
 
 The alarm branch:
 
