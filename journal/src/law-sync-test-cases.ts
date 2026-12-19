@@ -7,7 +7,6 @@ import {
 	statSync,
 } from "node:fs";
 import { join } from "node:path";
-import type { Result } from "./inproc";
 import {
 	CONFIG,
 	configOf,
@@ -18,6 +17,7 @@ import {
 	noDatabase,
 	OLD_BINARY,
 	OLD_COMMIT,
+	type Outcome,
 	type Runner,
 	shasum,
 	snapshot,
@@ -91,7 +91,7 @@ export function defineCases(runner: Runner): void {
 	});
 	const bin = () => join(root, "bin", "journal");
 	const config = () => join(root, "config.yaml");
-	const sync = (exe: string, args = flags(root)): Result =>
+	const sync = (exe: string, args = flags(root)): Outcome =>
 		runner.run(args, exe);
 	const synced = (name: string) => {
 		const result = sync(runner.exe(root, name));
@@ -244,7 +244,7 @@ export function defineCases(runner: Runner): void {
 				const before = configOf(root);
 				const locked = join(root, folder);
 				chmodSync(locked, READ_ONLY);
-				let result: Result;
+				let result: Outcome;
 				try {
 					result = sync(exe);
 				} finally {

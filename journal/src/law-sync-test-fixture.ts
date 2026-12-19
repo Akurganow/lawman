@@ -7,13 +7,14 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import type { Result } from "./inproc";
+// A signal ends a process with no exit code, so Bun.spawnSync reports `null` then.
+export type Outcome = { code: number | null; out: string; err: string };
 
 // The law-sync test files run their cases through a runner of their own.
 export type Runner = {
 	// A fresh executable at <root>/runs/<name>/journal.
 	exe(root: string, name: string): string;
-	run(args: string[], exe: string, path?: string): Result;
+	run(args: string[], exe: string, path?: string): Outcome;
 };
 
 export const TAG = "v0.14.0";
