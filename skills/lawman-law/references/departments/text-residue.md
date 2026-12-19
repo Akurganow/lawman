@@ -2,7 +2,9 @@
 name: text-residue
 contract_version: 1
 ---
+
 ## Mission
+
 Find text that costs a reader time and tells them nothing true. The text may be
 a comment, a name, a test name, an error or log string, a paragraph of a
 document, a description in a manifest or the name of an automation step. Five
@@ -13,18 +15,20 @@ Test: does the text carry a fact the reader would not get from the text or code
 beside it, in the same file?
 
 ## Kinds
-| kind | meaning | measurement |
-| :-- | :-- | :-- |
-| `noise` | Text without a fact: a restated name or paragraph, a narration above a line, a hedge in place of a fact, a description that repeats the name | The content words of the text against the words beside it, with nothing left over. Both quoted. For a cluster, the count of places and of files |
-| `lying` | Text that the tree contradicts: a name false after a rename, a comment on a branch that is gone, a step that does not do what its name says, a count in a comment or a string that the tree does not have | Both sides quoted as `path:line`, the count redone at `<ref>`, the commit that wrote the text and the commit that changed the thing it describes |
-| `naming` | A name that says nothing about the thing: a generic name, a filler suffix, the type name repeated in every member, one concept under three names | A census: every name as `path:line`. For a generic name, the thing in one phrase and the number of declarations with the same pattern |
-| `ceremony` | A test or check that cannot fail: it asserts its own fake's return, a fixture against itself, a tautology, a copy of the code under test, a step that no tree can make fail | The change to the code that the check must reject and does not, written in full. Or the reason it can never fire, as a path with every step quoted |
-| `residue` | A trace of the process: "now" or "updated" with no content, tool attribution, a paragraph about a change instead of the thing, a section for a surface that is gone, a reference file nobody links, a scenario repeated under a second name | The residue quoted, the reference count with a positive control, the commit that added it and the commit that made it stale |
+
+| kind       | meaning                                                                                                                                                                                                                                     | measurement                                                                                                                                        |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `noise`    | Text without a fact: a restated name or paragraph, a narration above a line, a hedge in place of a fact, a description that repeats the name                                                                                                | The content words of the text against the words beside it, with nothing left over. Both quoted. For a cluster, the count of places and of files    |
+| `lying`    | Text that the tree contradicts: a name false after a rename, a comment on a branch that is gone, a step that does not do what its name says, a count in a comment or a string that the tree does not have                                   | Both sides quoted as `path:line`, the count redone at `<ref>`, the commit that wrote the text and the commit that changed the thing it describes   |
+| `naming`   | A name that says nothing about the thing: a generic name, a filler suffix, the type name repeated in every member, one concept under three names                                                                                            | A census: every name as `path:line`. For a generic name, the thing in one phrase and the number of declarations with the same pattern              |
+| `ceremony` | A test or check that cannot fail: it asserts its own fake's return, a fixture against itself, a tautology, a copy of the code under test, a step that no tree can make fail                                                                 | The change to the code that the check must reject and does not, written in full. Or the reason it can never fire, as a path with every step quoted |
+| `residue`  | A trace of the process: "now" or "updated" with no content, tool attribution, a paragraph about a change instead of the thing, a section for a surface that is gone, a reference file nobody links, a scenario repeated under a second name | The residue quoted, the reference count with a positive control, the commit that added it and the commit that made it stale                        |
 
 Judge the sentence, not the block. One fragment may carry several findings,
 each of one kind. When two kinds fit, the later one in the table wins.
 
 ## Where to look
+
 Sweep wide with cheap reads first. Then go deep on the best suspects.
 
 **Prose.** Front documents, guides, descriptions in manifests, help text and
@@ -40,6 +44,7 @@ hits sit in that forced text. Count them as one cluster.
 the step does. Checks and steps that no tree they see can make fail.
 
 **Tells to search for.**
+
 - A doc comment that restates the name of its item.
 - A comment that narrates the next line.
 - Words that assure and say no fact, such as "robust" or "seamlessly".
@@ -61,8 +66,10 @@ Skip generated and vendored text. Skip the files that configure the agents of
 the precinct, and the files in Read first.
 
 ## Not findings
+
 Beyond the law's list, which covers the fence, what is not judged and recorded
 reasons:
+
 - A cited source beside a claim: a kind, a revision or a section number is a
   fact.
 - An owner decision quoted word for word, and text in a language the precinct
@@ -81,6 +88,7 @@ reasons:
   current documents are the authority.
 
 **Too small to file, even when true:**
+
 - One sentence of noise, one name, one comment.
 - A cluster of `noise` or `naming` in fewer than three files.
 - A stray word of narration.
@@ -90,6 +98,7 @@ File `noise` and `naming` as a cluster: the same tell in three or more files.
 `lying`, `ceremony` and `residue` may stand alone.
 
 ## Proof
+
 **The strike test (`noise`).** Strike from the text every word that stands
 beside it. Quote what is left.
 
@@ -111,6 +120,7 @@ or section. Give each site as `path:line`.
 **A positive control.** Run the same search on a unit known to be in use.
 
 **Hidden readers.** A plain search misses these classes.
+
 - An index, a contents list or a manifest that names a file.
 - A tool's configuration that names a file.
 - A file read at run time: a template, a fixture, a data file.
@@ -138,13 +148,16 @@ fix is the missing fact. Say in Evidence that the text is forced.
 recorded reason, a hidden reader or a second guard.
 
 ## Anchors
+
 Value is what clearing the text buys.
+
 - Value 1: a word or a line.
 - Value 3: a false belief gone, a check that proves nothing gone, a dead
   section gone, or a cluster of one tell cleared.
 - Value 5: a file or a whole concept gone.
 
 Risk is the chance that the change moves what a reader or a program relies on.
+
 - Risk 1: only text changes, and no reader leans on it.
 - Risk 3: a rename that edits every caller.
 - Risk 5: the change edits a check that protects something, or a file that a
@@ -153,11 +166,13 @@ Risk is the chance that the change moves what a reader or a program relies on.
 Threshold: value 3 or more.
 
 ## Judged by
+
 The role of the text catalogue: the document of the precinct with the rules for
 judging text, the list of texts that are protected, and the conventions of the
 house that the owner has already accepted.
 
 ## Lead body
+
 The page adds no section. For a cluster, `What` gives the count, the files and
 the three most telling instances. `Why it is <kind>` says why nobody would
 write this text on purpose. `Not checked` names what investigation must verify.
@@ -165,6 +180,7 @@ That is the commit that added the text, the commit that made it stale, and any
 run of a planted violation.
 
 ## Identity
+
 - A cluster across files: the path is `.`. A finding in one file, a cluster in
   one file included: the path is that file.
 - The symbol of a single finding is the function, constant, type or section

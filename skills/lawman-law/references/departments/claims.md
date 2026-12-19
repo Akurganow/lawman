@@ -2,7 +2,9 @@
 name: claims
 contract_version: 1
 ---
+
 ## Mission
+
 Find claims in published text that the tree does not bear out. Published text
 is what a reader meets before the code: the front document of a project or a
 directory, the descriptions and fields of a manifest, help text, guides and
@@ -15,20 +17,22 @@ tree contradict this claim, or leave it with nothing behind it, without anyone
 attacking it?
 
 ## Kinds
-| kind | meaning | measurement |
-| :-- | :-- | :-- |
-| `unsupported` | The text says something is supported, compatible or provided, and no anchor in the tree backs it | The claim quoted as `path:line`, the search for an anchor with its output, and a positive control on a claim that is true |
-| `dead-command` | A command to install, build or run names a target that the tree does not define | The command quoted, the first word and the target searched for in the tree, with every site as `path:line` |
-| `count-drift` | A number or list in prose differs from what the tree holds | The claim and its number, the recount at `<ref>` with the command, and both numbers side by side |
-| `broken-link` | A link inside the tree points to a file that is not there | The link quoted, and the tree listing for the target path |
-| `placeholder` | A published place stands empty where the reader expects content: a to-do marker or a coming soon line in text that an index, a contents list or a manifest sends readers to | The marker quoted as `path:line`, and the line of the pointer that sends readers there |
-| `two-sources` | Two published places state one fact and disagree: the name, the path, the version or the description of one thing | Both quotes as `path:line`, side by side |
+
+| kind           | meaning                                                                                                                                                                     | measurement                                                                                                               |
+| :------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| `unsupported`  | The text says something is supported, compatible or provided, and no anchor in the tree backs it                                                                            | The claim quoted as `path:line`, the search for an anchor with its output, and a positive control on a claim that is true |
+| `dead-command` | A command to install, build or run names a target that the tree does not define                                                                                             | The command quoted, the first word and the target searched for in the tree, with every site as `path:line`                |
+| `count-drift`  | A number or list in prose differs from what the tree holds                                                                                                                  | The claim and its number, the recount at `<ref>` with the command, and both numbers side by side                          |
+| `broken-link`  | A link inside the tree points to a file that is not there                                                                                                                   | The link quoted, and the tree listing for the target path                                                                 |
+| `placeholder`  | A published place stands empty where the reader expects content: a to-do marker or a coming soon line in text that an index, a contents list or a manifest sends readers to | The marker quoted as `path:line`, and the line of the pointer that sends readers there                                    |
+| `two-sources`  | Two published places state one fact and disagree: the name, the path, the version or the description of one thing                                                           | Both quotes as `path:line`, side by side                                                                                  |
 
 Judge the claim, not the document. A claim that fits two kinds goes to the
 later kind in the table. Hygiene without a claim is not carried here: a missing
 file, an empty file or a badly shaped document makes no claim.
 
 ## Where to look
+
 Start from the claims, then go to the tree that must back them.
 
 **The published text.** The front document of the project and of each unit in
@@ -36,6 +40,7 @@ it. The descriptions, names, versions and lists in manifests. Help text and
 guides. The documents that describe the shape of the tree.
 
 **Every checkable claim.**
+
 - A number or a list: how many units, which platforms, which commands.
 - A word that promises support, such as "works with", "compatible" or
   "supports".
@@ -51,8 +56,10 @@ Search each of these files for the claim words, and count the hits in each
 file. Read whole each file in which you file a lead, before you file it.
 
 ## Not findings
+
 Beyond the law's list, which covers the fence, what is not judged and recorded
 reasons:
+
 - A claim whose subject lies outside the tree: the behaviour of a client, a
   service, a standard or a published release. The tree does not decide it. Name
   the anchor in the tree, which is the sentence itself and where it stands, and
@@ -67,6 +74,7 @@ reasons:
 - Instructions to agents and a fact stated inside a file that configures agents.
 
 **Too small to file, even when true:**
+
 - One stale number in one document, where nobody acts on it.
 - One broken link in an old document.
 - A spelling slip.
@@ -76,6 +84,7 @@ File a claim that sends a reader the wrong way: a command that fails, a
 support that is absent, a count that decides a choice.
 
 ## Proof
+
 **The search for an anchor (`unsupported`).** Quote the claim. Search the tree
 for what would back it: a key, a table entry, an adapter, a test. Give each hit
 as `path:line`.
@@ -102,6 +111,7 @@ finding only if it is checked in and nothing rewrites it.
 true.
 
 **Hidden anchors.** A plain search misses these classes.
+
 - Support that a configuration file switches on.
 - An adapter or a module chosen from a table at run time.
 - A generated file that holds the list the claim counts.
@@ -122,7 +132,9 @@ names of the files each commit changed. History dates a finding. It never is one
 recorded reason, or a claim that describes a past release on purpose.
 
 ## Anchors
+
 Value is what the corrected claim buys a reader.
+
 - Value 1: a slip in one place that nobody acts on.
 - Value 3: a wrong number or command in a front document, or a link to nothing
   in a document readers follow.
@@ -130,6 +142,7 @@ Value is what the corrected claim buys a reader.
   fails.
 
 Risk is the chance that the edit breaks something.
+
 - Risk 1: only prose changes.
 - Risk 3: the field is read by a tool, such as a manifest value, or the number
   appears in several places.
@@ -138,17 +151,20 @@ Risk is the chance that the edit breaks something.
 Threshold: value 3 or more.
 
 ## Judged by
+
 The role of the precinct's document of published claims, if it has one: the
 rules for what published text may promise, which anchors the precinct accepts,
 and the answers it has already recorded.
 
 ## Lead body
+
 Add one section, `Both sides`, after `Why it is <kind>`: the claim quoted as
 `path:line`, and the fact of the tree quoted beside it. `Why it is <kind>` says
 what the sentence promises a reader. `Not checked` lists the outside source of
 the claim, the heading anchors, and the commit that made the claim false.
 
 ## Identity
+
 - The path is the file that publishes the claim. For `two-sources` it is the
   file that sorts first by path.
 - The symbol is `claim/` followed by the anchor of the claim: the heading text,

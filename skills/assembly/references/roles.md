@@ -30,19 +30,19 @@ Before the first part, stop if "Schedule forms and time zone" names no schedule 
 
 One table holds the defaults of every role, in clock order. The roles form that table, never a list of choices. Each part below shows its columns of it as the proposal.
 
-| Role | Tier | Model | Days | Economy | Start | Entry |
-| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| Duty desk | light | harness default | daily | daily | +0 | yes |
-| Executor | strong | harness default | daily | Monday | +15 | yes |
-| Spec writer | medium | harness default | daily | Friday | +30 | yes |
-| Clerk | light | harness default | daily | daily | +45 | yes |
-| Court | strong | harness default | daily | Wednesday | +60 | yes |
-| Defender | strong | harness default | daily | Tuesday | +75 | yes |
-| Prosecutor | strong | harness default | daily | Monday | +90 | yes |
-| Investigation | medium | harness default | daily | Monday and Thursday | +105 | yes |
-| Response unit | medium | harness default | daily | daily | +120 | yes |
-| Patrol | medium | harness default | daily | daily | +135 | yes |
-| Oversight | strong | harness default | daily | Saturday | +150 | yes |
+| Role          | Tier   | Model           | Days  | Economy             | Start | Entry |
+| :------------ | :----- | :-------------- | :---- | :------------------ | :---- | :---- |
+| Duty desk     | light  | harness default | daily | daily               | +0    | yes   |
+| Executor      | strong | harness default | daily | Monday              | +15   | yes   |
+| Spec writer   | medium | harness default | daily | Friday              | +30   | yes   |
+| Clerk         | light  | harness default | daily | daily               | +45   | yes   |
+| Court         | strong | harness default | daily | Wednesday           | +60   | yes   |
+| Defender      | strong | harness default | daily | Tuesday             | +75   | yes   |
+| Prosecutor    | strong | harness default | daily | Monday              | +90   | yes   |
+| Investigation | medium | harness default | daily | Monday and Thursday | +105  | yes   |
+| Response unit | medium | harness default | daily | daily               | +120  | yes   |
+| Patrol        | medium | harness default | daily | daily               | +135  | yes   |
+| Oversight     | strong | harness default | daily | Saturday            | +150  | yes   |
 
 - Start is the number of minutes after `<S>`. The create commands run in the order of this table.
 - Mark each value shown with its source: found, current, default, recommended or yours.

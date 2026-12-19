@@ -2,7 +2,9 @@
 name: licenses
 contract_version: 1
 ---
+
 ## Mission
+
 Find material in the project whose license terms the project's own license and
 its way of reaching people cannot honour, or that carries no stated terms.
 Material is a dependency, a dataset, media, a font, a set of weights, or code
@@ -11,17 +13,19 @@ this material is in the project fit the project's license and the way the projec
 reaches people?
 
 ## Kinds
-| kind | meaning | measurement |
-| :-- | :-- | :-- |
-| `conflict` | The material's license belongs to a family whose condition the project's license does not carry, and the recorded reach meets the family's trigger | The project's statement as `path:line`. The material's license: the license that a manifest or lockfile records as `path:line`, or for held material the statement as `path:line`. The reach as `LAWMAN.md:<line>`, and for non-commercial material the use as `LAWMAN.md:<line>`, or, when the `use` line is absent, the `LAWMAN.md:<line>` of the heading `## Licenses`. The family and the condition in words. |
-| `unlicensed` | A direct dependency has no stated license, or held material shows a sign of another origin and has no license of its own and no record of the terms | For a dependency named directly by the project: when a source was read, the `no-field` answer, as `reading.md` names it, and the line that names it. For held material: the sign of another origin as `path:line`, and the search for any statement of license with its control |
-| `unmet` | The license of held material asks copies to carry a text, a notice or a credit, copies leave, and no place in the tree carries it for this material | The statement as `path:line`, the reach as `LAWMAN.md:<line>`, and the claim of absence with its control |
+
+| kind         | meaning                                                                                                                                             | measurement                                                                                                                                                                                                                                                                                                                                                                                                       |
+| :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conflict`   | The material's license belongs to a family whose condition the project's license does not carry, and the recorded reach meets the family's trigger  | The project's statement as `path:line`. The material's license: the license that a manifest or lockfile records as `path:line`, or for held material the statement as `path:line`. The reach as `LAWMAN.md:<line>`, and for non-commercial material the use as `LAWMAN.md:<line>`, or, when the `use` line is absent, the `LAWMAN.md:<line>` of the heading `## Licenses`. The family and the condition in words. |
+| `unlicensed` | A direct dependency has no stated license, or held material shows a sign of another origin and has no license of its own and no record of the terms | For a dependency named directly by the project: when a source was read, the `no-field` answer, as `reading.md` names it, and the line that names it. For held material: the sign of another origin as `path:line`, and the search for any statement of license with its control                                                                                                                                   |
+| `unmet`      | The license of held material asks copies to carry a text, a notice or a credit, copies leave, and no place in the tree carries it for this material | The statement as `path:line`, the reach as `LAWMAN.md:<line>`, and the claim of absence with its control                                                                                                                                                                                                                                                                                                          |
 
 A kind that rests on a record read from a source names its hook: the line that
 pins the dependency. Its lead carries the `Source:` line that `reading.md` names.
 Held material names the place that holds it.
 
 ## Where to look
+
 **The project's statements.** Every place where the tree states the license of
 the project: a file whose job is to hold one, a field of a manifest, a direct
 phrase in a front document, the words "all rights reserved" included. Quote
@@ -48,12 +52,15 @@ of another origin and for statements of license. Judge nothing else there. Any
 kind may rest on such a sign or statement.
 
 ## Not findings
+
 Beyond what the law already excludes:
+
 - For `conflict`: material under the project's own license: the same license, or a later version the project's statement accepts through an "or later" grant.
 
 Too small to file, even when true: a copied snippet of a few lines that is a common idiom or has a one-line credit comment. A notice that differs from the license only in a year or in punctuation is too small as well.
 
 ## Proof
+
 **Census of statements.** Search the tree for each place of Where to look.
 Run the same search over a statement known to exist.
 
@@ -97,6 +104,7 @@ broken law. Doubt whether the project's license carries the condition keeps the
 candidate: Not checked names it for the expert.
 
 **Hidden readers.** A plain text search misses these classes.
+
 - A dependency that a build step fetches and no manifest names.
 - A dependency named by a version control address that the list could not carry.
 - A copy of outside code whose license text was dropped.
@@ -107,16 +115,19 @@ document that settles the license of the material against the license of the
 project.
 
 ## Anchors
+
 No value threshold applies. The Cost and risk line reads from the candidate.
 Confidence speaks to the exhibits of the tree and of the reads, not to the
 interpretation of the license. Sort the survivors `conflict`, `unlicensed`, `unmet`,
 and inside a kind by the path of the place.
 
 ## Judged by
+
 The role of the owner's license policy: the document that lists accepted
 licenses and accepted exceptions, such as a bought license.
 
 ## Lead body
+
 The page adds no section. `What` names the material. For a `conflict` it also
 names the family and the gap.
 `Why it is <kind>` gives the exhibits of the filing test, one for each.
@@ -127,6 +138,7 @@ expert, with no package name and no path. It names the clause by license
 identifier, or by a quote of the clause when the license has none.
 
 ## Identity
+
 - For a dependency the path is the file that pins it. The symbol is `<ecosystem>/<name>`. The ecosystem token is the one the precinct's entry names. A git pin is named `<host>/<path>`, with the host in lower case, no scheme and no `.git`.
 - For held material the path is its folder or file. The symbol is its name and
   the identifier of its license when the tree states one, otherwise `unstated`.

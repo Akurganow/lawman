@@ -194,7 +194,8 @@ Identity: every role uses one account on the repository host, the one that the h
 
 - `skills/`: one Agent Skill per role (`duty-desk`, `response-unit`, `patrol`, `investigation`, `prosecutor`, `defender`, `court`, `clerk`, `spec-writer`, `executor`, `oversight`), `assembly`, and `lawman-law`, which is not a role.
 - `skills/lawman-law/references/`: what every role shares. It holds the law, the contracts for constitutions and departments, and the marker grammar. It also holds the tick steps, the exhibit rules, the shared department pages and one page per harness.
-- `journal/`: the journal program, with its `package.json`, `bun.lock`, `tsconfig.json`, `biome.json`, `entitlements.plist` and `src/`.
+- `journal/`: the journal program, with its `package.json`, `bun.lock`, `tsconfig.json`, `entitlements.plist` and `src/`.
+- `biome.jsonc`: the Biome configuration for the whole repository.
 - `plugin.json` and `.claude-plugin/marketplace.json`: the manifests that make this repository an Agent Plugins package and a marketplace.
 - `docs/`: one page per concept of "How it works", and [the design page](docs/design.md) with the goals, the principles and the rejected alternatives. `docs/assets/` holds the banner of this page.
 - `LAWMAN.md` and `.lawman/`: the constitution of Lawman itself and its own department page. Lawman is a precinct of itself.

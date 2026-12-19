@@ -85,13 +85,13 @@ With a line `ended <outcome>`, the tick is over. Go to Answer. With `self` lines
 
 Do the self steps right after you read the part, before any other work. The line `self law-version` names no precinct. Every other line names the precinct and its repository. Do each step for that precinct, as the section of `tick.md` that the step names says, in the order of the lines. A line whose step the table lacks is done by its row in the table of self steps in the intro of `tick.md`. Take `<login>` from `acting_login` in `config.yaml`; the start has checked that it is there.
 
-| Step | Where it stands | A failure |
-| :-- | :-- | :-- |
-| `law-version` | the row `law-version` of the table of self steps in the intro of `tick.md` | `stopped-law-drift`, or `stopped-dirty-law` for a local change |
-| `identity` | the row `identity` of the table of self steps in the intro of `tick.md` | `stopped-host-auth`, or `stopped-identity-changed` for another account |
-| `issues` | the section `tick.md#sync-the-tracker` | none: the tick goes on and the precinct gets no orders |
-| `pulls` | the section `tick.md#sync-the-pull-requests` | none: the tick goes on and the precinct gets no orders |
-| `fetch` | the section `tick.md#fetch-the-precinct`, with its worktree | none: the tick goes on and the precinct gets no patrol and no response-unit orders |
+| Step          | Where it stands                                                            | A failure                                                                          |
+| :------------ | :------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| `law-version` | the row `law-version` of the table of self steps in the intro of `tick.md` | `stopped-law-drift`, or `stopped-dirty-law` for a local change                     |
+| `identity`    | the row `identity` of the table of self steps in the intro of `tick.md`    | `stopped-host-auth`, or `stopped-identity-changed` for another account             |
+| `issues`      | the section `tick.md#sync-the-tracker`                                     | none: the tick goes on and the precinct gets no orders                             |
+| `pulls`       | the section `tick.md#sync-the-pull-requests`                               | none: the tick goes on and the precinct gets no orders                             |
+| `fetch`       | the section `tick.md#fetch-the-precinct`, with its worktree                | none: the tick goes on and the precinct gets no patrol and no response-unit orders |
 
 A failed `law-version` or `identity` step ends the tick. Go to step 3. Write no order and do no later self step.
 

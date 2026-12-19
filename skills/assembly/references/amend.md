@@ -16,7 +16,7 @@ Amend follows the shape in `SKILL.md`. Step 1 finds the change. Step 2 proposes,
 
 1. Run `bin/journal precinct list`, then fetch the origin of each precinct, and stop if a fetch fails.
 2. For each precinct, lint its `LAWMAN.md` at the origin's head with `bin/journal lint-page constitution`. A printed line that starts with `#` is a note and changes nothing.
-2a. Run part one of the section "Move the old precedents" in `references/precinct.md` for each precinct in two situations. One: its `LAWMAN.md` at the tip of the default branch holds old precedent lines. Two: it has open pull requests of the old form. Run it before any decision about the amendment of that precinct, whether the precinct gets a draft or not. It asks one question for the precinct and writes nothing.
+   2a. Run part one of the section "Move the old precedents" in `references/precinct.md` for each precinct in two situations. One: its `LAWMAN.md` at the tip of the default branch holds old precedent lines. Two: it has open pull requests of the old form. Run it before any decision about the amendment of that precinct, whether the precinct gets a draft or not. It asks one question for the precinct and writes nothing.
 3. When the file's `contract_version` is lower than `<n>`, draft an amendment. Skip a precinct that already has an open pull request from `lawman/constitution-v<n>`, and name it as waiting for that merge.
 4. Draft the amendment from the precinct's current `LAWMAN.md`. It never redrafts a section from the files alone. Follow these items in order.
    1. Create and switch to the branch `lawman/constitution-v<n>` from the origin's head in the precinct, and stop if that fails.
@@ -37,7 +37,9 @@ Amend follows the shape in `SKILL.md`. Step 1 finds the change. Step 2 proposes,
    16. Use the branch lawman/constitution-v<n> in place of lawman/constitution.
    17. Use "Amend the Lawman constitution to version <n>" as the pull request title.
    18. On "Skip", write nothing for the precinct, the move included.
+
 4a. Send a short proposal to a precinct that gets no draft and whose answer in item 2a was "Move". It gets no draft when its version is current or when a pull request from `lawman/constitution-v<n>` is open. It holds only the "Old precedents" row of "The repository proposal". Ask in the question tool with one call for the precinct, and offer "Apply" (recommended) and "Skip". On "Apply", run part two of the section "Move the old precedents". On "Skip", write nothing for the precinct.
+
 5. Tell the developer that the precinct's ticks end with `skipped-contract-version` until the amendment merges.
 6. When lint fails for another reason, show the reasons. The precinct's ticks then end with `skipped-bad-constitution`. The amendment answers both, so the version reason and a missing heading that the new contract added do not count as another reason.
 

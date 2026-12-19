@@ -2,25 +2,29 @@
 name: logic
 contract_version: 1
 ---
+
 ## Mission
+
 Find code that runs, passes its checks and review, and still computes the wrong
 result, crashes, or corrupts state. A program whose verdict gates a merge is
 code too. A production defect that a test reveals counts here. Test: is there a
 reachable wrong result?
 
 ## Kinds
-| kind | meaning | measurement |
-| :-- | :-- | :-- |
-| `wrong-condition` | A test, a comparison or the order of branches selects the wrong case | The line as `path:line`, one input that takes the wrong branch, the result it gives, and the result the tree requires |
-| `copy-paste-divergence` | One of two or more parallel blocks uses the wrong field, variable, index or unit | Both blocks quoted side by side with the differing token marked, and the entry point that reaches the odd one |
-| `error-handling` | A failure is turned into success or lost: a dropped status, a value forced to exist, a path that skips cleanup, a message that names the wrong cause | The line that drops or forces, the failure or input that triggers it, and what the caller does next |
-| `numbers-and-time` | Truncation, overflow, rounding, float equality, a mix of units or time zones, an off by one date or timeout | The expression, one pair of operands that breaks it, the computed value against the required one |
-| `collections-and-ordering` | An order or a size is assumed that nothing guarantees: versions ordered as text, an unspecified iteration order, a comparator that is not total, an empty collection, a limit that cuts a listing without notice | The line, the input where the assumption fails, and the wrong order or the lost item |
-| `state-and-lifecycle` | A transition is unhandled, an early exit skips cleanup, a rerun is not idempotent, a write comes before a step that can still fail, a result is stored under the wrong key | The steps as `path:line` in order, the point of interruption or rerun, and the state left behind |
-| `concurrency` | State reachable from two threads, jobs or runs with no ordering, an order that holds only by timing, a missed cancellation, a stale run that overwrites a newer one | Both sites as `path:line`, the interleaving step by step, and the resulting state |
-| `boundaries` | An external answer (command output, file, network reply, configuration, event) is parsed leniently and then relied on, a default masks required data, or validation follows mutation | The parse site, an input it accepts that the source contract forbids (quoted from the contract), and what the code does next |
+
+| kind                       | meaning                                                                                                                                                                                                          | measurement                                                                                                                  |
+| :------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| `wrong-condition`          | A test, a comparison or the order of branches selects the wrong case                                                                                                                                             | The line as `path:line`, one input that takes the wrong branch, the result it gives, and the result the tree requires        |
+| `copy-paste-divergence`    | One of two or more parallel blocks uses the wrong field, variable, index or unit                                                                                                                                 | Both blocks quoted side by side with the differing token marked, and the entry point that reaches the odd one                |
+| `error-handling`           | A failure is turned into success or lost: a dropped status, a value forced to exist, a path that skips cleanup, a message that names the wrong cause                                                             | The line that drops or forces, the failure or input that triggers it, and what the caller does next                          |
+| `numbers-and-time`         | Truncation, overflow, rounding, float equality, a mix of units or time zones, an off by one date or timeout                                                                                                      | The expression, one pair of operands that breaks it, the computed value against the required one                             |
+| `collections-and-ordering` | An order or a size is assumed that nothing guarantees: versions ordered as text, an unspecified iteration order, a comparator that is not total, an empty collection, a limit that cuts a listing without notice | The line, the input where the assumption fails, and the wrong order or the lost item                                         |
+| `state-and-lifecycle`      | A transition is unhandled, an early exit skips cleanup, a rerun is not idempotent, a write comes before a step that can still fail, a result is stored under the wrong key                                       | The steps as `path:line` in order, the point of interruption or rerun, and the state left behind                             |
+| `concurrency`              | State reachable from two threads, jobs or runs with no ordering, an order that holds only by timing, a missed cancellation, a stale run that overwrites a newer one                                              | Both sites as `path:line`, the interleaving step by step, and the resulting state                                            |
+| `boundaries`               | An external answer (command output, file, network reply, configuration, event) is parsed leniently and then relied on, a default masks required data, or validation follows mutation                             | The parse site, an input it accepts that the source contract forbids (quoted from the contract), and what the code does next |
 
 ## Where to look
+
 Sweep wide with cheap reads first. Then go deep on the best suspects.
 
 **Entry points.** List them from the tree: executables, automation triggers and
@@ -52,7 +56,9 @@ text, comments that say "hack", "for now", "should be fine", "assume".
 Skip generated copies, data and files that a release writes.
 
 ## Not findings
+
 Beyond what the law already excludes:
+
 - Style, naming, missing documentation, a linter's business, performance
   alone, theory with no reachable path, taste.
 - Behaviour that the judging document records as deliberate.
@@ -64,6 +70,7 @@ Beyond what the law already excludes:
   it.
 
 **Too small to file, even when true:**
+
 - A wrong result on a rare input that touches no stored record, no published
   artifact and no gate verdict.
 - A wrong log or message text that misleads no decision.
@@ -73,6 +80,7 @@ File a wrong result on an input an ordinary run supplies, or a rare input whose
 wrong result lands in durable state.
 
 ## Proof
+
 Nothing runs here, so a traced path is the exhibit and confidence stops at
 `demonstrated`. Reproduction belongs to the investigation, through the
 precinct's regression proof.
@@ -98,7 +106,9 @@ precinct's regression proof.
   - A test that pins the result, or a recorded reason.
 
 ## Anchors
+
 Value is what the fix buys.
+
 - Value 1: wrong only for an input that no entry point supplies today.
 - Value 3: a wrong result on a rare input, or after another step fails.
   Nothing stored or published is wrong.
@@ -107,6 +117,7 @@ Value is what the fix buys.
   gate.
 
 Risk is the chance that the fix breaks something.
+
 - Risk 1: the defect sits in one place, and no caller or stored value depends
   on the wrong result.
 - Risk 3: callers rely on the current result, or several sites need edits, and
@@ -118,11 +129,13 @@ Threshold: value 4 or more. Value 4 is the smallest finding that Not findings
 says to file.
 
 ## Judged by
+
 The role of the behaviour specification: the document of the precinct that
 states what the code must do, records the trades kept on purpose, and names
 the entry points.
 
 ## Lead body
+
 Add one section, `Failure scenario`, after `Why it is <kind>`. It holds the
 input or the order of events, the entry point and the call path, each step as
 `path:line`. It ends with the wrong result against the required one.
@@ -132,6 +145,7 @@ were already stored or published, and whether the path ever ran. No fix is
 proposed.
 
 ## Identity
+
 - The path is the file that holds the defect.
 - The symbol is the function or the type. For automation it is
   `<job>/<step name>`. For a program with no function it is `main`.

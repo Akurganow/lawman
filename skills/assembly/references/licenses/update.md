@@ -8,13 +8,13 @@ Read the tip as items 1 to 5 of "Read the repository" of `references/licenses/qu
 
 This table has these rows and no others.
 
-| What happened | What the assembly does |
-| :-- | :-- |
+| What happened                                                                                                            | What the assembly does                                                                                                                                                               |
+| :----------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A fitting row has no recorded answer: a new ecosystem, a new row of a release, or a row that the section `sources` names | Ask about these rows only, with the first sentence below. A "Yes" updates the entry and opens a pull request that changes `sources`. When `sources` already names the row, open none |
-| The section `## Licenses` of a precinct that said yes has no `use` line at the tip | Ask the use question only, with the sentence below. Write the answer in a pull request. When a pull request of Lawman is open for the section, add the line to its branch |
-| The developer asks in "Re-check a precinct" | Offer the fitting rows and the use again, with the original first sentence. The answers replace the entry, and a changed section opens a pull request. This withdraws a consent |
-| A pull request of Lawman is open for the section | Open no new pull request. When its section holds the id or the `use` value, show the link. Otherwise add the id or the value to its branch |
-| The constitution fails the check | Write nothing, name the reason, and ask the question at the next start |
+| The section `## Licenses` of a precinct that said yes has no `use` line at the tip                                       | Ask the use question only, with the sentence below. Write the answer in a pull request. When a pull request of Lawman is open for the section, add the line to its branch            |
+| The developer asks in "Re-check a precinct"                                                                              | Offer the fitting rows and the use again, with the original first sentence. The answers replace the entry, and a changed section opens a pull request. This withdraws a consent      |
+| A pull request of Lawman is open for the section                                                                         | Open no new pull request. When its section holds the id or the `use` value, show the link. Otherwise add the id or the value to its branch                                           |
+| The constitution fails the check                                                                                         | Write nothing, name the reason, and ask the question at the next start                                                                                                               |
 
 Rules of the update:
 

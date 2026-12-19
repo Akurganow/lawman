@@ -54,8 +54,8 @@ Run this section for the open repositories. The add path of `references/precinct
 1. Find every explicit statement of license: a file, a field of a manifest, or a direct sentence in the front document. A statement of all rights reserved counts.
 2. Show each statement as `path:line`, with a short account in your own words. Copy no words from the tree.
 3. Look for a sign of each fact below.
-    - How people get the project. A sign for `copies` is a workflow or script that publishes a package, a binary, an image, an installer or an archive. The repository being public on its host is a sign for `copies` too. A sign for `service` is a deploy step or a manifest that runs the project as a server for others. Signs of both give `copies,service`.
-    - Whether it earns money. A sign is a statement of the owner in the tree about income, a price or a license for companies. A note that the project is a hobby or non-commercial is a sign too. It points to `commercial` or `non-commercial`.
+   - How people get the project. A sign for `copies` is a workflow or script that publishes a package, a binary, an image, an installer or an archive. The repository being public on its host is a sign for `copies` too. A sign for `service` is a deploy step or a manifest that runs the project as a server for others. Signs of both give `copies,service`.
+   - Whether it earns money. A sign is a statement of the owner in the tree about income, a price or a license for companies. A note that the project is a hobby or non-commercial is a sign too. It points to `commercial` or `non-commercial`.
 4. A sign is a line you opened and read. Name it as `path:line` and say in your own words what that line does. A mention, a file name or a heading elsewhere is no sign. A package name in a manifest proves nothing alone. The one exception is a public repository: name it as public on its host, with no `path:line`.
 5. Signs that point to different answers recommend nothing, and the question names both.
 6. For a precinct with no pair, when the repository states no license anywhere, show this message. Ask no question and ask nothing on the next start. The outcome is `no`.
@@ -119,19 +119,19 @@ The answer is the value of `use`.
 1. Read the entry of "Agree the reading way" and the pins it lists. Open `references/license-sources/index.md`. For each ecosystem of the pins, take its rows in the order of the index and the fact about its lock. Open the files of those rows and no other file.
 2. Some locks record the license of each pin. For such an ecosystem, show this line and ask no question. Offer no row for those pins: "The lock of `<ecosystem>` records the license of each pin. No source is needed."
 3. A row fits when the conditions of its "Fits when" hold and all of this holds:
-    - The lock of the pin does not record the license.
-    - The entry belongs to the public registry of the row. A lock wholly from a private or own registry does not confirm the row.
-    - A row that reads a file at a revision fits only when its address is on a host of the file's host table.
-    - A row keyed by a hash fits only when the entry carries a commit hash or a tree hash.
-    - A row that takes a repository address fits only on the host that its "Fits when" names.
-    - The pin carries every field that the `Pin carries` line of the row names.
+   - The lock of the pin does not record the license.
+   - The entry belongs to the public registry of the row. A lock wholly from a private or own registry does not confirm the row.
+   - A row that reads a file at a revision fits only when its address is on a host of the file's host table.
+   - A row keyed by a hash fits only when the entry carries a commit hash or a tree hash.
+   - A row that takes a repository address fits only on the host that its "Fits when" names.
+   - The pin carries every field that the `Pin carries` line of the row names.
 4. A manifest with ranges and no pin confirms no row. Say so in one line of the offer.
 5. Offer no container image, no range, no ecosystem without a row and no row that the reference removed. Name each ecosystem with no fitting row in the offer. It is no question, and the patrol counts it `not-covered`.
 6. Order the offer. The first fitting row of an ecosystem comes first. Every later row of that ecosystem is a second source. Inside both groups keep the order of the index.
 7. Write one text for each row: `<recipient> receives <fields>.` Take the recipient from the file of the row. Take the fields from the "Pin carries" and "Request" lines of its block. Add `path:line` of the file that showed the row fits. Add one sentence from the block. Add the cost sentence of the row:
-    - With one request for each pin, `<n>` is the "Requests per pin". The sentence reads "Each dependency costs up to `<n>` requests at every visit."
-    - For a batch row, `<p>` is the pins per request. The sentence reads "Each request carries up to `<p>` dependencies, and each batch costs one request at every visit."
-    - For a row of one file, the sentence reads "One request serves all dependencies at every visit."
+   - With one request for each pin, `<n>` is the "Requests per pin". The sentence reads "Each dependency costs up to `<n>` requests at every visit."
+   - For a batch row, `<p>` is the pins per request. The sentence reads "Each request carries up to `<p>` dependencies, and each batch costs one request at every visit."
+   - For a row of one file, the sentence reads "One request serves all dependencies at every visit."
 8. Add the supplements below to the text of the row and to the question of the row.
 
 - A row of level `package`: "The answer is about the newest version and may not fit the version you use."
@@ -171,26 +171,26 @@ Run this after the last answer, with the approval of the caller. The mode asks t
 
 1. Set the pairs by the table. Replace `none`, replace an existing pair of that name, and never append a second one. Read `config.yaml` again just before the write, so pairs of other modes stay. Then write it.
 
-| Outcome | `license_precincts` | Entry of `host.md` | Section `## Licenses` |
-| :-- | :-- | :-- | :-- |
-| "Yes", rows chosen | `yes` | the chosen rows, and the other offered rows marked refused | `reaches`, `use`, `sources` with the chosen ids |
-| "Yes", nothing chosen: `None`, a skip on the first question, or no on every row | `yes` | every offered row marked refused | `reaches`, `use`, `sources none` |
-| "Yes", nothing fits or the lock records the licenses | `yes` | the fact about the lock from the index, no agreed row | `reaches`, `use`, `sources none` |
-| "No", a skip or an empty answer to the enable question, full silence, or its own page `licenses` | `no` | not written | not written |
-| The repository states no license anywhere | `no` | not written | not written |
-| Cancel on any question: the mode ends. A skip on "Agree the reading way", or a skip on how people get the project with no recommended answer: that precinct only. A constitution that fails | not written | not written | no pull request |
+| Outcome                                                                                                                                                                                     | `license_precincts` | Entry of `host.md`                                         | Section `## Licenses`                           |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------ | :--------------------------------------------------------- | :---------------------------------------------- |
+| "Yes", rows chosen                                                                                                                                                                          | `yes`               | the chosen rows, and the other offered rows marked refused | `reaches`, `use`, `sources` with the chosen ids |
+| "Yes", nothing chosen: `None`, a skip on the first question, or no on every row                                                                                                             | `yes`               | every offered row marked refused                           | `reaches`, `use`, `sources none`                |
+| "Yes", nothing fits or the lock records the licenses                                                                                                                                        | `yes`               | the fact about the lock from the index, no agreed row      | `reaches`, `use`, `sources none`                |
+| "No", a skip or an empty answer to the enable question, full silence, or its own page `licenses`                                                                                            | `no`                | not written                                                | not written                                     |
+| The repository states no license anywhere                                                                                                                                                   | `no`                | not written                                                | not written                                     |
+| Cancel on any question: the mode ends. A skip on "Agree the reading way", or a skip on how people get the project with no recommended answer: that precinct only. A constitution that fails | not written         | not written                                                | no pull request                                 |
 
 2. After a "Yes", write the entry under `## License reading` in `host.md` of the installation. It is a list item `- <precinct name>: <words>`, and the lines of the blocks stand under it with an indent. For each ecosystem of the precinct, named as the index names it, it holds:
-    - the fact about the lock from the index. The lock records the license at each pin, at some pins or at none, and the fact names the place of the record. For such a lock and pin the entry says that no source is needed;
-    - the agreed rows in order. Copy the block of the file of each row word for word. Fill in only the User-Agent line, as `lawman <release_tag>; <release_repo>`, with both values read from `config.yaml` at the write. The tag stays as written until the entry is rewritten. The line names no repository of the precinct or of this installation. For `revision-file`, copy its host table, its file names and its table "What maps to `revision-file` and what does not" too;
-    - the rows refused, apart, so that the question does not return;
-    - the word `none` when nothing is agreed.
+   - the fact about the lock from the index. The lock records the license at each pin, at some pins or at none, and the fact names the place of the record. For such a lock and pin the entry says that no source is needed;
+   - the agreed rows in order. Copy the block of the file of each row word for word. Fill in only the User-Agent line, as `lawman <release_tag>; <release_repo>`, with both values read from `config.yaml` at the write. The tag stays as written until the entry is rewritten. The line names no repository of the precinct or of this installation. For `revision-file`, copy its host table, its file names and its table "What maps to `revision-file` and what does not" too;
+   - the rows refused, apart, so that the question does not return;
+   - the word `none` when nothing is agreed.
 3. The entry takes from the tree only values that passed their class. These are a path by the path rules and the id of a row from the index. It holds no free phrase from the tree or from a reply. It holds no token and no key. The words of the author of the assembly stay out of it.
 4. Write the entry whole. Create the section when `host.md` lacks it, replace an existing line of that name, and keep every other line. Never write the entry into the repository.
 5. Write the section `## Licenses` with these lines and no free phrase:
-    - `reaches <internal|copies|service|copies,service>`
-    - `use <commercial|non-commercial|unknown>`
-    - `sources <none|id,...>`, with ids from the index
+   - `reaches <internal|copies|service|copies,service>`
+   - `use <commercial|non-commercial|unknown>`
+   - `sources <none|id,...>`, with ids from the index
 6. For a repository without a constitution, put the section into the draft of the same pull request. Run `bin/journal lint-page constitution` on the draft until it passes.
 7. For an existing constitution, make a working copy of the tip of the default branch on a new branch `lawman/licenses-sources`. Add or change the section `## Licenses` in `LAWMAN.md`, with only the lines whose answer is new. Run `bin/journal lint-page constitution` on the file, and check that the diff touches only that section.
 8. Commit `LAWMAN.md`, publish the branch and open a pull request with the title "Update the license facts in LAWMAN.md". When the section already holds the answer, open none.

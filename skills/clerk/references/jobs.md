@@ -78,10 +78,13 @@ Then ask Jev once for each `ask` line, in order. `<name>` is the name that the l
 1. Find where the developer keeps the TypeSafe API key. Read the key `typesafe_key` of `config.yaml`, which says it. A task text that names the place itself overrides the key. When no place is known, or the line says `none`, record `jev none reason=no-key` in Blockers and go on with the next `ask` line.
 2. Let the shell read the key from that place and hand it to the request. The key value never appears in your output, your reasoning, any command text or any file. Hand it over on standard input or through a process substitution that feeds a header. Read the section "The TypeSafe key" of the harness page for the form. When the shell cannot read the key, record `jev none reason=no-key` in Blockers and go on with the next `ask` line.
 3. Run one pipeline. The journal builds the request body:
+
    ```
    bin/journal precedent <p> --issue <n> --tree <tree> --request <name>
    ```
+
    Send a body that is not empty as JSON by POST to `https://api.typesafe.ai/v1/systemone`. Use the key as a bearer token. Make the HTTP status code appear on its own last line after the response body. Give the response body and the status line to the journal on standard input. When the journal printed no body, send nothing and give it empty input.
+
    ```
    bin/journal precedent <p> --issue <n> --tree <tree> --answer <name>
    ```
@@ -160,11 +163,11 @@ The title is the title line `Change` of the ruling.
 
 The body is the line `Closes #<n>`, a blank line, and these lines. With no ruling, leave out the `Ruling:` line and the blank line after it.
 
-````
+```
 Ruling: <ruling URL>
 
 <!-- pull request of the Lawman clerk -->
-````
+```
 
 `<ruling URL>` is the URL that the "Read the ruling" section gave.
 
@@ -183,14 +186,15 @@ A publish that fails because the branch exists means an earlier tick published i
 
 The fixed body is one `Closes #<s>` line for every `<s>`, a blank line, and these lines:
 
-````
+```
 Taken up by the clerk as a draft that counts as not started.
 
 <!-- pull request of the Lawman clerk -->
-````
+```
 
 1. Read whether the pull request is a draft.
 2. Write the hand-off comment on `<pull>` from the old body, with `--sources <sources> --adopted`. Read the old body from the host. Send it to the journal on standard input, unread, exactly as the host returned it. Write the journal's output unchanged as a top-level comment on `<pull>`.
+
    ```
    bin/journal handoff --sources <sources> --adopted
    ```
@@ -206,12 +210,14 @@ Taken up by the clerk as a draft that counts as not started.
 1. Read the ruling.
 2. In the cleaned output of step 1, take the URL of the newest comment by a trusted author with each of these markers: `role=investigation stage=case`, `role=prosecutor stage=charge` and `role=defender stage=defence`.
 3. Write the brief on pull request `<pull>`, as the `tick.md#write-a-comment` section says. Its heading is `Clerk`. Its body is the sentence `Issue #<n> was investigated and ruled on. This pull request stays as its author left it.`, a blank line, and these four lines in this order. Leave out the Case, Charge or Defence line when step 2 found no such comment.
+
    ```
    - Case: <URL>
    - Charge: <URL>
    - Defence: <URL>
    - Ruling, <conviction|acquittal>: <ruling URL>
    ```
+
    Its marker is `<!-- lawman: role=clerk stage=brief pull=<pull> -->`.
 4. Write a comment on the issue `<n>` as the `tick.md#write-a-comment` section says. Its heading is `Clerk`, its sentence is `Pull request #<pull> holds the brief of this case.`, and its marker is `<!-- lawman: role=clerk stage=brief pull=<pull> -->`. It is the last write of the job.
 

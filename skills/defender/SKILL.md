@@ -27,15 +27,19 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 ### Step 0: the input and the order
 
 1. Take the input. Run the role entry yourself when the turn starts with no part of a role group, whose first line starts with `lawman input`. Run it also when the input says that the entry failed, or when the entry exited non-zero with no output. When your own run exits non-zero with no output, answer `journal unavailable: <stderr>` and stop.
+
    ```
    bin/journal wake --role defender
    ```
+
    Empty output with exit 0 means no work. Answer only the silence form of the harness page, and stop. Input output that is not empty and whose first line does not start with `lawman input` means that the journal is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal`, then take the input again.
 
    Read the role group to its last part. For a cut part, follow the `tick.md#parts` section. A line `self law <path> <section>` or `self harness <path> <section>` stands in place of a block. Read that file or section yourself.
+
    ```
    bin/journal tick input --role defender --part <k>
    ```
+
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
 2. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`.
 
@@ -104,7 +108,7 @@ Run the `tick.md#end-the-tick` section.
 
 Write the comment in this order:
 
-````
+```
 Defence
 
 Analysed commit: <sha>
@@ -128,7 +132,7 @@ Tip at defence: <tip>
 ## Question
 <only for return: exactly one question>
 <marker>
-````
+```
 
 Marker, the last line of the comment. Nothing follows it:
 

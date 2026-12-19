@@ -114,15 +114,15 @@ An installation made before these actions existed has no record of one of them. 
 
 Proposes, as rows with their source. The rows are the notes, the recorded actions included.
 
-| Row | Value | Source |
-| :-- | :-- | :-- |
-| Host | the repository host | found |
-| Tool | the tool in use | found or yours |
-| Account | the login the host reports, which becomes `acting_login` at install | found, not editable |
-| Credential | the place it lives, never its value | found |
-| Issues and templates | how the host keeps them | found |
-| Host actions | one row for each action, with how this machine does it, and for a read the result of its try: read, refused or not tried | found |
-| Verifier | the verifier, or the refusal | current, found, chosen or declined |
+| Row                  | Value                                                                                                                    | Source                             |
+| :------------------- | :----------------------------------------------------------------------------------------------------------------------- | :--------------------------------- |
+| Host                 | the repository host                                                                                                      | found                              |
+| Tool                 | the tool in use                                                                                                          | found or yours                     |
+| Account              | the login the host reports, which becomes `acting_login` at install                                                      | found, not editable                |
+| Credential           | the place it lives, never its value                                                                                      | found                              |
+| Issues and templates | how the host keeps them                                                                                                  | found                              |
+| Host actions         | one row for each action, with how this machine does it, and for a read the result of its try: read, refused or not tried | found                              |
+| Verifier             | the verifier, or the refusal                                                                                             | current, found, chosen or declined |
 
 The why line for the login: every role writes as this account, its commits and publishes included, and the journal counts the markers it writes.
 
@@ -324,11 +324,11 @@ Write in this order.
 
 ### Where Apply stops
 
-| Stop | What stays | What the next start does |
-| :-- | :-- | :-- |
-| Steps 1 to 4 | `shared/`, the record of verification and `config.yaml` are as before. The new `host.md` without the new record stays, with the verifier and the downloaded files. A failure while step 1 sets the clones leaves `host.md` as before, and each clone already set keeps its settings. On the first install `bin/journal` may stand with no `config.yaml`, and an earlier binary is not replaced before the probe passes. | The first install enters the install again, because there is no `config.yaml`. A repeat needs the developer to run part Host again. |
-| Step 5 between two writes | The new files of `shared/` and maybe the record of verification stay. `config.yaml` is as before, because it is written last. A repeat of Apply is safe. | The same. |
-| Step 6 | `config.yaml` is already written. | The next start does not enter the install. The roles mode adds the missing jobs, as `SKILL.md` says. The menu names a setting that still refuses a write of the roles. The repositories chosen in phase 1 are then added from the menu: "Precincts", "add a precinct". |
+| Stop                      | What stays                                                                                                                                                                                                                                                                                                                                                                                                              | What the next start does                                                                                                                                                                                                                                               |
+| :------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Steps 1 to 4              | `shared/`, the record of verification and `config.yaml` are as before. The new `host.md` without the new record stays, with the verifier and the downloaded files. A failure while step 1 sets the clones leaves `host.md` as before, and each clone already set keeps its settings. On the first install `bin/journal` may stand with no `config.yaml`, and an earlier binary is not replaced before the probe passes. | The first install enters the install again, because there is no `config.yaml`. A repeat needs the developer to run part Host again.                                                                                                                                    |
+| Step 5 between two writes | The new files of `shared/` and maybe the record of verification stay. `config.yaml` is as before, because it is written last. A repeat of Apply is safe.                                                                                                                                                                                                                                                                | The same.                                                                                                                                                                                                                                                              |
+| Step 6                    | `config.yaml` is already written.                                                                                                                                                                                                                                                                                                                                                                                       | The next start does not enter the install. The roles mode adds the missing jobs, as `SKILL.md` says. The menu names a setting that still refuses a write of the roles. The repositories chosen in phase 1 are then added from the menu: "Precincts", "add a precinct". |
 
 After a run of part Host again that changed the tool, the summary names the precincts whose commands were proven for the earlier tool. It points to "Re-check a precinct".
 

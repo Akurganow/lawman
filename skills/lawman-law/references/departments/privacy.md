@@ -2,7 +2,9 @@
 name: privacy
 contract_version: 1
 ---
+
 ## Mission
+
 Find where the code takes user data further than the precinct's privacy
 promise allows, and where the promise says what the code no longer does. The
 promise is the document that tells users what happens to their data. Four
@@ -12,14 +14,16 @@ promise, or a line of the promise no longer holds. Test: do the promise and the
 code disagree, with nobody attacking anything?
 
 ## Kinds
-| kind | meaning | measurement |
-| :-- | :-- | :-- |
-| `egress` | Data leaves the machine where the promise does not allow it: an address it does not name, a field beyond its line, a request while the setting that gates it is off, a request a dependency makes on its own, where the tree shows it | The promise line verbatim as `path:line`, the path from where the data is made to where it leaves with every step quoted as `path:line`, the address and the body, and the setting that gates the call |
-| `persistence` | Data stays on the machine beyond its line: a file, a stored setting, a secret store item, a cache, a temporary file or a crash dump the promise does not list, or data kept longer than it says | The promise line, the write quoted as `path:line` with what it writes and where, the retention if the code sets one, and the path from the data's origin to the write |
-| `exposure` | Data readable by another process beyond its line: a log call that interpolates a value the promise keeps out of logs, text left on the clipboard after use, a declared right wider than the data it serves | The promise line, the call or declaration quoted as `path:line`, the value it carries, and the path that brings the value there |
-| `drift` | A line of the promise the code no longer bears out, where the data goes no further than the promise allows: a path the code no longer takes, a safeguard it describes that the code lacks, a mechanism it describes otherwise than it runs | The promise line and the code that fails to bear it out, side by side as `path:line`, and the last commit to change each |
+
+| kind          | meaning                                                                                                                                                                                                                                    | measurement                                                                                                                                                                                            |
+| :------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `egress`      | Data leaves the machine where the promise does not allow it: an address it does not name, a field beyond its line, a request while the setting that gates it is off, a request a dependency makes on its own, where the tree shows it      | The promise line verbatim as `path:line`, the path from where the data is made to where it leaves with every step quoted as `path:line`, the address and the body, and the setting that gates the call |
+| `persistence` | Data stays on the machine beyond its line: a file, a stored setting, a secret store item, a cache, a temporary file or a crash dump the promise does not list, or data kept longer than it says                                            | The promise line, the write quoted as `path:line` with what it writes and where, the retention if the code sets one, and the path from the data's origin to the write                                  |
+| `exposure`    | Data readable by another process beyond its line: a log call that interpolates a value the promise keeps out of logs, text left on the clipboard after use, a declared right wider than the data it serves                                 | The promise line, the call or declaration quoted as `path:line`, the value it carries, and the path that brings the value there                                                                        |
+| `drift`       | A line of the promise the code no longer bears out, where the data goes no further than the promise allows: a path the code no longer takes, a safeguard it describes that the code lacks, a mechanism it describes otherwise than it runs | The promise line and the code that fails to bear it out, side by side as `path:line`, and the last commit to change each                                                                               |
 
 ## Where to look
+
 Start with the promise. Its document is the one that the constitution's
 Departments line names for this department, not one found by a search. Read it
 line by line. Show the census in the report: the promise, its sections, and
@@ -46,7 +50,9 @@ place it can go.
 Skip generated copies and files that a release writes.
 
 ## Not findings
+
 Beyond the law's list:
+
 - A data path taken as its line says.
 - A trade the promise records as accepted, with its reason.
 - A path that needs an outside party to drive it.
@@ -56,6 +62,7 @@ Beyond the law's list:
 - Code outside the shipped product: tests, tooling and automation.
 
 **Too small to file, even when true:**
+
 - One log call that carries no value.
 - A wording slip in the promise whose meaning still holds.
 - One empty cache file that holds no user data.
@@ -64,6 +71,7 @@ Beyond the law's list:
 File a whole data path, or a line of the promise that no longer holds.
 
 ## Proof
+
 **The path.** Quote every step from where the data is made to where it lands
 or leaves, each as `path:line`.
 
@@ -83,6 +91,7 @@ changed last. The cause is for investigation.
 shown. Name it in Not checked.
 
 **Hidden paths.** A plain search misses these classes.
+
 - An address read from configuration or a table at run time.
 - A request a dependency makes without a call in the product's code, when the
   tree holds no documentation or source of it. Write it in Not checked.
@@ -96,13 +105,16 @@ that is off by default, a value that is redacted before it arrives, a trade the
 promise records, or a reader of the code the search could not see.
 
 ## Anchors
+
 Value is what the fix buys.
+
 - Value 1: a line of the promise is stale in a detail, and no data moves.
 - Value 3: a value reaches a log, or data stays wider or longer than its line,
   or a line of the promise no longer holds.
 - Value 5: data goes to an address the promise does not name.
 
 Risk is the chance that the fix breaks something.
+
 - Risk 1: only the text of the promise changes.
 - Risk 3: code on one path changes, and a routine check covers it.
 - Risk 5: the change touches a path that no routine check runs, such as an
@@ -111,10 +123,12 @@ Risk is the chance that the fix breaks something.
 Threshold: value 3 or more.
 
 ## Judged by
+
 Required: the role of the privacy promise, the document of the precinct that
 tells its users what happens to their data and what it records as accepted.
 
 ## Lead body
+
 Add two sections after `Why it is <kind>`. `The promise`: the line or lines of
 the promise, quoted with `path:line`. `Path`: the data's path, one step per
 line, each quoted with `path:line`. For `drift`, `Path` holds the word `none`.
@@ -122,6 +136,7 @@ line, each quoted with `path:line`. For `drift`, `Path` holds the word `none`.
 that investigation must settle.
 
 ## Identity
+
 - The path is the file where the data leaves, stays or shows. For `drift` it
   is the file of the promise.
 - The symbol is the function or type that moves the data. For `drift` it is

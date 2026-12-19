@@ -35,12 +35,12 @@ One layout serves every proof, the first install and the proof of a refused sign
 
 Compare what the command printed with a value that you get from the host separately, with the developer's own tool. Read the result from what the journal printed, never from a retelling.
 
-| Operation | What the check compares |
-| :-- | :-- |
-| `fetch` | The printed revision equals the tip of the default branch as the host reports it, and the tip of the local clone equals it. |
-| `identity` | The printed login equals the account that the host reports for the tool. |
-| `issues` | `issues=` plus `excluded=` equals the host's count for the same set. An absent `excluded=` is zero, and the field appears only when the count is positive. `invalid=` and `foreign=` are shown as numbers and decide nothing. |
-| `pulls` | `pulls=` plus `excluded=` equals the host's count of all open pull requests. An absent `excluded=` is zero. |
+| Operation                  | What the check compares                                                                                                                                                                                                                                                           |
+| :------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fetch`                    | The printed revision equals the tip of the default branch as the host reports it, and the tip of the local clone equals it.                                                                                                                                                       |
+| `identity`                 | The printed login equals the account that the host reports for the tool.                                                                                                                                                                                                          |
+| `issues`                   | `issues=` plus `excluded=` equals the host's count for the same set. An absent `excluded=` is zero, and the field appears only when the count is positive. `invalid=` and `foreign=` are shown as numbers and decide nothing.                                                     |
+| `pulls`                    | `pulls=` plus `excluded=` equals the host's count of all open pull requests. An absent `excluded=` is zero.                                                                                                                                                                       |
 | `decider`, `file`, `files` | The run is in form, and the journal's reader reads the output. `decider` gets the number of a closed issue from this same check. `file` gets a path from the list that `files` printed, and that path must lie in the clone. The value is not compared, and the proposal says so. |
 
 - Judge a run by the first line that the journal printed. It is the outcome line, such as `revision=<revision>`, `login=<login>`, the counts of `issues` and `pulls`, `verify passed` or `<operation> failed reason=<reason>`. A failure line is followed by its `error` fence. In the tick environment the harness page gives that output as the record of the run, with the surrounding whitespace trimmed.
@@ -111,12 +111,12 @@ The proposal shows the signer that the method checks: `<release_repo>` and its r
 
 Four samples prove that the method tells a bad binary from a good one. They run through `journal run-installation verify`, in the environment where the other proofs run. They are one proof of `verify`. Run them again when `verify`, the method or the verifier changed, and not otherwise. Run the right sample first, so that a non-zero exit of the others belongs to their forgery and not to a failure of the install.
 
-| Sample | Arguments | Expected |
-| :-- | :-- | :-- |
-| right | the asset, its provenance file, `release_repo`, the commit of the law folder | `verify passed` |
-| swapped binary | a copy of the asset with one byte changed, and the right provenance file | `verify failed reason=exit` |
-| signature of another | the right asset and file, and another existing repository in the argument `release_repo`: the repository of the chosen verifier | `verify failed reason=exit` |
-| right signature, other commit | the right asset and file, and another commit in the argument | `verify failed reason=exit` |
+| Sample                        | Arguments                                                                                                                       | Expected                    |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------ | :-------------------------- |
+| right                         | the asset, its provenance file, `release_repo`, the commit of the law folder                                                    | `verify passed`             |
+| swapped binary                | a copy of the asset with one byte changed, and the right provenance file                                                        | `verify failed reason=exit` |
+| signature of another          | the right asset and file, and another existing repository in the argument `release_repo`: the repository of the chosen verifier | `verify failed reason=exit` |
+| right signature, other commit | the right asset and file, and another commit in the argument                                                                    | `verify failed reason=exit` |
 
 - The files lie in `runs/` of the throwaway base. The real files lie in the folder that `release` built. On the first install, copy the downloaded files there from `runs/install-journal`.
 - When `release` is empty or its folder is missing, fetch the real files from `release_repo` by the tag, as the first install does.

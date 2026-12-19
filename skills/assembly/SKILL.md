@@ -23,30 +23,30 @@ Do this before "Choose the mode". Do it at every start, so that an existing inst
 The harness pages sit in `lawman-law/references/harnesses/` in the plugin folder that holds this skill. From this skill's folder, that is `../lawman-law/references/harnesses/`.
 
 1. Detect the harness.
-    1. List `../lawman-law/references/harnesses/*.md` relative to this skill's folder, in name order.
-    2. Read the section "Installing the plugin" of each page, and run the detection command that section names.
-    3. Record a page as a match when its command exits 0.
-    4. Stop if a page names no detection command, and tell the developer the page needs one.
-    5. Stop if no page matches, and tell the developer to install a harness first.
-    6. When two pages match, take the page of the harness that runs this session.
-    7. Record `harness` as the page's file name without `.md`.
+   1. List `../lawman-law/references/harnesses/*.md` relative to this skill's folder, in name order.
+   2. Read the section "Installing the plugin" of each page, and run the detection command that section names.
+   3. Record a page as a match when its command exits 0.
+   4. Stop if a page names no detection command, and tell the developer the page needs one.
+   5. Stop if no page matches, and tell the developer to install a harness first.
+   6. When two pages match, take the page of the harness that runs this session.
+   7. Record `harness` as the page's file name without `.md`.
 2. Find the default installation.
-    1. Run the list command the harness page gives for the scheduler's jobs.
-    2. Stop if the command fails, and tell the developer what failed.
-    3. Take the installation of the first job named `[lawman] <role>`. The harness page says where a job holds it: its working directory, or the workspace of its agent.
-    4. When no such job exists, take `~/.lawman`.
+   1. Run the list command the harness page gives for the scheduler's jobs.
+   2. Stop if the command fails, and tell the developer what failed.
+   3. Take the installation of the first job named `[lawman] <role>`. The harness page says where a job holds it: its working directory, or the workspace of its agent.
+   4. When no such job exists, take `~/.lawman`.
 3. Settle the folder.
-    1. When step 2 found a job, an installation exists. Keep its folder and ask nothing.
-    2. With no installation, ask in the question tool: "Where does the installation live?" The why line: the folder holds the journal, clones and settings.
-    3. Offer the default first, and take another path as free text.
+   1. When step 2 found a job, an installation exists. Keep its folder and ask nothing.
+   2. With no installation, ask in the question tool: "Where does the installation live?" The why line: the folder holds the journal, clones and settings.
+   3. Offer the default first, and take another path as free text.
 4. Write the chosen path, the default included, as an absolute path.
 5. Create the folder with the form the harness page gives.
 6. Change into the folder with the page's form.
 7. Link the plugin.
-    1. Run the check the harness page gives for whether `lawman/` reaches the plugin.
-    2. When the check fails, run the link form the harness page gives, and run the check again.
-    3. Stop if the check still fails.
-    4. Tell the developer what failed, the cause and the fix.
+   1. Run the check the harness page gives for whether `lawman/` reaches the plugin.
+   2. When the check fails, run the link form the harness page gives, and run the check again.
+   3. Stop if the check still fails.
+   4. Tell the developer what failed, the cause and the fix.
 8. Continue under "Choose the mode".
 
 ## Choose the mode
@@ -63,14 +63,14 @@ Read `<installation>/config.yaml`. When it does not exist, go on to the modes be
 
 Run `bin/journal law-update assembly`. For each `self` line, do the step as the row of that name in the table of `lawman/skills/lawman-law/references/tick.md#sync-the-law` says. The assembly takes no other row of that table. Where the journal has no such command, it is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal` with `assembly` as the role name. Read its stop as a stop below. The assembly keeps no update list, because the licenses mode asks the license question, the migrations mode runs the migrations and the menu offers Host.
 
-| Last line | Tell the developer | Then |
-| :-- | :-- | :-- |
-| `law current` | Nothing, unless you read a commit that differs from `law_commit`. Then say that `shared/law-version` reports another commit than the law folder holds. | Go on to the modes. |
-| `synced <tag>` | Each `ALARM` line of the sync. | Read `config.yaml` again. Go on to the modes. |
-| `stop stopped-law-config` | `config.yaml` lacks `law_commit` or `release_repo`. Name the missing key and where its value comes from. `release_repo` is the `<owner>/<repo>` of Lawman's release, the origin of the law folder's history. `law_commit` is the commit of the tag in `release_tag` of `config.yaml`, in the release repository, as the host tool reports it. When it cannot be had, 40 zeros are a placeholder that the sync replaces. The sync then also fills `amended_law_commit` from the value that `law_commit` held, so say that the zeros reach it when that key is absent. | Write the line, and go on with the conditions above. End the assembly run only when a value cannot be had and no placeholder stands for it. |
-| `stop stopped-no-verifier` | The host notes name neither a verifier nor a refusal of the signature check. | Run part Host of `references/install.md` once, then run the sync again. End the assembly run when the same stop comes back. |
-| any other `stop` | The reason, and the action of its row under "The stops" in `lawman/docs/journal.md`. | End the assembly run. |
-| a non-zero exit | `journal unavailable: <stderr>` | End the assembly run. |
+| Last line                  | Tell the developer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Then                                                                                                                                        |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| `law current`              | Nothing, unless you read a commit that differs from `law_commit`. Then say that `shared/law-version` reports another commit than the law folder holds.                                                                                                                                                                                                                                                                                                                                                                                                               | Go on to the modes.                                                                                                                         |
+| `synced <tag>`             | Each `ALARM` line of the sync.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Read `config.yaml` again. Go on to the modes.                                                                                               |
+| `stop stopped-law-config`  | `config.yaml` lacks `law_commit` or `release_repo`. Name the missing key and where its value comes from. `release_repo` is the `<owner>/<repo>` of Lawman's release, the origin of the law folder's history. `law_commit` is the commit of the tag in `release_tag` of `config.yaml`, in the release repository, as the host tool reports it. When it cannot be had, 40 zeros are a placeholder that the sync replaces. The sync then also fills `amended_law_commit` from the value that `law_commit` held, so say that the zeros reach it when that key is absent. | Write the line, and go on with the conditions above. End the assembly run only when a value cannot be had and no placeholder stands for it. |
+| `stop stopped-no-verifier` | The host notes name neither a verifier nor a refusal of the signature check.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Run part Host of `references/install.md` once, then run the sync again. End the assembly run when the same stop comes back.                 |
+| any other `stop`           | The reason, and the action of its row under "The stops" in `lawman/docs/journal.md`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | End the assembly run.                                                                                                                       |
+| a non-zero exit            | `journal unavailable: <stderr>`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | End the assembly run.                                                                                                                       |
 
 When `config.yaml` exists and has no `user_language`, write it as the tag of the language you speak with the developer. Ask nothing, and name the write in one line.
 
@@ -83,19 +83,19 @@ Take the first mode that holds. After amend, catalog, licenses, roles or migrati
 5. If a folder `lawman/skills/<role>/` other than `assembly` and `lawman-law` has no job `[lawman] <role>` in the scheduler's job list, add the roles. This holds when `config.yaml` matches the law. Get the list with the list command the harness page gives. Run `references/roles.md` for those roles only.
 6. If `record_migrations` in `config.yaml` is behind, as `references/migrations.md` says, migrate by reading that reference.
 7. Otherwise, run the menu job.
-    - Find `config.yaml`, the job list, the precincts, the paused jobs, the output of `bin/journal commands` and the harness setting that "Part Scheduled commands" in `references/roles.md` reads. Propose only what the choice needs.
-    - Say in one line each of these states that an earlier release left behind, with the choice that mends it:
-        - A scheduled job that "Translation" in `references/roles.md` would change, found as "Entry mode" there says: "Roles".
-        - A harness setting that refuses a write the roles send, found as "Part Scheduled commands" in `references/roles.md` says: "Roles".
-        - An installation with every command empty in `bin/journal commands`: "Host".
-        - A precinct with every command empty in `bin/journal commands <precinct>`: "Precincts".
-    - One empty command among others is the person's choice. Offer nothing for it.
-    - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a state remains, the choice that mends the first state carries the recommendation in its place. After that part ends, ask again. A state that the part left unmended is said again.
-    - For "Keep as is", end the run. Say "Nothing changed" only when this run applied nothing.
-    - For "Precincts", ask in the question tool, with four jobs: add a precinct, raise a weight, add a department and re-check a precinct. When a precinct has no command, put "re-check a precinct" first. This question offers no "Keep as is". Read `references/precinct.md` and follow the section with the job's name.
-    - For "Roles", run `references/roles.md` for all roles. That covers the role entry, the limits and the setting for scheduled commands.
-    - For "Host", run part Host of `references/install.md` again. Its Apply rewrites `host.md`, sets the clones, writes `shared/`, proves the commands of the installation and may install a verifier. It serves a change of tool. It never changes `acting_login`.
-    - The menu writes nothing before Apply. It adds no delivery or TypeSafe choice.
+   - Find `config.yaml`, the job list, the precincts, the paused jobs, the output of `bin/journal commands` and the harness setting that "Part Scheduled commands" in `references/roles.md` reads. Propose only what the choice needs.
+   - Say in one line each of these states that an earlier release left behind, with the choice that mends it:
+     - A scheduled job that "Translation" in `references/roles.md` would change, found as "Entry mode" there says: "Roles".
+     - A harness setting that refuses a write the roles send, found as "Part Scheduled commands" in `references/roles.md` says: "Roles".
+     - An installation with every command empty in `bin/journal commands`: "Host".
+     - A precinct with every command empty in `bin/journal commands <precinct>`: "Precincts".
+   - One empty command among others is the person's choice. Offer nothing for it.
+   - Ask in the question tool, with one single-choice question and four choices: "Keep as is" (recommended), "Roles", "Precincts" and "Host". "Keep as is" stays first. While a state remains, the choice that mends the first state carries the recommendation in its place. After that part ends, ask again. A state that the part left unmended is said again.
+   - For "Keep as is", end the run. Say "Nothing changed" only when this run applied nothing.
+   - For "Precincts", ask in the question tool, with four jobs: add a precinct, raise a weight, add a department and re-check a precinct. When a precinct has no command, put "re-check a precinct" first. This question offers no "Keep as is". Read `references/precinct.md` and follow the section with the job's name.
+   - For "Roles", run `references/roles.md` for all roles. That covers the role entry, the limits and the setting for scheduled commands.
+   - For "Host", run part Host of `references/install.md` again. Its Apply rewrites `host.md`, sets the clones, writes `shared/`, proves the commands of the installation and may install a verifier. It serves a change of tool. It never changes `acting_login`.
+   - The menu writes nothing before Apply. It adds no delivery or TypeSafe choice.
 
 Tell the developer the mode and the reason in one sentence. Then say one line that names the steps of the mode, in order.
 
@@ -150,12 +150,12 @@ The developer may answer a proposal with a list or with free text. Treat that an
 
 - Start a scheduled session, a test job or a test message to check anything. The one-off jobs of the exceptions are removed after them, and no tick report goes to the user's chat. The exceptions:
 
-  | Exception | When |
-  | :-- | :-- |
+  | Exception                | When                                          |
+  | :----------------------- | :-------------------------------------------- |
   | the run of the duty desk | the user accepts it at the end of the install |
-  | a message to a model | part Models checks the name of that model |
-  | the delivery check | the user chose it at the end of the install |
-  | a proof run of a command | the user accepted its price |
+  | a message to a model     | part Models checks the name of that model     |
+  | the delivery check       | the user chose it at the end of the install   |
+  | a proof run of a command | the user accepted its price                   |
 - Ask the developer to confirm that anything arrived. The one exception is the confirmation of receipt during the delivery check that the user chose.
 
 Check for a secret only after the developer chooses the feature that needs it. Look in the place that the harness page names under "The TypeSafe key" as the one scheduled sessions read. Learn only whether the key is found. Tell the developer which key the feature needs. When nothing is found, say that the developer writes the value in the page's place.

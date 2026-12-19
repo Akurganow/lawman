@@ -10,16 +10,16 @@ The contract is [constitution.md](../skills/lawman-law/references/constitution.m
 
 The file starts with frontmatter that holds `contract_version: 4`. Next comes the title line `# Constitution of <owner>/<repo>`. Then come eight `##` headings, as listed below, once each, in any order. A section with nothing to say holds the single word `none`.
 
-| Section | Holds | Read by |
-| :-- | :-- | :-- |
-| Read first | Files that a role reads for its work, one per line. A quoted heading narrows the read to one section. | Patrol, response unit, court, spec writer, executor |
-| Departments | Lines for the departments of this precinct, each with the document that judges it or `none`. | Duty desk, patrol, court |
-| Fence | What CI already rejects, each check with its workflow path. It may state what the fence does not prove. | Patrol, executor |
-| Regression proof | Commands that prove no regression, written verbatim. | Investigation, prosecutor, defender, court, spec writer |
-| Not judged | Pathspecs that no department judges, such as generated copies, data and fixtures. | Patrol |
-| Execution | Where a role may run the tree's code, and which toolchain the tree expects. | Investigation, executor |
-| Executor loads | Skills and rules of the repository that the executor loads before it changes code. | Executor |
-| Labels | The labels that mean something to a person or to a role, one per line. The line marked `(owner attention)` names the label that tells a person an issue waits for them. | Court |
+| Section          | Holds                                                                                                                                                                   | Read by                                                 |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------ |
+| Read first       | Files that a role reads for its work, one per line. A quoted heading narrows the read to one section.                                                                   | Patrol, response unit, court, spec writer, executor     |
+| Departments      | Lines for the departments of this precinct, each with the document that judges it or `none`.                                                                            | Duty desk, patrol, court                                |
+| Fence            | What CI already rejects, each check with its workflow path. It may state what the fence does not prove.                                                                 | Patrol, executor                                        |
+| Regression proof | Commands that prove no regression, written verbatim.                                                                                                                    | Investigation, prosecutor, defender, court, spec writer |
+| Not judged       | Pathspecs that no department judges, such as generated copies, data and fixtures.                                                                                       | Patrol                                                  |
+| Execution        | Where a role may run the tree's code, and which toolchain the tree expects.                                                                                             | Investigation, executor                                 |
+| Executor loads   | Skills and rules of the repository that the executor loads before it changes code.                                                                                      | Executor                                                |
+| Labels           | The labels that mean something to a person or to a role, one per line. The line marked `(owner attention)` names the label that tells a person an issue waits for them. | Court                                                   |
 
 Precedents are not a section. Each precedent is a file in `.lawman/precedents/<name>.md`, with frontmatter fields `kind`, `departments`, `date`, and optionally `issue` and `ruling`. A dismissal also holds `finding`. The court names the departments of its precedent, or says all. The journal checks each name and writes the names it knows into `departments`. Without any, it writes the department of the case, or an empty list for all departments when the case has none. TypeSafe Jev may add departments when the precinct allows Jev, and never removes one. You may write a precedent by hand under a free name. An old `## Precedents` section stays valid as a note in the margin, and the assembly can move its numbered lines into files (see [How it changes](#how-it-changes)).
 

@@ -1,0 +1,26 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		// cog bump writes CHANGELOG.md and finds its place by the separator "- - -", which the formatter rewrites to "---"
+		"includes": ["**", "!CHANGELOG.md"]
+	},
+	"linter": {
+		"rules": { "preset": "recommended" },
+		"domains": { "project": "recommended", "types": "recommended" }
+	},
+	"overrides": [
+		{
+			// cog bump rewrites plugin.json with jq, which writes every array on its own lines
+			"includes": ["plugin.json"],
+			"json": { "formatter": { "expand": "always" } }
+		}
+	],
+	"markdown": {
+		"parser": { "frontmatter": true }
+	}
+}

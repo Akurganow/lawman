@@ -5,8 +5,8 @@
 	"type": "module",
 	"scripts": {
 		"test": "bun test --timeout=60000 --parallel=4",
-		"check": "tsc -p . && biome ci --error-on-warnings .",
-		"fix": "biome check --write ."
+		"check": "tsc -p . && biome ci --error-on-warnings ..",
+		"fix": "biome check --write .."
 	},
 	"dependencies": {
 		"@secretlint/core": "14.1.0",

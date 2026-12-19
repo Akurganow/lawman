@@ -1,9 +1,9 @@
 # Checks before each commit. CONTRIBUTING.md says how to install and what to do when one fails.
 pre-commit:
   jobs:
-    # the staged files that Biome's own configuration covers; it lives in journal/ with the binary
+    # the staged files that Biome's own configuration covers; it runs from the root, because --staged takes only the files under the folder it runs in
     - name: biome
-      run: cd journal && ./node_modules/.bin/biome check --staged --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true --colors=off
+      run: journal/node_modules/.bin/biome check --staged --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true --colors=off
     # the whole repository with .jscpd.json, because a staged file may repeat a file that is not staged
     - name: jscpd
       glob: "*.ts"

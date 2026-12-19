@@ -1,4 +1,5 @@
 # Department contract
+
 Contract version: 1.
 
 ## Purpose
@@ -14,6 +15,7 @@ A page that violates this contract is skipped by the duty desk for that tick and
 ## Frontmatter
 
 A page starts with YAML frontmatter holding exactly these keys. Both are required.
+
 - `name`: matches the file name without `.md`. Pattern `[a-z][a-z0-9-]*`.
 - `contract_version`: the number `1`.
 
