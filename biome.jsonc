@@ -1,0 +1,19 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		// cog bump writes CHANGELOG.md and finds its place by the separator "- - -", which the formatter rewrites to "---"
+		"includes": ["**", "!CHANGELOG.md"]
+	},
+	"linter": {
+		"rules": { "preset": "recommended" },
+		"domains": { "project": "recommended", "types": "recommended" }
+	},
+	"markdown": {
+		"parser": { "frontmatter": true }
+	}
+}
