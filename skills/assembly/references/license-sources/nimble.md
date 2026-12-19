@@ -24,8 +24,6 @@ A Nim lock or manifest names a package of this list. Read 2026-11-01.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: nimble. Level: package. A finding rests on it: no.
 - Pin carries: name, version. The request sends neither.
 - Request: GET https://raw.githubusercontent.com/nim-lang/packages/master/packages.json

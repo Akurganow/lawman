@@ -24,8 +24,6 @@ A pinned PyPI dependency from the public registry. Read 2026-11-01.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: pypi-json. Level: version. A finding rests on it: yes.
 - Pin carries: name, version.
 - Request: GET https://pypi.org/pypi/{name}/{version}/json

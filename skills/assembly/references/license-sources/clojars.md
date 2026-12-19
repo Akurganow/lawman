@@ -24,8 +24,6 @@ A lock pins a Clojars artifact. Read 2026-11-01.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: clojars. Level: version. A finding rests on it: yes.
 - Pin carries: name `<group>/<artifact>`, version. A name of one word means the group equals the artifact.
 - Request: GET https://repo.clojars.org/{group}/{artifact}/{version}/{artifact}-{version}.pom

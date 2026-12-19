@@ -24,8 +24,6 @@ The version-level value sits in the tarball, not read here. `hex`, `homebrew` an
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: hex. Level: package. A finding rests on it: no.
 - Pin carries: name, version. The request sends only the name.
 - Request: GET https://hex.pm/api/packages/{name}

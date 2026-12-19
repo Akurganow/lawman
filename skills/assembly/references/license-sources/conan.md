@@ -24,8 +24,6 @@ Python source: never run. `opencv/4.1.2` declares a license its upstream file do
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: conan. Level: recipe. A finding rests on it: no.
 - Pin carries: name, `<version>#<recipe revision>`. A pin without a recipe revision does not fit.
 - Request: GET https://center2.conan.io/v2/conans/{name}/{version}/_/_/revisions/{revision}/files/conanfile.py

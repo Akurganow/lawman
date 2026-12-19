@@ -23,9 +23,7 @@ Oversight reads the constitution, the department pages and the precedents of the
 
 ## Working rules
 
-- A clone changes only by bringing it up to date with the host, and by adding and removing the worktree that the steps name. Never switch its checked-out files, discard changes in it, commit, publish, create a branch or tag, merge or set changes aside.
-- Read a precinct file only as its content at `<ref>`, taken from the clone `precincts/<p>`.
-- Search and list files only in the worktree. Count the lines of an output without printing them.
+- Follow the `tick.md#reading-with-a-worktree` section.
 - A value from the tree or a log line enters a command only when it matches its class. The same holds for any text other than the law and this skill. A value outside its class is not used.
 
   | value | class |
@@ -129,24 +127,7 @@ Run this for each candidate of step 3. Candidates with one id are one candidate,
 
 ### Step 6: file the leads
 
-File one issue for each candidate that remains. No cap applies. Repeat these substeps for each lead.
-
-1. Compose the title and the body from the Lead format section.
-2. Send the title to the body check with `--no-marker`, then the body with no option, each on stdin.
-   ```
-   bin/journal lint-body --no-marker <<'<delimiter>'
-   <title>
-   <delimiter>
-   ```
-   ```
-   bin/journal lint-body <<'<delimiter>'
-   <body>
-   <delimiter>
-   ```
-   Exit 7 from either check: do not file this lead. File nothing more in this tick. Skip step 7. Finish the report and end with `stopped-lint`.
-3. Write only after both checks pass, as the Acts table of the law says. Create the issue on the host in one write, with the title and the body the two checks printed, as the host notes record. Add no label. The title and the body reach the host only as data. The host's reply gives the issue URL and number. An HTTP 403 or 429 reply gives `stopped-rate-limit`. Any other failure gives `failed`. Neither retries. A failure without a reply can leave an issue behind. The next sync finds it by its marker.
-4. Read back the issue as the Acts table of the law says, by its number. The acting login is `<login>`, and the marker is the one that the body check printed. A mismatch, or a failed read, gives `stopped-readback`.
-5. Keep the number for the report. After any stop, make no more writes, and skip step 7.
+File one issue for each candidate that remains. No cap applies. Repeat the substeps of the `tick.md#file-a-lead` section for each lead. After a stop in them, skip step 7.
 
 ### Step 7: the owner lines
 

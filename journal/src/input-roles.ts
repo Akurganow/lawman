@@ -169,6 +169,8 @@ export const TICK_ORDER = [
 	"Sync the law with an older journal",
 	"Working rules",
 	"Reading without a worktree",
+	"The judging roles",
+	"Reading with a worktree",
 	"Instructions and evidence",
 	"Fetch the precinct",
 	"Sync the tracker",
@@ -180,6 +182,7 @@ export const TICK_ORDER = [
 	"Check the intake order",
 	"Check the constitution",
 	"Resolve the department page",
+	"File a lead",
 	"Write a comment",
 	"Close the issue",
 	"End the tick",
@@ -253,7 +256,11 @@ const CLOSING_STEPS = [
 	"Reading without a worktree",
 	"Close the issue",
 ];
-const JUDGING_STEPS = [...CLOSING_STEPS, "Resolve the department page"];
+const JUDGING_STEPS = [
+	...CLOSING_STEPS,
+	"Resolve the department page",
+	"The judging roles",
+];
 const PULL_STEPS = [
 	"Read the pull stage",
 	"Check the constitution",
@@ -286,7 +293,13 @@ export const ROLES: Record<string, RoleInput> = {
 	patrol: {
 		law: law(
 			"patrol",
-			["Check the constitution", "Resolve the department page", "Alarm"],
+			[
+				"Reading with a worktree",
+				"Check the constitution",
+				"Resolve the department page",
+				"File a lead",
+				"Alarm",
+			],
 			[LEAD_MARKERS, ["departments.md", [WHOLE]]],
 		),
 		number: "department",
@@ -381,7 +394,16 @@ export const ROLES: Record<string, RoleInput> = {
 		stale: needNot("executor"),
 	},
 	oversight: {
-		law: law("oversight", ["Check the constitution", "Alarm"], [LEAD_MARKERS]),
+		law: law(
+			"oversight",
+			[
+				"Reading with a worktree",
+				"Check the constitution",
+				"File a lead",
+				"Alarm",
+			],
+			[LEAD_MARKERS],
+		),
 		number: "visit",
 		stage: null,
 		constitution: true,

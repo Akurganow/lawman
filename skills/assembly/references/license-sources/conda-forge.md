@@ -24,8 +24,6 @@ A conda lock pins from conda-forge. Read 2026-11-01.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: conda-forge. Level: build. A finding rests on it: yes.
 - Pin carries: name, version.
 - Request: GET https://api.anaconda.org/release/conda-forge/{name}/{version}

@@ -24,8 +24,6 @@ Current formula only. Casks have no license. The version is ignored. Largest rep
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: homebrew. Level: package. A finding rests on it: no.
 - Pin carries: name, version. The request sends only the name.
 - Request: GET https://formulae.brew.sh/api/formula/{name}.json

@@ -18,10 +18,7 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 ## Working rules
 
-- A clone changes only by bringing it up to date, as the `tick.md#fetch-the-precinct` section says. Never change its working files, branches, tags or history, and never publish from it.
-- There is no worktree. Follow the `tick.md#reading-without-a-worktree` section.
-- A source command of the department page that passes its check runs as the `exhibits.md#run-a-source` section says. The read-only rule above does not limit it.
-- Your input holds the sections of `exhibits.md` that every run applies. The others stand in `lawman/skills/lawman-law/references/exhibits.md`. Read each once in a session, and only when a rule or step that names it applies to the case. Reading `Run a source` includes `Source values`.
+- There is no worktree. Follow the `tick.md#reading-without-a-worktree` and `tick.md#the-judging-roles` sections.
 
 ## Tick
 
@@ -61,15 +58,13 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related` and `kind`. The
 
 ### Step 3: the issue
 
-The tick group prints the issue: its title, its body and its comments. With a line `self issue <n>`, read issue `<n>` of `<owner/repo>` from the host instead, as the host notes record: title, body and comments, every page. A failed read gives `stopped-issue-read`.
+Read the issue as the `tick.md#the-judging-roles` section says.
 
 The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. The charge is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `role=prosecutor stage=charge`. A missing `Case` comment or charge ends the tick with `failed`.
 
 The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Keep the line under the `## Cost and risk` heading of the lead carrier when there is one. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
 
-When `related` is not `-`, read each issue it names from the host, as the host notes record. A failed read is a fact for Blockers and stops nothing.
-
-A related issue is evidence of the case, never a reason to close it.
+Read the related issues as the `tick.md#the-judging-roles` section says.
 
 ### Step 4: re-read the exhibits
 

@@ -24,8 +24,6 @@ A lockfile pins a version in one of these ecosystems, from the public registry. 
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: deps-dev. Level: version. A finding rests on it: yes.
 - Pin carries: name, version.
 - Request: POST https://api.deps.dev/v3alpha/versionbatch

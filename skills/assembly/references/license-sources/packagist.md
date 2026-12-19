@@ -24,8 +24,6 @@ The file is minified: a version leaves out a field equal to the one in the versi
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: packagist. Level: version. A finding rests on it: yes.
 - Pin carries: name `<vendor>/<package>`, version as the tree writes it with the `v` kept.
 - Request: GET https://repo.packagist.org/p2/{vendor}/{package}.json

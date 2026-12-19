@@ -401,7 +401,7 @@ Two settings lift the refusals of "Commands in scheduled runs". Both hold for ev
 
 ### One-off run
 
-A one-off run is a job that is created, run once, read and removed. It serves two uses: the proof of a command in the environment of a tick, and the check of the delivery. Both follow the same order.
+A one-off run is a job that is created, run once, read and removed, in this order.
 
 1. Create the job. The create line prints `Created job: <job id>`. Keep the id.
 2. Run it with `hermes cron run <job id>`. The command prints `Triggered job:`, and then an outcome line: `Ran now: succeeded.`, `Ran now: failed.` or the reason the run did not start. It exits 1 when the run failed (read in the harness code: `hermes_cli/cron.py`, `_job_action`, `_run_outcome`).
@@ -458,16 +458,16 @@ Run the job and remove it as the sequence above says.
 
 #### Check of the delivery
 
-The check uses two jobs with no skills and no `--workdir`, so no project file reaches the session. Both go to the route the user chose. `<platform>` is that route (see "Delivery targets").
+The jobs take no skill and no `--workdir`, so no project file reaches the session. `<platform>` is the route the user chose (see "Delivery targets").
 
-The alarm branch sends a line in the shape of an alarm. It states that it is a check and not an alarm:
+The alarm branch:
 
 ```
 hermes cron create "in 24h" "Answer with exactly this line and nothing else: ALARM delivery-check This is a delivery check, not an alarm." \
   --name "lawman-delivery-alarm" --deliver <platform> --repeat 1
 ```
 
-The quiet branch answers the silence form, so nothing arrives:
+The quiet branch:
 
 ```
 hermes cron create "in 24h" "Answer with exactly the text [SILENT] and nothing else." \

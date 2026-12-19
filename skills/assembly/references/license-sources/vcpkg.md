@@ -24,8 +24,6 @@ Stated as "Microsoft's best understanding". `null` sends the reader to the copyr
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: vcpkg. Level: recipe. A finding rests on it: no.
 - Pin carries: port name, baseline commit hash.
 - Request: GET https://raw.githubusercontent.com/microsoft/vcpkg/{baseline}/ports/{name}/vcpkg.json

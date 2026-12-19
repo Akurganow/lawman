@@ -24,8 +24,6 @@ A User-Agent must be set: a default one got 403. Free text: `Apache 2.0`, `Mixed
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: cocoapods. Level: version. A finding rests on it: yes.
 - Pin carries: name, version.
 - Request: GET https://cdn.jsdelivr.net/cocoa/Specs/{d1}/{d2}/{d3}/{name}/{version}/{name}.podspec.json

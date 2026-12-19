@@ -24,8 +24,6 @@ The tree pins a git address on a table host. Read 2026-11-01.
 
 ## Entry block
 
-Copy this block into the entry of the precinct word for word. The assembly fills `<release_tag>` and `<release_repo>` in the User-Agent line from `config.yaml`.
-
 - Source: revision-file. Level: revision for a commit and ref for a label. A finding rests on it: yes.
 - Pin carries: the address of the repository as the tree writes it, and a commit hash or a label.
 - Request: GET <address of the host table row, once for each file name>
