@@ -2,6 +2,10 @@ import type { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Table, TableRow } from "mdast";
+import remarkGfm from "remark-gfm";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
 import { open } from "./db";
 import { CAP_TABLE } from "./leads";
 import { addPrecincts, dbFile, LAW, run, tempDb } from "./test-helpers";
@@ -262,20 +266,27 @@ describe("leads, seen, cap and last", () => {
 		});
 
 		test("the code table equals the table in the law", () => {
-			const law = readFileSync(join(LAW, "LAW.md"), "utf8").split("\n");
-			const head = law.indexOf(
-				"| Open leads of the department on the precinct | Maximum filings per tick |",
+			const law = readFileSync(join(LAW, "LAW.md"), "utf8");
+			const tree = unified().use(remarkParse).use(remarkGfm).parse(law);
+			const cells = (row: TableRow) =>
+				row.children.map((cell) =>
+					cell.children.map((c) => ("value" in c ? c.value : "")).join(""),
+				);
+			const table = tree.children.find(
+				(node): node is Table =>
+					node.type === "table" &&
+					cells(node.children[0] as TableRow)[0] ===
+						"Open leads of the department on the precinct",
 			);
-			expect(head).toBeGreaterThan(-1);
-			const rows: { upTo: number | null; cap: number }[] = [];
-			for (const line of law.slice(head + 2)) {
-				const m = line.match(/^\| (\d+) (?:to (\d+)|or more) \| (\d+) \|$/);
-				if (!m) break;
-				rows.push({
-					upTo: m[2] === undefined ? null : Number(m[2]),
-					cap: Number(m[3]),
-				});
-			}
+			expect(table).toBeDefined();
+			const rows = (table?.children.slice(1) ?? []).map((row) => {
+				const [range = "", cap = ""] = cells(row);
+				const m = range.match(/^(\d+) (?:to (\d+)|or more)$/);
+				return {
+					upTo: m?.[2] === undefined ? null : Number(m[2]),
+					cap: Number(cap),
+				};
+			});
 			expect(rows.length).toBe(3);
 			expect(CAP_TABLE).toEqual(rows);
 		});
