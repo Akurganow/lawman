@@ -8,7 +8,7 @@ These rules bind an agent that changes this repository. Read [CONTRIBUTING.md](C
 - A Biome plugin reads only some languages, and the Biome documentation lists them. A check over a file in another language stays a test.
 - Write no new test whose only check is the wording of a text or the content of the CI config. Write no test that repeats another.
 - Add a test only where the behaviour would otherwise stand unprotected. Prefer a new case in an existing test.
-- Add a check on a text only when it stops a leak or protects the journal's own parsing. Never block a text on style.
+- Add a check on a text only when it stops a leak or protects the journal's own parsing. Never block a text on its wording or style. The one exception is Biome's formatting of the repository's own files, which `bun run fix` applies.
 - Never lint a body that Lawman did not write, such as the body of a foreign issue or pull request.
 - Parse and clean text with an established library, as the journal does for Markdown and HTML. Do not write own rules for it and patch them hole by hole.
 
