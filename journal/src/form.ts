@@ -4,12 +4,7 @@ import { EXIT, Fail, normalizeTime, out } from "./db";
 import { asciiLower } from "./markers";
 
 export type FormKind =
-	| "issues"
-	| "pulls"
-	| "decider"
-	| "history"
-	| "links"
-	| "catalog";
+	"issues" | "pulls" | "decider" | "history" | "links" | "catalog";
 
 const FORM_USAGE = "form <issues|pulls|decider|history|links|catalog>";
 

@@ -59,8 +59,7 @@ const tildeText = (size: number) => {
 };
 
 type Event =
-	| { line: string }
-	| { label: string; fence: string; body: string[] };
+	{ line: string } | { label: string; fence: string; body: string[] };
 
 // the journal's lines and the fenced texts of one part, in order
 function events(lines: string[]): Event[] {
