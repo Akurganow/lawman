@@ -2,13 +2,5 @@
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["config:best-practices"],
 	"minimumReleaseAge": "7 days",
-	"osvVulnerabilityAlerts": true,
-	"packageRules": [
-		{
-			"description": "Raise the npm wait of security:minimumReleaseAgeNpm from 3 to 7 days.",
-			"matchDatasources": ["npm"],
-			"matchUpdateTypes": ["major", "minor", "patch"],
-			"minimumReleaseAge": "7 days"
-		}
-	]
+	"osvVulnerabilityAlerts": true
 }
