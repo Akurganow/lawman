@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.8 - 2026-12-19
+#### Bug Fixes
+- (**renovate**) let updates without a release timestamp through (7120970)
+#### Miscellaneous Chores
+- (**renovate**) keep the preset's 3-day wait for npm packages (5be34c6)
+- (**renovate**) follow Renovate's best practices and wait 7 days (74ca4fa)
+
+- - -
+
+
 ## v4.10.7 - 2026-12-19
 #### Tests
 - (**journal**) let the law-sync runner report a missing exit code (d2327e1)
