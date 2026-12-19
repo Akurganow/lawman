@@ -4,6 +4,15 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.7 - 2026-12-19
+#### Tests
+- (**journal**) let the law-sync runner report a missing exit code (d2327e1)
+#### Miscellaneous Chores
+- (**deps**) update dependency bun to v1.5.0 (1ac061d)
+
+- - -
+
+
 ## v4.10.6 - 2026-12-19
 #### Miscellaneous Chores
 - (**deps**) update dependency @biomejs/biome to v2.6.11 (62d4a8d)
