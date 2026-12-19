@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.5 - 2026-12-19
+#### Miscellaneous Chores
+- (**deps**) update dependency typescript to v7.1.2 (4f84d7a)
+
+- - -
+
+
 ## v4.10.4 - 2026-12-19
 #### Documentation
 - name Biome's formatting as the one form check on texts (efaa8db)
