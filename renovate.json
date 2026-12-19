@@ -2,5 +2,19 @@
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["config:best-practices"],
 	"minimumReleaseAge": "7 days",
-	"osvVulnerabilityAlerts": true
+	"osvVulnerabilityAlerts": true,
+	"packageRules": [
+		{
+			"description": "These update types have no release timestamp, so a minimum release age would hold them forever. security:minimumReleaseAgeNpm opts them out for npm only.",
+			"matchUpdateTypes": [
+				"lockFileMaintenance",
+				"replacement",
+				"pin",
+				"bump",
+				"lockfileUpdate",
+				"rollback"
+			],
+			"minimumReleaseAge": null
+		}
+	]
 }
