@@ -4,6 +4,15 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.6 - 2026-12-19
+#### Miscellaneous Chores
+- (**deps**) update dependency @biomejs/biome to v2.6.11 (62d4a8d)
+#### Style
+- format the journal with Biome 2.6.11 and name it in the schema (0f7206b)
+
+- - -
+
+
 ## v4.10.5 - 2026-12-19
 #### Miscellaneous Chores
 - (**deps**) update dependency typescript to v7.1.2 (4f84d7a)
