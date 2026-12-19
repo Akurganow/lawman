@@ -28,15 +28,19 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 ### Step 0: the input and the order
 
 1. Take the input. Run the role entry yourself when the turn starts with no part of a role group, whose first line starts with `lawman input`. Run it also when the input says that the entry failed, or when the entry exited non-zero with no output. When your own run exits non-zero with no output, answer `journal unavailable: <stderr>` and stop.
+
    ```
    bin/journal wake --role court
    ```
+
    Empty output with exit 0 means no work. Answer only the silence form of the harness page, and stop. Input output that is not empty and whose first line does not start with `lawman input` means that the journal is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal`, then take the input again.
 
    Read the role group to its last part. For a cut part, follow the `tick.md#parts` section. A line `self law <path> <section>` or `self harness <path> <section>` stands in place of a block. Read that file or section yourself.
+
    ```
    bin/journal tick input --role court --part <k>
    ```
+
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
 2. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`.
 
@@ -68,11 +72,11 @@ The `Case` comment is the newest comment by a trusted author, ignoring ASCII cas
 
 A missing `Case` comment, or a missing decision that the form of the case needs, ends the tick with `failed`. After a return, the court never takes an older charge. The decisions give the form of the case:
 
-| Form | Decisions | What the court weighs |
-| :-- | :-- | :-- |
-| defended | `charge`, `defence` | the `## Grounds` of the charge against the `## Defence` and the `## Holes in the charge` of the defence |
-| refuted | `charge`, `refute` | the `## Grounds` of the charge against the `## Holes in the charge` of the refute and the class that its `## Defence` names |
-| declined | `decline` | the claims of the `Case` comment against the `## Decision` and the `## Grounds` of the decline |
+| Form     | Decisions           | What the court weighs                                                                                                       |
+| :------- | :------------------ | :-------------------------------------------------------------------------------------------------------------------------- |
+| defended | `charge`, `defence` | the `## Grounds` of the charge against the `## Defence` and the `## Holes in the charge` of the defence                     |
+| refuted  | `charge`, `refute`  | the `## Grounds` of the charge against the `## Holes in the charge` of the refute and the class that its `## Defence` names |
+| declined | `decline`           | the claims of the `Case` comment against the `## Decision` and the `## Grounds` of the decline                              |
 
 The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Do not read the line under the `## Cost and risk` heading of the lead carrier. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
 
@@ -226,7 +230,7 @@ Rules:
 
 Write the comment in this order:
 
-````
+```
 Ruling
 
 Analysed commit: <sha>
@@ -263,7 +267,7 @@ Closing the issue ends the case, whoever closes it.
 ## Titles
 <only for a conviction or an acquittal: one list item per title, each as the law's `LAW.md#writing` section says. `- Change: <title>` for a conviction only, naming the change that the Disposition orders. `- Precedent: <title>`, naming what the ruling settles for later cases, or what it decided when Precedent is `none`. Put each name of a file, a symbol or an option in a code span. Write no `@`. Build each line from Verdict, Grounds and Disposition only, with no quoted third-party text.>
 <marker>
-````
+```
 
 Marker, the last line of the comment. Nothing follows it:
 

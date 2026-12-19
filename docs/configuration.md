@@ -78,28 +78,28 @@ Ten more keys are optional: `input_chars`, `jobs`, `progress_checks`, `dismissal
 
 The key `excluded_authors` holds `<precinct>=<login>,<login>` pairs or `none`. The journal leaves the issues of those authors out of the cache and the input of every role, and counts them as `excluded=` in the output of the issue sync. A precinct with no pair holds no exclusions. The assembly writes the key only for a precinct whose question named authors to exclude.
 
-| Key | Meaning | Written by |
-| :-- | :-- | :-- |
-| `harness` | The name of the harness page, without `.md`. | The assembly at install |
-| `law_commit` | The commit of the plugin folder at install or at the last sync. | The assembly at install, then `law-sync` |
-| `release_tag` | The tag of the release that the law and the journal came from. | The assembly at install, then `law-sync` |
-| `release_repo` | The `<owner>/<repo>` of that release. | The assembly at install |
-| `journal_sha256` | The SHA-256 of `bin/journal`. | The assembly at install, then `law-sync` |
-| `acting_login` | The login that the repository host reports for the chosen tool when the assembly ran. Every role acts as this one identity, in its commits and publishes too. A bot login of the host, in the `name[bot]` form, is accepted. | The assembly at install |
-| `deliver` | The delivery routes for alarms, failures and stops of the law sync or the duty desk, one or several. | The assembly at install |
-| `typesafe` | `yes` or `no`. Whether the court may use TypeSafe Jev as evidence for a priority, and whether the clerk may ask it which departments to add to those the court named for a precedent. | The assembly at install |
-| `typesafe_precincts` | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the court may send its brief and the clerk its precedent request. | The assembly when it adds a precinct |
-| `typesafe_key` | The place where the assembly found the TypeSafe API key, or where you will put it, in words. `none` when TypeSafe is off. Never the value. | The assembly at install, or `law-sync` as a default |
-| `catalog` | `yes` or `no`. Whether the patrol may check the dependencies of a precinct against the OSV catalog. An absent key reads as no. | The assembly at install, or when it asks the missing answer |
-| `catalog_precincts` | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the patrol may send the precinct's packages. A precinct with no pair reads as no. | The assembly when it adds a precinct, or when it asks the missing answer |
-| `license_precincts` | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the `licenses` department is in the rotation and may read a license source. A precinct with no pair reads as no. | The assembly when it adds a precinct, or when it asks the missing answer |
-| `jobs` | The number of orders a session of each role takes, as `<role>=<n>` pairs. See [Jobs and progress checks](#jobs-and-progress-checks). | The assembly, when you change a number |
-| `progress_checks` | How many checks in a row may find a takeable order and take none before `no-progress` rises. | `law-sync` as a default |
-| `dismissals_since` | The UTC time from which the close of an acquitted lead can leave a dismissal, as `YYYY-MM-DDThh:mm:ssZ`. A lead closed earlier leaves none. The journal also reads a time with a zone offset or with fractions of a second. Any other value reads as no key, and then no close leaves a dismissal. | The assembly at install, or `law-sync` as a default |
-| `contract_version` | The constitution contract version that the precinct constitutions stand at. | The assembly at install and at amend |
-| `amended_law_commit` | The law commit at which the precinct constitutions were last brought in line. | The assembly at install and at amend, or `law-sync` as a default |
-| `record_migrations` | The number of the last migration of records outside the database that the assembly ran, from `skills/assembly/references/migrations.md`. An absent key reads as 0. | The assembly when it migrates |
-| `oversight` | The developer's answer on the role oversight: `on` or `off`. The journal does not read it. While the key is absent, the session that synced an update tells the developer to run the assembly. | The assembly, with the answer. |
+| Key                  | Meaning                                                                                                                                                                                                                                                                                            | Written by                                                               |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| `harness`            | The name of the harness page, without `.md`.                                                                                                                                                                                                                                                       | The assembly at install                                                  |
+| `law_commit`         | The commit of the plugin folder at install or at the last sync.                                                                                                                                                                                                                                    | The assembly at install, then `law-sync`                                 |
+| `release_tag`        | The tag of the release that the law and the journal came from.                                                                                                                                                                                                                                     | The assembly at install, then `law-sync`                                 |
+| `release_repo`       | The `<owner>/<repo>` of that release.                                                                                                                                                                                                                                                              | The assembly at install                                                  |
+| `journal_sha256`     | The SHA-256 of `bin/journal`.                                                                                                                                                                                                                                                                      | The assembly at install, then `law-sync`                                 |
+| `acting_login`       | The login that the repository host reports for the chosen tool when the assembly ran. Every role acts as this one identity, in its commits and publishes too. A bot login of the host, in the `name[bot]` form, is accepted.                                                                       | The assembly at install                                                  |
+| `deliver`            | The delivery routes for alarms, failures and stops of the law sync or the duty desk, one or several.                                                                                                                                                                                               | The assembly at install                                                  |
+| `typesafe`           | `yes` or `no`. Whether the court may use TypeSafe Jev as evidence for a priority, and whether the clerk may ask it which departments to add to those the court named for a precedent.                                                                                                              | The assembly at install                                                  |
+| `typesafe_precincts` | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the court may send its brief and the clerk its precedent request.                                                                                                                                                  | The assembly when it adds a precinct                                     |
+| `typesafe_key`       | The place where the assembly found the TypeSafe API key, or where you will put it, in words. `none` when TypeSafe is off. Never the value.                                                                                                                                                         | The assembly at install, or `law-sync` as a default                      |
+| `catalog`            | `yes` or `no`. Whether the patrol may check the dependencies of a precinct against the OSV catalog. An absent key reads as no.                                                                                                                                                                     | The assembly at install, or when it asks the missing answer              |
+| `catalog_precincts`  | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the patrol may send the precinct's packages. A precinct with no pair reads as no.                                                                                                                                  | The assembly when it adds a precinct, or when it asks the missing answer |
+| `license_precincts`  | A list of `<precinct>=<yes\|no>` pairs, or `none`. It sets per precinct whether the `licenses` department is in the rotation and may read a license source. A precinct with no pair reads as no.                                                                                                   | The assembly when it adds a precinct, or when it asks the missing answer |
+| `jobs`               | The number of orders a session of each role takes, as `<role>=<n>` pairs. See [Jobs and progress checks](#jobs-and-progress-checks).                                                                                                                                                               | The assembly, when you change a number                                   |
+| `progress_checks`    | How many checks in a row may find a takeable order and take none before `no-progress` rises.                                                                                                                                                                                                       | `law-sync` as a default                                                  |
+| `dismissals_since`   | The UTC time from which the close of an acquitted lead can leave a dismissal, as `YYYY-MM-DDThh:mm:ssZ`. A lead closed earlier leaves none. The journal also reads a time with a zone offset or with fractions of a second. Any other value reads as no key, and then no close leaves a dismissal. | The assembly at install, or `law-sync` as a default                      |
+| `contract_version`   | The constitution contract version that the precinct constitutions stand at.                                                                                                                                                                                                                        | The assembly at install and at amend                                     |
+| `amended_law_commit` | The law commit at which the precinct constitutions were last brought in line.                                                                                                                                                                                                                      | The assembly at install and at amend, or `law-sync` as a default         |
+| `record_migrations`  | The number of the last migration of records outside the database that the assembly ran, from `skills/assembly/references/migrations.md`. An absent key reads as 0.                                                                                                                                 | The assembly when it migrates                                            |
+| `oversight`          | The developer's answer on the role oversight: `on` or `off`. The journal does not read it. While the key is absent, the session that synced an update tells the developer to run the assembly.                                                                                                     | The assembly, with the answer.                                           |
 
 ### Languages
 
@@ -136,18 +136,18 @@ The assembly tries each read once when it adds a precinct, and again in part Hos
 
 The key `jobs` sets how many orders a session of a role takes, one tick for each order. Its value is a list of `<role>=<n>` pairs separated by spaces. The role entry lists at most that many orders, and the role runs one tick for each.
 
-| Role | Jobs |
-| :-- | :-- |
-| patrol | 1 |
-| response-unit | 1 |
-| investigation | 1 |
-| prosecutor | 1 |
-| defender | 1 |
-| court | 1 |
-| clerk | 1 |
-| spec-writer | 1 |
-| executor | 1 |
-| oversight | 1 |
+| Role          | Jobs |
+| :------------ | :--- |
+| patrol        | 1    |
+| response-unit | 1    |
+| investigation | 1    |
+| prosecutor    | 1    |
+| defender      | 1    |
+| court         | 1    |
+| clerk         | 1    |
+| spec-writer   | 1    |
+| executor      | 1    |
+| oversight     | 1    |
 
 - The journal reads only the ten roles that follow the shared tick steps. The duty desk has no number, because it covers every precinct with a weight above zero.
 - A pair that names another role is not read.

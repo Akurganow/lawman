@@ -5,37 +5,37 @@
 1. Say: "The tiers are advice. No comparison between models is measured yet."
 2. Show the guide:
 
-| Role | What it solves | Tier | Why |
-| :-- | :-- | :-- | :-- |
-| Duty desk | Syncs the trackers and writes one order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role | light | A fixed chain of journal commands. It analyses nothing. |
-| Response unit | Turns one issue a person wrote into a lead, a question or an out | medium | Classifies one issue and writes to people. |
-| Patrol | Sweeps one department of one repository and files at most the cap | medium | Cheap and broad by design. Raise the tier when false leads are many. |
-| Oversight | Reads the precedents, the constitution and the department pages of one repository, and how the roles worked there. Files a lead for a fault in a text. Tells you a fact about the work of the roles | strong | Judges texts and the work of the roles. |
-| Investigation | Tests one lead against the code, facts only | medium | Long reading with a structured result that the prosecutor attacks. |
-| Prosecutor | Charges, returns or declines the case | strong | Adversarial judgement. |
-| Defender | Defends, returns or refutes the charge | strong | Argues the other side. |
-| Court | Convicts with a priority, acquits, or refers a requirement to a person | strong | Rules once, and again after a person answers a referral. Doubt on a defect means acquittal. |
-| Clerk | Does the one job the journal names | light | Bookkeeping on the repository host. |
-| Spec writer | Writes one spec on a pull request for your vote | medium | Reasoned design text that a person reads. |
-| Executor | Writes the code of an approved spec and passes CI | strong | Writes code and waits for CI in its run. |
+| Role          | What it solves                                                                                                                                                                                      | Tier   | Why                                                                                         |
+| :------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----- | :------------------------------------------------------------------------------------------ |
+| Duty desk     | Syncs the trackers and writes one order for every case, pull request, waiting issue, patrol visit and oversight visit that needs a role                                                             | light  | A fixed chain of journal commands. It analyses nothing.                                     |
+| Response unit | Turns one issue a person wrote into a lead, a question or an out                                                                                                                                    | medium | Classifies one issue and writes to people.                                                  |
+| Patrol        | Sweeps one department of one repository and files at most the cap                                                                                                                                   | medium | Cheap and broad by design. Raise the tier when false leads are many.                        |
+| Oversight     | Reads the precedents, the constitution and the department pages of one repository, and how the roles worked there. Files a lead for a fault in a text. Tells you a fact about the work of the roles | strong | Judges texts and the work of the roles.                                                     |
+| Investigation | Tests one lead against the code, facts only                                                                                                                                                         | medium | Long reading with a structured result that the prosecutor attacks.                          |
+| Prosecutor    | Charges, returns or declines the case                                                                                                                                                               | strong | Adversarial judgement.                                                                      |
+| Defender      | Defends, returns or refutes the charge                                                                                                                                                              | strong | Argues the other side.                                                                      |
+| Court         | Convicts with a priority, acquits, or refers a requirement to a person                                                                                                                              | strong | Rules once, and again after a person answers a referral. Doubt on a defect means acquittal. |
+| Clerk         | Does the one job the journal names                                                                                                                                                                  | light  | Bookkeeping on the repository host.                                                         |
+| Spec writer   | Writes one spec on a pull request for your vote                                                                                                                                                     | medium | Reasoned design text that a person reads.                                                   |
+| Executor      | Writes the code of an approved spec and passes CI                                                                                                                                                   | strong | Writes code and waits for CI in its run.                                                    |
 
 ## Models
 
 1. State these facts of "Models", as the page gives them:
-    - Whether a command lists models.
-    - How a name is written, with its provider where the page names one, and what the page says about a check of the name.
-    - How a job resolves its model at run time.
+   - Whether a command lists models.
+   - How a name is written, with its provider where the page names one, and what the page says about a check of the name.
+   - How a job resolves its model at run time.
 2. State that a job with its own model leaves the fallback chain when "Models" says so. State that `default` keeps the chain.
 
 ## Tiers
 
 1. Say the sentence of the tier:
 
-| Tier | Say |
-| :-- | :-- |
-| light | "The duty desk and the clerk run fixed commands that the journal names. They judge nothing." |
+| Tier   | Say                                                                                                                                                                                                      |
+| :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| light  | "The duty desk and the clerk run fixed commands that the journal names. They judge nothing."                                                                                                             |
 | medium | "The response unit, investigation, spec writer and patrol read and write long structured texts. A later stage checks them, or a person votes on them. If patrol files many false leads, raise its tier." |
-| strong | "The prosecutor, defender, court and executor decide what is charged, ruled or built. Oversight decides what is a fault in a text of the repository or in the work of the roles." |
+| strong | "The prosecutor, defender, court and executor decide what is charged, ruled or built. Oversight decides what is a fault in a text of the repository or in the work of the roles."                        |
 
 ## Schedule
 
@@ -68,19 +68,19 @@
 >
 > Lawman warns you when a role stops running.
 
-| Role | What a lower frequency changes |
-| :-- | :-- |
-| Duty desk | Every role waits for its order, so every case moves one stage per run of the desk. |
-| Response unit | Issues that people write wait longer for a lead, a question or an out. |
-| Patrol | Fewer new leads arrive, so less work enters the chain. |
-| Oversight | Faults in a text and in the work of the roles wait longer to be found. Off, it does not run, and no alarm names it silent. |
-| Investigation | Each run tests one lead, so leads wait longer for a case. |
-| Prosecutor | Each run decides one case, so cases wait longer for a charge. |
-| Defender | Each run answers one charge, so charged cases wait longer. |
-| Court | Each run rules on one case, so defended cases wait longer for a verdict. |
-| Clerk | Verdicts wait longer for a pull request. The clerk is cheap, so limit it only if you want to. |
-| Spec writer | Each run writes one spec, so pull requests wait longer for their spec. |
-| Executor | Each run builds one approved spec, so approved specs wait longer. |
+| Role          | What a lower frequency changes                                                                                             |
+| :------------ | :------------------------------------------------------------------------------------------------------------------------- |
+| Duty desk     | Every role waits for its order, so every case moves one stage per run of the desk.                                         |
+| Response unit | Issues that people write wait longer for a lead, a question or an out.                                                     |
+| Patrol        | Fewer new leads arrive, so less work enters the chain.                                                                     |
+| Oversight     | Faults in a text and in the work of the roles wait longer to be found. Off, it does not run, and no alarm names it silent. |
+| Investigation | Each run tests one lead, so leads wait longer for a case.                                                                  |
+| Prosecutor    | Each run decides one case, so cases wait longer for a charge.                                                              |
+| Defender      | Each run answers one charge, so charged cases wait longer.                                                                 |
+| Court         | Each run rules on one case, so defended cases wait longer for a verdict.                                                   |
+| Clerk         | Verdicts wait longer for a pull request. The clerk is cheap, so limit it only if you want to.                              |
+| Spec writer   | Each run writes one spec, so pull requests wait longer for their spec.                                                     |
+| Executor      | Each run builds one approved spec, so approved specs wait longer.                                                          |
 
 ## Role entry
 
@@ -122,15 +122,15 @@
 
 ## The sections of a constitution
 
-| Section | Holds | Read by |
-| :-- | :-- | :-- |
-| Read first | Files that a role reads for its work | patrol, response unit, court, spec writer, executor |
-| Fence | What CI already rejects | patrol, executor |
-| Regression proof | Commands that prove no regression | investigation, prosecutor, defender, court, spec writer |
-| Not judged | Pathspecs that no department judges | patrol |
-| Execution | Where a role may run the tree's code | investigation, executor |
-| Executor loads | Skills and rules the executor loads before it changes code | executor |
-| Labels | Labels that mean something to a person or to a role | court |
+| Section          | Holds                                                      | Read by                                                 |
+| :--------------- | :--------------------------------------------------------- | :------------------------------------------------------ |
+| Read first       | Files that a role reads for its work                       | patrol, response unit, court, spec writer, executor     |
+| Fence            | What CI already rejects                                    | patrol, executor                                        |
+| Regression proof | Commands that prove no regression                          | investigation, prosecutor, defender, court, spec writer |
+| Not judged       | Pathspecs that no department judges                        | patrol                                                  |
+| Execution        | Where a role may run the tree's code                       | investigation, executor                                 |
+| Executor loads   | Skills and rules the executor loads before it changes code | executor                                                |
+| Labels           | Labels that mean something to a person or to a role        | court                                                   |
 
 ## The weight
 

@@ -253,15 +253,15 @@ Schedule forms:
 
 Manage jobs with these commands:
 
-| Action | Command |
-| :-- | :-- |
-| List | `hermes cron list` |
-| Pause | `hermes cron pause "[lawman] <role>"` |
-| Resume | `hermes cron resume "[lawman] <role>"` |
-| Remove | `hermes cron remove "[lawman] <role>"` |
-| Attempts | `hermes cron runs <id>` |
-| Run now | `hermes cron run "[lawman] <role>"` |
-| Edit | `hermes cron edit <job id>` |
+| Action   | Command                                |
+| :------- | :------------------------------------- |
+| List     | `hermes cron list`                     |
+| Pause    | `hermes cron pause "[lawman] <role>"`  |
+| Resume   | `hermes cron resume "[lawman] <role>"` |
+| Remove   | `hermes cron remove "[lawman] <role>"` |
+| Attempts | `hermes cron runs <id>`                |
+| Run now  | `hermes cron run "[lawman] <role>"`    |
+| Edit     | `hermes cron edit <job id>`            |
 
 `pause`, `resume`, `run` and `remove` take a job id or a name. The id wins over a name. A name matches without regard to case. A name that two jobs share is refused, and the id is then needed (read in the harness code: `cron/jobs.py`, `resolve_job_ref`). The probe confirmed that `list` shows the developer's other jobs too. Touch only the jobs named after Lawman roles.
 

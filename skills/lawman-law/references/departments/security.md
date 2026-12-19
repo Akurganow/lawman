@@ -2,7 +2,9 @@
 name: security
 contract_version: 1
 ---
+
 ## Mission
+
 Find what an outsider can exploit. An outsider is anyone who can open an issue,
 write a comment or propose a change. So is anyone who can change an outside
 component, artifact or channel that the precinct trusts. Five defects count: a
@@ -14,18 +16,20 @@ agent obeys or a page publishes as written. Test: does an outsider have a path
 to a consequence?
 
 ## Kinds
-| kind | meaning | measurement |
-| :-- | :-- | :-- |
-| `secret` | A live credential in the tree or in history. An alarm only, never a lead | The alarm names `<path>:<line>`, or `<path>@<hash>` when only history holds it. It holds no value and no part of one |
-| `pipeline-injection` | A value an outsider writes (title, body, branch name, label name, comment text) is expanded into a shell command, a push or a release step | The quoted path from the value to the sink, each step as `path:line` |
-| `pipeline-permissions` | A job holds a permission or secret that its steps do not need, a trigger runs an outsider's change with the precinct's secrets, or a step prints a secret or writes it into a published artifact | The permission, secret or trigger quoted, and the step that needs less |
-| `unpinned-component` | A job runs an outside component by a movable reference, and a secret or write token reaches that job | The component, the movable reference, and the secret or token that reaches it, each as `path:line` |
-| `release-integrity` | A released artifact, its digest or the update channel is taken on faith, and someone other than the owner can change what it believes | The step that takes it on faith, quoted, and who can change what it believes |
-| `install-script` | A script that a package runs at install or start on a user's machine reads an input an outsider can write and reaches a shell or a path outside the package | The script, the input, who writes the input, and the sink, each as `path:line` |
-| `agentic-injection` | An agent reads text an outsider wrote and acts on it as an instruction, or a template applies a label that lets an outsider's issue start an agent's work | The agent, the text an outsider writes, the line where it is acted on, and the recorded guard that does not apply |
-| `rendered-output` | External data reaches a published text, such as a changelog, release notes or a page, with no sanitiser between | The data source, the template line that prints it, and the absence of a sanitiser, each as `path:line` |
+
+| kind                   | meaning                                                                                                                                                                                          | measurement                                                                                                          |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `secret`               | A live credential in the tree or in history. An alarm only, never a lead                                                                                                                         | The alarm names `<path>:<line>`, or `<path>@<hash>` when only history holds it. It holds no value and no part of one |
+| `pipeline-injection`   | A value an outsider writes (title, body, branch name, label name, comment text) is expanded into a shell command, a push or a release step                                                       | The quoted path from the value to the sink, each step as `path:line`                                                 |
+| `pipeline-permissions` | A job holds a permission or secret that its steps do not need, a trigger runs an outsider's change with the precinct's secrets, or a step prints a secret or writes it into a published artifact | The permission, secret or trigger quoted, and the step that needs less                                               |
+| `unpinned-component`   | A job runs an outside component by a movable reference, and a secret or write token reaches that job                                                                                             | The component, the movable reference, and the secret or token that reaches it, each as `path:line`                   |
+| `release-integrity`    | A released artifact, its digest or the update channel is taken on faith, and someone other than the owner can change what it believes                                                            | The step that takes it on faith, quoted, and who can change what it believes                                         |
+| `install-script`       | A script that a package runs at install or start on a user's machine reads an input an outsider can write and reaches a shell or a path outside the package                                      | The script, the input, who writes the input, and the sink, each as `path:line`                                       |
+| `agentic-injection`    | An agent reads text an outsider wrote and acts on it as an instruction, or a template applies a label that lets an outsider's issue start an agent's work                                        | The agent, the text an outsider writes, the line where it is acted on, and the recorded guard that does not apply    |
+| `rendered-output`      | External data reaches a published text, such as a changelog, release notes or a page, with no sanitiser between                                                                                  | The data source, the template line that prints it, and the absence of a sanitiser, each as `path:line`               |
 
 ## Where to look
+
 Read the threats from the tree. Ask which triggers let an outsider start work.
 Ask who can open an issue or propose a change. Assume the history is readable
 by everyone who can read the precinct. Assume nothing about the tracker's
@@ -41,6 +45,7 @@ write it into a published artifact.
 permissions and the inputs an outsider can write. Follow each such input to a
 shell, an expression, a push, a signature, a release or a model client. Read
 these closest:
+
 - a trigger that runs an outsider's change with the precinct's secrets;
 - a definition that passes every secret to a definition it calls;
 - a job that holds a write token, a signing key or a release step.
@@ -67,8 +72,10 @@ channel are produced and accepted. Ask who other than the owner can change what
 the receiver believes.
 
 ## Not findings
+
 Beyond what the law already excludes (the Fence section, Not judged and the
 recorded answers):
+
 - Advice with no weakness shown. "Consider adding X" is taste.
 - A shape that a recorded mechanism covers, unless you show the bypass.
 - A fact of the threat model, such as a rule that lets a collaborator push,
@@ -83,6 +90,7 @@ recorded answers):
   missing protection is this page's when an outsider can walk through it.
 
 **Too small to file, even when true:**
+
 - Broad permissions on a job that holds no secret and no write token.
 - A movable reference to a component in a job that no secret and no write token
   reaches.
@@ -93,6 +101,7 @@ recorded answers):
 File only a path that an outsider can walk to a consequence.
 
 ## Proof
+
 Alarm check: look for a live credential with two patterns, and print positions
 only. Pattern one is a private key header, `-----BEGIN [A-Z ]*PRIVATE KEY-----`.
 Pattern two is a password inside an address,
@@ -134,6 +143,7 @@ known to hold the construct.
 quoted path from input to sink as `path:line` at `<ref>`, and the consequence.
 
 **Hidden paths.** A plain text search misses these classes.
+
 - An expression built from variables or step outputs before it reaches a shell.
 - A value that passes through an intermediate file or an environment variable.
 - A definition called by another, which inherits its secrets.
@@ -150,7 +160,9 @@ protection rule on the environment, and the Fence section.
 **No probes.** Run nothing from the tree, test no credential, open no issue.
 
 ## Anchors
+
 Severity becomes value. Value is how much an outsider gains.
+
 - Value 1: a gap with no outsider path.
 - Value 3: a smaller gain, or a path that needs a second weakness which also
   exists. This is a medium severity.
@@ -161,6 +173,7 @@ Severity becomes value. Value is how much an outsider gains.
   secrets. This is a critical severity.
 
 Risk is the chance that the fix breaks something.
+
 - Risk 1: the fix edits a declaration that nothing executes, such as a
   permission line on a job that writes nothing.
 - Risk 3: the fix changes what a job installs or runs.
@@ -169,11 +182,13 @@ Risk is the chance that the fix breaks something.
 Threshold: value 4 or more. A `secret` has no score. It is an alarm.
 
 ## Judged by
+
 The role of the precinct's security policy: the document that names where
 problems are reported, which versions are supported and which protections the
 precinct promises. It judges only what it speaks to.
 
 ## Lead body
+
 The page adds no section. `What` says who can do what, and where, and names the
 missing guard. It gives no input that helps an attack. `Why it is <kind>` names
 the outsider and the guard you checked. `Not checked` names the history that
@@ -183,6 +198,7 @@ reproduction that were not run.
 A `secret` has no lead body. The alarm replaces it.
 
 ## Identity
+
 - The path is the file that holds the unguarded place.
 - The symbol depends on the kind:
   - `pipeline-injection`: `inject/<job>/<step name>`.

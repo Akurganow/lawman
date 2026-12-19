@@ -91,30 +91,30 @@ A stage that leaves the case standing (lead, case, charge, defence, conviction, 
 
 Each marker is the last line of the issue body or comment that its role writes.
 
-| Role | Stage | Written in | Fields beyond `role`, `stage` and `at` |
-| :-- | :-- | :-- | :-- |
-| `patrol` | `lead` | the body of the issue patrol files | `department`, `id`, `sha`, and `of` when the defect has returned |
-| `oversight` | `lead` | the body of the issue oversight files | `department`, `id`, `sha`, and `of` when the defect has returned |
-| `investigation` | `case` | the `Case` comment | `sha` |
-| `prosecutor` | `charge` | the decision comment | `sha` |
-| `prosecutor` | `decline` | the decision comment | none |
-| `prosecutor` or `defender` | `return` | the comment that returns a case | `to`, `round` |
-| `defender` | `defence` | the defence comment | `sha` |
-| `defender` | `refute` | the defence comment | none |
-| `court` | `conviction` | the ruling comment | `sha`, `priority` |
-| `court` | `acquittal` | the ruling comment | none |
-| `court` | `referral` | the ruling comment that refers a requirement to a decider | `sha` |
-| `response-unit` | `lead` | the lead comment on the issue it takes in | `department`, `id`, `sha` |
-| `response-unit` | `await` | the comment that asks the author of the issue for facts | none |
-| `response-unit` | `out` | the comment that sends an issue out of the funnel | none |
-| `clerk` | `entry` | the comment after it opens a precedent pull request | `pull`, `issue` |
-| `clerk` | `no-entry` | the comment when no precedent file changes | `issue` |
-| `clerk` | `final` | the comment after the decider settles a precedent pull request | `pull` |
-| `clerk` | `handoff` | the hand-over comment on a pull request | none |
-| `clerk` | `brief` | the brief on the owner's pull request, and the comment on the issue after it | `pull` |
-| `clerk` | `handed`, `shut`, `settled` or `kept` | the comment on a source issue after the clerk acts on the pair. A `kept` without `issue` follows the close of a precedent pull request by someone who decides nothing | `pull`, `issue` |
-| `spec-writer` | `spec` | the `Spec` comment on a pull request | `sha` |
-| `executor` | `ready` | the `Executor` comment on a pull request | `sha` |
+| Role                       | Stage                                 | Written in                                                                                                                                                            | Fields beyond `role`, `stage` and `at`                           |
+| :------------------------- | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| `patrol`                   | `lead`                                | the body of the issue patrol files                                                                                                                                    | `department`, `id`, `sha`, and `of` when the defect has returned |
+| `oversight`                | `lead`                                | the body of the issue oversight files                                                                                                                                 | `department`, `id`, `sha`, and `of` when the defect has returned |
+| `investigation`            | `case`                                | the `Case` comment                                                                                                                                                    | `sha`                                                            |
+| `prosecutor`               | `charge`                              | the decision comment                                                                                                                                                  | `sha`                                                            |
+| `prosecutor`               | `decline`                             | the decision comment                                                                                                                                                  | none                                                             |
+| `prosecutor` or `defender` | `return`                              | the comment that returns a case                                                                                                                                       | `to`, `round`                                                    |
+| `defender`                 | `defence`                             | the defence comment                                                                                                                                                   | `sha`                                                            |
+| `defender`                 | `refute`                              | the defence comment                                                                                                                                                   | none                                                             |
+| `court`                    | `conviction`                          | the ruling comment                                                                                                                                                    | `sha`, `priority`                                                |
+| `court`                    | `acquittal`                           | the ruling comment                                                                                                                                                    | none                                                             |
+| `court`                    | `referral`                            | the ruling comment that refers a requirement to a decider                                                                                                             | `sha`                                                            |
+| `response-unit`            | `lead`                                | the lead comment on the issue it takes in                                                                                                                             | `department`, `id`, `sha`                                        |
+| `response-unit`            | `await`                               | the comment that asks the author of the issue for facts                                                                                                               | none                                                             |
+| `response-unit`            | `out`                                 | the comment that sends an issue out of the funnel                                                                                                                     | none                                                             |
+| `clerk`                    | `entry`                               | the comment after it opens a precedent pull request                                                                                                                   | `pull`, `issue`                                                  |
+| `clerk`                    | `no-entry`                            | the comment when no precedent file changes                                                                                                                            | `issue`                                                          |
+| `clerk`                    | `final`                               | the comment after the decider settles a precedent pull request                                                                                                        | `pull`                                                           |
+| `clerk`                    | `handoff`                             | the hand-over comment on a pull request                                                                                                                               | none                                                             |
+| `clerk`                    | `brief`                               | the brief on the owner's pull request, and the comment on the issue after it                                                                                          | `pull`                                                           |
+| `clerk`                    | `handed`, `shut`, `settled` or `kept` | the comment on a source issue after the clerk acts on the pair. A `kept` without `issue` follows the close of a precedent pull request by someone who decides nothing | `pull`, `issue`                                                  |
+| `spec-writer`              | `spec`                                | the `Spec` comment on a pull request                                                                                                                                  | `sha`                                                            |
+| `executor`                 | `ready`                               | the `Executor` comment on a pull request                                                                                                                              | `sha`                                                            |
 
 - `priority` is `P0`, `P1`, `P2` or `P3`. A missing or other value reads as `P2`. The parser keeps it as it is.
 - `pull` is a positive decimal integer without leading zeros. Otherwise the marker names no pull request. `issue` is `open` or `closed`, the state in which the clerk left the issue.
@@ -141,12 +141,12 @@ The section `## Precedent` of a court ruling holds its precedent lines. A ruling
 - A list item is one line. A paragraph with one line is one line. Any other non-empty node is a line that fits no form.
 - The line `none` means the ruling adds no precedent. `None`, `none.` and any other word fit no form.
 
-| Line | Result |
-| :-- | :-- |
-| `new <gist>: <rule>` | a new precedent |
+| Line                                   | Result                                           |
+| :------------------------------------- | :----------------------------------------------- |
+| `new <gist>: <rule>`                   | a new precedent                                  |
 | `new <gist> for <departments>: <rule>` | a new precedent that binds the named departments |
-| `refine <name>: <rule>` | the rule text of an existing precedent changes |
-| `cancel <name>` | an existing precedent is deleted |
+| `refine <name>: <rule>`                | the rule text of an existing precedent changes   |
+| `cancel <name>`                        | an existing precedent is deleted                 |
 
 - `<gist>` matches `[a-z0-9]+(-[a-z0-9]+)*`. `<name>` matches `[A-Za-z0-9][A-Za-z0-9._-]*`. `<rule>` is non-empty text to the end of the line.
 - `<departments>` is a list of department names separated by commas, or the word `all`. It stands before the first colon, so no character of the rule reads as a name, and the rule keeps every character after `: `. The names never enter the rule.

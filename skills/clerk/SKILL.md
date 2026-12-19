@@ -48,22 +48,22 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 A value that reaches a command or a comment passes its check first. A failed check gives `failed`, except where the table says otherwise.
 
-| Value | Check |
-| :-- | :-- |
-| `<owner/repo>` | The order's value. The journal checked it with `check("repo")` when the precinct was added. |
-| `<login>` | As the intro of `tick.md` defines it. The journal runs `check("login")` in `sync` and `decider`. |
-| Issue, pull request and source numbers | Digits as `case` prints them. In a marker they match `^[1-9][0-9]*$`. A marker with any other number counts for nothing. |
-| Pull request link from the host's reply to an open, or from a read | `^https://` and ends with the pull request number. |
-| Pull request number from that reply | `^[1-9][0-9]*$`. |
-| Comment id | The id the host's reply gives, matching `^[1-9][0-9]*$`. |
-| Merge commit | `^[0-9a-f]{40}$`. It enters comment text only. |
-| Branch | The `branch` of `case`, which is built from integers. Never read the branch name from the host's pull request. |
-| Reaction | The clerk reads none. The journal compares reactions with two constants. |
-| Old pull request body | The host reply goes to the journal unread. Never an argument. |
-| Name of an `ask` line | The name the journal printed in the line, passed to the journal unchanged. |
-| Jev reply | The service reply goes to the journal unread. Never an argument. |
-| Ruling URL | The URL of the ruling comment, as the host returned it. As a `--source` argument it passes the journal's link check. |
-| Comments | Stdin or a quoted heredoc only. Never an argument. |
+| Value                                                              | Check                                                                                                                    |
+| :----------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `<owner/repo>`                                                     | The order's value. The journal checked it with `check("repo")` when the precinct was added.                              |
+| `<login>`                                                          | As the intro of `tick.md` defines it. The journal runs `check("login")` in `sync` and `decider`.                         |
+| Issue, pull request and source numbers                             | Digits as `case` prints them. In a marker they match `^[1-9][0-9]*$`. A marker with any other number counts for nothing. |
+| Pull request link from the host's reply to an open, or from a read | `^https://` and ends with the pull request number.                                                                       |
+| Pull request number from that reply                                | `^[1-9][0-9]*$`.                                                                                                         |
+| Comment id                                                         | The id the host's reply gives, matching `^[1-9][0-9]*$`.                                                                 |
+| Merge commit                                                       | `^[0-9a-f]{40}$`. It enters comment text only.                                                                           |
+| Branch                                                             | The `branch` of `case`, which is built from integers. Never read the branch name from the host's pull request.           |
+| Reaction                                                           | The clerk reads none. The journal compares reactions with two constants.                                                 |
+| Old pull request body                                              | The host reply goes to the journal unread. Never an argument.                                                            |
+| Name of an `ask` line                                              | The name the journal printed in the line, passed to the journal unchanged.                                               |
+| Jev reply                                                          | The service reply goes to the journal unread. Never an argument.                                                         |
+| Ruling URL                                                         | The URL of the ruling comment, as the host returned it. As a `--source` argument it passes the journal's link check.     |
+| Comments                                                           | Stdin or a quoted heredoc only. Never an argument.                                                                       |
 
 ## Tick
 
@@ -72,15 +72,19 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 ### Step 0: the input and the order
 
 1. Take the input. Run the role entry yourself when the turn starts with no part of a role group, whose first line starts with `lawman input`. Run it also when the input says that the entry failed, or when the entry exited non-zero with no output. When your own run exits non-zero with no output, answer `journal unavailable: <stderr>` and stop.
+
    ```
    bin/journal wake --role clerk
    ```
+
    Empty output with exit 0 means no work. Answer only the silence form of the harness page, and stop. Input output that is not empty and whose first line does not start with `lawman input` means that the journal is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal`, then take the input again.
 
    Read the role group to its last part. For a cut part, follow the `tick.md#parts` section. A line `self law <path> <section>`, `self harness <path> <section>` or `self host <path> <section>` stands in place of a block. Read that file or section yourself.
+
    ```
    bin/journal tick input --role clerk --part <k>
    ```
+
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
 2. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`.
 
@@ -112,12 +116,12 @@ Read `lawman/skills/clerk/references/jobs.md`. It holds every recipe named here.
 2. `job=reopen-issue`: run **reopen-issue**. No decider check runs: only a decider or the pull request's author can reopen a pull request. The author is a trusted author.
 3. `job=adopt`, `brief`, `settle`, `open`, `precedent` or `decision`: run the recipe of that name.
 
-| `action` | Recipe |
-| :-- | :-- |
+| `action`     | Recipe         |
+| :----------- | :------------- |
 | `close-pull` | **close-pull** |
-| `reopen` | **reopen** |
-| `open` | **open** |
-| `kept` | **kept** |
+| `reopen`     | **reopen**     |
+| `open`       | **open**       |
+| `kept`       | **kept**       |
 
 ### Step 7: do the job
 
@@ -127,15 +131,15 @@ Run the recipe. It ends with the marker. A recipe that ends the tick early names
 
 The outcome is the token below. After a failed step it is the token that the step names.
 
-| Recipe | Outcome |
-| :-- | :-- |
-| **precedent** | `recorded` after an opened pull request and a read-back `entry` comment. `silent` after a read-back `no-entry` comment. |
-| **decision** | `settled` after a merge. `shut` after a close by a decider. `kept` after a close by anyone else. `silent` for an open pull request. |
-| **open**, **adopt**, **reopen**, **reopen-issue** | `handed` |
-| **close-pull** | `shut`. `silent` when the pull request is not open. |
-| **settle** | `settled` for a merged pull request. `shut` for a closed one. `silent` for an open one. |
-| **kept** | `kept` |
-| **brief** | `briefed` |
+| Recipe                                            | Outcome                                                                                                                             |
+| :------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **precedent**                                     | `recorded` after an opened pull request and a read-back `entry` comment. `silent` after a read-back `no-entry` comment.             |
+| **decision**                                      | `settled` after a merge. `shut` after a close by a decider. `kept` after a close by anyone else. `silent` for an open pull request. |
+| **open**, **adopt**, **reopen**, **reopen-issue** | `handed`                                                                                                                            |
+| **close-pull**                                    | `shut`. `silent` when the pull request is not open.                                                                                 |
+| **settle**                                        | `settled` for a merged pull request. `shut` for a closed one. `silent` for an open one.                                             |
+| **kept**                                          | `kept`                                                                                                                              |
+| **brief**                                         | `briefed`                                                                                                                           |
 
 Run the `tick.md#end-the-tick` section.
 
@@ -143,57 +147,57 @@ Run the `tick.md#end-the-tick` section.
 
 Every comment of the clerk has this shape:
 
-````
+```
 Clerk
 
 <sentence>
 
 <marker>
-````
+```
 
 The marker is the last line of the comment. Nothing follows it.
 
 The precedent comment is written on the issue. Its sentence and marker follow. `issue` is the `state` of the `case` line, in lower case:
 
-| Form | Sentence | Marker |
-| :-- | :-- | :-- |
-| Entry | `The precedents are proposed in <pull request URL>. They take effect when the owner merges it.` | `<!-- lawman: role=clerk stage=entry pull=<m> issue=<state> -->` |
-| No entry | `No precedent entry.` | `<!-- lawman: role=clerk stage=no-entry issue=<state> -->` |
-| Final, merged | `The owner merged <pull request URL>. The precedents are binding.` | `<!-- lawman: role=clerk stage=final pull=<m> -->` |
-| Final, closed | `The owner closed <pull request URL>. The precedents did not take effect.` | `<!-- lawman: role=clerk stage=final pull=<m> -->` |
-| Kept | `<pull request URL> was closed by someone who decides nothing here. Nothing changes.` | `<!-- lawman: role=clerk stage=kept pull=<m> -->` |
+| Form          | Sentence                                                                                        | Marker                                                           |
+| :------------ | :---------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+| Entry         | `The precedents are proposed in <pull request URL>. They take effect when the owner merges it.` | `<!-- lawman: role=clerk stage=entry pull=<m> issue=<state> -->` |
+| No entry      | `No precedent entry.`                                                                           | `<!-- lawman: role=clerk stage=no-entry issue=<state> -->`       |
+| Final, merged | `The owner merged <pull request URL>. The precedents are binding.`                              | `<!-- lawman: role=clerk stage=final pull=<m> -->`               |
+| Final, closed | `The owner closed <pull request URL>. The precedents did not take effect.`                      | `<!-- lawman: role=clerk stage=final pull=<m> -->`               |
+| Kept          | `<pull request URL> was closed by someone who decides nothing here. Nothing changes.`           | `<!-- lawman: role=clerk stage=kept pull=<m> -->`                |
 
 The pair comment is written on a source issue. The `kept` of the pair carries `issue`, the `kept` of a precedent pull request does not. Its marker is `<!-- lawman: role=clerk stage=<stage> pull=<m> issue=<open|closed> -->`. `issue` is the state in which the clerk leaves the issue.
 
-| Stage | Sentence |
-| :-- | :-- |
-| `handed` | `Pull request #<m> carries this issue.` |
-| `shut`, after close-pull | `Pull request #<m> is closed because its issues are closed.` |
-| `shut`, after settle, issue closed | `Pull request #<m> was closed, so this issue is closed as declined by the owner.` |
-| `shut`, after settle, issue left open | `Pull request #<m> was closed. This issue was reopened after that, so it stays open.` |
-| `settled`, issue closed | `Pull request #<m> was merged at <merge commit>, so this issue is closed as gone at <merge commit>.` |
-| `settled`, issue left open | `Pull request #<m> was merged at <merge commit>. This issue was reopened after the merge, so it stays open.` |
-| `kept` | `The clerk recorded this issue as <open|closed> and changed nothing.` |
+| Stage                                 | Sentence                                                                                                     |
+| :------------------------------------ | :----------------------------------------------------------------------------------------------------------- |
+| `handed`                              | `Pull request #<m> carries this issue.`                                                                      |
+| `shut`, after close-pull              | `Pull request #<m> is closed because its issues are closed.`                                                 |
+| `shut`, after settle, issue closed    | `Pull request #<m> was closed, so this issue is closed as declined by the owner.`                            |
+| `shut`, after settle, issue left open | `Pull request #<m> was closed. This issue was reopened after that, so it stays open.`                        |
+| `settled`, issue closed               | `Pull request #<m> was merged at <merge commit>, so this issue is closed as gone at <merge commit>.`         |
+| `settled`, issue left open            | `Pull request #<m> was merged at <merge commit>. This issue was reopened after the merge, so it stays open.` |
+| `kept`                                | `The clerk recorded this issue as <open                                                                      | closed> and changed nothing.` |
 
 A realistic entry comment:
 
-````
+```
 Clerk
 
 The precedents are proposed in https://git.example.com/example/widgets/pull/31. They take effect when the owner merges it.
 
 <!-- lawman: role=clerk stage=entry pull=31 issue=open at=2026-10-16T10:45:00Z -->
-````
+```
 
 A realistic pair comment:
 
-````
+```
 Clerk
 
 Pull request #31 carries this issue.
 
 <!-- lawman: role=clerk stage=handed pull=31 issue=open at=2026-10-17T09:15:00Z -->
-````
+```
 
 Rules:
 

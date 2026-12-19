@@ -2,7 +2,9 @@
 name: abstractions
 contract_version: 1
 ---
+
 ## Mission
+
 Find abstractions that cost a maintainer reading time and buy nothing. An
 abstraction is any named unit a reader must learn: a function, class, type,
 interface, module, constant, subcommand, job or workflow, or one concept
@@ -12,14 +14,16 @@ another. Test: does the removal change
 the shape a maintainer holds in their head?
 
 ## Kinds
-| kind | meaning | measurement |
-| :-- | :-- | :-- |
-| `dead` | A unit that no entry point reaches, or one reached only by other dead code. This includes a declared dependency that no unit uses, and an error case or variant that nothing constructs | The definition as `path:line`, the reference count with the search it came from, every site as `path:line`, the positive control, and the hidden caller check |
-| `superfluous` | Indirection that buys nothing. Where to look lists the shapes | The indirection quoted beside the one thing it forwards to, and every call site |
-| `wrong` | The seam sits in the wrong place: a flag that switches two behaviours, a return value of which callers use half, two files kept in step by convention, cases that force every consumer to handle states that cannot occur, an implementation that stubs half of an interface, an interface that leaks its only implementation, a name visible wider than any caller needs | Both halves quoted, and the callers that adapt to the seam |
-| `duplicated` | Three or more places model one concept: parallel types or enumerations of the same states, two configuration types that parse one input, one algorithm written twice, competing error types | Every site quoted, what differs between them, and the one place that should own the concept |
+
+| kind          | meaning                                                                                                                                                                                                                                                                                                                                                                   | measurement                                                                                                                                                   |
+| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dead`        | A unit that no entry point reaches, or one reached only by other dead code. This includes a declared dependency that no unit uses, and an error case or variant that nothing constructs                                                                                                                                                                                   | The definition as `path:line`, the reference count with the search it came from, every site as `path:line`, the positive control, and the hidden caller check |
+| `superfluous` | Indirection that buys nothing. Where to look lists the shapes                                                                                                                                                                                                                                                                                                             | The indirection quoted beside the one thing it forwards to, and every call site                                                                               |
+| `wrong`       | The seam sits in the wrong place: a flag that switches two behaviours, a return value of which callers use half, two files kept in step by convention, cases that force every consumer to handle states that cannot occur, an implementation that stubs half of an interface, an interface that leaks its only implementation, a name visible wider than any caller needs | Both halves quoted, and the callers that adapt to the seam                                                                                                    |
+| `duplicated`  | Three or more places model one concept: parallel types or enumerations of the same states, two configuration types that parse one input, one algorithm written twice, competing error types                                                                                                                                                                               | Every site quoted, what differs between them, and the one place that should own the concept                                                                   |
 
 ## Where to look
+
 Sweep wide with cheap reads first. Then go deep on the best suspects. Take the
 list of units to sweep from the tree's own manifests, never from a list kept on
 a page.
@@ -39,6 +43,7 @@ outside its own unit and no re-export. It is dead or wrongly public, unless a
 recorded answer defends it.
 
 **Checks that hide dead code.**
+
 - A suppression of an unused-code warning. One without a written reason is a
   candidate. One with a reason is closed by it.
 - A condition that no longer holds, or a deprecation marker that nothing
@@ -46,6 +51,7 @@ recorded answer defends it.
 - Code compiled only in a configuration or on a platform that nobody builds.
 
 **Indirection that buys nothing.**
+
 - A function whose body forwards its arguments to one other call.
 - A class with one method.
 - A dispatch table with one entry.
@@ -58,6 +64,7 @@ recorded answer defends it.
 - A reusable CI block with one caller and no other trigger.
 
 **Near duplicates.**
+
 - Parallel functions or classes with the same shape.
 - Parallel enumerations of the same states, and same-shaped types in different
   modules.
@@ -68,7 +75,9 @@ recorded answer defends it.
 Skip generated copies and files that a release writes.
 
 ## Not findings
+
 Beyond the law's list:
+
 - A shape that the judging document argues for. Engage its recorded answer on
   its own terms, or do not file.
 - Several layers that enforce one rule. The overlap is the design. Two guards on
@@ -83,6 +92,7 @@ Beyond the law's list:
 - Formatting, taste in names, and anything the references cannot back.
 
 **Too small to file, even when true:**
+
 - One unused function, constant, import or private item inside a file that is
   otherwise live.
 - One suppression on one line.
@@ -95,6 +105,7 @@ File only a whole class, type, interface, subcommand, module, dependency, job
 or workflow, or a concept modelled in three or more places.
 
 ## Proof
+
 **The reference count.** Search the whole tree for the name. Include documents,
 automation definitions, configuration and every script. Give each site as
 `path:line`. Say what search the count came from.
@@ -102,6 +113,7 @@ automation definitions, configuration and every script. Give each site as
 **A positive control.** Run the same search on a unit known to be called.
 
 **Hidden callers.** A plain text search misses these classes.
+
 - A name chosen from a table at run time.
 - A function or value passed as a default argument.
 - Reflection, or lookup of a name built from a string.
@@ -138,13 +150,16 @@ Otherwise use the words of the Kinds table. An objection with no symptom is
 withdrawn.
 
 ## Anchors
+
 Value is what the removal buys.
+
 - Value 1: a line or a constant saved.
 - Value 3: a flag or a parameter that a reader no longer has to hold, with the
   branches it drives.
 - Value 5: a class, subcommand, job, reusable workflow or layer is gone.
 
 Risk is the chance that the removal breaks something.
+
 - Risk 1: no reference exists outside the definition, and no hidden caller
   class applies.
 - Risk 3: callers in one program need edits, and a routine check covers them.
@@ -156,14 +171,17 @@ Threshold: value 4 or more. Value 4 is the smallest finding that Not findings
 says to file.
 
 ## Judged by
+
 The role of the design vocabulary: the document of the precinct that names the
 symptoms, the rules of judgement, what counts as a caller, and the shapes the
 precinct has already argued for.
 
 ## Lead body
+
 The page adds no section. `Not checked` says that no remedy was designed.
 
 ## Identity
+
 - The path is the file that defines the unit, or the workflow file.
 - The symbol is the function, class, type or constant. For automation it is the
   job, or `<job>/<step name>`. For a `duplicated` lead it is the concept. Use

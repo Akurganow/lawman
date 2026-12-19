@@ -10,17 +10,17 @@ The contract for a page is [departments.md](../skills/lawman-law/references/depa
 
 A page starts with frontmatter. It holds `name`, which matches the file name without `.md`, and `contract_version`, which is `1`. Nine `##` headings follow, once each, in any order. A section with nothing to say holds the single word `none`.
 
-| Section | Holds |
-| :-- | :-- |
-| Mission | One paragraph that names the class of defect. It ends with the deciding test. The clerk's TypeSafe Jev question about the departments of a precedent reads it too. |
-| Kinds | A table of `kind`, `meaning` and `measurement`. A kind names a symptom, never a tool. |
-| Where to look | The subject in terms of the tree. |
-| Not findings | What the page excludes beyond the law, and the threshold below which a true finding stays unfiled. |
-| Proof | The commands that show each kind, what the positive control runs on and the classes of hidden callers. |
-| Anchors | What the value and risk scores mean, and the lowest value that is filed. That value is the size that Not findings states, as a number. Risk fills the `Cost and risk` line of the lead and cuts no finding. |
-| Judged by | The role of the precinct document that tries the findings. The path comes from the constitution. |
-| Lead body | The sections that the page adds to a filed lead's body. The law holds the other parts. |
-| Identity | The fields of the lead's `id`: `<path>::<symbol>::<kind>`. No line number, count or commit enters it. |
+| Section       | Holds                                                                                                                                                                                                       |
+| :------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mission       | One paragraph that names the class of defect. It ends with the deciding test. The clerk's TypeSafe Jev question about the departments of a precedent reads it too.                                          |
+| Kinds         | A table of `kind`, `meaning` and `measurement`. A kind names a symptom, never a tool.                                                                                                                       |
+| Where to look | The subject in terms of the tree.                                                                                                                                                                           |
+| Not findings  | What the page excludes beyond the law, and the threshold below which a true finding stays unfiled.                                                                                                          |
+| Proof         | The commands that show each kind, what the positive control runs on and the classes of hidden callers.                                                                                                      |
+| Anchors       | What the value and risk scores mean, and the lowest value that is filed. That value is the size that Not findings states, as a number. Risk fills the `Cost and risk` line of the lead and cuts no finding. |
+| Judged by     | The role of the precinct document that tries the findings. The path comes from the constitution.                                                                                                            |
+| Lead body     | The sections that the page adds to a filed lead's body. The law holds the other parts.                                                                                                                      |
+| Identity      | The fields of the lead's `id`: `<path>::<symbol>::<kind>`. No line number, count or commit enters it.                                                                                                       |
 
 A page whose department can find a live secret names an `Alarm check:` paragraph under Proof. Patrol runs that paragraph even when the department is at cap 0. It prints positions and never values.
 
@@ -28,21 +28,21 @@ A page whose department can find a live secret names an `Alarm check:` paragraph
 
 Lawman ships thirteen shared pages in [departments/](../skills/lawman-law/references/departments). Every precinct has the others in its rotation with no line in its constitution. The page `licenses` is the exception. A page that opens Judged by with `Required:`, such as `privacy`, gets patrol orders only when a Departments line names a path that the tree holds.
 
-| Department | Subject |
-| :-- | :-- |
-| `abstractions` | Abstractions that cost a maintainer reading time and buy nothing |
-| `agent-config` | Files that configure agents and disagree with each other or with the tree |
-| `claims` | Claims in published text that the tree does not bear out |
-| `dependencies` | A dependency whose state in the tree disagrees with the reason it is held that way |
-| `licenses` | Material whose license terms the project's license and its reach cannot honour, or that has no stated terms |
-| `logic` | Code that passes its checks and still computes the wrong result, crashes or corrupts state |
-| `privacy` | Code that takes user data further than the privacy promise allows, and promises the code no longer keeps |
-| `proportion` | Code and decisions out of proportion to their job |
-| `security` | What an outsider can exploit |
-| `surplus` | Material that no user, requirement or recorded reason calls for |
-| `tests` | Tests that fail for a reason other than the product, or cost more than they protect |
-| `text-residue` | Text that costs a reader time and tells them nothing true |
-| `vulnerabilities` | A dependency whose pinned version a catalog record names as affected |
+| Department        | Subject                                                                                                     |
+| :---------------- | :---------------------------------------------------------------------------------------------------------- |
+| `abstractions`    | Abstractions that cost a maintainer reading time and buy nothing                                            |
+| `agent-config`    | Files that configure agents and disagree with each other or with the tree                                   |
+| `claims`          | Claims in published text that the tree does not bear out                                                    |
+| `dependencies`    | A dependency whose state in the tree disagrees with the reason it is held that way                          |
+| `licenses`        | Material whose license terms the project's license and its reach cannot honour, or that has no stated terms |
+| `logic`           | Code that passes its checks and still computes the wrong result, crashes or corrupts state                  |
+| `privacy`         | Code that takes user data further than the privacy promise allows, and promises the code no longer keeps    |
+| `proportion`      | Code and decisions out of proportion to their job                                                           |
+| `security`        | What an outsider can exploit                                                                                |
+| `surplus`         | Material that no user, requirement or recorded reason calls for                                             |
+| `tests`           | Tests that fail for a reason other than the product, or cost more than they protect                         |
+| `text-residue`    | Text that costs a reader time and tells them nothing true                                                   |
+| `vulnerabilities` | A dependency whose pinned version a catalog record names as affected                                        |
 
 The page `vulnerabilities` has one kind, `advisory`. Its patrol sends the precinct's list of pinned packages to the OSV catalog through the journal, and a match with a catalog record is the finding. It runs only for a precinct that gave consent. It reads a dependency list even when the Not judged section lists its path. It has its own count of open leads and its own cap, by the same table as the other pages. The `dependencies` page keeps its other kinds and no longer holds `advisory`. The `security` page files no known vulnerability of a dependency. See [the journal](journal.md#the-catalog-check) and [configuration](configuration.md#what-leaves-the-machine).
 

@@ -80,8 +80,8 @@ Skills and rules of this repository that an executor loads before it changes cod
 
 The labels of the repository that mean something to a person or to a role, as the owner picks them. One per line:
 
-- `` - `<label>`: <purpose> ``
-- `` - `<label>` (owner attention): <purpose> ``
+- ``- `<label>`: <purpose>``
+- ``- `<label>` (owner attention): <purpose>``
 
 The mark `(owner attention)` stands right after the label's closing backtick. It names the label that tells a person an issue waits for them. The court applies that label to a requirement it refers to a decider. It removes the label before it convicts or acquits a requirement. When no line or more than one line carries the mark, it applies and removes no label. No role acts on a line without the mark. Those lines are reference for people. The check reads no label line and checks no mark. A section with no label holds `none`.
 
@@ -93,14 +93,14 @@ Only direct files of that folder are precedents. A role reads no subfolder.
 The name matches `[A-Za-z0-9][A-Za-z0-9._-]*` and holds no `/`.
 The file opens with frontmatter between two `---` lines. The rule text follows it.
 
-| Field | Value | Required |
-| :-- | :-- | :-- |
-| `kind` | `protects`, `condemns` or `dismissal` | yes |
-| `departments` | list of department names; an empty list means all departments | yes |
-| `issue` | issue number | no |
-| `date` | `YYYY-MM-DD` | yes |
-| `ruling` | link to the ruling comment | no |
-| `finding` | the identity of the dismissed finding, as in the lead marker's `id` | for `dismissal` |
+| Field         | Value                                                               | Required        |
+| :------------ | :------------------------------------------------------------------ | :-------------- |
+| `kind`        | `protects`, `condemns` or `dismissal`                               | yes             |
+| `departments` | list of department names; an empty list means all departments       | yes             |
+| `issue`       | issue number                                                        | no              |
+| `date`        | `YYYY-MM-DD`                                                        | yes             |
+| `ruling`      | link to the ruling comment                                          | no              |
+| `finding`     | the identity of the dismissed finding, as in the lead marker's `id` | for `dismissal` |
 
 The owner writes an owner's precedent by hand. Its name is free of the court's `<date>-<gist>` form. It may carry no `issue` and no `ruling`.
 A court ruling adds, refines or cancels a precedent. A court acquittal that leaves no rule adds a dismissal. Both come through the clerk's pull request. The owner merges that pull request. A conviction about an existing precedent orders its change in the Disposition, and the executor's pull request carries it.
@@ -135,7 +135,7 @@ The section `## Licenses` is the one exception. It holds three lines, `reaches`,
 This example is valid under the contract. The repository is fictional.
 The `Not judged` section says `none`.
 
-````markdown
+```markdown
 ---
 contract_version: 4
 ---
@@ -182,4 +182,4 @@ none
 ## Labels
 
 - `needs-human` (owner attention): Lawman cannot decide this issue alone. A person decides on it.
-````
+```

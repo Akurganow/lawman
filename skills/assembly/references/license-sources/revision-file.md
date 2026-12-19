@@ -34,35 +34,35 @@ The tree pins a git address on a table host. Read 2026-11-01.
 - Special reading: The reply of `chromium.googlesource.com` is base64. The role decodes it before it reads the text.
 - Host table:
 
-  | Host of the pin | Address of the request |
-  | :-- | :-- |
-  | github.com | `https://raw.githubusercontent.com/<owner>/<repo>/<rev>/<file>` |
-  | gitlab.com | `https://gitlab.com/<path>/-/raw/<rev>/<file>` |
-  | codeberg.org | `https://codeberg.org/<owner>/<repo>/raw/commit/<commit>/<file>` |
-  | gitea.com | `https://gitea.com/<owner>/<repo>/raw/commit/<commit>/<file>` |
-  | bitbucket.org | `https://bitbucket.org/<workspace>/<repo>/raw/<rev>/<file>` |
+  | Host of the pin           | Address of the request                                                   |
+  | :------------------------ | :----------------------------------------------------------------------- |
+  | github.com                | `https://raw.githubusercontent.com/<owner>/<repo>/<rev>/<file>`          |
+  | gitlab.com                | `https://gitlab.com/<path>/-/raw/<rev>/<file>`                           |
+  | codeberg.org              | `https://codeberg.org/<owner>/<repo>/raw/commit/<commit>/<file>`         |
+  | gitea.com                 | `https://gitea.com/<owner>/<repo>/raw/commit/<commit>/<file>`            |
+  | bitbucket.org             | `https://bitbucket.org/<workspace>/<repo>/raw/<rev>/<file>`              |
   | chromium.googlesource.com | `https://chromium.googlesource.com/<path>/+/<commit>/<file>?format=TEXT` |
 
 - File names, up to 12, in this order: `LICENSE`, `LICENSE.txt`, `LICENSE.md`, `License.md`, `COPYING`, `COPYING.md`, `COPYING.txt`, `LICENCE`, `UNLICENSE`, `LICENSE-MIT`, `LICENSE-APACHE`, `MIT-LICENSE`.
 - What maps to `revision-file` and what does not:
 
-  | Pin in the tree | Result |
-  | :-- | :-- |
-  | `Package.resolved`, `remoteSourceControl` | Commit at the location |
-  | `Package.resolved`, `registry` | `not-covered` |
-  | `Package.resolved`, `localSourceControl` | `unknown-host`. The location is a local path |
-  | `Cartfile.resolved`, `github` or `git` | Label or commit |
-  | `Cartfile.resolved`, `binary` | `not-covered` |
-  | Submodule | Commit at the configured address |
-  | `uses:` with a commit | Commit at the host of the workflow |
-  | `uses:` with a label such as `@v4` | `ref` |
-  | `uses:` with `https://<host>/...` | That host |
-  | `uses:` relative on Forgejo or Gitea | `unknown-host`. The tree does not state the instance |
-  | `uses: ./path` | Held material in the tree |
-  | `uses: docker://` | `not-covered` |
-  | GitLab component `<host>/<path>/<name>@<version>` | Commit or label at that host |
-  | Git dependency of any language | Commit or label at its address |
-  | Julia `git-tree-sha1` | Tree hash, `software-heritage` |
+  | Pin in the tree                                   | Result                                               |
+  | :------------------------------------------------ | :--------------------------------------------------- |
+  | `Package.resolved`, `remoteSourceControl`         | Commit at the location                               |
+  | `Package.resolved`, `registry`                    | `not-covered`                                        |
+  | `Package.resolved`, `localSourceControl`          | `unknown-host`. The location is a local path         |
+  | `Cartfile.resolved`, `github` or `git`            | Label or commit                                      |
+  | `Cartfile.resolved`, `binary`                     | `not-covered`                                        |
+  | Submodule                                         | Commit at the configured address                     |
+  | `uses:` with a commit                             | Commit at the host of the workflow                   |
+  | `uses:` with a label such as `@v4`                | `ref`                                                |
+  | `uses:` with `https://<host>/...`                 | That host                                            |
+  | `uses:` relative on Forgejo or Gitea              | `unknown-host`. The tree does not state the instance |
+  | `uses: ./path`                                    | Held material in the tree                            |
+  | `uses: docker://`                                 | `not-covered`                                        |
+  | GitLab component `<host>/<path>/<name>@<version>` | Commit or label at that host                         |
+  | Git dependency of any language                    | Commit or label at its address                       |
+  | Julia `git-tree-sha1`                             | Tree hash, `software-heritage`                       |
 
 - Pace: none stated by the service. A 429 stops the requests to that host.
 - Requests per pin: up to 12

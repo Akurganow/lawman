@@ -27,9 +27,9 @@ Patrol uses the Read first files, the department page from any of its places and
 - Follow the `tick.md#reading-with-a-worktree` section.
 - A value from the tree or a log line enters a command only when it matches its class. The same holds for any text other than the law, this skill, the constitution and the department page. A value outside its class is not used.
 
-  | value | class |
-  | :-- | :-- |
-  | commit hash | `^(?!-)[A-Za-z0-9._/:+-]+$` |
+  | value            | class                                                 |
+  | :--------------- | :---------------------------------------------------- |
+  | commit hash      | `^(?!-)[A-Za-z0-9._/:+-]+$`                           |
   | path or pathspec | `^[A-Za-z0-9._/-]+$`, no `..` segment, no leading `/` |
 
 - The path class covers every path that a read, a listing or a history query takes.
@@ -49,19 +49,24 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 ### Step 0: the input and the order
 
 1. Manual run only. When the prompt names a precinct and a department, add that order before you take the input. A named order waits its turn. Exit 2 means that the precinct already has an open patrol order, of any department. The named order is not queued: answer only the silence form of the harness page, and stop. Any other failure: answer `journal unavailable: <stderr>` and stop. The input that came with the turn holds no new order, so run the role entry yourself in item 2.
+
    ```
    bin/journal dispatch add --precinct <p> --role patrol --department <d>
    ```
 2. Take the input. Run the role entry yourself when the turn starts with no part of a role group, whose first line starts with `lawman input`. Run it also when the input says that the entry failed, or when the entry exited non-zero with no output. When your own run exits non-zero with no output, answer `journal unavailable: <stderr>` and stop.
+
    ```
    bin/journal wake --role patrol
    ```
+
    Empty output with exit 0 means no work. Answer only the silence form of the harness page, and stop. Input output that is not empty and whose first line does not start with `lawman input` means that the journal is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal`, then take the input again.
 
    Read the role group to its last part. For a cut part, follow the `tick.md#parts` section. A line `self law <path> <section>` or `self harness <path> <section>` stands in place of a block. Read that file or section yourself.
+
    ```
    bin/journal tick input --role patrol --part <k>
    ```
+
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
 3. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`. The `order` lines come in the sequence of the visits. The orders that no tick took come first. Within each group, take the orders by weight. `<d>` is the department of the order.
 
@@ -123,9 +128,11 @@ Run it when the page's Proof holds a paragraph that starts with `Alarm check:`. 
 1. Run the paragraph's searches, on the tree at `<ref>` and on the history, as the paragraph states them. Every search that can show a value keeps only the path and the line, and drops the matched text. No literal from the precinct tree enters a command. Patterns come only from the page.
 2. Run the positive control. It is the same search over the department page itself in the law folder, at the commit that the folder holds. The page's placeholder example must match. The search yields only the path and the line. A search with no match proves nothing, so the check did not run. Coverage names it as not reached.
 3. A live secret is a credential in the tree at `<ref>` or in the history of `<ref>`. A placeholder is never a live secret. Print this line in the reply, with any other `ALARM` line:
+
    ```
    ALARM sweep <p> <path>:<line> <one line>
    ```
+
    For a secret found only in history, write `<path>@<hash>` in place of `<path>:<line>`. `<hash>` is the short hash of the commit. `<one line>` names the kind of credential. The line holds no value.
 4. Write nothing to the tracker for an alarm. File no lead for it. Never use the value. Never test it. Never put it in a command, a note or the report.
 
@@ -156,11 +163,13 @@ The body holds every part of the law's `LAW.md#the-lead-body` section. These rul
 - What the page's Lead body says of a part adds to or narrows what the law's slot for that part holds.
 - Put every `@` inside a code span or a fenced block.
 - A kind with an external source fills the `Source:` slot of Not checked. It holds one `Source:` line per source, inside one fenced block, in one of three shapes:
+
   ```
   Source: catalog <record identifier> <package>
   Source: releases <owner>/<repo>
   Source: licenses <source> <ecosystem>/<name> <pin>
   ```
+
   Take each `releases` value from the tree. Take the `catalog` line as the journal printed it.
 
 Marker:

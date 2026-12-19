@@ -45,16 +45,16 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 
 These actions are forbidden. Each has its boundary:
 
-| Action | Boundary |
-| :-- | :-- |
-| Stage everything at once, stage every tracked change, or commit unstaged changes | They stage build output. Tools write absolute paths into files, and the index does not read contents. |
-| A forced push, a push that rewrites the branch, a push to any other branch or ref | A rewrite erases commits that the owner pushed to the same branch. |
-| In the worktree: create or move a branch, a tag, a stash or any other ref. Change the clone's settings, remotes, symbolic refs, notes or replacements. Add another worktree. Fetch from the host | They write refs or settings into the shared record of the clone, or retarget the one push. |
-| Any push other than the one | The push lands only on the head branch of this pull request in this repository. |
-| Merge, review, react to or label a pull request | Merging, reviewing and voting belong to the owner. |
-| Edit, create, close or reopen a pull request. Comment on, close or reopen an issue | The title, the body and the state of the pair belong to the clerk. |
-| Rerun or cancel a CI run | A run is evidence. The executor does not change it. |
-| Any other host write | They write state that the executor does not own. Only the actions of the next section and the two syncs are allowed. |
+| Action                                                                                                                                                                                           | Boundary                                                                                                             |
+| :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| Stage everything at once, stage every tracked change, or commit unstaged changes                                                                                                                 | They stage build output. Tools write absolute paths into files, and the index does not read contents.                |
+| A forced push, a push that rewrites the branch, a push to any other branch or ref                                                                                                                | A rewrite erases commits that the owner pushed to the same branch.                                                   |
+| In the worktree: create or move a branch, a tag, a stash or any other ref. Change the clone's settings, remotes, symbolic refs, notes or replacements. Add another worktree. Fetch from the host | They write refs or settings into the shared record of the clone, or retarget the one push.                           |
+| Any push other than the one                                                                                                                                                                      | The push lands only on the head branch of this pull request in this repository.                                      |
+| Merge, review, react to or label a pull request                                                                                                                                                  | Merging, reviewing and voting belong to the owner.                                                                   |
+| Edit, create, close or reopen a pull request. Comment on, close or reopen an issue                                                                                                               | The title, the body and the state of the pair belong to the clerk.                                                   |
+| Rerun or cancel a CI run                                                                                                                                                                         | A run is evidence. The executor does not change it.                                                                  |
+| Any other host write                                                                                                                                                                             | They write state that the executor does not own. Only the actions of the next section and the two syncs are allowed. |
 
 ## Host actions
 
@@ -77,15 +77,15 @@ An HTTP 403 or 429 reply to a write gives `stopped-rate-limit`. After any stop, 
 
 Before a value enters a command, check that it matches its class. A value outside its class ends the tick with `failed`.
 
-| Value | Class |
-| :-- | :-- |
-| precinct `<p>` | `^[a-z][a-z0-9-]*$` |
-| repository `<owner/repo>` | `^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+$`, and no segment is `.` or `..` |
-| login `<login>` | `^[A-Za-z0-9_][A-Za-z0-9._-]*(\[bot\])?$` |
-| pull request `<m>`, source `<s>`, comment id, run id | `^[1-9][0-9]*$` |
-| `<head commit>`, `<sha>` | `^[0-9a-f]{40}$` |
-| `<head branch>` | `^[A-Za-z0-9._/-]+$`, and the clone accepts it as a branch name |
-| gate `<file>` | `^[A-Za-z0-9._-]+\.ya?ml$` |
+| Value                                                | Class                                                                 |
+| :--------------------------------------------------- | :-------------------------------------------------------------------- |
+| precinct `<p>`                                       | `^[a-z][a-z0-9-]*$`                                                   |
+| repository `<owner/repo>`                            | `^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+$`, and no segment is `.` or `..` |
+| login `<login>`                                      | `^[A-Za-z0-9_][A-Za-z0-9._-]*(\[bot\])?$`                             |
+| pull request `<m>`, source `<s>`, comment id, run id | `^[1-9][0-9]*$`                                                       |
+| `<head commit>`, `<sha>`                             | `^[0-9a-f]{40}$`                                                      |
+| `<head branch>`                                      | `^[A-Za-z0-9._/-]+$`, and the clone accepts it as a branch name       |
+| gate `<file>`                                        | `^[A-Za-z0-9._-]+\.ya?ml$`                                            |
 
 ## Reading rules
 
@@ -108,15 +108,19 @@ A pull request that is not open at any read of its state ends the tick with `sil
 ### Step 0: the input and the order
 
 1. Take the input. Run the role entry yourself when the turn starts with no part of a role group, whose first line starts with `lawman input`. Run it also when the input says that the entry failed, or when the entry exited non-zero with no output. When your own run exits non-zero with no output, answer `journal unavailable: <stderr>` and stop.
+
    ```
    bin/journal wake --role executor
    ```
+
    Empty output with exit 0 means no work. Answer only the silence form of the harness page, and stop. Input output that is not empty and whose first line does not start with `lawman input` means that the journal is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal`, then take the input again.
 
    Read the role group to its last part. For a cut part, follow the `tick.md#parts` section. A line `self law <path> <section>`, `self harness <path> <section>` or `self host <path> <section>` stands in place of a block. Read that file or section yourself.
+
    ```
    bin/journal tick input --role executor --part <k>
    ```
+
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
 2. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`.
 
@@ -195,14 +199,14 @@ The marker is the last write of the tick. Write nothing else.
 
 Run the `tick.md#end-the-tick` section.
 
-| Situation | Outcome |
-| :-- | :-- |
-| The comment read back as sent | `executed` |
-| The order is stale | `silent` |
-| A check, a leak, a push, a head or a gate fails | `failed` |
+| Situation                                              | Outcome                                                                           |
+| :----------------------------------------------------- | :-------------------------------------------------------------------------------- |
+| The comment read back as sent                          | `executed`                                                                        |
+| The order is stale                                     | `silent`                                                                          |
+| A check, a leak, a push, a head or a gate fails        | `failed`                                                                          |
 | The constitution is missing, bad or of another version | `skipped-no-constitution`, `skipped-bad-constitution`, `skipped-contract-version` |
-| A conflict in `LAWMAN.md` | `skipped-merge-conflict` |
-| A read-back differs | `stopped-readback` |
+| A conflict in `LAWMAN.md`                              | `skipped-merge-conflict`                                                          |
+| A read-back differs                                    | `stopped-readback`                                                                |
 
 Otherwise the outcome is the token that the failed step names.
 
@@ -210,7 +214,7 @@ Otherwise the outcome is the token that the failed step names.
 
 Write the comment in this order:
 
-````
+```
 Executor
 
 ## Change
@@ -229,7 +233,7 @@ Executor
 <one URL per line for each comment, review and bot remark the work relied on. Then each removed spec or plan path. Otherwise `none`.>
 
 <marker>
-````
+```
 
 The marker is the last line of the comment. Nothing follows it:
 

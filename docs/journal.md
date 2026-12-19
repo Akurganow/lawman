@@ -41,14 +41,14 @@ After a stop at step 6 or later, the journal removes the folder of the release. 
 
 ### What `law-update` prints
 
-| Line | Meaning |
-| :-- | :-- |
-| `law current` | There is nothing to update. |
-| `self law-version` | The role reads the revision, the local change and the release tag of the law folder. |
-| `self release <repo> <tag> <folder> <asset>` | The role puts the asset, its provenance file and `SHA256SUMS` of that release into the folder, which exists. `<folder>` is a path relative to the installation folder, and `<asset>` is a file name. |
-| `self verify <asset> <provenance> <repo> <commit>` | The role checks the signature of the asset against the provenance file. `<asset>` and `<provenance>` are paths relative to the installation folder. The journal already checked the checksum. |
-| `ALARM …`, then `synced <tag>` | The update is done. |
-| `stop <token> <reason>` | The update stopped. |
+| Line                                               | Meaning                                                                                                                                                                                              |
+| :------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `law current`                                      | There is nothing to update.                                                                                                                                                                          |
+| `self law-version`                                 | The role reads the revision, the local change and the release tag of the law folder.                                                                                                                 |
+| `self release <repo> <tag> <folder> <asset>`       | The role puts the asset, its provenance file and `SHA256SUMS` of that release into the folder, which exists. `<folder>` is a path relative to the installation folder, and `<asset>` is a file name. |
+| `self verify <asset> <provenance> <repo> <commit>` | The role checks the signature of the asset against the provenance file. `<asset>` and `<provenance>` are paths relative to the installation folder. The journal already checked the checksum.        |
+| `ALARM …`, then `synced <tag>`                     | The update is done.                                                                                                                                                                                  |
+| `stop <token> <reason>`                            | The update stopped.                                                                                                                                                                                  |
 
 A stop is an answer and exits 0. A non-zero exit means the command itself failed. The role answers a stop with the token, a colon and the reason, and ends. The next tick tries again.
 
@@ -58,13 +58,13 @@ The paths of the lines `self release` and `self verify` are relative to the inst
 journal law-update <role> [--revision <revision> --state clean|changed [--tag <tag>]|--revision unreadable] [--release done|missing|failed] [--verify passed|failed|not-run|declined|unnamed]
 ```
 
-| Option | Answers the line | Value |
-| :-- | :-- | :-- |
+| Option       | Answers the line   | Value                                                                                                                                                              |
+| :----------- | :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--revision` | `self law-version` | The revision of the law folder, or `unreadable` when nothing gives one. The pass then skips the update and prints `law skipped: the law folder gives no revision`. |
-| `--state` | `self law-version` | `clean` or `changed`. It is required with a revision. |
-| `--tag` | `self law-version` | The release tag of the revision. Leave it out when the revision has none. |
-| `--release` | `self release` | `done`, `missing` when the release or a file is absent, or `failed`. |
-| `--verify` | `self verify` | `passed`, `failed`, `not-run`, `declined` or `unnamed`. |
+| `--state`    | `self law-version` | `clean` or `changed`. It is required with a revision.                                                                                                              |
+| `--tag`      | `self law-version` | The release tag of the revision. Leave it out when the revision has none.                                                                                          |
+| `--release`  | `self release`     | `done`, `missing` when the release or a file is absent, or `failed`.                                                                                               |
+| `--verify`   | `self verify`      | `passed`, `failed`, `not-run`, `declined` or `unnamed`.                                                                                                            |
 
 - An answer counts only while the file of its operation is absent. A `verify` command always runs, so `passed` or `declined` does not skip it.
 - With a `--release` answer while `release` has no file, or a `--verify` answer while `verify` has no file, the pass does not call `release`. It does not build the folder. It checks the files that already lie in the folder, so the answer about the signature covers the bytes that run later.
@@ -77,28 +77,28 @@ Every stop carries the token `stopped-law-drift`, with three exceptions. The loc
 
 A law folder with a local change at `law_commit` is no stop here: `law-update` prints `law current`, because the revision equals `law_commit`. The tick start then stops with `stopped-dirty-law`.
 
-| Reason | When | What you do |
-| :-- | :-- | :-- |
-| config.yaml cannot give law_commit or release_repo | `config.yaml` is missing or unreadable, or lacks `law_commit` or `release_repo`. | Run the assembly: it names the value to write. `law_commit` is the commit that the law folder held at the last sync, and `release_repo` is the `<owner>/<repo>` of Lawman's release. |
-| a value is not safe | The revision is empty or is not 40 lowercase hexadecimal digits, or `law_commit` is not, or `release_repo` is outside its class | Check the `revision=` line of the command, and `law_commit` and `release_repo` in `config.yaml`. |
-| the law folder has a local change | The folder holds a change that its release does not | Restore the law folder to its release, or update the plugin again with your harness. |
-| the law is not on a release | The revision carries no release tag | Move the plugin to a released version, or make the `law-version` command print the tag of the revision. |
-| the tag is not safe | The tag is outside its class | Use a release tag of letters, digits, `.`, `_` and `-`, which does not start with `-`. |
-| no binary for this platform | The release builds no journal for this system or architecture | Run the installation on `darwin` or `linux` with `x64` or `arm64`. |
-| binary not ready | The release, or its asset, provenance file or `SHA256SUMS`, is missing, or a file is a link or a folder, or the journal cannot read a release file. A `release` command that exits 2 says the same. | Wait until the release lists the binary, its provenance file and `SHA256SUMS`. If the stop repeats, check that the journal can read the files in the release folder. The next tick tries again. |
-| the release download failed | The `release` command did not start, or ended with a failure other than 2, or the journal cannot remove or make the release folder | Check the execute permission and the exit code of `shared/release`, the network, and that the journal can write the folder `runs/` of the installation. |
-| the checksum failed | The asset does not match `SHA256SUMS`, or the file has no line or several lines for the asset | Do not run the file. The next tick downloads it again. If the stop repeats, open an issue in Lawman's repository. |
-| the check could not run | The `verify` command did not start, or the role could not run the verifier | Check the execute permission of `shared/verify`, or install the verifier that the host notes name. |
-| the provenance check failed | The signature check did not confirm the file | Do not run the file. If the stop repeats, open an issue in Lawman's repository. |
-| the host notes name neither a verifier nor a refusal | No `verify` command exists, and the host notes name neither a verifier nor a refusal. | Run the assembly. It runs part Host, where you name a verifier or decline one. |
-| the new binary did not start | The asset did not start on this machine, or the journal cannot make it executable | Check that the machine matches the platform of the asset, and that the journal may change the mode of the files in the release folder. The installation stays as it was. |
-| the new binary did not confirm the update | The new file exited 0 and printed no `synced <tag>` line | `bin/journal` may already hold the new file. Open an issue in Lawman's repository. |
-| the first line of the new binary's error output, or the new binary failed | The new file refused the update | Read the reason. The paragraph on `law-sync` below the table says what a failure leaves. |
+| Reason                                                                    | When                                                                                                                                                                                                | What you do                                                                                                                                                                                     |
+| :------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| config.yaml cannot give law_commit or release_repo                        | `config.yaml` is missing or unreadable, or lacks `law_commit` or `release_repo`.                                                                                                                    | Run the assembly: it names the value to write. `law_commit` is the commit that the law folder held at the last sync, and `release_repo` is the `<owner>/<repo>` of Lawman's release.            |
+| a value is not safe                                                       | The revision is empty or is not 40 lowercase hexadecimal digits, or `law_commit` is not, or `release_repo` is outside its class                                                                     | Check the `revision=` line of the command, and `law_commit` and `release_repo` in `config.yaml`.                                                                                                |
+| the law folder has a local change                                         | The folder holds a change that its release does not                                                                                                                                                 | Restore the law folder to its release, or update the plugin again with your harness.                                                                                                            |
+| the law is not on a release                                               | The revision carries no release tag                                                                                                                                                                 | Move the plugin to a released version, or make the `law-version` command print the tag of the revision.                                                                                         |
+| the tag is not safe                                                       | The tag is outside its class                                                                                                                                                                        | Use a release tag of letters, digits, `.`, `_` and `-`, which does not start with `-`.                                                                                                          |
+| no binary for this platform                                               | The release builds no journal for this system or architecture                                                                                                                                       | Run the installation on `darwin` or `linux` with `x64` or `arm64`.                                                                                                                              |
+| binary not ready                                                          | The release, or its asset, provenance file or `SHA256SUMS`, is missing, or a file is a link or a folder, or the journal cannot read a release file. A `release` command that exits 2 says the same. | Wait until the release lists the binary, its provenance file and `SHA256SUMS`. If the stop repeats, check that the journal can read the files in the release folder. The next tick tries again. |
+| the release download failed                                               | The `release` command did not start, or ended with a failure other than 2, or the journal cannot remove or make the release folder                                                                  | Check the execute permission and the exit code of `shared/release`, the network, and that the journal can write the folder `runs/` of the installation.                                         |
+| the checksum failed                                                       | The asset does not match `SHA256SUMS`, or the file has no line or several lines for the asset                                                                                                       | Do not run the file. The next tick downloads it again. If the stop repeats, open an issue in Lawman's repository.                                                                               |
+| the check could not run                                                   | The `verify` command did not start, or the role could not run the verifier                                                                                                                          | Check the execute permission of `shared/verify`, or install the verifier that the host notes name.                                                                                              |
+| the provenance check failed                                               | The signature check did not confirm the file                                                                                                                                                        | Do not run the file. If the stop repeats, open an issue in Lawman's repository.                                                                                                                 |
+| the host notes name neither a verifier nor a refusal                      | No `verify` command exists, and the host notes name neither a verifier nor a refusal.                                                                                                               | Run the assembly. It runs part Host, where you name a verifier or decline one.                                                                                                                  |
+| the new binary did not start                                              | The asset did not start on this machine, or the journal cannot make it executable                                                                                                                   | Check that the machine matches the platform of the asset, and that the journal may change the mode of the files in the release folder. The installation stays as it was.                        |
+| the new binary did not confirm the update                                 | The new file exited 0 and printed no `synced <tag>` line                                                                                                                                            | `bin/journal` may already hold the new file. Open an issue in Lawman's repository.                                                                                                              |
+| the first line of the new binary's error output, or the new binary failed | The new file refused the update                                                                                                                                                                     | Read the reason. The paragraph on `law-sync` below the table says what a failure leaves.                                                                                                        |
 
 The start of every tick checks the law folder too, and it has one more reason. See [the check of the law folder](#the-check-of-the-law-folder).
 
-| Reason | When | What you do |
-| :-- | :-- | :-- |
+| Reason                              | When                                                                     | What you do                                                                                                                                                                                                                                       |
+| :---------------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | the law folder is not at law_commit | The law folder holds another commit than `law_commit` when a tick starts | Nothing, as a rule: the next tick updates first. If the stop repeats, check that the law folder holds the commit that `law_commit` names. When `config.yaml` has no `release_repo`, the update stops with `stopped-law-config`: run the assembly. |
 
 `law-sync` writes the new `config.yaml` beside the old one, renames the new binary over `bin/journal`, and then renames the new `config.yaml` into place. It rewrites the sync keys and renames the keys of an earlier release. A failure before the second rename leaves the installation as it was. A failure of the second rename leaves the new binary on the old `config.yaml`, and the next `law-update` repeats the sync. Until it does, a command that requires a key under its new name refuses and names the key.
@@ -282,17 +282,17 @@ A command is an executable file named after its operation. No file means the ope
 
 ### The operations of a precinct
 
-| Operation | Arguments | Output of the command |
-| :-- | :-- | :-- |
-| `fetch` | none | one line: the revision at the tip of the default branch after the clone is updated |
-| `identity` | none | one line: the login the tool acts as |
-| `issues` | none | the form of `journal form issues` |
-| `pulls` | none | the form of `journal form pulls` |
-| `decider` | the word `issue` or `pull`, and a number | the form of `journal form decider` |
-| `file` | a revision and a path of a precinct file | the text of the file at the revision |
-| `files` | a revision | the paths of the files at the revision, one per line |
-| `history` | a revision and a path | the form of `journal form history`: the changes of the path up to the revision with renames followed, whether the path is present, and which change last wrote each line |
-| `links` | one or more commits | the form of `journal form links`: for each commit, the merged pull requests that brought it into the default branch |
+| Operation  | Arguments                                | Output of the command                                                                                                                                                    |
+| :--------- | :--------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fetch`    | none                                     | one line: the revision at the tip of the default branch after the clone is updated                                                                                       |
+| `identity` | none                                     | one line: the login the tool acts as                                                                                                                                     |
+| `issues`   | none                                     | the form of `journal form issues`                                                                                                                                        |
+| `pulls`    | none                                     | the form of `journal form pulls`                                                                                                                                         |
+| `decider`  | the word `issue` or `pull`, and a number | the form of `journal form decider`                                                                                                                                       |
+| `file`     | a revision and a path of a precinct file | the text of the file at the revision                                                                                                                                     |
+| `files`    | a revision                               | the paths of the files at the revision, one per line                                                                                                                     |
+| `history`  | a revision and a path                    | the form of `journal form history`: the changes of the path up to the revision with renames followed, whether the path is present, and which change last wrote each line |
+| `links`    | one or more commits                      | the form of `journal form links`: for each commit, the merged pull requests that brought it into the default branch                                                      |
 
 - `issues`, `pulls` and `decider` use the forms that `journal form` prints. The same readers take them as take the standard input of `sync` and `decider`.
 - The output of `fetch` passes the revision class, the output of `identity` the login class.
@@ -404,13 +404,13 @@ A failure prints one line, `<operation> failed reason=<reason>`, and an `error` 
 
 The reasons are `argument`, `start`, `exit`, `form` and `clean`.
 
-| Reason | When | Inside the `error` fence | Exit code |
-| :-- | :-- | :-- | :-- |
-| `argument` | an argument is outside its class, and the command did not run | nothing | 5 |
-| `start` | the file did not start | nothing, because the system message carries the installation path | 5 |
-| `exit` | a non-zero exit or a signal | the command's standard error | 5 |
-| `form` | the output is outside the operation's form, or a reader refused it | the journal's message, with the form for a reader's refusal | 4 |
-| `clean` | a cleaning library failed | nothing, because the library's message can quote the input | 5 |
+| Reason     | When                                                               | Inside the `error` fence                                          | Exit code |
+| :--------- | :----------------------------------------------------------------- | :---------------------------------------------------------------- | :-------- |
+| `argument` | an argument is outside its class, and the command did not run      | nothing                                                           | 5         |
+| `start`    | the file did not start                                             | nothing, because the system message carries the installation path | 5         |
+| `exit`     | a non-zero exit or a signal                                        | the command's standard error                                      | 5         |
+| `form`     | the output is outside the operation's form, or a reader refused it | the journal's message, with the form for a reader's refusal       | 4         |
+| `clean`    | a cleaning library failed                                          | nothing, because the library's message can quote the input        | 5         |
 
 The text inside the `error` fence passes the character layer of the cleaning. Every refusal of the readers of `issues`, `pulls` and `decider` prints as `form` inside the fence. The refusals are an empty list over a filled cache without `--reset`, and a broken cache constraint. A comment id that repeats has its own message.
 
@@ -459,19 +459,19 @@ Every line of a law section, of the harness page and of the host notes prints be
 
 A section is its heading and everything up to the next heading of the same or a higher level. The intro is everything before the first second-level heading. The sections of a file print in the order of the document. A Markdown parser finds the headings.
 
-| Role | Law |
-| :-- | :-- |
-| patrol | `LAW.md` (intro, Terms, Role patrol, Silence is the default, Writing, The lead body, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Dedupe, The cap table, Five-part report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading with a worktree, Check the constitution, Resolve the department page, File a lead, Alarm), `markers.md` (Line shape, Fields, The `id` value, Defined markers), `departments.md` (whole) |
-| response-unit | `LAW.md` (intro, Terms, Role response unit, Silence is the default, Writing, The lead body, Exhibits, Third-party text, Execution, Recorded reasons, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Write discipline, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, Check the intake order, Check the constitution, Write a comment, Alarm), `markers.md` (The `id` value) |
-| investigation | `LAW.md` (intro, Terms, Role investigation, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Read the stage, Check the constitution, Resolve the department page, Write a comment, Alarm), `markers.md` (Defined markers) |
-| prosecutor | `LAW.md` (intro, Terms, Role prosecutor, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Requirement parts, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Closure classes, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, The judging roles, Read the stage, Check the constitution, Resolve the department page, Write a comment, Close the issue, Alarm), `exhibits.md` (intro, Read numbered lines, Quote a claim of absence) |
-| defender | `LAW.md` (intro, Terms, Role defender, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Requirement parts, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Closure classes, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, The judging roles, Read the stage, Check the constitution, Resolve the department page, Write a comment, Close the issue, Alarm), `exhibits.md` (intro, Read numbered lines, Quote a claim of absence) |
-| court | `LAW.md` (intro, Terms, Role court, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Requirement parts, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Closure classes, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, The judging roles, Read the stage, Check the constitution, Resolve the department page, Write a comment, Close the issue, Alarm), `markers.md` (Defined markers, Precedent), `exhibits.md` (intro, Read numbered lines, Quote a claim of absence) |
-| clerk | `LAW.md` (intro, Terms, Role clerk, Silence is the default, Writing, Third-party text, Execution, One tick, one case, exit, Alarms a role prints, Write discipline, Closure classes, Pairs, Votes and work, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Read the stage, Check the decider, Write a comment, Close the issue, Alarm) |
-| spec-writer | `LAW.md` (intro, Terms, Role spec writer, Silence is the default, Writing, Exhibits, Third-party text, Execution, Texts of the precinct, Precedents, One tick, one case, exit, Write discipline, Votes and work, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, Read the pull stage, Check the constitution, Write a comment), `markers.md` (Defined markers) |
-| executor | `LAW.md` (intro, Terms, Role executor, Silence is the default, Writing, Third-party text, Execution, The approved spec, Texts of the precinct, Precedents, One tick, one case, exit, Write discipline, Votes and work, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Read the pull stage, Check the constitution, Write a comment) |
-| oversight | `LAW.md` (intro, Terms, Role oversight, Silence is the default, Writing, The lead body, Exhibits, Third-party text, Execution, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Alarms the journal computes, Write discipline, Dedupe, Oversight report, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading with a worktree, Check the constitution, File a lead, Alarm), `markers.md` (Line shape, Fields, The `id` value, Defined markers) |
-| duty-desk | `LAW.md` (Silence is the default, Writing), `tick.md` (intro, Parts, Sync the law, Fetch the precinct, Sync the tracker, Sync the pull requests) |
+| Role          | Law                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| patrol        | `LAW.md` (intro, Terms, Role patrol, Silence is the default, Writing, The lead body, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Dedupe, The cap table, Five-part report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading with a worktree, Check the constitution, Resolve the department page, File a lead, Alarm), `markers.md` (Line shape, Fields, The `id` value, Defined markers), `departments.md` (whole)                                                                             |
+| response-unit | `LAW.md` (intro, Terms, Role response unit, Silence is the default, Writing, The lead body, Exhibits, Third-party text, Execution, Recorded reasons, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Write discipline, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, Check the intake order, Check the constitution, Write a comment, Alarm), `markers.md` (The `id` value)                                                                                                                                                                                            |
+| investigation | `LAW.md` (intro, Terms, Role investigation, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Read the stage, Check the constitution, Resolve the department page, Write a comment, Alarm), `markers.md` (Defined markers)                                                                                                                                                                                                |
+| prosecutor    | `LAW.md` (intro, Terms, Role prosecutor, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Requirement parts, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Closure classes, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, The judging roles, Read the stage, Check the constitution, Resolve the department page, Write a comment, Close the issue, Alarm), `exhibits.md` (intro, Read numbered lines, Quote a claim of absence)                                       |
+| defender      | `LAW.md` (intro, Terms, Role defender, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Requirement parts, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Closure classes, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, The judging roles, Read the stage, Check the constitution, Resolve the department page, Write a comment, Close the issue, Alarm), `exhibits.md` (intro, Read numbered lines, Quote a claim of absence)                                         |
+| court         | `LAW.md` (intro, Terms, Role court, Silence is the default, Writing, Exhibits, Third-party text, Execution, Sources, Recorded reasons, Requirement parts, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Returns instead of stops, Write discipline, Closure classes, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, The judging roles, Read the stage, Check the constitution, Resolve the department page, Write a comment, Close the issue, Alarm), `markers.md` (Defined markers, Precedent), `exhibits.md` (intro, Read numbered lines, Quote a claim of absence) |
+| clerk         | `LAW.md` (intro, Terms, Role clerk, Silence is the default, Writing, Third-party text, Execution, One tick, one case, exit, Alarms a role prints, Write discipline, Closure classes, Pairs, Votes and work, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Read the stage, Check the decider, Write a comment, Close the issue, Alarm)                                                                                                                                                                                                                                                                                                 |
+| spec-writer   | `LAW.md` (intro, Terms, Role spec writer, Silence is the default, Writing, Exhibits, Third-party text, Execution, Texts of the precinct, Precedents, One tick, one case, exit, Write discipline, Votes and work, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading without a worktree, Read the pull stage, Check the constitution, Write a comment), `markers.md` (Defined markers)                                                                                                                                                                                                                                              |
+| executor      | `LAW.md` (intro, Terms, Role executor, Silence is the default, Writing, Third-party text, Execution, The approved spec, Texts of the precinct, Precedents, One tick, one case, exit, Write discipline, Votes and work, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Read the pull stage, Check the constitution, Write a comment)                                                                                                                                                                                                                                                                                                    |
+| oversight     | `LAW.md` (intro, Terms, Role oversight, Silence is the default, Writing, The lead body, Exhibits, Third-party text, Execution, Texts of the precinct, Precedents, One tick, one case, exit, Alarms a role prints, Alarms the journal computes, Write discipline, Dedupe, Oversight report, Three-line report, Journal exit codes, The leak rule, Hard constraints), `tick.md` (common sections, Reading with a worktree, Check the constitution, File a lead, Alarm), `markers.md` (Line shape, Fields, The `id` value, Defined markers)                                                                                                                                                     |
+| duty-desk     | `LAW.md` (Silence is the default, Writing), `tick.md` (intro, Parts, Sync the law, Fetch the precinct, Sync the tracker, Sync the pull requests)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 `LAW.md`, `markers.md` and `exhibits.md` print by section, as the table names them. No role gets `LAW.md` whole, and every section of `LAW.md` but Role duty desk reaches at least one role. `departments.md` prints whole for patrol. The common sections of `tick.md` are the intro, Parts, The session, One end, Sync the law, Working rules, Instructions and evidence, Fetch the precinct, Sync the tracker, Sync the pull requests, Read the relations and End the tick. The section "Sync the law with an older journal" belongs to no group of a role. No input prints it. A role reads it from the file when it finds a binary outside the form, as [the lines of the input](#the-lines-of-the-input) say.
 
@@ -508,17 +508,17 @@ The journal ends the tick itself when the outcome follows from what it read. Bef
 
 The order of a tick that never ended stays open; a later tick of its role takes it.
 
-| Outcome | Report |
-| :-- | :-- |
-| `failed` | `config.yaml is missing`, `config.yaml has no acting_login`, `config.yaml has no law_commit` (before the order is taken) |
-| `stopped-law-drift`, `stopped-dirty-law` | The reasons of [the check of the law folder](#the-check-of-the-law-folder) (before the order is taken) |
-| `stopped-identity-changed` | `Host identity changed: <login>` (before the order is taken) |
-| `silent` | `No order.` when the order was closed first |
-| `failed` | `The order has no issue number`, `The order has no pull request number`, `The patrol order has an issue number or no department` |
-| `silent` | `Order stale: <stage line>`, or for a patrol order `Order not needed: department <d> needs a judging document that the constitution does not name` |
-| `skipped-no-constitution` | `No constitution at <revision>` |
-| `skipped-contract-version`, `skipped-bad-constitution` | `Constitution check failed at <revision>` |
-| `stopped-bad-department` | `Department page check failed: <d>`, or `The department name is not safe` |
+| Outcome                                                | Report                                                                                                                                             |
+| :----------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `failed`                                               | `config.yaml is missing`, `config.yaml has no acting_login`, `config.yaml has no law_commit` (before the order is taken)                           |
+| `stopped-law-drift`, `stopped-dirty-law`               | The reasons of [the check of the law folder](#the-check-of-the-law-folder) (before the order is taken)                                             |
+| `stopped-identity-changed`                             | `Host identity changed: <login>` (before the order is taken)                                                                                       |
+| `silent`                                               | `No order.` when the order was closed first                                                                                                        |
+| `failed`                                               | `The order has no issue number`, `The order has no pull request number`, `The patrol order has an issue number or no department`                   |
+| `silent`                                               | `Order stale: <stage line>`, or for a patrol order `Order not needed: department <d> needs a judging document that the constitution does not name` |
+| `skipped-no-constitution`                              | `No constitution at <revision>`                                                                                                                    |
+| `skipped-contract-version`, `skipped-bad-constitution` | `Constitution check failed at <revision>`                                                                                                          |
+| `stopped-bad-department`                               | `Department page check failed: <d>`, or `The department name is not safe`                                                                          |
 
 The stale rules of the issue roles and the pull request roles are the rules of their skills. The journal applies the rule to the cache that the start has, fresh or marked `unsynced`.
 
@@ -743,24 +743,24 @@ The journal takes four fields of the record and drops the rest. A field the reco
 
 When no record can be shown, the journal prints `catalog none reason=<reason>`:
 
-| Reason | Reply |
-| :-- | :-- |
-| `missing` | The status is 404, 410 or 422. |
-| `failed` | Any other status, or a body that is not JSON. |
+| Reason        | Reply                                              |
+| :------------ | :------------------------------------------------- |
+| `missing`     | The status is 404, 410 or 422.                     |
+| `failed`      | Any other status, or a body that is not JSON.      |
 | `unconfirmed` | The body is empty, or it names another identifier. |
 
 ## Exit codes
 
-| Code | Meaning |
-| :-- | :-- |
-| 0 | Success |
-| 1 | Usage, argument or input error |
-| 2 | Duplicate open order |
-| 4 | Invalid sync input |
-| 5 | A command of the installation or of a precinct failed |
-| 6 | Database newer than the binary |
-| 7 | Body check rejection |
-| 8 | Page check rejection |
+| Code | Meaning                                               |
+| :--- | :---------------------------------------------------- |
+| 0    | Success                                               |
+| 1    | Usage, argument or input error                        |
+| 2    | Duplicate open order                                  |
+| 4    | Invalid sync input                                    |
+| 5    | A command of the installation or of a precinct failed |
+| 6    | Database newer than the binary                        |
+| 7    | Body check rejection                                  |
+| 8    | Page check rejection                                  |
 
 `law-update` adds no code. A stop is an answer and exits 0, and a usage error exits 1. Code 4 covers `run` too, as the table of failure reasons says. It prints the form that the input broke, with an example. Neither sync has a ceiling on the size of its list. The law lists the codes in [LAW.md](../skills/lawman-law/references/LAW.md).
 

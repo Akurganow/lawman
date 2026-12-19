@@ -51,13 +51,13 @@ These are forbidden, with no exception:
 
 Before a value enters a command, check that it matches its class. A value outside its class ends the tick with `failed`, except a comment id, which Step 5 covers.
 
-| Value | Class |
-| :-- | :-- |
-| precinct `<p>` | `^[a-z][a-z0-9-]*$` |
-| repository `<owner/repo>` | `^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+$`, and no segment is `.` or `..` |
-| login `<login>` | `^[A-Za-z0-9_][A-Za-z0-9._-]*(\[bot\])?$` |
-| pull request `<m>`, source issue `<s>`, comment id | `^[1-9][0-9]*$` |
-| commit `<ref>` | `^[0-9a-f]{40}$` |
+| Value                                              | Class                                                                 |
+| :------------------------------------------------- | :-------------------------------------------------------------------- |
+| precinct `<p>`                                     | `^[a-z][a-z0-9-]*$`                                                   |
+| repository `<owner/repo>`                          | `^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)+$`, and no segment is `.` or `..` |
+| login `<login>`                                    | `^[A-Za-z0-9_][A-Za-z0-9._-]*(\[bot\])?$`                             |
+| pull request `<m>`, source issue `<s>`, comment id | `^[1-9][0-9]*$`                                                       |
+| commit `<ref>`                                     | `^[0-9a-f]{40}$`                                                      |
 
 ## Reading rules
 
@@ -82,15 +82,19 @@ Step 0 takes the input. The section `tick.md#the-session` then runs the session 
 ### Step 0: the input and the order
 
 1. Take the input. Run the role entry yourself when the turn starts with no part of a role group, whose first line starts with `lawman input`. Run it also when the input says that the entry failed, or when the entry exited non-zero with no output. When your own run exits non-zero with no output, answer `journal unavailable: <stderr>` and stop.
+
    ```
    bin/journal wake --role spec-writer
    ```
+
    Empty output with exit 0 means no work. Answer only the silence form of the harness page, and stop. Input output that is not empty and whose first line does not start with `lawman input` means that the journal is older than the law. Run the section `tick.md#sync-the-law-with-an-older-journal`, then take the input again.
 
    Read the role group to its last part. For a cut part, follow the `tick.md#parts` section. A line `self law <path> <section>` or `self harness <path> <section>` stands in place of a block. Read that file or section yourself.
+
    ```
    bin/journal tick input --role spec-writer --part <k>
    ```
+
    A group without an `order` line means no work. Answer only the silence form of its `Silence` section, and stop.
 2. Go on with the section `tick.md#the-session`. When the role group lacks that section, read it from `lawman/skills/lawman-law/references/tick.md`.
 
@@ -140,7 +144,7 @@ The outcome is `specified` after a written Spec whose read-back passed. Otherwis
 
 Write the comment in this order:
 
-````
+```
 Spec
 
 **What is proposed.** <what will be done and why, in two or three sentences. It retells Problem and Change and adds no claim and no requirement.>
@@ -166,16 +170,16 @@ Spec
 <what this change does not do.>
 
 <marker>
-````
+```
 
 The path of the case lists the lines of each source issue, in the order of `sources`. Take them from the comments of that issue.
 
-| Line | Marker | Text | URL |
-| :-- | :-- | :-- | :-- |
-| Lead | `role=investigation stage=case` | the `Lead:` line, with its fenced block when it has one | the first comment by a trusted author with `role=response-unit stage=lead`, otherwise the issue |
-| Prosecutor | `role=prosecutor`, stage `charge` or `decline` | `Prosecutor: ` and the sentence under `## Decision` | that comment |
-| Defender | `role=defender`, stage `defence` or `refute` | `Defender: ` and the sentence under `## Defence` | that comment |
-| Court | `role=court`, stage `conviction` or `acquittal` | `Court: ` and the sentence under `## Verdict` | that comment |
+| Line       | Marker                                          | Text                                                    | URL                                                                                             |
+| :--------- | :---------------------------------------------- | :------------------------------------------------------ | :---------------------------------------------------------------------------------------------- |
+| Lead       | `role=investigation stage=case`                 | the `Lead:` line, with its fenced block when it has one | the first comment by a trusted author with `role=response-unit stage=lead`, otherwise the issue |
+| Prosecutor | `role=prosecutor`, stage `charge` or `decline`  | `Prosecutor: ` and the sentence under `## Decision`     | that comment                                                                                    |
+| Defender   | `role=defender`, stage `defence` or `refute`    | `Defender: ` and the sentence under `## Defence`        | that comment                                                                                    |
+| Court      | `role=court`, stage `conviction` or `acquittal` | `Court: ` and the sentence under `## Verdict`           | that comment                                                                                    |
 
 - Take each line from the newest comment by a trusted author whose last line is a marker of its row.
 - Take each line after Lead only from a comment posted after the comment of the Lead line.
@@ -205,7 +209,7 @@ Rules:
 
 A realistic Spec:
 
-````
+```
 Spec
 
 **What is proposed.** `src/config.ts:41` passes an empty `retries` value on without the default. `parseConfig` will apply the default when the input is empty.
@@ -243,16 +247,16 @@ In `src/config.ts`, make `parseConfig` apply the default `retries` value when th
 - The flag parser in `src/cli.ts`.
 
 <!-- lawman: role=spec-writer stage=spec sha=e09a5d13b72c8f4a61d9e0b35c7f28a4d6e1b903 at=2026-10-17T10:45:00Z -->
-````
+```
 
 The path of an adopted pull request whose source has no ruling:
 
-````
+```
 **How the case got here.**
 - No court ruled on #58.
   https://git.example.com/example/widgets/issues/58
   https://git.example.com/example/widgets/pull/85#comment-1048577012
-````
+```
 
 ## Report
 

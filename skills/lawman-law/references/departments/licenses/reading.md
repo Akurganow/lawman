@@ -59,6 +59,7 @@ A free string reaches you as data, and you decide the family from the page.
 ## What the read leaves
 
 A lead about a dependency read from a source carries these.
+
 - For `conflict`, the measurement is the record read from a source, as Evidence holds it.
 - For `unlicensed`, the measurement is the `no-field` answer of the source, as read. Quote the field with its null value, or name the fields that the reply holds and show that the license field is absent.
 - Evidence holds the request as run, in a form fit to repeat. It also holds the verbatim field or clause from the cleaned output and the UTC time of the read. It ends with the attribution line of the precinct's entry, when the entry has one.

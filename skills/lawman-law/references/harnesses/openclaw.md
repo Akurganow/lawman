@@ -201,16 +201,16 @@ Schedule forms:
 
 Manage jobs with these commands:
 
-| Action | Command |
-| :-- | :-- |
-| List | `openclaw cron list --all --json [--query <text>]` |
-| Pause | `openclaw cron disable <id>` |
-| Resume | `openclaw cron enable <id>` |
-| Remove | `openclaw cron rm <id>` |
-| Attempts | `openclaw cron runs <id> [--run-id <run id>]` |
-| Run now | `openclaw cron run <id> [--wait]` |
-| Edit | `openclaw cron edit <id> ...` |
-| Status | `openclaw cron status` |
+| Action   | Command                                            |
+| :------- | :------------------------------------------------- |
+| List     | `openclaw cron list --all --json [--query <text>]` |
+| Pause    | `openclaw cron disable <id>`                       |
+| Resume   | `openclaw cron enable <id>`                        |
+| Remove   | `openclaw cron rm <id>`                            |
+| Attempts | `openclaw cron runs <id> [--run-id <run id>]`      |
+| Run now  | `openclaw cron run <id> [--wait]`                  |
+| Edit     | `openclaw cron edit <id> ...`                      |
+| Status   | `openclaw cron status`                             |
 
 The commands exist (read in the harness code, openclaw/src/cli/cron-cli/register.cron-simple.ts and openclaw/src/cli/cron-cli/register.cron-add.ts). Jobs are addressed by id. The list also shows the developer's other jobs. Touch only the jobs named after Lawman roles.
 
