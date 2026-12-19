@@ -4,6 +4,22 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.10.4 - 2026-12-19
+#### Documentation
+- name Biome's formatting as the one form check on texts (efaa8db)
+- keep steps and table cells apart that the formatter merged (0c46cc6)
+#### Tests
+- compare the cap table of the law cell by cell (e6f407f)
+- read the cap table of the law through remark (318b2d0)
+#### Build system
+- keep the arrays of plugin.json on their own lines (46a4663)
+- run Biome over the whole repository (8c13cb2)
+#### Style
+- format the Markdown and JSON files with Biome (9e6b389)
+
+- - -
+
+
 ## v4.10.3 - 2026-12-19
 #### Documentation
 - (**law**) keep "no skill" on the delivery-check jobs and name the role group (4f9a5e2)
