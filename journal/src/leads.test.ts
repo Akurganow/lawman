@@ -279,16 +279,14 @@ describe("leads, seen, cap and last", () => {
 						"Open leads of the department on the precinct",
 			);
 			expect(table).toBeDefined();
-			const rows = (table?.children.slice(1) ?? []).map((row) => {
-				const [range = "", cap = ""] = cells(row);
-				const m = range.match(/^(\d+) (?:to (\d+)|or more)$/);
-				return {
-					upTo: m?.[2] === undefined ? null : Number(m[2]),
-					cap: Number(cap),
-				};
+			// the law's rows as text, so a changed range or an empty cell fails too
+			let from = 0;
+			const expected = CAP_TABLE.map(({ upTo, cap }) => {
+				const range = upTo === null ? `${from} or more` : `${from} to ${upTo}`;
+				from = (upTo ?? 0) + 1;
+				return [range, String(cap)];
 			});
-			expect(rows.length).toBe(3);
-			expect(CAP_TABLE).toEqual(rows);
+			expect(table?.children.slice(1).map(cells)).toEqual(expected);
 		});
 	});
 
