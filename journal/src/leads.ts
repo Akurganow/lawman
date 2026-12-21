@@ -1,7 +1,10 @@
 import type { Database } from "bun:sqlite";
+import { and, eq, isNotNull, max } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { check, parseArgs } from "./args";
 import { EXIT, Fail, LEAD_ORIGIN_FROM, out, withDb } from "./db";
 import { canonicalId } from "./markers";
+import { dispatches } from "./schema";
 
 export const CAP_TABLE: { upTo: number | null; cap: number }[] = [
 	{ upTo: 2, cap: 3 },
@@ -112,13 +115,19 @@ export function lastVisits(
 	name: string,
 	roleName: string,
 ): Visit[] {
-	return db
-		.query(
-			`SELECT department, max(at) AS at FROM dispatches
-       WHERE precinct = ? AND role = ? AND department IS NOT NULL
-       GROUP BY department ORDER BY max(at), department`,
+	return drizzle(db)
+		.select({ department: dispatches.department, at: max(dispatches.at) })
+		.from(dispatches)
+		.where(
+			and(
+				eq(dispatches.precinct, name),
+				eq(dispatches.role, roleName),
+				isNotNull(dispatches.department),
+			),
 		)
-		.all(name, roleName) as Visit[];
+		.groupBy(dispatches.department)
+		.orderBy(max(dispatches.at), dispatches.department)
+		.all() as Visit[];
 }
 
 export function last(args: string[]): void {
