@@ -1,4 +1,7 @@
 import type { Database } from "bun:sqlite";
+import { and, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { comments, issues, pulls } from "./schema";
 
 // The address that opens an issue or a pull request, as the host reports it. A value that
 // is no plain address is no link: only http and https, no credentials, a length that a
@@ -21,13 +24,6 @@ export function linkOrNull(v: unknown): string | null {
 
 export type Subject = "issue" | "pull" | "spec";
 
-const URL_OF: Record<Subject, string> = {
-	issue: "SELECT url FROM issues WHERE precinct = ? AND issue = ?",
-	pull: "SELECT url FROM pulls WHERE precinct = ? AND number = ?",
-	// the newest spec comment of a pull request
-	spec: "SELECT c.url FROM pulls p JOIN comments c ON c.precinct = p.precinct AND c.kind = 'pull' AND c.number = p.number AND c.id = p.spec_id WHERE p.precinct = ? AND p.number = ?",
-};
-
 // The one place that finds the address of a subject in the cache, for an alarm and for a role's input.
 // It is null when the cache has none.
 export function urlOf(
@@ -36,8 +32,32 @@ export function urlOf(
 	subject: Subject,
 	number: number,
 ): string | null {
-	const row = db.query(URL_OF[subject]).get(precinct, number) as {
-		url: string | null;
-	} | null;
-	return row?.url ?? null;
+	const orm = drizzle(db);
+	const inPulls = and(eq(pulls.precinct, precinct), eq(pulls.number, number));
+	const urls = {
+		issue: () =>
+			orm
+				.select({ url: issues.url })
+				.from(issues)
+				.where(and(eq(issues.precinct, precinct), eq(issues.issue, number)))
+				.get(),
+		pull: () => orm.select({ url: pulls.url }).from(pulls).where(inPulls).get(),
+		// the newest spec comment of a pull request
+		spec: () =>
+			orm
+				.select({ url: comments.url })
+				.from(pulls)
+				.innerJoin(
+					comments,
+					and(
+						eq(comments.precinct, pulls.precinct),
+						eq(comments.kind, "pull"),
+						eq(comments.number, pulls.number),
+						eq(comments.id, pulls.spec_id),
+					),
+				)
+				.where(inPulls)
+				.get(),
+	};
+	return urls[subject]()?.url ?? null;
 }
