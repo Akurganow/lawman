@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { and, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Fail, withDb } from "./db";
 import {
 	type History,
@@ -11,6 +13,7 @@ import {
 import type { Block } from "./input-parts";
 import { hasCommand, precinctPlace } from "./launch";
 import { operate } from "./operations";
+import { kept } from "./schema";
 
 // The links of a commit never change, so they are kept across role entries. A history is read
 // each time: the local clone answers it fast, and a kept copy per commit would grow without end.
@@ -28,28 +31,32 @@ function checksumOf(precinct: string): string | null {
 	}
 }
 
-const kept = (
+const storedAnswers = (
 	precinct: string,
 	checksum: string | null,
 	keys: string[],
 ): Map<string, string> =>
 	checksum === null
 		? new Map()
-		: withDb(
-				(db) =>
-					new Map(
-						keys.flatMap((key) => {
-							const row = db
-								.query(
-									"SELECT answer FROM kept WHERE precinct = ? AND checksum = ? AND key = ?",
-								)
-								.get(precinct, checksum, key) as {
-								answer: string;
-							} | null;
-							return row === null ? [] : [[key, row.answer] as const];
-						}),
-					),
-			);
+		: withDb((db) => {
+				const orm = drizzle(db);
+				return new Map(
+					keys.flatMap((key) => {
+						const row = orm
+							.select({ answer: kept.answer })
+							.from(kept)
+							.where(
+								and(
+									eq(kept.precinct, precinct),
+									eq(kept.checksum, checksum),
+									eq(kept.key, key),
+								),
+							)
+							.get();
+						return row === undefined ? [] : [[key, row.answer] as const];
+					}),
+				);
+			});
 
 // A row that exists is kept as it is, so two writers at once do no harm. A row that no
 // longer passes its reader is the one case that a fresh answer replaces.
@@ -61,11 +68,18 @@ function keep(
 ): void {
 	if (checksum === null || facts.length === 0) return;
 	withDb((db) => {
-		for (const [key, answer] of facts)
-			db.run(
-				`INSERT OR ${stale.has(key) ? "REPLACE" : "IGNORE"} INTO kept (precinct, checksum, key, answer) VALUES (?, ?, ?, ?)`,
-				[precinct, checksum, key, answer],
-			);
+		const orm = drizzle(db);
+		for (const [key, answer] of facts) {
+			const row = orm.insert(kept).values({ precinct, checksum, key, answer });
+			if (stale.has(key))
+				row
+					.onConflictDoUpdate({
+						target: [kept.precinct, kept.checksum, kept.key],
+						set: { answer },
+					})
+					.run();
+			else row.onConflictDoNothing().run();
+		}
 	});
 }
 
@@ -126,7 +140,7 @@ export async function linksOf(
 ): Promise<LinksReading> {
 	const asked = [...new Set(commits)];
 	const checksum = checksumOf(precinct);
-	const stored = kept(precinct, checksum, asked.filter(isFullCommit));
+	const stored = storedAnswers(precinct, checksum, asked.filter(isFullCommit));
 	const found = new Map<string, LinkEntry>();
 	for (const [commit, answer] of stored) {
 		const entry = again(() => readLinks(answer, [commit]).commits[0]);
