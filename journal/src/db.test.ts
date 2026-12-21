@@ -330,9 +330,9 @@ describe("migration 9", () => {
 	});
 });
 
-describe("the last migration", () => {
+describe("migration 15", () => {
 	test("clears the pulls sync time of every precinct and keeps the issues sync time", () => {
-		const last = MIGRATIONS.length - 1;
+		const last = 14;
 		const old = new Database(dbFile);
 		for (const sql of MIGRATIONS.slice(0, last)) old.run(sql);
 		old.run(`PRAGMA user_version = ${last}`);

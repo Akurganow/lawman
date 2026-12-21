@@ -156,18 +156,21 @@ async function header(c: CommentText): Promise<string> {
 
 // The text of a case: the body of an issue or pull request, or one comment by
 // its time and its number among the comments of that time, counted from 1 in id order.
+// `all` names every text that the journal holds of a pull request.
 export type TextKey = {
 	precinct: string;
 	kind: TextKind;
 	number: number;
-	part: "body" | { at: string; j: number };
+	part: "body" | "all" | { at: string; j: number };
 };
 
 const textWords = (k: TextKey): string[] => [
 	k.precinct,
 	k.kind,
 	String(k.number),
-	...(k.part === "body" ? ["body"] : ["comment", k.part.at, String(k.part.j)]),
+	...(typeof k.part === "string"
+		? [k.part]
+		: ["comment", k.part.at, String(k.part.j)]),
 ];
 
 // the line of a cut text that names the whole text, in the words `text` takes
@@ -184,6 +187,8 @@ export function parseTextWords(words: string[]): TextKey | null {
 		number: Number(number),
 	};
 	if (what === "body" && words.length === 4) return { ...key, part: "body" };
+	if (what === "all" && kind === "pull" && words.length === 4)
+		return { ...key, part: "all" };
 	if (
 		what === "comment" &&
 		words.length === 6 &&
@@ -203,6 +208,9 @@ type CommentRow = {
 
 const COMMENTS =
 	"SELECT id, author, at, body FROM comments WHERE precinct = ? AND kind = ? AND number = ?";
+
+const KEPT =
+	"SELECT id, author, at, body FROM closed_specs WHERE precinct = ? AND number = ?";
 
 const bodyOf = (db: Database, k: Omit<TextKey, "part">) =>
 	(
@@ -256,23 +264,34 @@ export async function printCached(
 	});
 }
 
-// One text of a case, cleaned alone. Null when the cache holds no such text.
+// The texts that a key names, null when the journal holds none. The comments of a closed pull
+// request come from its kept spec. An older version may have cleaned those, so the character
+// layer of this version reads them again.
 export async function printText(
 	db: Database,
 	key: TextKey,
-): Promise<FencedBlock | null> {
+): Promise<Block[] | null> {
+	const { precinct, kind, number, part } = key;
 	const body = bodyOf(db, key);
-	if (body === null) return null;
-	if (key.part === "body") return fencedBlock(key.kind, body);
-	const row = db
-		.query(`${COMMENTS} AND at = ? ORDER BY id LIMIT 1 OFFSET ?`)
-		.get(
-			key.precinct,
-			key.kind,
-			key.number,
-			key.part.at,
-			key.part.j - 1,
-		) as CommentRow | null;
-	if (row === null) return null;
-	return cleaning(() => commentBlock(row));
+	if (part === "body") return body === null ? null : [fencedBlock(kind, body)];
+	if (part === "all" && body !== null)
+		return printCached(db, precinct, kind, number);
+	const kept = body === null && kind === "pull";
+	const rows = (
+		kept
+			? db.query(`${KEPT} ORDER BY at, id`).all(precinct, number)
+			: db.query(`${COMMENTS} ORDER BY at, id`).all(precinct, kind, number)
+	) as CommentRow[];
+	const named =
+		part === "all"
+			? rows
+			: rows.filter((r) => r.at === part.at).slice(part.j - 1, part.j);
+	if (named.length === 0) return null;
+	return cleaning(() =>
+		Promise.all(
+			named.map(async (c) =>
+				commentBlock(kept ? { ...c, body: await cleanCharacters(c.body) } : c),
+			),
+		),
+	);
 }

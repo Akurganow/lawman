@@ -1,11 +1,12 @@
 import type { Database } from "bun:sqlite";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { visit } from "unist-util-visit";
+import { EXIT as STOP, visit } from "unist-util-visit";
 import { check, count, fits, parsePart, printPart, usage } from "./args";
 import { CleanFailed, cleaning } from "./cache-text";
 import { leadPlace, rulingCommentOf } from "./cases";
 import { cleanCharacters } from "./clean";
+import { approvedSpec } from "./closed-specs";
 import { EXIT, Fail, LEAD_ORIGIN_FROM, registered, withDb } from "./db";
 import type { History } from "./history";
 import { inputChars, readConfig } from "./input-files";
@@ -32,7 +33,7 @@ export type RelationsRequest = {
 	tip: string;
 	// paths that the caller names besides those of the work
 	paths: string[];
-	// the clerk's block has no rulings
+	// the clerk's block has no rulings and no specs
 	rulings: boolean;
 	// the command prints every commit on a line of its own
 	fold: boolean;
@@ -349,7 +350,7 @@ const owns = (c: Commit) => [...c.owned.values()].some((r) => r.length > 0);
 const linesOf = (c: Commit, qualify: boolean) =>
 	c.unknown ? "unknown" : ownedText(c, qualify) || NONE;
 
-type Item = { at: string; rank: number; key: string; line: string };
+type Item = { at: string; rank: number; key: string; lines: string[] };
 // newest first; ties by the pull request number, then by the commit id
 const newestItems = (a: Item, b: Item) =>
 	byText(b.at, a.at) || a.rank - b.rank || byText(a.key, b.key);
@@ -801,6 +802,39 @@ function pullLines(f: Facts, related: Related[]): string[] {
 	return lines;
 }
 
+// The card of a spec: the text after this label in the first paragraph that starts with it,
+// as the spec writer's comment format has it.
+const CARD_LABEL = "What is proposed.";
+function cardOf(spec: string): string {
+	let card = "";
+	visit(unified().use(remarkParse).parse(spec), "paragraph", (node) => {
+		const label = node.children[0];
+		if (label?.type !== "strong") return;
+		const [word] = label.children;
+		if (word?.type !== "text" || word.value !== CARD_LABEL) return;
+		card = spec
+			.slice(label.position?.end.offset, node.position?.end.offset)
+			.trim();
+		return STOP;
+	});
+	return card;
+}
+
+// the approved spec of a merged pull request; its card stands while the change owns a line
+async function specLine(
+	f: Facts,
+	number: number,
+	alive: boolean,
+	foreign: Foreign,
+): Promise<string[]> {
+	const spec = withDb((db) => approvedSpec(db, f.req.precinct, number));
+	if (spec === null) return [];
+	const card = alive ? cardOf(spec.body) : "";
+	return [
+		`spec ${number} at=${spec.at} j=${spec.j} versions=${spec.versions} comments=${spec.comments} url=${spec.url ?? NONE}${card === "" ? "" : ` text=${await foreign(card)}`}`,
+	];
+}
+
 // group 5: the changes up to <ref>, newest first
 async function changeLines(f: Facts, foreign: Foreign): Promise<string[]> {
 	const { earlier, linked, emptied, qualify } = f;
@@ -831,7 +865,9 @@ async function changeLines(f: Facts, foreign: Foreign): Promise<string[]> {
 				at: c.time,
 				rank: 1,
 				key: c.id,
-				line: `${emptied.has(c.id) ? "direct" : "unlinked"} ${c.id} at=${c.time} lines=${linesOf(c, qualify)} text=${await foreign(c.subject)}`,
+				lines: [
+					`${emptied.has(c.id) ? "direct" : "unlinked"} ${c.id} at=${c.time} lines=${linesOf(c, qualify)} text=${await foreign(c.subject)}`,
+				],
 			});
 	}
 	for (const [number, m] of merged) {
@@ -842,10 +878,15 @@ async function changeLines(f: Facts, foreign: Foreign): Promise<string[]> {
 			at: m.at,
 			rank: 0,
 			key: String(number).padStart(20, "0"),
-			line: `merged ${number} at=${m.at} closes=${list(m.closes.toSorted(ascending).map(String))} ${m.commits.map((c) => `commit=${c.id}:${linesOf(c, qualify)}`).join(" ")} text={"title":${await foreign(m.title)},"subjects":[${subjects.join(",")}]}`,
+			lines: [
+				`merged ${number} at=${m.at} closes=${list(m.closes.toSorted(ascending).map(String))} ${m.commits.map((c) => `commit=${c.id}:${linesOf(c, qualify)}`).join(" ")} text={"title":${await foreign(m.title)},"subjects":[${subjects.join(",")}]}`,
+				...(f.req.rulings
+					? await specLine(f, number, m.commits.some(owns), foreign)
+					: []),
+			],
 		});
 	}
-	const lines = items.sort(newestItems).map((i) => i.line);
+	const lines = items.sort(newestItems).flatMap((i) => i.lines);
 	if (folded.length > 0)
 		lines.push(
 			`fold count=${folded.length} ids=${folded.map((c) => c.id).join(",")}`,

@@ -198,7 +198,7 @@ When the Change names files that the field can hold, add `paths=<path>+<path>` t
 Rules:
 
 - The title line is `Spec`. One blank line, the card for the owner and one blank line follow it.
-- Write the third part of the card word for word.
+- Write the label `What is proposed.` and the third part of the card word for word. The journal reads the label.
 - A section with nothing to say holds the single word `none`.
 - Markdown and `<details>` are allowed. The body holds at most 64 KiB. Cite only the comments the Spec relies on.
 - Put every `@` inside a code span or a fenced block.

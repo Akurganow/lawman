@@ -630,6 +630,78 @@ describe("the changes up to <ref>", () => {
 		]);
 	});
 
+	const CARD = "**What is proposed.** `f` will *stop*\nearly.";
+	const SPEC = mark("spec-writer", "spec", ` sha=${SHA}`);
+	// the comments of pull request 5: a stranger's marker, a declined spec, a bot that writes
+	// in the second of the approved spec, the approved spec
+	const TALK: [id: string, author: string, at: string, body: string][] = [
+		["IC_1", "stranger", day(2), SPEC],
+		["IC_2", "bot", day(3), `Spec\n\n${SPEC}`],
+		["IC_3", "ci", day(4), "a report"],
+		["IC_4", "bot", day(4), `Spec\n\n${CARD}\n\n## Problem\nLong.\n\n${SPEC}`],
+	];
+	const keep = (number: number, approved = "IC_4", talk = TALK) =>
+		seed((db) => {
+			for (const [comment, author, at, body] of talk)
+				db.run(
+					"INSERT INTO closed_specs (precinct, number, id, author, at, body, url, approved) VALUES ('main', ?, ?, ?, ?, ?, ?, ?)",
+					[
+						number,
+						comment,
+						author,
+						at,
+						body,
+						`https://host.test/${comment}`,
+						Number(comment === approved),
+					],
+				);
+		});
+	const SPEC_5 = `spec 5 at=${day(4)} j=2 versions=2 comments=4 url=https://host.test/IC_4`;
+	const TEXT_5 = ' text="`f` will *stop*\\nearly."';
+
+	test("the approved spec of a merged pull request stands after it, with its card and its counts", async () => {
+		world();
+		keep(5);
+		const { lines } = await ask();
+		const at = lines.findIndex((l) => l.startsWith("merged 5 "));
+		expect(lines[at + 1]).toBe(SPEC_5 + TEXT_5);
+		expect(group({ lines }, "spec")).toHaveLength(1);
+	});
+
+	test("a spec shows no card when its pull request owns no line, or when it has none", async () => {
+		seed((db) => workIssue(db));
+		histories({ [`${REF} src/a.ts`]: history(OLD, [[H, 1, 2]]) });
+		links({ [A]: [pullOf(5, "Fifth")], [H]: [pullOf(6, "Sixth")] });
+		keep(5);
+		keep(6, "IC_2", TALK.slice(1, 2));
+		expect(group(await ask(), "spec")).toEqual([
+			`spec 6 at=${day(3)} j=1 versions=1 comments=1 url=https://host.test/IC_2`,
+			SPEC_5,
+		]);
+	});
+
+	test("no spec prints when none was approved, nor in a block without rulings", async () => {
+		world();
+		keep(5);
+		keep(6, "none");
+		expect(group(await ask(), "spec")).toEqual([SPEC_5 + TEXT_5]);
+		expect(group(await ask({ rulings: false }), "spec")).toEqual([]);
+	});
+
+	test("a pull request that merged after the last sync shows the spec that the cache holds", async () => {
+		world();
+		seed((db) => {
+			addPull(db, 5);
+			db.run("UPDATE pulls SET spec = 'up', spec_id = 'IC_4'");
+			for (const [comment, author, at, body] of TALK)
+				db.run(
+					"INSERT INTO comments (precinct, kind, number, id, author, at, body, url) VALUES ('main', 'pull', 5, ?, ?, ?, ?, ?)",
+					[comment, author, at, body, `https://host.test/${comment}`],
+				);
+		});
+		expect(group(await ask(), "spec")).toEqual([SPEC_5 + TEXT_5]);
+	});
+
 	test("the command prints every commit on a line of its own", async () => {
 		world();
 		const r = await ask({ fold: false });
