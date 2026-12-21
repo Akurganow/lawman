@@ -1,4 +1,17 @@
 import type { Database } from "bun:sqlite";
+import {
+	and,
+	count,
+	eq,
+	exists,
+	gt,
+	gte,
+	isNotNull,
+	isNull,
+	min,
+	or,
+} from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { usage } from "./args";
 import { awaitingDecision, clerkMarkersOf } from "./clerk-jobs";
 import { type Lack, lackText } from "./constitution";
@@ -8,6 +21,7 @@ import { configValue } from "./law-sync";
 import { type Subject, urlOf } from "./link";
 import { byText } from "./markers";
 import { isHanded, sourceMarkers } from "./pull-stage";
+import { alarms, dispatches, precincts, pulls, roles } from "./schema";
 import { progressChecks } from "./settings";
 
 const ROLE_SILENT_INTERVALS = 3;
@@ -20,7 +34,7 @@ type Candidate = {
 	detail: string;
 	url?: string | null;
 };
-export type Synced = {
+type Synced = {
 	synced_at: string | null;
 	pulls_synced_at: string | null;
 };
@@ -35,9 +49,12 @@ function ageMs(nowMs: number, since: string): number {
 
 function noProgress(db: Database): Candidate[] {
 	const n = progressChecks(configValue(readConfig() ?? "", "progress_checks"));
-	const stuck = db
-		.query("SELECT name FROM roles WHERE checks >= ? ORDER BY name")
-		.all(n) as { name: string }[];
+	const stuck = drizzle(db)
+		.select({ name: roles.name })
+		.from(roles)
+		.where(gte(roles.checks, n))
+		.orderBy(roles.name)
+		.all();
 	return stuck.map((r) => ({
 		kind: "no-progress",
 		ref: r.name,
@@ -123,11 +140,17 @@ function tickFailing(db: Database): Candidate[] {
 
 // the duty desk counts its ticks in a row that could not sync a precinct, and a stop before the sync counts none
 function unsyncedPrecincts(db: Database): Candidate[] {
-	const names = db
-		.query(
-			"SELECT name FROM precincts WHERE weight > 0 AND sync_failures >= ? ORDER BY name",
+	const names = drizzle(db)
+		.select({ name: precincts.name })
+		.from(precincts)
+		.where(
+			and(
+				gt(precincts.weight, 0),
+				gte(precincts.sync_failures, TICK_FAILING_RUN),
+			),
 		)
-		.all(TICK_FAILING_RUN) as { name: string }[];
+		.orderBy(precincts.name)
+		.all();
 	return names.map((p) => ({
 		kind: "tick-failing",
 		ref: `duty-desk/${p.name}`,
@@ -137,11 +160,14 @@ function unsyncedPrecincts(db: Database): Candidate[] {
 
 // the duty desk records the cause at each read of a precinct
 function noConstitution(db: Database): Candidate[] {
-	const rows = db
-		.query(
-			"SELECT name, constitution_cause AS cause FROM precincts WHERE weight > 0 AND constitution_cause IS NOT NULL ORDER BY name",
+	const rows = drizzle(db)
+		.select({ name: precincts.name, cause: precincts.constitution_cause })
+		.from(precincts)
+		.where(
+			and(gt(precincts.weight, 0), isNotNull(precincts.constitution_cause)),
 		)
-		.all() as { name: string; cause: string }[];
+		.orderBy(precincts.name)
+		.all();
 	return rows.map((r) => ({
 		kind: "no-constitution",
 		ref: r.name,
@@ -153,10 +179,13 @@ function noConstitution(db: Database): Candidate[] {
 const NAMED = 3;
 const COMMENT_ID = /^[A-Za-z0-9_=-]+$/;
 function withheldTexts(db: Database): Candidate[] {
-	const precincts = db
-		.query("SELECT name FROM precincts WHERE weight > 0 ORDER BY name")
-		.all() as { name: string }[];
-	return precincts.flatMap(({ name }) => {
+	const names = drizzle(db)
+		.select({ name: precincts.name })
+		.from(precincts)
+		.where(gt(precincts.weight, 0))
+		.orderBy(precincts.name)
+		.all();
+	return names.flatMap(({ name }) => {
 		const found = db
 			.query(
 				`SELECT 'issue' AS kind, issue AS number, NULL AS id FROM issues WHERE precinct = ?1 AND withheld = 1
@@ -188,11 +217,12 @@ function withheldTexts(db: Database): Candidate[] {
 
 // Marker lines by authors outside the trust, counted by the last issue sync.
 function foreignMarkers(db: Database): Candidate[] {
-	const rows = db
-		.query(
-			"SELECT name, foreign_markers AS n FROM precincts WHERE weight > 0 AND foreign_markers > 0 ORDER BY name",
-		)
-		.all() as { name: string; n: number }[];
+	const rows = drizzle(db)
+		.select({ name: precincts.name, n: precincts.foreign_markers })
+		.from(precincts)
+		.where(and(gt(precincts.weight, 0), gt(precincts.foreign_markers, 0)))
+		.orderBy(precincts.name)
+		.all();
 	return rows.map((r) => ({
 		kind: "foreign-markers",
 		ref: r.name,
@@ -205,21 +235,32 @@ const WAITS_FOR_VOTE = "pull request waits for a vote on its newest spec";
 const WAITS_FOR_PRECEDENT =
 	"pull request waits for a decision on its precedent";
 
+// a precinct of weight 0 is never synced, so its cached pull requests go stale
+const onWeightedPrecinct = (db: Database) =>
+	exists(
+		drizzle(db)
+			.select({ name: precincts.name })
+			.from(precincts)
+			.where(and(eq(precincts.name, pulls.precinct), gt(precincts.weight, 0))),
+	);
+
 function decisionWaiting(db: Database): Candidate[] {
-	// a precinct of weight 0 is never synced, so its cached rows go stale
-	const waiting = db
-		.query(
-			`SELECT p.precinct, p.number, p.issues, p.work FROM pulls p
-       WHERE (p.spec = 'waiting' OR p.work = 'ready')
-         AND EXISTS (SELECT 1 FROM precincts r WHERE r.name = p.precinct AND r.weight > 0)
-       ORDER BY p.precinct, p.number`,
+	const waiting = drizzle(db)
+		.select({
+			precinct: pulls.precinct,
+			number: pulls.number,
+			issues: pulls.issues,
+			work: pulls.work,
+		})
+		.from(pulls)
+		.where(
+			and(
+				or(eq(pulls.spec, "waiting"), eq(pulls.work, "ready")),
+				onWeightedPrecinct(db),
+			),
 		)
-		.all() as {
-		precinct: string;
-		number: number;
-		issues: string;
-		work: string;
-	}[];
+		.orderBy(pulls.precinct, pulls.number)
+		.all();
 	const pairs = waiting
 		.filter((p) => isHanded(sourceMarkers(db, p.precinct, p.issues), p.number))
 		.map((p) => ({
@@ -252,12 +293,11 @@ type Waiting = { precinct: string; number: number; detail: string };
 
 // a precedent pull request has no sources: the clerk's entry marker names it
 function precedentWaiting(db: Database): Waiting[] {
-	const open = db
-		.query(
-			`SELECT p.precinct, p.number FROM pulls p
-       WHERE EXISTS (SELECT 1 FROM precincts r WHERE r.name = p.precinct AND r.weight > 0)`,
-		)
-		.all() as { precinct: string; number: number }[];
+	const open = drizzle(db)
+		.select({ precinct: pulls.precinct, number: pulls.number })
+		.from(pulls)
+		.where(onWeightedPrecinct(db))
+		.all();
 	const waiting = new Map(
 		[...new Set(open.map((p) => p.precinct))].map((precinct) => [
 			precinct,
@@ -282,13 +322,6 @@ const HOST: Record<string, Detector> = {
 	"no-constitution": noConstitution,
 };
 
-type OpenAlarm = {
-	id: number;
-	kind: string;
-	ref: string;
-	detail: string;
-};
-
 // a changed detail is a new condition: the old alarm clears and the new one prints
 const alarmKey = (a: Candidate) => `${a.kind} ${a.ref} ${a.detail}`;
 
@@ -308,12 +341,14 @@ export function reconcileAlarms(
 	repeat: boolean,
 	scope: Scope,
 ): string[] {
+	const orm = drizzle(db);
 	const weighted = new Set(
-		(
-			db.query("SELECT name FROM precincts WHERE weight > 0").all() as {
-				name: string;
-			}[]
-		).map((r) => r.name),
+		orm
+			.select({ name: precincts.name })
+			.from(precincts)
+			.where(gt(precincts.weight, 0))
+			.all()
+			.map((r) => r.name),
 	);
 	const mine = ({ kind, ref }: Candidate) => {
 		if (scope === "journal") return !(kind in HOST);
@@ -324,25 +359,40 @@ export function reconcileAlarms(
 	const wanted = (scope === "journal" ? JOURNAL : Object.values(HOST))
 		.flatMap((detect) => detect(db, nowMs))
 		.filter(mine);
-	const open = (
-		db
-			.query(
-				"SELECT id, kind, ref, detail FROM alarms WHERE cleared_at IS NULL ORDER BY id",
-			)
-			.all() as OpenAlarm[]
-	).filter(mine);
+	const open = orm
+		.select({
+			id: alarms.id,
+			kind: alarms.kind,
+			ref: alarms.ref,
+			detail: alarms.detail,
+		})
+		.from(alarms)
+		.where(isNull(alarms.cleared_at))
+		.orderBy(alarms.id)
+		.all()
+		.filter(mine);
 	const wantedBy = new Map(wanted.map((w) => [alarmKey(w), w]));
 	const openKeys = new Set(open.map(alarmKey));
 	for (const o of open)
 		if (!wantedBy.has(alarmKey(o)))
-			db.run("UPDATE alarms SET cleared_at = ? WHERE id = ?", [stamp, o.id]);
+			orm
+				.update(alarms)
+				.set({ cleared_at: stamp })
+				.where(eq(alarms.id, o.id))
+				.run();
 	const raised = wanted.filter((w) => !openKeys.has(alarmKey(w)));
 	for (const w of raised)
-		db.run(
-			// the notified_at column is never read; it stays so the schema does not change
-			"INSERT INTO alarms (kind, ref, detail, raised_at, notified_at) VALUES (?, ?, ?, ?, ?)",
-			[w.kind, w.ref, w.detail, stamp, stamp],
-		);
+		orm
+			.insert(alarms)
+			.values({
+				kind: w.kind,
+				ref: w.ref,
+				detail: w.detail,
+				raised_at: stamp,
+				// the notified_at column is never read; it stays so the schema does not change
+				notified_at: stamp,
+			})
+			.run();
 	// the duty desk repeats an open alarm at each of its ticks, except one this call raised
 	const repeated = repeat
 		? open.flatMap((o) => wantedBy.get(alarmKey(o)) ?? [])
@@ -351,19 +401,12 @@ export function reconcileAlarms(
 }
 
 function statusOrders(db: Database): string[] {
-	const rows = db
-		.query(
-			"SELECT id, precinct, role, department, issue, at, taken_at FROM dispatches WHERE outcome IS NULL ORDER BY at, id",
-		)
-		.all() as {
-		id: number;
-		precinct: string;
-		role: string;
-		department: string | null;
-		issue: number | null;
-		at: string;
-		taken_at: string | null;
-	}[];
+	const rows = drizzle(db)
+		.select()
+		.from(dispatches)
+		.where(isNull(dispatches.outcome))
+		.orderBy(dispatches.at, dispatches.id)
+		.all();
 	return rows.map(
 		(r) =>
 			`order ${r.id} ${r.precinct} ${r.role} ${r.department ?? "-"} ${r.issue ?? "-"} since ${r.at} ${r.taken_at ? `taken ${r.taken_at}` : "untaken"}`,
@@ -371,11 +414,17 @@ function statusOrders(db: Database): string[] {
 }
 
 function statusQueue(db: Database): string[] {
-	const rows = db
-		.query(
-			"SELECT role, count(*) AS n, min(at) AS oldest FROM dispatches WHERE outcome IS NULL GROUP BY role ORDER BY role",
-		)
-		.all() as { role: string; n: number; oldest: string }[];
+	const rows = drizzle(db)
+		.select({
+			role: dispatches.role,
+			n: count(),
+			oldest: min(dispatches.at),
+		})
+		.from(dispatches)
+		.where(isNull(dispatches.outcome))
+		.groupBy(dispatches.role)
+		.orderBy(dispatches.role)
+		.all();
 	return rows.map((r) => `queue ${r.role} ${r.n} oldest ${r.oldest}`);
 }
 
@@ -403,16 +452,12 @@ function statusTicks(db: Database): string[] {
 }
 
 function statusAlarms(db: Database): string[] {
-	const rows = db
-		.query(
-			"SELECT kind, ref, detail, raised_at FROM alarms WHERE cleared_at IS NULL ORDER BY id",
-		)
-		.all() as {
-		kind: string;
-		ref: string;
-		detail: string;
-		raised_at: string;
-	}[];
+	const rows = drizzle(db)
+		.select()
+		.from(alarms)
+		.where(isNull(alarms.cleared_at))
+		.orderBy(alarms.id)
+		.all();
 	return rows.map(
 		(r) => `alarm ${r.kind} ${r.ref} ${r.detail} since ${r.raised_at}`,
 	);
