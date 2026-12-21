@@ -11,6 +11,8 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { and, desc, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import type { RootContent } from "mdast";
 import { check, checkLink, fits, parseArgs, usage } from "./args";
 import { caseStage, clerkInputOf, markersOf, rulingCommentOf } from "./cases";
@@ -63,6 +65,7 @@ import {
 	withDepartments,
 } from "./precedent-file";
 import { type Change, precedentBody } from "./pull-body";
+import { issues, markers } from "./schema";
 
 const USAGE =
 	"precedent <precinct> --issue <n> [--source <ruling comment URL>] --tree <folder>|precedent <precinct> --issue <n> --tree <folder> --request <name>|precedent <precinct> --issue <n> --tree <folder> --answer <name>";
@@ -372,16 +375,26 @@ function apply(
 	};
 }
 
-type Stored = { stage: string; fields: string; ord: string };
-
 // the newest court marker of the case, which must be a ruling
-function rulingMarker(db: Database, precinct: string, issue: number): Stored {
-	const row = db
-		.query(
-			"SELECT stage, fields, ord FROM markers WHERE precinct = ? AND issue = ? AND role = 'court' ORDER BY ord DESC LIMIT 1",
+function rulingMarker(db: Database, precinct: string, issue: number) {
+	const row = drizzle(db)
+		.select({
+			stage: markers.stage,
+			fields: markers.fields,
+			ord: markers.ord,
+		})
+		.from(markers)
+		.where(
+			and(
+				eq(markers.precinct, precinct),
+				eq(markers.issue, issue),
+				eq(markers.role, "court"),
+			),
 		)
-		.get(precinct, issue) as Stored | null;
-	if (row === null || !KIND_OF.has(row.stage))
+		.orderBy(desc(markers.ord))
+		.limit(1)
+		.get();
+	if (row === undefined || !KIND_OF.has(row.stage))
 		throw new Fail(EXIT.USAGE, `no court ruling on ${precinct} #${issue}`);
 	return row;
 }
@@ -662,19 +675,19 @@ function readCase(
 	config: string | null,
 	source: string | undefined,
 ) {
-	const row = db
-		.query(
-			"SELECT state, answer, title, url, closed_at FROM issues WHERE precinct = ? AND issue = ?",
-		)
-		.get(precinct, issue) as {
-		state: string;
-		answer: string | null;
-		title: string;
-		url: string | null;
-		closed_at: string | null;
-	} | null;
+	const row = drizzle(db)
+		.select({
+			state: issues.state,
+			answer: issues.answer,
+			title: issues.title,
+			url: issues.url,
+			closed_at: issues.closed_at,
+		})
+		.from(issues)
+		.where(and(eq(issues.precinct, precinct), eq(issues.issue, issue)))
+		.get();
 	// an issue the cache lacks is due nothing; the ruling's step reads its own markers
-	if (row === null)
+	if (row === undefined)
 		return { due: { ruling: false, dismissal: false }, dismissal: null };
 	const origin = db
 		.query(
