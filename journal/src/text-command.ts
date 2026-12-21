@@ -13,7 +13,8 @@ const NO_TEXT =
 const NO_COMMENTS =
 	"text: the journal holds no comments of that pull request; name that in Blockers";
 
-// The words of the `full` line after `full text` name the text. The cache is read, not the host.
+// The arguments name one text, as a `full` or a `spec` line gives them, or all texts of a pull
+// request. The journal is read, not the host.
 export async function textCommand(args: string[]): Promise<number> {
 	const named = args.at(-2) === "--part";
 	const words = named ? args.slice(0, -2) : args;

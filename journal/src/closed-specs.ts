@@ -58,7 +58,7 @@ export function approvedSpec(
 		.all(precinct, number) as Row[];
 	const spec = rows.find((r) => r.approved === 1);
 	if (spec === undefined) return null;
-	// the author of the approved spec was trusted, so a marker of another login is no version
+	// only the login of the approved spec is known here as trusted, so only its specs count
 	const writer = new Set([asciiLower(spec.author ?? "")]);
 	const isVersion = (r: Row, rank: number) =>
 		r === spec ||

@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { EXIT as STOP, visit } from "unist-util-visit";
+import { visit } from "unist-util-visit";
 import { check, count, fits, parsePart, printPart, usage } from "./args";
 import { CleanFailed, cleaning } from "./cache-text";
 import { leadPlace, rulingCommentOf } from "./cases";
@@ -802,25 +802,20 @@ function pullLines(f: Facts, related: Related[]): string[] {
 	return lines;
 }
 
-// The card of a spec: the text after this label in the first paragraph that starts with it,
-// as the spec writer's comment format has it.
-const CARD_LABEL = "What is proposed.";
+// The card of a spec: the rest of the paragraph that starts with this label, as the comment
+// format of the spec writer has it.
+const CARD_LABEL = "**What is proposed.**";
 function cardOf(spec: string): string {
-	let card = "";
-	visit(unified().use(remarkParse).parse(spec), "paragraph", (node) => {
-		const label = node.children[0];
-		if (label?.type !== "strong") return;
-		const [word] = label.children;
-		if (word?.type !== "text" || word.value !== CARD_LABEL) return;
-		card = spec
-			.slice(label.position?.end.offset, node.position?.end.offset)
-			.trim();
-		return STOP;
-	});
-	return card;
+	const card = unified()
+		.use(remarkParse)
+		.parse(spec)
+		.children.filter((node) => node.type === "paragraph")
+		.map((p) => spec.slice(p.position?.start.offset, p.position?.end.offset))
+		.find((text) => text.startsWith(CARD_LABEL));
+	return card?.slice(CARD_LABEL.length).trim() ?? "";
 }
 
-// the approved spec of a merged pull request; its card stands while the change owns a line
+// the approved spec of a merged pull request; its card stands while the change is known to own a line
 async function specLine(
 	f: Facts,
 	number: number,
@@ -1019,7 +1014,7 @@ const RELATIONS_USAGE =
 const OPTIONS = ["ref", "tip", "issue", "pull", "part"];
 const NO_RULINGS = "no-rulings";
 
-// The block for given paths, unfolded and with the rulings unless --no-rulings, as the last sync left the
+// The block for given paths, unfolded and with the rulings and the specs unless --no-rulings, as the last sync left the
 // caches. It needs no open tick; the parts are those of `tick input`.
 export async function relationsCommand(args: string[]): Promise<number> {
 	const [name, ...rest] = args;
