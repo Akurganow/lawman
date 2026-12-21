@@ -27,7 +27,7 @@ export type RoleInput = {
 	// is open or fixed is left out), all with their status, or none
 	dismissals: "applying" | "status" | null;
 	// the relations block: the revision it reads at, the fetched one or the case's own,
-	// and whether it has the group of rulings; null for a role without a block
+	// and whether it has the rulings and the specs; null for a role without a block
 	relations: { ref: "fetched" | "case"; rulings: boolean } | null;
 	texts: TextKind[];
 };

@@ -668,7 +668,7 @@ journal text <precinct> <issue|pull> <number> body|all|comment <at> <j> [--part 
 
 It prints part `k` of the cached text as the sync stored it, 1 without the option. The parts are framed as [parts of clean and text](#parts-of-clean-and-text) says. It reads the cache, not the host, and it needs no open tick, so it works after a tick ends. It exits 0 on success. It exits 1 for a usage error, for a part outside the text, for a text the cache lacks, and when the cleaning library fails. A text the cache lacks gets a message that says to read the host itself, as for a self step.
 
-For a closed pull request `comment` and `all` read the [kept specs](#kept-specs). `all` takes only a pull request. It prints every comment the journal holds, by time, and the body of an open one. When the journal holds nothing for `all`, the message says to name that in Blockers.
+For a closed pull request `comment` and `all` read the [kept specs](#kept-specs). `all` takes only a pull request. It prints every comment the journal holds, by time. For an open pull request it prints the body first. When the journal holds nothing for `all`, the message says to name that in Blockers.
 
 ### What the input leaves out
 

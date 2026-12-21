@@ -819,12 +819,12 @@ function cardOf(spec: string): string {
 async function specLine(
 	f: Facts,
 	number: number,
-	alive: boolean,
+	ownsLines: boolean,
 	foreign: Foreign,
 ): Promise<string[]> {
 	const spec = withDb((db) => approvedSpec(db, f.req.precinct, number));
 	if (spec === null) return [];
-	const card = alive ? cardOf(spec.body) : "";
+	const card = ownsLines ? cardOf(spec.body) : "";
 	return [
 		`spec ${number} at=${spec.at} j=${spec.j} versions=${spec.versions} comments=${spec.comments} url=${spec.url ?? NONE}${card === "" ? "" : ` text=${await foreign(card)}`}`,
 	];

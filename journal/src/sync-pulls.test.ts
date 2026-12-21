@@ -168,7 +168,7 @@ describe("syncPulls in process", () => {
 	});
 
 	test("the comments of a pull request with a spec are kept once it leaves the open list, and only then", async () => {
-		const closing = (id: string) => ({
+		const withSpec = (id: string) => ({
 			number: 3,
 			comments: [
 				{ id: "IC_old", body: SPEC, down: ["maint-a"] },
@@ -176,8 +176,10 @@ describe("syncPulls in process", () => {
 				{ id, body: SPEC, up: ["maint-a"], at: "2026-10-15T09:00:00Z" },
 			],
 		});
-		const open = async (...pulls: Parameters<typeof hostPulls>[0]) => {
-			const input = JSON.stringify(hostPulls(pulls));
+		const keptAfterSync = async (
+			...stillOpen: Parameters<typeof hostPulls>[0]
+		) => {
+			const input = JSON.stringify(hostPulls(stillOpen));
 			expect((await sync("main", input)).code).toBe(0);
 			return rows(
 				"SELECT number, id, approved FROM closed_specs ORDER BY number, id",
@@ -189,12 +191,12 @@ describe("syncPulls in process", () => {
 			{ number: 3, id: "IC_old", approved: 0 },
 		];
 		const bare = { number: 4, comments: [{ body: "no spec" }] };
-		expect(await open(closing("IC_a"), bare)).toEqual([]);
-		expect(await open()).toEqual(kept("IC_a"));
-		expect(await open()).toEqual(kept("IC_a"));
+		expect(await keptAfterSync(withSpec("IC_a"), bare)).toEqual([]);
+		expect(await keptAfterSync()).toEqual(kept("IC_a"));
+		expect(await keptAfterSync()).toEqual(kept("IC_a"));
 		// reopened with another spec in place of the first, then closed again
-		expect(await open(closing("IC_b"))).toEqual([]);
-		expect(await open()).toEqual(kept("IC_b"));
+		expect(await keptAfterSync(withSpec("IC_b"))).toEqual([]);
+		expect(await keptAfterSync()).toEqual(kept("IC_b"));
 	});
 
 	test("a repeated number is rejected and a valid replacement wins", async () => {
