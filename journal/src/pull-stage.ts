@@ -1,8 +1,12 @@
 import type { Database } from "bun:sqlite";
+import { and, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { check, count, usage } from "./args";
 import { type CaseMarker, markersOf } from "./cases";
 import { DEFAULT_PRIORITY, pairOf, priorityOf } from "./clerk-jobs";
 import { out, withDb } from "./db";
+import type { Vote, Work } from "./pulls";
+import { precincts, pulls } from "./schema";
 
 const PULL_USAGE = "pull <precinct> <pull request>";
 const OPEN_VOTES = ["none", "down"];
@@ -26,18 +30,13 @@ const MISSING: PullStage = {
 	priority: DEFAULT_PRIORITY,
 };
 
-type Cached = {
-	issues: string;
-	spec: string;
-	work: string;
-	spec_id: string;
-	weighted: number;
-};
+// the weight is null when the pull request has no precinct
+type Cached = { spec: Vote; work: Work; weight: number | null };
 
 const EXECUTABLE_WORK = ["todo", "returned"];
 
 function needOf(row: Cached, handed: boolean): PullStage["need"] {
-	if (row.weighted !== 1 || !handed) return "none";
+	if ((row.weight ?? 0) <= 0 || !handed) return "none";
 	if (OPEN_VOTES.includes(row.spec)) return "spec-writer";
 	if (row.spec === "up" && EXECUTABLE_WORK.includes(row.work))
 		return "executor";
@@ -68,14 +67,19 @@ export function stageOf(
 	precinct: string,
 	number: number,
 ): PullStage {
-	const row = db
-		.query(
-			`SELECT p.issues, p.spec, p.work, p.spec_id,
-         EXISTS (SELECT 1 FROM precincts r WHERE r.name = p.precinct AND r.weight > 0) AS weighted
-         FROM pulls p WHERE p.precinct = ? AND p.number = ?`,
-		)
-		.get(precinct, number) as Cached | null;
-	if (row === null) return MISSING;
+	const row = drizzle(db)
+		.select({
+			issues: pulls.issues,
+			spec: pulls.spec,
+			work: pulls.work,
+			spec_id: pulls.spec_id,
+			weight: precincts.weight,
+		})
+		.from(pulls)
+		.leftJoin(precincts, eq(precincts.name, pulls.precinct))
+		.where(and(eq(pulls.precinct, precinct), eq(pulls.number, number)))
+		.get();
+	if (row === undefined) return MISSING;
 	const marked = sourceMarkers(db, precinct, row.issues);
 	return {
 		need: needOf(row, isHanded(marked, number)),
