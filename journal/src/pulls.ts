@@ -1,4 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { fits } from "./args";
 import {
 	cleanTexts,
@@ -29,6 +31,7 @@ import {
 	pathsOf,
 	stripCr,
 } from "./markers";
+import { precincts, pulls as pullsTable } from "./schema";
 
 export type Vote = "none" | "waiting" | "up" | "down";
 export type Work = "todo" | "ready" | "returned";
@@ -272,29 +275,26 @@ export function readPulls(
 }
 
 function replacePulls(db: Database, name: string, read: StoredPull[]): void {
-	db.run("DELETE FROM pulls WHERE precinct = ?", [name]);
-	dropComments(db, name, "pull");
+	const orm = drizzle(db);
+	orm.delete(pullsTable).where(eq(pullsTable.precinct, name)).run();
+	dropComments(orm, name, "pull");
 	for (const { row, traced, text, url, files, trusted, specPaths } of read) {
-		db.run(
-			"INSERT INTO pulls (precinct, number, issues, spec, work, spec_id, traced, body, url, raw_sha, withheld, files, trusted, spec_paths) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-			[
-				name,
-				row.number,
-				row.issues,
-				row.spec,
-				row.work,
-				row.spec_id,
-				Number(traced),
-				text.body.text,
+		orm
+			.insert(pullsTable)
+			.values({
+				precinct: name,
+				...row,
+				traced: Number(traced),
+				body: text.body.text,
 				url,
-				text.body.sha,
-				Number(text.body.withheld),
-				files === null ? null : JSON.stringify(files),
-				Number(trusted),
-				JSON.stringify(specPaths),
-			],
-		);
-		storeComments(db, name, "pull", row.number, text.comments, reject);
+				raw_sha: text.body.sha,
+				withheld: Number(text.body.withheld),
+				files: files === null ? null : JSON.stringify(files),
+				trusted: Number(trusted),
+				spec_paths: JSON.stringify(specPaths),
+			})
+			.run();
+		storeComments(orm, name, "pull", row.number, text.comments, reject);
 	}
 }
 
@@ -318,10 +318,11 @@ export async function syncPulls(
 		try {
 			inTransaction(db, () => {
 				keepingSpecs(db, name, () => replacePulls(db, name, read));
-				db.run("UPDATE precincts SET pulls_synced_at = ? WHERE name = ?", [
-					now(),
-					name,
-				]);
+				drizzle(db)
+					.update(precincts)
+					.set({ pulls_synced_at: now() })
+					.where(eq(precincts.name, name))
+					.run();
 			});
 		} catch (e) {
 			if (!isConstraint(e)) throw e;
