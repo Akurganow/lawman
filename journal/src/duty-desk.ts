@@ -1,5 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { join } from "node:path";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { isFresh, reconcileAlarms } from "./alarms";
 import { check, count, fits, parseArgs, usage } from "./args";
 import { consents, licensesAllowed } from "./consent";
@@ -32,8 +34,9 @@ import { asciiLower } from "./markers";
 import { empty, type Operated, operate } from "./operations";
 import { entryKind, treeFile, treeFiles } from "./precedent";
 import { rotationOrder } from "./rotation";
+import { dispatches, precincts, ticks } from "./schema";
 import { JOBS } from "./settings";
-import { stageFor } from "./tick-start";
+import { openTick, stageFor } from "./tick-start";
 
 const START_USAGE =
 	"tick start --role <r> --order <id>|tick start --role duty-desk";
@@ -54,12 +57,6 @@ const CASE_ROLES = [
 ];
 
 type Tick = { id: number; started: string };
-type Precinct = {
-	name: string;
-	repo: string;
-	synced_at: string | null;
-	pulls_synced_at: string | null;
-};
 type Reading = {
 	files: string;
 	// the constitution's Departments lines: name and judging path, or `none`
@@ -78,13 +75,18 @@ const firstLine = (r: Operated) =>
 	r.blocks[0] !== undefined && "line" in r.blocks[0] ? r.blocks[0].line : "";
 
 const weighted = () =>
-	withDb(
-		(db) =>
-			db
-				.query(
-					"SELECT name, repo, synced_at, pulls_synced_at FROM precincts WHERE weight > 0 ORDER BY name",
-				)
-				.all() as Precinct[],
+	withDb((db) =>
+		drizzle(db)
+			.select({
+				name: precincts.name,
+				repo: precincts.repo,
+				synced_at: precincts.synced_at,
+				pulls_synced_at: precincts.pulls_synced_at,
+			})
+			.from(precincts)
+			.where(gt(precincts.weight, 0))
+			.orderBy(precincts.name)
+			.all(),
 	);
 
 function print(t: Tick, alarms: string[], lines: string[]): number {
@@ -104,10 +106,11 @@ function ended(
 	report: string,
 ): number {
 	withDb((db) =>
-		db.run(
-			"UPDATE ticks SET ended_at = ?, outcome = ?, report = ? WHERE id = ? AND ended_at IS NULL",
-			[now(), outcome, report, t.id],
-		),
+		drizzle(db)
+			.update(ticks)
+			.set({ ended_at: now(), outcome, report })
+			.where(and(eq(ticks.id, t.id), isNull(ticks.ended_at)))
+			.run(),
 	);
 	return print(t, alarms, [`ended ${outcome}`, `report ${report}`]);
 }
@@ -287,11 +290,18 @@ async function chooseDepartment(
 const openPatrolOrder = (p: string) =>
 	withDb(
 		(db) =>
-			db
-				.query(
-					"SELECT 1 FROM dispatches WHERE precinct = ? AND role = ? AND issue IS NULL AND outcome IS NULL",
+			drizzle(db)
+				.select({ id: dispatches.id })
+				.from(dispatches)
+				.where(
+					and(
+						eq(dispatches.precinct, p),
+						eq(dispatches.role, PATROL),
+						isNull(dispatches.issue),
+						isNull(dispatches.outcome),
+					),
 				)
-				.get(p, PATROL) !== null,
+				.get() !== undefined,
 	);
 
 // Closes the open orders that nobody took and that no role needs any more; the role of a
@@ -306,10 +316,20 @@ function closeUnneeded(
 	stamp: string,
 ): Map<string, number> {
 	const closed = new Map<string, number>();
-	const close = db.query(
-		`UPDATE dispatches SET outcome = 'silent', closed_at = ?1
-     WHERE id = ?2 AND outcome IS NULL AND taken_at IS NULL`,
-	);
+	const orm = drizzle(db);
+	const close = (id: number) =>
+		orm
+			.update(dispatches)
+			.set({ outcome: "silent", closed_at: stamp })
+			.where(
+				and(
+					eq(dispatches.id, id),
+					isNull(dispatches.outcome),
+					isNull(dispatches.taken_at),
+				),
+			)
+			.returning({ id: dispatches.id })
+			.get() !== undefined;
 	const unneeded = (role: string, o: Taken): boolean => {
 		if (ROLES[role]?.constitution && lacking.has(o.precinct)) return true;
 		if (role === PATROL && undocumented.has(o.id)) return true;
@@ -320,11 +340,7 @@ function closeUnneeded(
 	};
 	for (const role of Object.keys(ROLES))
 		for (const o of takeableOrders(db, role))
-			if (
-				eligible.has(o.precinct) &&
-				unneeded(role, o) &&
-				close.run(stamp, o.id).changes > 0
-			)
+			if (eligible.has(o.precinct) && unneeded(role, o) && close(o.id))
 				closed.set(role, (closed.get(role) ?? 0) + 1);
 	return closed;
 }
@@ -333,16 +349,13 @@ function closeUnneeded(
 // The open-order index is the only bar: a repeat writes nothing.
 function writeOrders(
 	db: Database,
-	precincts: Precinct[],
+	targets: { name: string; repo: string }[],
 	visits: Map<string, Visit>,
 	lacking: Set<string>,
 	stamp: string,
 ): Written[] {
-	const repo = new Map(precincts.map((p) => [p.name, p.repo]));
-	const insert = db.query(
-		`INSERT INTO dispatches (at, precinct, role, department, issue) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT DO NOTHING`,
-	);
+	const repo = new Map(targets.map((p) => [p.name, p.repo]));
+	const orm = drizzle(db);
 	const written: Written[] = [];
 	const add = (
 		precinct: string,
@@ -350,10 +363,15 @@ function writeOrders(
 		department: string | null,
 		issue: number | null,
 	) => {
-		const r = insert.run(stamp, precinct, role, department, issue);
-		if (r.changes > 0)
+		const order = orm
+			.insert(dispatches)
+			.values({ at: stamp, precinct, role, department, issue })
+			.onConflictDoNothing()
+			.returning({ id: dispatches.id })
+			.get();
+		if (order !== undefined)
 			written.push({
-				id: Number(r.lastInsertRowid),
+				id: order.id,
 				precinct,
 				repo: repo.get(precinct) ?? "",
 				department,
@@ -417,12 +435,12 @@ async function finish(
 	known: string[] = [],
 	handed = new Map<string, Read>(),
 ): Promise<number> {
-	const precincts = weighted();
+	const targets = weighted();
 	const blockers: string[] = [...known];
 	const visits = new Map<string, Visit>();
 	const fresh = new Set<string>();
 	const shared = sharedPages(blockers);
-	for (const p of precincts) {
+	for (const p of targets) {
 		if (!isFresh(p, t.started)) {
 			blockers.push(
 				`${p.name}: not synced in this tick, issues ${p.synced_at ?? "never"}, pulls ${p.pulls_synced_at ?? "never"}`,
@@ -448,18 +466,25 @@ async function finish(
 	const stamp = now();
 	const done = withDb((db) =>
 		inTransaction(db, () => {
+			const orm = drizzle(db);
 			// the cause stays as it was where a failed command hid the constitution
 			for (const [name, v] of visits)
 				if (v.reading !== null || v.cause !== null)
-					db.run("UPDATE precincts SET constitution_cause = ? WHERE name = ?", [
-						v.cause,
-						name,
-					]);
-			for (const p of precincts)
-				db.run(
-					"UPDATE precincts SET sync_failures = CASE WHEN ? THEN 0 ELSE sync_failures + 1 END WHERE name = ?",
-					[Number(fresh.has(p.name)), p.name],
-				);
+					orm
+						.update(precincts)
+						.set({ constitution_cause: v.cause })
+						.where(eq(precincts.name, name))
+						.run();
+			for (const p of targets)
+				orm
+					.update(precincts)
+					.set({
+						sync_failures: fresh.has(p.name)
+							? 0
+							: sql`${precincts.sync_failures} + 1`,
+					})
+					.where(eq(precincts.name, p.name))
+					.run();
 			const alarms = reconcileAlarms(db, stamp, true, fresh);
 			const lacking = lackingPrecincts(db);
 			const closed = closeUnneeded(
@@ -469,7 +494,7 @@ async function finish(
 				undocumented,
 				stamp,
 			);
-			const written = writeOrders(db, precincts, visits, lacking, stamp);
+			const written = writeOrders(db, targets, visits, lacking, stamp);
 			const byRole = new Map<string, number>();
 			for (const o of written)
 				byRole.set(o.role, (byRole.get(o.role) ?? 0) + 1);
@@ -481,11 +506,13 @@ async function finish(
 				"Strongest rejected: none.",
 				`Blockers: ${blockers.join("; ") || "none"}`,
 			];
-			const changed = db.run(
-				"UPDATE ticks SET ended_at = ?, outcome = ?, report = ? WHERE id = ? AND ended_at IS NULL",
-				[stamp, outcome, report.join("\n"), t.id],
-			).changes;
-			if (changed === 0)
+			const changed = orm
+				.update(ticks)
+				.set({ ended_at: stamp, outcome, report: report.join("\n") })
+				.where(and(eq(ticks.id, t.id), isNull(ticks.ended_at)))
+				.returning({ id: ticks.id })
+				.get();
+			if (changed === undefined)
 				throw new Fail(EXIT.USAGE, `no open tick with id ${t.id}`);
 			return { alarms, written, outcome, report };
 		}),
@@ -504,13 +531,13 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 	const stamp = now();
 	const t: Tick = {
 		started: stamp,
-		id: withDb((db) =>
-			Number(
-				db.run("INSERT INTO ticks (role, started_at) VALUES (?, ?)", [
-					DUTY_DESK,
-					stamp,
-				]).lastInsertRowid,
-			),
+		id: withDb(
+			(db) =>
+				drizzle(db)
+					.insert(ticks)
+					.values({ role: DUTY_DESK, started_at: stamp })
+					.returning({ id: ticks.id })
+					.get().id,
 		),
 	};
 	// the journal ends a duty desk tick before the role removes its worktrees, so the
@@ -567,18 +594,11 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 	return finish(t, alarms, config, notes, handed);
 }
 
-type TickRow = { role: string; started_at: string; ended_at: string | null };
-
 export async function dutyDeskContinue(args: string[]): Promise<number> {
 	const { pos } = parseArgs(args, 1, [], CONTINUE_USAGE);
 	const id = count(pos[0], "id", 1);
-	const row = withDb(
-		(db) =>
-			db
-				.query("SELECT role, started_at, ended_at FROM ticks WHERE id = ?")
-				.get(id) as TickRow | null,
-	);
-	if (row === null || row.ended_at !== null || row.role !== DUTY_DESK)
+	const row = openTick(id);
+	if (row === undefined || row.role !== DUTY_DESK)
 		throw new Fail(EXIT.USAGE, `no open tick with id ${id} for this role`);
 	const t: Tick = { id, started: row.started_at };
 	// the self step of a failing `law-version` command is no stop, so the report names it
