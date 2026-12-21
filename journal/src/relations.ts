@@ -1,4 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { and, eq, count as rowCount } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
@@ -20,6 +22,13 @@ import {
 } from "./kept";
 import { symbolOf } from "./leads";
 import { byText, decodeIdPart, pathsOf } from "./markers";
+import {
+	comments,
+	issues,
+	markers,
+	precincts,
+	pulls as pullsTable,
+} from "./schema";
 
 // The relations of a piece of work: how other records relate to its paths, as lines of the
 // journal's own. The facts come from the caches as the last sync left them and from the
@@ -97,13 +106,13 @@ const pathList = (json: string | null): string[] | null =>
 
 function counts(db: Database, precinct: string, kind: "issue" | "pull") {
 	return new Map(
-		(
-			db
-				.query(
-					"SELECT number, count(*) AS n FROM comments WHERE precinct = ? AND kind = ? GROUP BY number",
-				)
-				.all(precinct, kind) as { number: number; n: number }[]
-		).map((r) => [r.number, r.n]),
+		drizzle(db)
+			.select({ number: comments.number, n: rowCount() })
+			.from(comments)
+			.where(and(eq(comments.precinct, precinct), eq(comments.kind, kind)))
+			.groupBy(comments.number)
+			.all()
+			.map((r) => [r.number, r.n]),
 	);
 }
 
@@ -119,24 +128,27 @@ const snapshotOf = (db: Database, precinct: string): Snapshot =>
 	db.transaction(() => readSnapshot(db, precinct))();
 
 function readSnapshot(db: Database, precinct: string): Snapshot {
-	const synced = (db
-		.query("SELECT synced_at, pulls_synced_at FROM precincts WHERE name = ?")
-		.get(precinct) as {
-		synced_at: string | null;
-		pulls_synced_at: string | null;
-	} | null) ?? { synced_at: null, pulls_synced_at: null };
+	const orm = drizzle(db);
+	const synced = orm
+		.select({
+			synced_at: precincts.synced_at,
+			pulls_synced_at: precincts.pulls_synced_at,
+		})
+		.from(precincts)
+		.where(eq(precincts.name, precinct))
+		.get() ?? { synced_at: null, pulls_synced_at: null };
 	const issueComments = counts(db, precinct, "issue");
 	const cases = new Map<number, Case>();
-	for (const r of db
-		.query(
-			"SELECT issue, state, title, withheld FROM issues WHERE precinct = ?",
-		)
-		.all(precinct) as {
-		issue: number;
-		state: string;
-		title: string;
-		withheld: number;
-	}[])
+	for (const r of orm
+		.select({
+			issue: issues.issue,
+			state: issues.state,
+			title: issues.title,
+			withheld: issues.withheld,
+		})
+		.from(issues)
+		.where(eq(issues.precinct, precinct))
+		.all())
 		cases.set(r.issue, {
 			issue: r.issue,
 			state: r.state,
@@ -169,17 +181,18 @@ function readSnapshot(db: Database, precinct: string): Snapshot {
 	}
 	// the markers go oldest first, so the last marker of a role is its newest
 	const written = new Map<number, Map<string, string[]>>();
-	for (const r of db
-		.query(
-			"SELECT issue, role, stage, fields, ord FROM markers WHERE precinct = ? ORDER BY ord",
-		)
-		.all(precinct) as {
-		issue: number;
-		role: string;
-		stage: string;
-		fields: string;
-		ord: string;
-	}[]) {
+	for (const r of orm
+		.select({
+			issue: markers.issue,
+			role: markers.role,
+			stage: markers.stage,
+			fields: markers.fields,
+			ord: markers.ord,
+		})
+		.from(markers)
+		.where(eq(markers.precinct, precinct))
+		.orderBy(markers.ord)
+		.all()) {
 		const c = cases.get(r.issue);
 		if (c === undefined) continue;
 		const fields = JSON.parse(r.fields) as Record<string, string>;
@@ -201,26 +214,26 @@ function readSnapshot(db: Database, precinct: string): Snapshot {
 				rulingCommentOf(db, precinct, c.issue, c.ruling.ord)?.url ?? null;
 	}
 	const pullComments = counts(db, precinct, "pull");
-	const pulls = (
-		db
-			.query(
-				"SELECT number, issues, files, trusted, spec_paths FROM pulls WHERE precinct = ? ORDER BY number",
-			)
-			.all(precinct) as {
-			number: number;
-			issues: string;
-			files: string | null;
-			trusted: number;
-			spec_paths: string;
-		}[]
-	).map((r) => ({
-		number: r.number,
-		sources: r.issues.split(",").filter(Boolean).map(Number),
-		files: pathList(r.files),
-		trusted: r.trusted === 1,
-		specPaths: pathList(r.spec_paths) ?? [],
-		comments: pullComments.get(r.number) ?? 0,
-	}));
+	const pulls = orm
+		.select({
+			number: pullsTable.number,
+			issues: pullsTable.issues,
+			files: pullsTable.files,
+			trusted: pullsTable.trusted,
+			spec_paths: pullsTable.spec_paths,
+		})
+		.from(pullsTable)
+		.where(eq(pullsTable.precinct, precinct))
+		.orderBy(pullsTable.number)
+		.all()
+		.map((r) => ({
+			number: r.number,
+			sources: r.issues.split(",").filter(Boolean).map(Number),
+			files: pathList(r.files),
+			trusted: r.trusted === 1,
+			specPaths: pathList(r.spec_paths) ?? [],
+			comments: pullComments.get(r.number) ?? 0,
+		}));
 	return {
 		issuesAt: synced.synced_at,
 		pullsAt: synced.pulls_synced_at,
@@ -235,11 +248,11 @@ function leadText(db: Database, precinct: string, c: Case): string | null {
 	if (leadPlace(c.lead.ord) === "comment")
 		return rulingCommentOf(db, precinct, c.issue, c.lead.ord)?.body ?? null;
 	return (
-		(
-			db
-				.query("SELECT body FROM issues WHERE precinct = ? AND issue = ?")
-				.get(precinct, c.issue) as { body: string } | null
-		)?.body ?? null
+		drizzle(db)
+			.select({ body: issues.body })
+			.from(issues)
+			.where(and(eq(issues.precinct, precinct), eq(issues.issue, c.issue)))
+			.get()?.body ?? null
 	);
 }
 
