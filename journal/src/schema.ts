@@ -1,4 +1,6 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { TextKind } from "./cache-text";
+import type { Vote, Work } from "./pulls";
 
 // The columns of the tables that the migrations leave, for the types and the text of the queries.
 // The migrations alone create the database, so the indexes, the CHECKs, the references and the
@@ -97,8 +99,8 @@ export const pulls = sqliteTable("pulls", {
 	precinct: text().notNull(),
 	number: integer().notNull(),
 	issues: text().notNull(),
-	spec: text().notNull(),
-	work: text().notNull().default("todo"),
+	spec: text().$type<Vote>().notNull(),
+	work: text().$type<Work>().notNull().default("todo"),
 	spec_id: text().notNull().default("-"),
 	body: text().notNull().default(""),
 	url: text(),
@@ -120,7 +122,7 @@ const comment = {
 
 export const comments = sqliteTable("comments", {
 	precinct: text().notNull(),
-	kind: text().notNull(),
+	kind: text().$type<TextKind>().notNull(),
 	...comment,
 	raw_sha: text(),
 	withheld: integer().notNull().default(0),
