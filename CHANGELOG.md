@@ -4,6 +4,18 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.0 - 2026-12-21
+#### Features
+- (**journal**) show the approved spec of a merged pull request in the relations (f83fe6a)
+#### Documentation
+- (**journal**) say that a withheld spec is not counted as a version (8fb2c40)
+- (**journal**) say when a spec has no card and what the versions count (4ada636)
+#### Refactoring
+- (**journal**) give the kept specs one owner and plainer texts (fc37b50)
+
+- - -
+
+
 ## v4.10.8 - 2026-12-19
 #### Bug Fixes
 - (**renovate**) let updates without a release timestamp through (7120970)
