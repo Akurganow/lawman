@@ -1,6 +1,8 @@
 import type { Database } from "bun:sqlite";
 import { lstatSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { check, count, parseArgs, subcommand, usage } from "./args";
 import {
 	EXIT,
@@ -16,6 +18,7 @@ import {
 import { orderPriority, PULL_ROLES } from "./due";
 import { commandFolder, isSyncFolder } from "./launch";
 import { creditVisit } from "./precincts";
+import { dispatches, roles, ticks } from "./schema";
 
 const DISPATCH_USAGE =
 	"dispatch add --precinct <p> --role <r> [--department <d>] [--issue <n>]";
@@ -34,11 +37,18 @@ function dispatchAdd(db: Database, args: string[]): void {
 	const issue = opt.issue === undefined ? null : count(opt.issue, "issue", 1);
 	requirePrecinct(db, precinctName);
 	try {
-		const r = db.run(
-			"INSERT INTO dispatches (at, precinct, role, department, issue) VALUES (?, ?, ?, ?, ?)",
-			[now(), precinctName, roleName, department, issue],
-		);
-		out(Number(r.lastInsertRowid));
+		const order = drizzle(db)
+			.insert(dispatches)
+			.values({
+				at: now(),
+				precinct: precinctName,
+				role: roleName,
+				department,
+				issue,
+			})
+			.returning({ id: dispatches.id })
+			.get();
+		out(order.id);
 	} catch (e) {
 		if (!isConstraint(e)) throw e;
 		throw new Fail(
@@ -124,8 +134,13 @@ export function takeOrder(
 	const orders = takeableOrders(db, roleName);
 	const order = orders.find((o) => o.id === id);
 	if (order === undefined) return false;
-	db.run("UPDATE dispatches SET taken_at = ? WHERE id = ?", [stamp, id]);
-	db.run("UPDATE roles SET checks = 0 WHERE name = ?", [roleName]);
+	const orm = drizzle(db);
+	orm
+		.update(dispatches)
+		.set({ taken_at: stamp })
+		.where(eq(dispatches.id, id))
+		.run();
+	orm.update(roles).set({ checks: 0 }).where(eq(roles.name, roleName)).run();
 	if (roleName === PATROL)
 		creditVisit(
 			db,
@@ -177,13 +192,17 @@ function removeRuns(remove: (name: string) => boolean): void {
 // folders. The sync folders of other roles stay: their sync runs before their
 // tick opens, so nothing here tells a finished one from a running one.
 export function sweepRuns(db: Database, role: string): void {
-	const ended = db.query<{ id: number }, [number]>(
-		"SELECT id FROM ticks WHERE id = ? AND ended_at IS NOT NULL",
-	);
+	const orm = drizzle(db);
+	const hasEnded = (id: number) =>
+		orm
+			.select({ id: ticks.id })
+			.from(ticks)
+			.where(and(eq(ticks.id, id), isNotNull(ticks.ended_at)))
+			.get() !== undefined;
 	removeRuns(
 		(name) =>
 			isSyncFolder(name, role) ||
-			(/^[1-9][0-9]*$/.test(name) && ended.get(Number(name)) !== null),
+			(/^[1-9][0-9]*$/.test(name) && hasEnded(Number(name))),
 	);
 }
 
@@ -195,48 +214,45 @@ function tickEnd(db: Database, args: string[]): void {
 	]);
 	const id = count(pos[0], "id", 1);
 	const outcome = check("outcome", opt.outcome);
-	const precinctName =
-		opt.precinct === undefined ? null : check("precinct", opt.precinct);
+	const precinct =
+		opt.precinct === undefined ? undefined : check("precinct", opt.precinct);
 	const department =
-		opt.department === undefined ? null : check("department", opt.department);
+		opt.department === undefined
+			? undefined
+			: check("department", opt.department);
 	const order =
 		opt.dispatch === undefined ? null : count(opt.dispatch, "dispatch", 1);
 	const report = readStdin();
+	const orm = drizzle(db);
 	const role = inTransaction(db, () => {
-		const ended = db
-			.query<
-				{ role: string },
-				[string, string, string, string | null, string | null, number]
-			>(
-				`UPDATE ticks SET ended_at = ?, outcome = ?, report = ?, parts = NULL,
-         precinct = COALESCE(?, precinct), department = COALESCE(?, department)
-       WHERE id = ? AND ended_at IS NULL RETURNING role`,
-			)
-			.get(now(), outcome, report, precinctName, department, id);
+		const ended = orm
+			.update(ticks)
+			.set({
+				ended_at: now(),
+				outcome,
+				report,
+				parts: null,
+				// an undefined value leaves its column as it is
+				precinct,
+				department,
+			})
+			.where(and(eq(ticks.id, id), isNull(ticks.ended_at)))
+			.returning({ role: ticks.role })
+			.get();
 		if (!ended) throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
 		if (order !== null) {
-			const closed = db.run(
-				"UPDATE dispatches SET outcome = ?, closed_at = ? WHERE id = ? AND outcome IS NULL",
-				[outcome, now(), order],
-			).changes;
-			if (closed === 0)
-				throw new Fail(EXIT.USAGE, `no open order with id ${order}`);
+			const closed = orm
+				.update(dispatches)
+				.set({ outcome, closed_at: now() })
+				.where(and(eq(dispatches.id, order), isNull(dispatches.outcome)))
+				.returning({ id: dispatches.id })
+				.get();
+			if (!closed) throw new Fail(EXIT.USAGE, `no open order with id ${order}`);
 		}
 		return ended.role;
 	});
 	removeRuns((name) => name === String(id) || isSyncFolder(name, role));
 }
-
-type ListedTick = {
-	id: number;
-	role: string;
-	precinct: string | null;
-	department: string | null;
-	outcome: string | null;
-	started_at: string;
-	ended_at: string | null;
-	report: string | null;
-};
 
 function tickList(db: Database, args: string[]): void {
 	const { opt } = parseArgs(args, 0, [], TICK_USAGE, [
@@ -247,19 +263,34 @@ function tickList(db: Database, args: string[]): void {
 	]);
 	if ((opt.limit === undefined) === (opt.id === undefined))
 		throw usage(TICK_USAGE);
-	const id = opt.id === undefined ? null : count(opt.id, "id", 1);
+	const id = opt.id === undefined ? undefined : count(opt.id, "id", 1);
 	const limit = opt.limit === undefined ? 1 : count(opt.limit, "limit", 1);
-	const role = opt.role === undefined ? null : check("role", opt.role);
+	const role = opt.role === undefined ? undefined : check("role", opt.role);
 	const precinct =
-		opt.precinct === undefined ? null : check("precinct", opt.precinct);
-	const ticks = db
-		.query(
-			`SELECT * FROM ticks
-       WHERE (?1 IS NULL OR id = ?1) AND (?2 IS NULL OR role = ?2) AND (?3 IS NULL OR precinct = ?3)
-       ORDER BY started_at DESC, id DESC LIMIT ?4`,
+		opt.precinct === undefined ? undefined : check("precinct", opt.precinct);
+	const rows = drizzle(db)
+		.select({
+			id: ticks.id,
+			role: ticks.role,
+			precinct: ticks.precinct,
+			department: ticks.department,
+			outcome: ticks.outcome,
+			started_at: ticks.started_at,
+			ended_at: ticks.ended_at,
+			report: ticks.report,
+		})
+		.from(ticks)
+		.where(
+			and(
+				id === undefined ? undefined : eq(ticks.id, id),
+				role === undefined ? undefined : eq(ticks.role, role),
+				precinct === undefined ? undefined : eq(ticks.precinct, precinct),
+			),
 		)
-		.all(id, role, precinct, limit) as ListedTick[];
-	for (const t of ticks) {
+		.orderBy(desc(ticks.started_at), desc(ticks.id))
+		.limit(limit)
+		.all();
+	for (const t of rows) {
 		out(
 			t.id,
 			t.role,
