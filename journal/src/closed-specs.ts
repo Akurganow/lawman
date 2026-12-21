@@ -1,5 +1,8 @@
 import type { Database } from "bun:sqlite";
+import { and, eq, inArray } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { asciiLower, extractMarkers } from "./markers";
+import { closedSpecs, pulls } from "./schema";
 
 // The specs of closed pull requests. The pulls cache holds open pull requests only, so the
 // comments of one that carried a spec move here when it leaves the open list. A pull request
@@ -20,22 +23,46 @@ export function keepingSpecs(
 ): void {
 	db.run(`INSERT INTO closed_specs (${COLUMNS}) ${CACHED}`, [precinct]);
 	rewrite();
-	db.run(
-		"DELETE FROM closed_specs WHERE precinct = ?1 AND number IN (SELECT number FROM pulls WHERE precinct = ?1)",
-		[precinct],
-	);
+	const orm = drizzle(db);
+	const open = orm
+		.select({ number: pulls.number })
+		.from(pulls)
+		.where(eq(pulls.precinct, precinct));
+	orm
+		.delete(closedSpecs)
+		.where(
+			and(
+				eq(closedSpecs.precinct, precinct),
+				inArray(closedSpecs.number, open),
+			),
+		)
+		.run();
 }
-
-type Kept = { id: string; author: string | null; at: string; body: string };
-type Row = Kept & { url: string | null; approved: number };
 
 // The comments of a closed pull request that had a spec, by time and then by id.
 export const keptComments = (db: Database, precinct: string, number: number) =>
-	db
-		.query(
-			"SELECT id, author, at, body FROM closed_specs WHERE precinct = ? AND number = ? ORDER BY at, id",
+	drizzle(db)
+		.select({
+			id: closedSpecs.id,
+			author: closedSpecs.author,
+			at: closedSpecs.at,
+			body: closedSpecs.body,
+		})
+		.from(closedSpecs)
+		.where(
+			and(eq(closedSpecs.precinct, precinct), eq(closedSpecs.number, number)),
 		)
-		.all(precinct, number) as Kept[];
+		.orderBy(closedSpecs.at, closedSpecs.id)
+		.all();
+
+type Row = {
+	id: string;
+	author: string | null;
+	at: string;
+	body: string;
+	url: string | null;
+	approved: number;
+};
 
 export type ApprovedSpec = {
 	at: string;
