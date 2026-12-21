@@ -1,5 +1,8 @@
 import type { Database } from "bun:sqlite";
+import { and, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import type { CaseMarker } from "./cases";
+import { issues, markers as markersTable, pulls } from "./schema";
 
 // traced: the body carries a trace of a role
 export type CachedPull = {
@@ -278,30 +281,43 @@ export function clerkCase(i: ClerkInput): ClerkCase {
 }
 
 export function pullsOf(db: Database, precinct: string): CachedPull[] {
-	return (
-		db
-			.query("SELECT number, issues, traced FROM pulls WHERE precinct = ?")
-			.all(precinct) as { number: number; issues: string; traced: number }[]
-	).map((p) => ({
-		number: p.number,
-		issues: p.issues.split(",").filter(Boolean).map(Number),
-		traced: p.traced === 1,
-	}));
+	return drizzle(db)
+		.select({
+			number: pulls.number,
+			issues: pulls.issues,
+			traced: pulls.traced,
+		})
+		.from(pulls)
+		.where(eq(pulls.precinct, precinct))
+		.all()
+		.map((p) => ({
+			number: p.number,
+			issues: p.issues.split(",").filter(Boolean).map(Number),
+			traced: p.traced === 1,
+		}));
 }
 
 export const closedIn = (db: Database, precinct: string) => (issue: number) =>
-	(
-		db
-			.query("SELECT state FROM issues WHERE precinct = ? AND issue = ?")
-			.get(precinct, issue) as { state: string } | null
-	)?.state === "CLOSED";
+	drizzle(db)
+		.select({ state: issues.state })
+		.from(issues)
+		.where(and(eq(issues.precinct, precinct), eq(issues.issue, issue)))
+		.get()?.state === "CLOSED";
 
 export function clerkMarkersOf(db: Database, precinct: string) {
-	const rows = db
-		.query(
-			"SELECT issue, role, stage, fields, ord FROM markers WHERE precinct = ? AND role = 'clerk'",
+	const rows = drizzle(db)
+		.select({
+			issue: markersTable.issue,
+			role: markersTable.role,
+			stage: markersTable.stage,
+			fields: markersTable.fields,
+			ord: markersTable.ord,
+		})
+		.from(markersTable)
+		.where(
+			and(eq(markersTable.precinct, precinct), eq(markersTable.role, "clerk")),
 		)
-		.all(precinct) as (CaseMarker & { issue: number; fields: string })[];
+		.all();
 	const byIssue = new Map<number, CaseMarker[]>();
 	for (const { issue, fields, ...m } of rows)
 		byIssue.set(issue, [
