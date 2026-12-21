@@ -28,7 +28,7 @@ const URL_OF: Record<Subject, string> = {
 	spec: "SELECT c.url FROM pulls p JOIN comments c ON c.precinct = p.precinct AND c.kind = 'pull' AND c.number = p.number AND c.id = p.spec_id WHERE p.precinct = ? AND p.number = ?",
 };
 
-// The one place that finds the address of a subject, for an alarm and for a role's input.
+// The one place that finds the address of a subject in the cache, for an alarm and for a role's input.
 // It is null when the cache has none.
 export function urlOf(
 	db: Database,

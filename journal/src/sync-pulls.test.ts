@@ -5,7 +5,7 @@ import { out } from "./db";
 import fixture from "./fixtures/pulls.json";
 import { capturedAsync } from "./inproc";
 import { syncPulls } from "./pulls";
-import { BOT, FIXTURE_ROWS, hostPulls } from "./pulls-fixture";
+import { BOT, FIXTURE_ROWS, hostPulls, SPEC } from "./pulls-fixture";
 import {
 	addPrecincts,
 	cli,
@@ -165,6 +165,38 @@ describe("syncPulls in process", () => {
 				"SELECT number, issues, spec, work, spec_id FROM pulls ORDER BY number",
 			),
 		).toEqual(FIXTURE_ROWS);
+	});
+
+	test("the comments of a pull request with a spec are kept once it leaves the open list, and only then", async () => {
+		const withSpec = (id: string) => ({
+			number: 3,
+			comments: [
+				{ id: "IC_old", body: SPEC, down: ["maint-a"] },
+				{ id: "IC_note", author: "maint-a", body: "Change it." },
+				{ id, body: SPEC, up: ["maint-a"], at: "2026-10-15T09:00:00Z" },
+			],
+		});
+		const keptAfterSync = async (
+			...stillOpen: Parameters<typeof hostPulls>[0]
+		) => {
+			const input = JSON.stringify(hostPulls(stillOpen));
+			expect((await sync("main", input)).code).toBe(0);
+			return rows(
+				"SELECT number, id, approved FROM closed_specs ORDER BY number, id",
+			);
+		};
+		const kept = (id: string) => [
+			{ number: 3, id, approved: 1 },
+			{ number: 3, id: "IC_note", approved: 0 },
+			{ number: 3, id: "IC_old", approved: 0 },
+		];
+		const bare = { number: 4, comments: [{ body: "no spec" }] };
+		expect(await keptAfterSync(withSpec("IC_a"), bare)).toEqual([]);
+		expect(await keptAfterSync()).toEqual(kept("IC_a"));
+		expect(await keptAfterSync()).toEqual(kept("IC_a"));
+		// reopened with another spec in place of the first, then closed again
+		expect(await keptAfterSync(withSpec("IC_b"))).toEqual([]);
+		expect(await keptAfterSync()).toEqual(kept("IC_b"));
 	});
 
 	test("a repeated number is rejected and a valid replacement wins", async () => {

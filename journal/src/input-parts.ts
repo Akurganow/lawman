@@ -246,9 +246,6 @@ function fencedPieces(block: FencedBlock, size: number): FencedBlock[] {
 	return parts;
 }
 
-export const packFenced = (block: FencedBlock, size: number): string[][] =>
-	fencedPieces(block, size).map(render);
-
 // each part between its first line, which names the form, and its last
 export function framed(
 	parts: string[][],

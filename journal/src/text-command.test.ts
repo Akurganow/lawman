@@ -205,6 +205,59 @@ describe("the text command", () => {
 		}
 	});
 
+	test("prints the kept comments of a closed pull request, one of them and all, with a secret masked", async () => {
+		await started(16000, "short");
+		const note = (id: string, at: string, body: string) =>
+			seed((d) =>
+				d.run(
+					"INSERT INTO closed_specs (precinct, number, id, author, at, body, approved) VALUES ('main', 8, ?, 'bot', ?, ?, 0)",
+					[id, at, body],
+				),
+			);
+		note("IC_c", T(12), "third");
+		note("IC_b", AT, `second ${TOKEN}`);
+		note("IC_a", AT, "first");
+		const block = (at: string, id: string, body: string) =>
+			`comment at=${at}\n~~~comment\nid="${id}" author="bot"\n${body}\n~~~\n`;
+		const framed = (inner: string) =>
+			`lawman input 1 text part 1 of 1\n${inner}end part 1 of 1\n`;
+		const second = block(AT, "IC_b", `second ${LABEL}`);
+		expect((await text("main", "pull", "8", "comment", AT, "2")).out).toBe(
+			framed(second),
+		);
+		expect((await text("main", "pull", "8", "all")).out).toBe(
+			framed(
+				block(AT, "IC_a", "first") + second + block(T(12), "IC_c", "third"),
+			),
+		);
+	});
+
+	test("prints the body and the comments of an open pull request with `all`, and exits 1 for one the journal lacks", async () => {
+		await started(16000, "short");
+		seed((d) => {
+			d.run(
+				"INSERT INTO pulls (precinct, number, issues, spec, body) VALUES ('main', 8, '', '', 'pull text')",
+			);
+			d.run(
+				"INSERT INTO comments (precinct, kind, number, id, at, body) VALUES ('main', 'pull', 8, 'IC_a', ?, 'first')",
+				[AT],
+			);
+		});
+		expect(content((await text("main", "pull", "8", "all")).out)).toEqual([
+			"~~~pull",
+			"pull text",
+			"~~~",
+			`comment at=${AT}`,
+			"~~~comment",
+			'id="IC_a" author=null',
+			"first",
+			"~~~",
+		]);
+		const r = await text("main", "pull", "9", "all");
+		expect(r).toMatchObject({ code: 1, out: "" });
+		expect(r.err).toContain("the journal holds no comments");
+	});
+
 	test("exits 1 for a part out of range", async () => {
 		await started(16000, "alpha");
 		const r = await text("main", "issue", "3", "body", "--part", "2");

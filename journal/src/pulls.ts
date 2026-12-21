@@ -8,6 +8,7 @@ import {
 	type TextDone,
 	withheldCount,
 } from "./cache-text";
+import { keepingSpecs } from "./closed-specs";
 import { inTransaction, isConstraint, now, registered, withDb } from "./db";
 import {
 	authorLogin,
@@ -316,7 +317,7 @@ export async function syncPulls(
 	return withDb((db) => {
 		try {
 			inTransaction(db, () => {
-				replacePulls(db, name, read);
+				keepingSpecs(db, name, () => replacePulls(db, name, read));
 				db.run("UPDATE precincts SET pulls_synced_at = ? WHERE name = ?", [
 					now(),
 					name,

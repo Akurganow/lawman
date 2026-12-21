@@ -145,4 +145,18 @@ export const MIGRATIONS: string[] = [
   -- precinct counts as not synced for pull requests until its next sync fills them
   UPDATE precincts SET pulls_synced_at = NULL;
   `,
+	// the comments of the pull requests that left the open list with a spec
+	// approved: 1 on the final spec when a decider had approved it, 0 on every other comment
+	`
+  CREATE TABLE closed_specs (
+    precinct TEXT NOT NULL,
+    number   INTEGER NOT NULL,
+    id       TEXT NOT NULL,
+    author   TEXT,
+    at       TEXT NOT NULL,
+    body     TEXT NOT NULL,
+    url      TEXT,
+    approved INTEGER NOT NULL,
+    PRIMARY KEY (precinct, number, id));
+  `,
 ];
