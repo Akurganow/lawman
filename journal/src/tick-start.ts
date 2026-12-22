@@ -1,5 +1,7 @@
 import type { Database } from "bun:sqlite";
-import { isFresh, reconcileAlarms, type Synced } from "./alarms";
+import { and, eq, isNull } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { isFresh, reconcileAlarms } from "./alarms";
 import { check, count, fits, parseArgs, parsePart, printPart } from "./args";
 import { CleanFailed, printCached, type TextKind as Text } from "./cache-text";
 import { caseStage } from "./cases";
@@ -34,6 +36,7 @@ import {
 	serves,
 } from "./precedent-file";
 import { pullLine, stageOf } from "./pull-stage";
+import { dispatches, issues, precincts, roles, ticks } from "./schema";
 
 const TICK_INPUT_USAGE = "tick input (<id> [--part <k>]|--role <r> --part <k>)";
 const START_USAGE = "tick start --role <r> --order <id>";
@@ -167,14 +170,17 @@ async function caseTexts(
 ): Promise<{ blocks: Block[]; selfs: string[] }> {
 	const blocks: Block[] = [];
 	const selfs: string[] = [];
+	const orm = drizzle(db);
 	for (const [kind, n] of texts) {
-		const title =
+		const row =
 			kind === "issue"
-				? (db
-						.query("SELECT title FROM issues WHERE precinct = ? AND issue = ?")
-						.get(precinct, n) as { title: string } | null)
-				: null;
-		const cleanTitle = title === null ? null : await characters(title.title);
+				? orm
+						.select({ title: issues.title })
+						.from(issues)
+						.where(and(eq(issues.precinct, precinct), eq(issues.issue, n)))
+						.get()
+				: undefined;
+		const cleanTitle = row === undefined ? null : await characters(row.title);
 		let cached: Block[] | null = null;
 		try {
 			cached = await printCached(db, precinct, kind, n, size);
@@ -245,10 +251,11 @@ class Output {
 function storeParts(t: Tick, blocks: Block[], size: number): string[] {
 	const parts = framed(pack(blocks, size), () => `role=${t.role} tick=${t.id}`);
 	withDb((db) =>
-		db.run("UPDATE ticks SET parts = ? WHERE id = ?", [
-			JSON.stringify(parts),
-			t.id,
-		]),
+		drizzle(db)
+			.update(ticks)
+			.set({ parts: JSON.stringify(parts) })
+			.where(eq(ticks.id, t.id))
+			.run(),
 	);
 	return parts;
 }
@@ -267,15 +274,18 @@ function ended(
 	const stamp = now();
 	withDb((db) =>
 		inTransaction(db, () => {
-			db.run(
-				"UPDATE ticks SET ended_at = ?, outcome = ?, report = ?, parts = NULL WHERE id = ? AND ended_at IS NULL",
-				[stamp, outcome, report, t.id],
-			);
+			const orm = drizzle(db);
+			orm
+				.update(ticks)
+				.set({ ended_at: stamp, outcome, report, parts: null })
+				.where(and(eq(ticks.id, t.id), isNull(ticks.ended_at)))
+				.run();
 			if (order !== null)
-				db.run(
-					"UPDATE dispatches SET outcome = ?, closed_at = ? WHERE id = ? AND outcome IS NULL",
-					[outcome, stamp, order],
-				);
+				orm
+					.update(dispatches)
+					.set({ outcome, closed_at: stamp })
+					.where(and(eq(dispatches.id, order), isNull(dispatches.outcome)))
+					.run();
 		}),
 	);
 	const lines = [
@@ -296,9 +306,14 @@ function cacheHead(
 	p: string,
 	started: string,
 ): { alarms: string[]; stale: string[]; behind: (typeof CACHES)[number][] } {
-	const row = (db
-		.query("SELECT synced_at, pulls_synced_at FROM precincts WHERE name = ?")
-		.get(p) as Synced | null) ?? { synced_at: null, pulls_synced_at: null };
+	const row = drizzle(db)
+		.select({
+			synced_at: precincts.synced_at,
+			pulls_synced_at: precincts.pulls_synced_at,
+		})
+		.from(precincts)
+		.where(eq(precincts.name, p))
+		.get() ?? { synced_at: null, pulls_synced_at: null };
 	const at = { issues: row.synced_at, pulls: row.pulls_synced_at };
 	const behind = CACHES.filter((k) => (at[k] ?? "") < started);
 	return {
@@ -370,23 +385,22 @@ type Status = "decides-nothing" | "in-force";
 // decides nothing while its issue is open or fixed.
 const issueLife = (db: Database, precinct: string): Map<number, Status> =>
 	new Map(
-		(
-			db
-				.query(
-					"SELECT issue, state, state_reason FROM issues WHERE precinct = ?",
-				)
-				.all(precinct) as {
-				issue: number;
-				state: string;
-				state_reason: string | null;
-			}[]
-		).map((r) => [
-			r.issue,
-			r.state === "OPEN" ||
-			(r.state === "CLOSED" && r.state_reason === "COMPLETED")
-				? "decides-nothing"
-				: "in-force",
-		]),
+		drizzle(db)
+			.select({
+				issue: issues.issue,
+				state: issues.state,
+				state_reason: issues.state_reason,
+			})
+			.from(issues)
+			.where(eq(issues.precinct, precinct))
+			.all()
+			.map((r) => [
+				r.issue,
+				r.state === "OPEN" ||
+				(r.state === "CLOSED" && r.state_reason === "COMPLETED")
+					? "decides-nothing"
+					: "in-force",
+			]),
 	);
 
 // The status of a dismissal for a role that gets all of them. An issue the cache does not
@@ -518,13 +532,18 @@ export async function tickStart(args: string[]): Promise<number> {
 	const t: Tick = {
 		role,
 		// the precinct is on the row from the start, so a stop before the take still counts on it
-		id: withDb((db) =>
-			Number(
-				db.run(
-					"INSERT INTO ticks (role, started_at, precinct, department) VALUES (?, ?, ?, ?)",
-					[role, stamp, order.precinct, order.department],
-				).lastInsertRowid,
-			),
+		id: withDb(
+			(db) =>
+				drizzle(db)
+					.insert(ticks)
+					.values({
+						role,
+						started_at: stamp,
+						precinct: order.precinct,
+						department: order.department,
+					})
+					.returning({ id: ticks.id })
+					.get().id,
 		),
 	};
 	const o = opening(config, t, order);
@@ -538,7 +557,11 @@ export async function tickStart(args: string[]): Promise<number> {
 	const stop = (outcome: string, report: string) => {
 		withDb((db) =>
 			inTransaction(db, () => {
-				db.run("UPDATE roles SET checks = 0 WHERE name = ?", [role]);
+				drizzle(db)
+					.update(roles)
+					.set({ checks: 0 })
+					.where(eq(roles.name, role))
+					.run();
 				judge(db);
 			}),
 		);
@@ -564,7 +587,11 @@ export async function tickStart(args: string[]): Promise<number> {
 		inTransaction(db, () => {
 			const took = takeOrder(db, role, id, stamp);
 			if (took)
-				db.run("UPDATE ticks SET dispatch = ? WHERE id = ?", [id, t.id]);
+				drizzle(db)
+					.update(ticks)
+					.set({ dispatch: id })
+					.where(eq(ticks.id, t.id))
+					.run();
 			judge(db);
 			return took;
 		}),
@@ -729,28 +756,23 @@ export async function tickStart(args: string[]): Promise<number> {
 	return EXIT.OK;
 }
 
-type TickRow = {
-	role: string;
-	started_at: string;
-	ended_at: string | null;
-	dispatch: number | null;
-	parts: string | null;
-};
+// the tick with this id, nothing when there is none or it has ended
+export const openTickOf = (id: number) =>
+	withDb((db) =>
+		drizzle(db)
+			.select()
+			.from(ticks)
+			.where(and(eq(ticks.id, id), isNull(ticks.ended_at)))
+			.get(),
+	);
 
 export async function tickInput(args: string[]): Promise<number> {
 	if (args[0] === "--role")
 		return (await import("./role-entry")).rolePartCommand(args);
 	const { pos, opt } = parseArgs(args, 1, [], TICK_INPUT_USAGE, ["part"]);
 	const id = count(pos[0], "id", 1);
-	const row = withDb(
-		(db) =>
-			db
-				.query(
-					"SELECT role, started_at, ended_at, dispatch, parts FROM ticks WHERE id = ?",
-				)
-				.get(id) as TickRow | null,
-	);
-	if (row === null || row.ended_at !== null)
+	const row = openTickOf(id);
+	if (row === undefined)
 		throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
 	const stored = JSON.parse(row.parts ?? "[]") as string[];
 	// the part asked for; part 1 without the option
@@ -761,16 +783,21 @@ export async function tickInput(args: string[]): Promise<number> {
 	const orderId = row.dispatch;
 	if (input === undefined || orderId === null)
 		throw new Fail(EXIT.USAGE, `tick ${id} has no order or input to print`);
-	const order = withDb(
-		(db) =>
-			db
-				.query(
-					`SELECT d.id, d.precinct, p.repo, d.department, d.issue FROM dispatches d
-             JOIN precincts p ON p.name = d.precinct WHERE d.id = ?`,
-				)
-				.get(orderId) as Taken | null,
+	const order = withDb((db) =>
+		drizzle(db)
+			.select({
+				id: dispatches.id,
+				precinct: dispatches.precinct,
+				repo: precincts.repo,
+				department: dispatches.department,
+				issue: dispatches.issue,
+			})
+			.from(dispatches)
+			.innerJoin(precincts, eq(precincts.name, dispatches.precinct))
+			.where(eq(dispatches.id, orderId))
+			.get(),
 	);
-	if (order === null)
+	if (order === undefined)
 		throw new Fail(EXIT.USAGE, `tick ${id} has no order or input to print`);
 	const config = readConfig();
 	const size = inputChars(config);

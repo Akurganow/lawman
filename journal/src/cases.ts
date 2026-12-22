@@ -1,4 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { and, eq, param } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { usage } from "./args";
 import {
 	type ClerkCase,
@@ -15,6 +17,7 @@ import { dismissalsSince, dismissible } from "./dismissal";
 import { readConfig } from "./input-files";
 import { holdsPrecedent, holdsRule } from "./law-sections";
 import { leadOrigins, symbolOf } from "./leads";
+import { issues, markers as markersTable } from "./schema";
 
 const CASE_USAGE = "case <precinct> <issue>";
 
@@ -92,13 +95,17 @@ export function rulingCommentOf(
 ): { body: string; at: string; url: string | null } | undefined {
 	const rank = Number(ord.split("|")[ORD_RANK_PART]);
 	if (rank < 1) return undefined;
-	const raw = (
-		db
-			.query(
-				"SELECT raw FROM markers WHERE precinct = ? AND issue = ? AND ord = ?",
-			)
-			.get(precinct, issue, ord) as { raw: string } | null
-	)?.raw;
+	const raw = drizzle(db)
+		.select({ raw: markersTable.raw })
+		.from(markersTable)
+		.where(
+			and(
+				eq(markersTable.precinct, precinct),
+				eq(markersTable.issue, issue),
+				eq(markersTable.ord, ord),
+			),
+		)
+		.get()?.raw;
 	const comment = db
 		.query(
 			"SELECT body, at, url FROM comments WHERE precinct = ? AND kind = 'issue' AND number = ? ORDER BY at, rowid LIMIT 1 OFFSET ?",
@@ -199,18 +206,22 @@ export function caseOf(
 }
 
 export function markersOf(db: Database, precinct: string, issue: number) {
-	return (
-		db
-			.query(
-				"SELECT role, stage, fields, ord FROM markers WHERE precinct = ? AND issue = ?",
-			)
-			.all(precinct, issue) as (Omit<CaseMarker, "fields"> & {
-			fields: string;
-		})[]
-	).map((m) => ({
-		...m,
-		fields: JSON.parse(m.fields) as Record<string, string>,
-	}));
+	return drizzle(db)
+		.select({
+			role: markersTable.role,
+			stage: markersTable.stage,
+			fields: markersTable.fields,
+			ord: markersTable.ord,
+		})
+		.from(markersTable)
+		.where(
+			and(eq(markersTable.precinct, precinct), eq(markersTable.issue, issue)),
+		)
+		.all()
+		.map((m) => ({
+			...m,
+			fields: JSON.parse(m.fields) as Record<string, string>,
+		}));
 }
 
 export const leadPlace = (ord: string) =>
@@ -293,23 +304,24 @@ type CaseStage = {
 };
 
 // The stage of one cached issue. An issue missing from the cache fails with code 1.
-// The command's argument goes to the lookup as it came, as before.
+// The lookup takes the argument as it came, and param() lets a string past the column's type:
+// SQLite finds no issue for 0x5, where Number() would name issue 5.
 export function caseStage(
 	db: Database,
 	name: string,
 	asked: number | string,
 ): CaseStage {
 	const issue = Number(asked);
-	const row = db
-		.query(
-			"SELECT state, answer, answer_id FROM issues WHERE precinct = ? AND issue = ?",
-		)
-		.get(name, asked) as {
-		state: string;
-		answer: string | null;
-		answer_id: string | null;
-	} | null;
-	if (row === null)
+	const row = drizzle(db)
+		.select({
+			state: issues.state,
+			answer: issues.answer,
+			answer_id: issues.answer_id,
+		})
+		.from(issues)
+		.where(and(eq(issues.precinct, name), eq(issues.issue, param(asked))))
+		.get();
+	if (row === undefined)
 		throw new Fail(
 			EXIT.USAGE,
 			`unknown issue ${name} #${asked} is missing from the cache`,

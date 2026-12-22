@@ -127,6 +127,9 @@ function enableWal(db: Database): void {
 
 export function open(path: string = dbPath()): Database {
 	const db = new Database(path);
+	// drizzle prepares every query anew through prepare() and never finalizes the statement, and a
+	// statement left open keeps the file open after close(). query() caches and close() frees it.
+	db.prepare = db.query as typeof db.prepare;
 	try {
 		db.run(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
 		enableWal(db);

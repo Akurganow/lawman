@@ -1,4 +1,7 @@
 import type { Database } from "bun:sqlite";
+import { and, gt, isNotNull } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { precincts } from "./schema";
 
 // What a precinct lacks when its constitution cannot be used. This module owns the fact:
 // the duty desk records it, the alarm names it, and the roles end their orders with its slug.
@@ -28,11 +31,12 @@ export const lackText = (cause: Lack) =>
 // the precincts whose constitution is recorded as unusable
 export const lackingPrecincts = (db: Database): Set<string> =>
 	new Set(
-		(
-			db
-				.query(
-					"SELECT name FROM precincts WHERE weight > 0 AND constitution_cause IS NOT NULL",
-				)
-				.all() as { name: string }[]
-		).map((r) => r.name),
+		drizzle(db)
+			.select({ name: precincts.name })
+			.from(precincts)
+			.where(
+				and(gt(precincts.weight, 0), isNotNull(precincts.constitution_cause)),
+			)
+			.all()
+			.map((r) => r.name),
 	);

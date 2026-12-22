@@ -34,6 +34,12 @@ bun run test
 
 `bun run test` also checks the links from the skills to the law. A red result there means a skill names a section that its role does not read, or that left the law.
 
+### Write a query
+
+- Write a new query with [Drizzle](https://orm.drizzle.team) over the tables of `journal/src/schema.ts`.
+- Write the query as SQL text when Drizzle would need a raw `sql` fragment for it. Simple arithmetic on columns, such as `credit + weight`, may stay a fragment.
+- Describe a new column in two places: a migration in `journal/src/migrations.ts` and `journal/src/schema.ts`. A test compares the two.
+
 ### Checks before each commit
 
 `bun install` in `journal/` also installs a git pre-commit hook with [lefthook](https://lefthook.dev). Git keeps one hook for every worktree of a clone, and the hook runs the tools of the worktree's own `journal/node_modules/`. Run `bun install` in each worktree: without it a commit fails with `No such file or directory`. A commit that prints `Can't find lefthook in PATH` ran no check: run `./node_modules/.bin/lefthook install` in `journal/`. The hook is set in `lefthook.yml` at the repository root and runs two checks:

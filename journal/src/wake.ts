@@ -1,7 +1,10 @@
+import { eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { check, parseArgs } from "./args";
 import { EXIT, now, withDb } from "./db";
 import { takeableOrders } from "./dispatch";
 import { DUTY_DESK } from "./input-roles";
+import { roles } from "./schema";
 
 // No work prints nothing and loads nothing, so the idle check stays the same
 // and fast. Work loads the parser inside this command only.
@@ -13,10 +16,16 @@ export function wake(args: string[]): number | Promise<number> {
 	const orders = withDb((db) => {
 		const orders = takeableOrders(db, roleName);
 		// a check that finds an order counts toward no-progress, one that finds none starts again
-		db.run(
-			"UPDATE roles SET checked_at = ?, checks = CASE WHEN ? THEN checks ELSE CASE WHEN ? THEN checks + 1 ELSE 0 END END WHERE name = ?",
-			[stamp, roleName === DUTY_DESK, orders.length > 0, roleName],
-		);
+		const checks = orders.length > 0 ? sql`${roles.checks} + 1` : 0;
+		drizzle(db)
+			.update(roles)
+			.set({
+				checked_at: stamp,
+				// the duty desk takes no orders, and an undefined value leaves its count as it is
+				checks: roleName === DUTY_DESK ? undefined : checks,
+			})
+			.where(eq(roles.name, roleName))
+			.run();
 		return orders;
 	});
 	if (orders.length === 0 && roleName !== DUTY_DESK) return EXIT.OK;

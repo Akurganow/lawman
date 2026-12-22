@@ -1,4 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { check, count, parseArgs, subcommand, usage } from "./args";
 import {
 	EXIT,
@@ -9,6 +11,7 @@ import {
 	requirePrecinct,
 	withDb,
 } from "./db";
+import { precincts, roles } from "./schema";
 
 const PRECINCT_USAGE =
 	"precinct <add <name> --repo <owner/repo> --weight <n>|set <name> [--weight <n>] [--repo <owner/repo>]|list>";
@@ -19,11 +22,7 @@ function precinctAdd(db: Database, args: string[]): void {
 	const repo = check("repo", opt.repo);
 	const weight = count(opt.weight, "weight", 0);
 	try {
-		db.run("INSERT INTO precincts (name, repo, weight) VALUES (?, ?, ?)", [
-			name,
-			repo,
-			weight,
-		]);
+		drizzle(db).insert(precincts).values({ name, repo, weight }).run();
 	} catch (e) {
 		if (!isConstraint(e)) throw e;
 		throw new Fail(
@@ -45,37 +44,40 @@ function precinctSet(db: Database, args: string[]): void {
 	const weight =
 		opt.weight === undefined ? undefined : count(opt.weight, "weight", 0);
 	const repo = opt.repo === undefined ? undefined : check("repo", opt.repo);
+	const orm = drizzle(db);
 	inTransaction(db, () => {
 		requirePrecinct(db, name);
 		if (repo !== undefined) {
 			try {
-				db.run("UPDATE precincts SET repo = ? WHERE name = ?", [repo, name]);
+				orm
+					.update(precincts)
+					.set({ repo })
+					.where(eq(precincts.name, name))
+					.run();
 			} catch (e) {
 				if (!isConstraint(e)) throw e;
 				throw new Fail(EXIT.USAGE, `repo already registered: ${repo}`);
 			}
 		}
 		if (weight !== undefined) {
-			db.run("UPDATE precincts SET weight = ? WHERE name = ?", [weight, name]);
-			db.run("UPDATE precincts SET credit = 0");
+			orm
+				.update(precincts)
+				.set({ weight })
+				.where(eq(precincts.name, name))
+				.run();
+			orm.update(precincts).set({ credit: 0 }).run();
 		}
 	});
 }
 
 function precinctList(db: Database, args: string[]): void {
 	if (args.length > 0) throw usage(PRECINCT_USAGE);
-	const rows = db
-		.query(
-			"SELECT name, repo, weight, credit, synced_at FROM precincts ORDER BY name",
-		)
+	const rows = drizzle(db)
+		.select()
+		.from(precincts)
+		.orderBy(precincts.name)
 		.all();
-	for (const r of rows as {
-		name: string;
-		repo: string;
-		weight: number;
-		credit: number;
-		synced_at: string | null;
-	}[]) {
+	for (const r of rows) {
 		out(r.name, r.repo, r.weight, r.credit, r.synced_at ?? "");
 	}
 }
@@ -100,7 +102,7 @@ export function role(args: string[]): void {
 		const { pos } = parseArgs(args.slice(1), 1, [], text);
 		const name = check("role", pos[0]);
 		withDb((db) => {
-			db.run("DELETE FROM roles WHERE name = ?", [name]);
+			drizzle(db).delete(roles).where(eq(roles.name, name)).run();
 		});
 		return;
 	}
@@ -109,10 +111,14 @@ export function role(args: string[]): void {
 	const name = check("role", pos[0]);
 	const minutes = count(opt.every, "minutes", 1);
 	withDb((db) => {
-		db.run(
-			"INSERT INTO roles (name, every_minutes) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET every_minutes = excluded.every_minutes",
-			[name, minutes],
-		);
+		drizzle(db)
+			.insert(roles)
+			.values({ name, every_minutes: minutes })
+			.onConflictDoUpdate({
+				target: roles.name,
+				set: { every_minutes: minutes },
+			})
+			.run();
 	});
 }
 
@@ -122,16 +128,21 @@ export function creditVisit(
 	admitted: string[],
 	chosen: string,
 ): void {
-	const bump = db.query(
-		"UPDATE precincts SET credit = credit + weight WHERE name = ? RETURNING weight",
-	);
+	const orm = drizzle(db);
+	const bump = (name: string) =>
+		orm
+			.update(precincts)
+			.set({ credit: sql`${precincts.credit} + ${precincts.weight}` })
+			.where(eq(precincts.name, name))
+			.returning({ weight: precincts.weight })
+			.get();
 	const total = admitted.reduce(
-		(sum, name) =>
-			sum + ((bump.get(name) as { weight: number } | null)?.weight ?? 0),
+		(sum, name) => sum + (bump(name)?.weight ?? 0),
 		0,
 	);
-	db.run("UPDATE precincts SET credit = credit - ? WHERE name = ?", [
-		total,
-		chosen,
-	]);
+	orm
+		.update(precincts)
+		.set({ credit: sql`${precincts.credit} - ${total}` })
+		.where(eq(precincts.name, chosen))
+		.run();
 }

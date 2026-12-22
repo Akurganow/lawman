@@ -1,4 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { count, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { answerOf, hasMarkerLine, MARKER_PREFIX } from "./answer";
 import { check, parseArgs, usage } from "./args";
 import {
@@ -28,6 +30,11 @@ import {
 	stripCr,
 } from "./markers";
 import { syncPulls } from "./pulls";
+import {
+	issues as issuesTable,
+	markers as markersTable,
+	precincts,
+} from "./schema";
 import { readIssues, type SyncIssue, syncInput } from "./sync-issues";
 
 const SYNC_USAGE = "sync <precinct> --author <login> [--reset | --pulls]";
@@ -84,22 +91,23 @@ function storeMarkers(
 	stats: SyncStats,
 ): void {
 	const { markers, leadOrigin } = collectIssueMarkers(issue, trusted);
+	const orm = drizzle(db);
 	for (const { ord, marker } of markers) {
 		const isLead = marker.stage === "lead";
-		db.run(
-			"INSERT INTO markers (precinct, issue, ord, role, stage, department, lead_id, fields, raw) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-			[
-				name,
-				issue.number,
+		orm
+			.insert(markersTable)
+			.values({
+				precinct: name,
+				issue: issue.number,
 				ord,
-				marker.role,
-				marker.stage,
-				isLead ? (marker.fields.department ?? null) : null,
-				isLead ? (marker.fields.id ?? null) : null,
-				JSON.stringify(marker.fields),
-				marker.raw,
-			],
-		);
+				role: marker.role,
+				stage: marker.stage,
+				department: isLead ? (marker.fields.department ?? null) : null,
+				lead_id: isLead ? (marker.fields.id ?? null) : null,
+				fields: JSON.stringify(marker.fields),
+				raw: marker.raw,
+			})
+			.run();
 	}
 	stats.leads += leadOrigin ? 1 : 0;
 	stats.markers += markers.length;
@@ -129,25 +137,25 @@ function storeIssue(
 	stats: SyncStats,
 ): void {
 	const answer = answerOf(issue, trust.trusted, trust.writers);
-	db.run(
-		"INSERT INTO issues (precinct, issue, state, state_reason, title, created_at, closed_at, replied_at, answer, answer_id, body, url, raw_sha, withheld) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-		[
-			name,
-			issue.number,
-			issue.state,
-			issue.stateReason,
-			issue.title,
-			issue.createdAt,
-			issue.closedAt,
-			repliedAt(issue),
-			answer?.answer ?? null,
-			answer?.id ?? null,
-			text.body.text,
-			issue.url,
-			text.body.sha,
-			Number(text.body.withheld),
-		],
-	);
+	drizzle(db)
+		.insert(issuesTable)
+		.values({
+			precinct: name,
+			issue: issue.number,
+			state: issue.state,
+			state_reason: issue.stateReason,
+			title: issue.title,
+			created_at: issue.createdAt,
+			closed_at: issue.closedAt,
+			replied_at: repliedAt(issue),
+			answer: answer?.answer ?? null,
+			answer_id: answer?.id ?? null,
+			body: text.body.text,
+			url: issue.url,
+			raw_sha: text.body.sha,
+			withheld: Number(text.body.withheld),
+		})
+		.run();
 	storeComments(db, name, "issue", issue.number, text.comments, syncInput);
 	storeMarkers(db, name, issue, trust.trusted, stats);
 	stats.issues++;
@@ -169,20 +177,24 @@ function replaceCache(
 		foreign: 0,
 	};
 	requirePrecinct(db, name);
-	const cached = db
-		.query("SELECT count(*) AS n FROM issues WHERE precinct = ?")
-		.get(name) as { n: number };
-	if (issues.length === 0 && cached.n > 0 && !reset)
+	const orm = drizzle(db);
+	const cached = orm
+		.select({ n: count() })
+		.from(issuesTable)
+		.where(eq(issuesTable.precinct, name))
+		.get();
+	if (issues.length === 0 && (cached?.n ?? 0) > 0 && !reset)
 		throw syncInput("empty list over a filled cache needs --reset");
-	db.run("DELETE FROM markers WHERE precinct = ?", [name]);
-	db.run("DELETE FROM issues WHERE precinct = ?", [name]);
+	orm.delete(markersTable).where(eq(markersTable.precinct, name)).run();
+	orm.delete(issuesTable).where(eq(issuesTable.precinct, name)).run();
 	dropComments(db, name, "issue");
 	for (const [issue, text] of texts)
 		storeIssue(db, name, issue, text, trust, stats);
-	db.run(
-		"UPDATE precincts SET synced_at = ?, foreign_markers = ? WHERE name = ?",
-		[now(), stats.foreign, name],
-	);
+	orm
+		.update(precincts)
+		.set({ synced_at: now(), foreign_markers: stats.foreign })
+		.where(eq(precincts.name, name))
+		.run();
 	return stats;
 }
 

@@ -1,4 +1,6 @@
 import type { Database } from "bun:sqlite";
+import { and, eq, isNotNull } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import pkg from "../package.json";
 import { fits } from "./args";
 import { cleanCharacters, countSecretMarks } from "./clean";
@@ -11,6 +13,7 @@ import {
 	type FencedBlock,
 	fencedBlock,
 } from "./input-parts";
+import { comments, issues, pulls } from "./schema";
 
 export type TextKind = "issue" | "pull";
 export type CommentText = {
@@ -36,18 +39,21 @@ const shaOf = (raw: string) =>
 
 // what the cache of the precinct holds, by the hash of the raw text each cleaned text came from
 function priorTexts(db: Database, precinct: string): Map<string, Done> {
+	const orm = drizzle(db);
 	const prior = new Map<string, Done>();
-	for (const table of ["issues", "pulls", "comments"])
-		for (const r of db
-			.query(
-				`SELECT raw_sha AS sha, body AS text, withheld FROM ${table} WHERE precinct = ? AND raw_sha IS NOT NULL`,
-			)
-			.all(precinct) as { sha: string; text: string; withheld: number }[])
-			prior.set(r.sha, {
-				text: r.text,
-				sha: r.sha,
-				withheld: r.withheld === 1,
-			});
+	for (const table of [issues, pulls, comments])
+		for (const r of orm
+			.select({
+				sha: table.raw_sha,
+				text: table.body,
+				withheld: table.withheld,
+			})
+			.from(table)
+			.where(and(eq(table.precinct, precinct), isNotNull(table.raw_sha)))
+			.all()) {
+			const sha = r.sha as string;
+			prior.set(sha, { text: r.text, sha, withheld: r.withheld === 1 });
+		}
 	return prior;
 }
 
@@ -103,10 +109,10 @@ export async function cleaning<T>(work: () => Promise<T>): Promise<T> {
 }
 
 export function dropComments(db: Database, precinct: string, kind: TextKind) {
-	db.run("DELETE FROM comments WHERE precinct = ? AND kind = ?", [
-		precinct,
-		kind,
-	]);
+	drizzle(db)
+		.delete(comments)
+		.where(and(eq(comments.precinct, precinct), eq(comments.kind, kind)))
+		.run();
 }
 
 export function storeComments(
@@ -114,37 +120,33 @@ export function storeComments(
 	precinct: string,
 	kind: TextKind,
 	number: number,
-	comments: CommentDone[],
+	texts: CommentDone[],
 	reject: (why: string) => Fail,
 ): void {
-	for (const c of comments) {
+	const orm = drizzle(db);
+	for (const c of texts) {
 		try {
-			db.run(
-				"INSERT INTO comments (precinct, kind, number, id, author, at, body, raw_sha, withheld, url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-				[
+			orm
+				.insert(comments)
+				.values({
 					precinct,
 					kind,
 					number,
-					c.id,
-					c.author,
-					c.at,
-					c.done.text,
-					c.done.sha,
-					Number(c.done.withheld),
-					c.url ?? null,
-				],
-			);
+					id: c.id,
+					author: c.author,
+					at: c.at,
+					body: c.done.text,
+					raw_sha: c.done.sha,
+					withheld: Number(c.done.withheld),
+					url: c.url ?? null,
+				})
+				.run();
 		} catch (e) {
 			if (!isConstraint(e)) throw e;
 			throw reject(`a comment id repeats on #${number}`);
 		}
 	}
 }
-
-const BODY: Record<TextKind, string> = {
-	issue: "SELECT body FROM issues WHERE precinct = ? AND issue = ?",
-	pull: "SELECT body FROM pulls WHERE precinct = ? AND number = ?",
-};
 
 // id and author come from the host, so they stay inside the fence as JSON strings
 async function header(c: CommentText): Promise<string> {
@@ -200,22 +202,43 @@ export function parseTextWords(words: string[]): TextKey | null {
 	return null;
 }
 
-type CommentRow = {
-	id: string;
-	author: string | null;
-	at: string;
-	body: string;
-};
+export function bodyOf(
+	db: Database,
+	{ precinct, kind, number }: Omit<TextKey, "part">,
+): string | null {
+	const table = kind === "issue" ? issues : pulls;
+	const id = kind === "issue" ? issues.issue : pulls.number;
+	const row = drizzle(db)
+		.select({ body: table.body })
+		.from(table)
+		.where(and(eq(table.precinct, precinct), eq(id, number)))
+		.get();
+	return row?.body ?? null;
+}
 
-const COMMENTS =
-	"SELECT id, author, at, body FROM comments WHERE precinct = ? AND kind = ? AND number = ?";
-
-const bodyOf = (db: Database, k: Omit<TextKey, "part">) =>
-	(
-		db.query(BODY[k.kind]).get(k.precinct, k.number) as {
-			body: string;
-		} | null
-	)?.body ?? null;
+// The cached comments of an issue or a pull request, by time and then by id.
+const cachedComments = (
+	db: Database,
+	{ precinct, kind, number }: Omit<TextKey, "part">,
+) =>
+	drizzle(db)
+		.select({
+			id: comments.id,
+			author: comments.author,
+			at: comments.at,
+			body: comments.body,
+		})
+		.from(comments)
+		.where(
+			and(
+				eq(comments.precinct, precinct),
+				eq(comments.kind, kind),
+				eq(comments.number, number),
+			),
+		)
+		.orderBy(comments.at, comments.id)
+		.all();
+type CommentRow = ReturnType<typeof cachedComments>[number];
 
 // A comment's block carries its `comment at=` line.
 async function commentBlock(c: CommentRow): Promise<FencedBlock> {
@@ -242,16 +265,14 @@ export async function printCached(
 	const key = { precinct, kind, number };
 	const body = bodyOf(db, key);
 	if (body === null) return null;
-	const comments = db
-		.query(`${COMMENTS} ORDER BY at, id`)
-		.all(precinct, kind, number) as CommentRow[];
+	const cached = cachedComments(db, key);
 	return cleaning(async () => {
 		const blocks = [
 			fit(fencedBlock(kind, body), { ...key, part: "body" }, size),
 		];
 		let j = 0;
 		let at: string | null = null;
-		for (const c of comments) {
+		for (const c of cached) {
 			j = c.at === at ? j + 1 : 1;
 			at = c.at;
 			blocks.push(
@@ -264,16 +285,11 @@ export async function printCached(
 
 // The comments of an issue or a pull request, by time and then by id. An older version may
 // have cleaned the kept ones, so the character layer of this version reads them again.
-async function commentsOf(
-	db: Database,
-	{ precinct, kind, number }: TextKey,
-): Promise<CommentRow[]> {
-	const cached = db
-		.query(`${COMMENTS} ORDER BY at, id`)
-		.all(precinct, kind, number) as CommentRow[];
-	if (kind === "issue" || cached.length > 0) return cached;
+async function commentsOf(db: Database, key: TextKey): Promise<CommentRow[]> {
+	const cached = cachedComments(db, key);
+	if (key.kind === "issue" || cached.length > 0) return cached;
 	return Promise.all(
-		keptComments(db, precinct, number).map(async (c) => ({
+		keptComments(db, key.precinct, key.number).map(async (c) => ({
 			...c,
 			body: await cleanCharacters(c.body),
 		})),
