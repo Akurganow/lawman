@@ -4,6 +4,34 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.1 - 2026-12-22
+#### Bug Fixes
+- (**journal**) add drizzle-orm to the third-party notices (a6ee62c)
+#### Build system
+- (**journal**) add drizzle-orm 0.45.4 (73a2c79)
+#### Refactoring
+- (**journal**) shorten the Drizzle queries and name them plainly (86d622d)
+- (**journal**) write the kept spec queries with Drizzle (d116467)
+- (**journal**) write the pull request stage query with Drizzle (2c1419a)
+- (**journal**) write the address queries with Drizzle (1c79e76)
+- (**journal**) write the last visits query with Drizzle (dc82d25)
+- (**journal**) write the precedent queries with Drizzle (b4da2ab)
+- (**journal**) write the relations queries with Drizzle (63b3526)
+- (**journal**) write the case and clerk queries with Drizzle (e13cff9)
+- (**journal**) write the sync queries with Drizzle (2e78167)
+- (**journal**) type the columns with a closed set of values (83b0cc7)
+- (**journal**) write the duty desk queries with Drizzle (1927504)
+- (**journal**) write the order and tick queries with Drizzle (949b3c1)
+- (**journal**) write the alarm queries with Drizzle (7933326)
+- (**journal**) write the tick start queries with Drizzle (832827b)
+- (**journal**) write the wake query with Drizzle (86ad0aa)
+- (**journal**) write the kept answer queries with Drizzle (9eb75fb)
+- (**journal**) write the constitution query with Drizzle (0e1c7e4)
+- (**journal**) write the precinct and role queries with Drizzle (d93b825)
+
+- - -
+
+
 ## v4.11.0 - 2026-12-21
 #### Features
 - (**journal**) show the approved spec of a merged pull request in the relations (f83fe6a)
