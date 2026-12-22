@@ -211,3 +211,7 @@ export function readStdin(): string {
 export const LEAD_ORIGIN_FROM = `FROM issues i
   JOIN markers m ON m.precinct = i.precinct AND m.issue = i.issue AND m.stage = 'lead'
   WHERE m.ord = (SELECT min(ord) FROM markers WHERE precinct = i.precinct AND issue = i.issue AND stage = 'lead')`;
+
+// the time of a role's last order on each issue or pull request, read in one pass
+export const LAST_ORDERS = `(SELECT precinct, issue, max(at) AS at
+  FROM dispatches WHERE role = ? GROUP BY precinct, issue)`;
