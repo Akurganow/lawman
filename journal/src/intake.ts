@@ -2,7 +2,7 @@ import type { Database } from "bun:sqlite";
 import { check, count, parseArgs } from "./args";
 import { type CaseMarker, markersOf } from "./cases";
 import { hasPair } from "./clerk-jobs";
-import { EXIT, Fail, out, withDb } from "./db";
+import { EXIT, Fail, LAST_ORDERS, out, withDb } from "./db";
 
 const INTAKE_USAGE = "intake <precinct> --issue <n>";
 const RESPONSE_UNIT = "response-unit";
@@ -42,13 +42,13 @@ function candidates(db: Database, precinct: string, issue: number | null) {
 		.query(
 			`SELECT i.issue, i.state, i.replied_at,
            EXISTS (SELECT 1 FROM markers m WHERE m.precinct = i.precinct
-             AND m.issue = i.issue AND m.stage = 'lead') AS led,
-           (SELECT max(d.at) FROM dispatches d
-             WHERE d.role = ? AND d.precinct = i.precinct AND d.issue = i.issue) AS last
-         FROM issues i WHERE i.precinct = ? AND (? IS NULL OR i.issue = ?)
-         ORDER BY last IS NOT NULL, last, i.created_at, i.issue`,
+             AND m.issue = i.issue AND m.stage = 'lead') AS led
+         FROM issues i
+         LEFT JOIN ${LAST_ORDERS} o ON o.precinct = i.precinct AND o.issue = i.issue
+         WHERE i.precinct = ?2 AND (?3 IS NULL OR i.issue = ?3)
+         ORDER BY o.at IS NOT NULL, o.at, i.created_at, i.issue`,
 		)
-		.all(RESPONSE_UNIT, precinct, issue, issue) as Row[];
+		.all(RESPONSE_UNIT, precinct, issue) as Row[];
 }
 
 type IntakeStage = {

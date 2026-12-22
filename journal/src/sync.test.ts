@@ -371,6 +371,7 @@ describe("sync", () => {
 			title: "x",
 			createdAt: CREATED,
 			author: { login: ACTING },
+			comments: [],
 		};
 		const r = sync([issues[0], twin, twin]);
 		expect(r.code).toBe(4);

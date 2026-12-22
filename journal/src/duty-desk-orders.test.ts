@@ -252,8 +252,7 @@ describe("the stale orders", () => {
 		(role) => {
 			setUp({ main: 1 });
 			hostOf("main", STALE);
-			const pulls = PULL_ROLES.includes(role);
-			const first = pulls ? 20 : 10;
+			const first = PULL_ROLES.includes(role) ? 20 : 10;
 			seed((d) => {
 				order(d, "main", role, { issue: first });
 				order(d, "main", role, { issue: first + 1, takenAt: BASE });
@@ -263,17 +262,16 @@ describe("the stale orders", () => {
 			const r = startDesk();
 			expect(r.code).toBe(0);
 			const mine = dispatches().filter((o) => o.role === role);
-			// a pull request that is not in the cache has the stage "none", so its order is stale; an issue has no stage then
-			const absent = pulls ? ["silent", BASE] : [null, null];
 			expect(mine.map((o) => [o.issue, o.outcome, o.closed_at])).toEqual([
 				[first, "silent", BASE],
 				[first + 1, null, null],
 				[first + 2, null, null],
-				[99, ...absent],
+				// the cache holds no such issue or pull request
+				[99, "silent", BASE],
 			]);
 			expect(ticks().map((t) => t.role)).toEqual(["duty-desk"]);
 			expect(reportOf(r.out, "Coverage")).toContain(
-				`closed stale: ${CLOSED_ROLES.map((x) => `${x} ${x === role ? (pulls ? 2 : 1) : 0}`).join(", ")}`,
+				`closed stale: ${CLOSED_ROLES.map((x) => `${x} ${x === role ? 2 : 0}`).join(", ")}`,
 			);
 		},
 	);

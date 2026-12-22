@@ -176,15 +176,7 @@ export function out(...fields: (string | number)[]): void {
 }
 
 export function inTransaction<T>(db: Database, body: () => T): T {
-	db.run("BEGIN IMMEDIATE");
-	try {
-		const result = body();
-		db.run("COMMIT");
-		return result;
-	} catch (e) {
-		db.run("ROLLBACK");
-		throw e;
-	}
+	return db.transaction(body).immediate();
 }
 
 export function withDb<T = void>(body: (db: Database) => T): T {
@@ -219,3 +211,7 @@ export function readStdin(): string {
 export const LEAD_ORIGIN_FROM = `FROM issues i
   JOIN markers m ON m.precinct = i.precinct AND m.issue = i.issue AND m.stage = 'lead'
   WHERE m.ord = (SELECT min(ord) FROM markers WHERE precinct = i.precinct AND issue = i.issue AND stage = 'lead')`;
+
+// the time of the last order on each issue or pull request, read in one pass; ?1 is the role
+export const LAST_ORDERS = `(SELECT precinct, issue, max(at) AS at
+  FROM dispatches WHERE role = ?1 GROUP BY precinct, issue)`;

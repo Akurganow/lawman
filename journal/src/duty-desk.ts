@@ -301,8 +301,9 @@ const openPatrolOrder = (p: string) =>
 
 // Closes the open orders that nobody took and that no role needs any more; the role of a
 // taken order closes it on its own tick. An order is not needed when its stale rule says so,
-// when its role reads the constitution of a precinct that lacks one, or when it is a patrol
-// order whose page needs a document that this tick's reading does not name.
+// when its issue is not in the cache, when its role reads the constitution of a precinct that lacks
+// one, or when it is a patrol order whose page needs a document that this tick's reading does
+// not name.
 function closeUnneeded(
 	db: Database,
 	eligible: Set<string>,
@@ -331,7 +332,7 @@ function closeUnneeded(
 		const input = ROLES[role];
 		if (input?.stale === undefined) return false;
 		const stage = stageFor(db, input, o);
-		return stage !== null && input.stale(stage);
+		return stage === null || input.stale(stage);
 	};
 	for (const role of Object.keys(ROLES))
 		for (const o of takeableOrders(db, role))

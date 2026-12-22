@@ -151,7 +151,7 @@ describe("sync --pulls", () => {
 });
 
 describe("syncPulls in process", () => {
-	beforeEach(() => addPrecincts({ main: 1 }));
+	beforeEach(() => addPrecincts({ main: 1, other: 1 }));
 	const sync = (name: string, input: string) =>
 		capturedAsync("2026-05-01T00:00:00Z", async () =>
 			out(await syncPulls(name, BOT, input)),
@@ -177,12 +177,13 @@ describe("syncPulls in process", () => {
 			],
 		});
 		const keptAfterSync = async (
+			precinct: string,
 			...stillOpen: Parameters<typeof hostPulls>[0]
 		) => {
 			const input = JSON.stringify(hostPulls(stillOpen));
-			expect((await sync("main", input)).code).toBe(0);
+			expect((await sync(precinct, input)).code).toBe(0);
 			return rows(
-				"SELECT number, id, approved FROM closed_specs ORDER BY number, id",
+				`SELECT number, id, approved FROM closed_specs WHERE precinct = '${precinct}' ORDER BY number, id`,
 			);
 		};
 		const kept = (id: string) => [
@@ -191,12 +192,18 @@ describe("syncPulls in process", () => {
 			{ number: 3, id: "IC_old", approved: 0 },
 		];
 		const bare = { number: 4, comments: [{ body: "no spec" }] };
-		expect(await keptAfterSync(withSpec("IC_a"), bare)).toEqual([]);
-		expect(await keptAfterSync()).toEqual(kept("IC_a"));
-		expect(await keptAfterSync()).toEqual(kept("IC_a"));
+		// the syncs of main leave the same number of another precinct alone; nobody approved its spec
+		const unvoted = { number: 3, comments: [{ id: "IC_c", body: SPEC }] };
+		const keptElsewhere = [{ number: 3, id: "IC_c", approved: 0 }];
+		await keptAfterSync("other", unvoted);
+		expect(await keptAfterSync("main", withSpec("IC_a"), bare)).toEqual([]);
+		expect(await keptAfterSync("main")).toEqual(kept("IC_a"));
+		expect(await keptAfterSync("other")).toEqual(keptElsewhere);
+		expect(await keptAfterSync("main")).toEqual(kept("IC_a"));
 		// reopened with another spec in place of the first, then closed again
-		expect(await keptAfterSync(withSpec("IC_b"))).toEqual([]);
-		expect(await keptAfterSync()).toEqual(kept("IC_b"));
+		expect(await keptAfterSync("main", withSpec("IC_b"))).toEqual([]);
+		expect(await keptAfterSync("main")).toEqual(kept("IC_b"));
+		expect(await keptAfterSync("other")).toEqual(keptElsewhere);
 	});
 
 	test("a repeated number is rejected and a valid replacement wins", async () => {
