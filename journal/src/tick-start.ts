@@ -67,7 +67,7 @@ type Stage = StageFields & {
 };
 type Tick = { id: number; role: string };
 
-// the stage of an order from the cache, null when the cache cannot give it
+// the stage of an order from the cache, null when the role has no stage or the cache lacks the issue
 export function stageFor(
 	db: Database,
 	input: RoleInput,

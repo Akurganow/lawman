@@ -252,8 +252,7 @@ describe("the stale orders", () => {
 		(role) => {
 			setUp({ main: 1 });
 			hostOf("main", STALE);
-			const pulls = PULL_ROLES.includes(role);
-			const first = pulls ? 20 : 10;
+			const first = PULL_ROLES.includes(role) ? 20 : 10;
 			seed((d) => {
 				order(d, "main", role, { issue: first });
 				order(d, "main", role, { issue: first + 1, takenAt: BASE });

@@ -192,13 +192,13 @@ describe("syncPulls in process", () => {
 			{ number: 3, id: "IC_old", approved: 0 },
 		];
 		const bare = { number: 4, comments: [{ body: "no spec" }] };
-		// another precinct keeps a spec that nobody approved under the same number
+		// the syncs of main leave the same number of another precinct alone; nobody approved its spec
 		const unvoted = { number: 3, comments: [{ id: "IC_c", body: SPEC }] };
 		const keptElsewhere = [{ number: 3, id: "IC_c", approved: 0 }];
 		await keptAfterSync("other", unvoted);
-		expect(await keptAfterSync("other")).toEqual(keptElsewhere);
 		expect(await keptAfterSync("main", withSpec("IC_a"), bare)).toEqual([]);
 		expect(await keptAfterSync("main")).toEqual(kept("IC_a"));
+		expect(await keptAfterSync("other")).toEqual(keptElsewhere);
 		expect(await keptAfterSync("main")).toEqual(kept("IC_a"));
 		// reopened with another spec in place of the first, then closed again
 		expect(await keptAfterSync("main", withSpec("IC_b"))).toEqual([]);
