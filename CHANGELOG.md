@@ -4,6 +4,20 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.2 - 2026-12-22
+#### Bug Fixes
+- (**journal**) close an untaken order whose issue left the cache (5a0b455)
+- (**journal**) report the real cause of a failed write (ecdda8c)
+#### Performance Improvements
+- (**journal**) read the last order of every case in one pass (af0fd1c)
+#### Tests
+- (**journal**) protect the cache on a failed write, kept specs and the cleaning after an update (dedaaac)
+#### Refactoring
+- (**journal**) name the role parameter of the last orders and cover every precinct filter of kept specs (360dab8)
+
+- - -
+
+
 ## v4.11.1 - 2026-12-22
 #### Bug Fixes
 - (**journal**) add drizzle-orm to the third-party notices (a6ee62c)
