@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import pkg from "../package.json";
 import { printCached } from "./cache-text";
 import * as cleanHost from "./clean-host";
 import { cleanEach, WITHHELD } from "./clean-run";
@@ -301,6 +302,17 @@ describe("cleaning once", () => {
 		expect(await calls(() => sync("a", issuesInput()))).toBe(0);
 		expect(await calls(() => sync("a", issuesInput("seen text\n!")))).toBe(1);
 		expect(texts("a").issues).toEqual([{ issue: 1, body: "seen text\n!" }]);
+	});
+
+	test("the first sync after an update of the journal cleans the unchanged texts again", async () => {
+		const first = await calls(() => sync("a", issuesInput()));
+		const { version } = pkg;
+		pkg.version = "0.0.0";
+		try {
+			expect(await calls(() => sync("a", issuesInput()))).toBe(first);
+		} finally {
+			pkg.version = version;
+		}
 	});
 
 	test("a text that passes its time budget is withheld", async () => {
