@@ -1,7 +1,16 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import pkg from "../package.json";
-import { dbPath, EXIT, Fail, MIGRATIONS, now, open, probeLine } from "./db";
+import {
+	dbPath,
+	EXIT,
+	Fail,
+	inTransaction,
+	MIGRATIONS,
+	now,
+	open,
+	probeLine,
+} from "./db";
 import {
 	cli,
 	dbFile,
@@ -346,6 +355,20 @@ describe("migration 15", () => {
 		).toEqual([{ synced_at: "i", pulls_synced_at: null }]);
 		db.close();
 	});
+});
+
+test("a write that finds the disk full reports that cause", () => {
+	const db = open(dbFile);
+	// SQLite raises a limit below the current size to that size, so the file cannot grow
+	db.run("PRAGMA max_page_count = 1");
+	expect(() =>
+		inTransaction(db, () =>
+			db.run("INSERT INTO roles (name, every_minutes) VALUES (?, 1)", [
+				"x".repeat(100_000),
+			]),
+		),
+	).toThrow("database or disk is full");
+	db.close();
 });
 
 describe("probe", () => {

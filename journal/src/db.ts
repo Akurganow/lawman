@@ -176,15 +176,7 @@ export function out(...fields: (string | number)[]): void {
 }
 
 export function inTransaction<T>(db: Database, body: () => T): T {
-	db.run("BEGIN IMMEDIATE");
-	try {
-		const result = body();
-		db.run("COMMIT");
-		return result;
-	} catch (e) {
-		db.run("ROLLBACK");
-		throw e;
-	}
+	return db.transaction(body).immediate();
 }
 
 export function withDb<T = void>(body: (db: Database) => T): T {
