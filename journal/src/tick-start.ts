@@ -757,15 +757,10 @@ export async function tickStart(args: string[]): Promise<number> {
 }
 
 // the tick with this id, nothing when there is none or it has ended
-export const openTick = (id: number) =>
+export const openTickOf = (id: number) =>
 	withDb((db) =>
 		drizzle(db)
-			.select({
-				role: ticks.role,
-				started_at: ticks.started_at,
-				dispatch: ticks.dispatch,
-				parts: ticks.parts,
-			})
+			.select()
 			.from(ticks)
 			.where(and(eq(ticks.id, id), isNull(ticks.ended_at)))
 			.get(),
@@ -776,7 +771,7 @@ export async function tickInput(args: string[]): Promise<number> {
 		return (await import("./role-entry")).rolePartCommand(args);
 	const { pos, opt } = parseArgs(args, 1, [], TICK_INPUT_USAGE, ["part"]);
 	const id = count(pos[0], "id", 1);
-	const row = openTick(id);
+	const row = openTickOf(id);
 	if (row === undefined)
 		throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
 	const stored = JSON.parse(row.parts ?? "[]") as string[];

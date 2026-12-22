@@ -35,29 +35,25 @@ export function urlOf(
 	const orm = drizzle(db);
 	const inPulls = and(eq(pulls.precinct, precinct), eq(pulls.number, number));
 	const urls = {
-		issue: () =>
-			orm
-				.select({ url: issues.url })
-				.from(issues)
-				.where(and(eq(issues.precinct, precinct), eq(issues.issue, number)))
-				.get(),
-		pull: () => orm.select({ url: pulls.url }).from(pulls).where(inPulls).get(),
+		issue: orm
+			.select({ url: issues.url })
+			.from(issues)
+			.where(and(eq(issues.precinct, precinct), eq(issues.issue, number))),
+		pull: orm.select({ url: pulls.url }).from(pulls).where(inPulls),
 		// the newest spec comment of a pull request
-		spec: () =>
-			orm
-				.select({ url: comments.url })
-				.from(pulls)
-				.innerJoin(
-					comments,
-					and(
-						eq(comments.precinct, pulls.precinct),
-						eq(comments.kind, "pull"),
-						eq(comments.number, pulls.number),
-						eq(comments.id, pulls.spec_id),
-					),
-				)
-				.where(inPulls)
-				.get(),
+		spec: orm
+			.select({ url: comments.url })
+			.from(pulls)
+			.innerJoin(
+				comments,
+				and(
+					eq(comments.precinct, pulls.precinct),
+					eq(comments.kind, "pull"),
+					eq(comments.number, pulls.number),
+					eq(comments.id, pulls.spec_id),
+				),
+			)
+			.where(inPulls),
 	};
-	return urls[subject]()?.url ?? null;
+	return urls[subject].get()?.url ?? null;
 }

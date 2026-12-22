@@ -55,14 +55,7 @@ export const keptComments = (db: Database, precinct: string, number: number) =>
 		.orderBy(closedSpecs.at, closedSpecs.id)
 		.all();
 
-type Row = {
-	id: string;
-	author: string | null;
-	at: string;
-	body: string;
-	url: string | null;
-	approved: number;
-};
+type Row = Omit<typeof closedSpecs.$inferSelect, "precinct" | "number">;
 
 export type ApprovedSpec = {
 	at: string;

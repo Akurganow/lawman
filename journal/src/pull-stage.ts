@@ -36,7 +36,7 @@ type Cached = { spec: Vote; work: Work; weight: number | null };
 const EXECUTABLE_WORK = ["todo", "returned"];
 
 function needOf(row: Cached, handed: boolean): PullStage["need"] {
-	if ((row.weight ?? 0) <= 0 || !handed) return "none";
+	if (!row.weight || !handed) return "none";
 	if (OPEN_VOTES.includes(row.spec)) return "spec-writer";
 	if (row.spec === "up" && EXECUTABLE_WORK.includes(row.work))
 		return "executor";

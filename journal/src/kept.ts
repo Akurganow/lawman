@@ -70,15 +70,17 @@ function keep(
 	withDb((db) => {
 		const orm = drizzle(db);
 		for (const [key, answer] of facts) {
-			const row = orm.insert(kept).values({ precinct, checksum, key, answer });
+			const insert = orm
+				.insert(kept)
+				.values({ precinct, checksum, key, answer });
 			if (stale.has(key))
-				row
+				insert
 					.onConflictDoUpdate({
 						target: [kept.precinct, kept.checksum, kept.key],
 						set: { answer },
 					})
 					.run();
-			else row.onConflictDoNothing().run();
+			else insert.onConflictDoNothing().run();
 		}
 	});
 }

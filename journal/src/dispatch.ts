@@ -269,16 +269,7 @@ function tickList(db: Database, args: string[]): void {
 	const precinct =
 		opt.precinct === undefined ? undefined : check("precinct", opt.precinct);
 	const rows = drizzle(db)
-		.select({
-			id: ticks.id,
-			role: ticks.role,
-			precinct: ticks.precinct,
-			department: ticks.department,
-			outcome: ticks.outcome,
-			started_at: ticks.started_at,
-			ended_at: ticks.ended_at,
-			report: ticks.report,
-		})
+		.select()
 		.from(ticks)
 		.where(
 			and(

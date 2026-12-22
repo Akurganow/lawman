@@ -277,7 +277,7 @@ export function readPulls(
 function replacePulls(db: Database, name: string, read: StoredPull[]): void {
 	const orm = drizzle(db);
 	orm.delete(pullsTable).where(eq(pullsTable.precinct, name)).run();
-	dropComments(orm, name, "pull");
+	dropComments(db, name, "pull");
 	for (const { row, traced, text, url, files, trusted, specPaths } of read) {
 		orm
 			.insert(pullsTable)
@@ -294,7 +294,7 @@ function replacePulls(db: Database, name: string, read: StoredPull[]): void {
 				spec_paths: JSON.stringify(specPaths),
 			})
 			.run();
-		storeComments(orm, name, "pull", row.number, text.comments, reject);
+		storeComments(db, name, "pull", row.number, text.comments, reject);
 	}
 }
 

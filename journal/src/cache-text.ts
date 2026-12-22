@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
 import { and, eq, isNotNull } from "drizzle-orm";
-import { type BunSQLiteDatabase, drizzle } from "drizzle-orm/bun-sqlite";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import pkg from "../package.json";
 import { fits } from "./args";
 import { cleanCharacters, countSecretMarks } from "./clean";
@@ -108,25 +108,22 @@ export async function cleaning<T>(work: () => Promise<T>): Promise<T> {
 	}
 }
 
-export function dropComments(
-	orm: BunSQLiteDatabase,
-	precinct: string,
-	kind: TextKind,
-) {
-	orm
+export function dropComments(db: Database, precinct: string, kind: TextKind) {
+	drizzle(db)
 		.delete(comments)
 		.where(and(eq(comments.precinct, precinct), eq(comments.kind, kind)))
 		.run();
 }
 
 export function storeComments(
-	orm: BunSQLiteDatabase,
+	db: Database,
 	precinct: string,
 	kind: TextKind,
 	number: number,
 	texts: CommentDone[],
 	reject: (why: string) => Fail,
 ): void {
+	const orm = drizzle(db);
 	for (const c of texts) {
 		try {
 			orm
@@ -205,23 +202,17 @@ export function parseTextWords(words: string[]): TextKey | null {
 	return null;
 }
 
-function bodyOf(
+export function bodyOf(
 	db: Database,
 	{ precinct, kind, number }: Omit<TextKey, "part">,
 ): string | null {
-	const orm = drizzle(db);
-	const row =
-		kind === "issue"
-			? orm
-					.select({ body: issues.body })
-					.from(issues)
-					.where(and(eq(issues.precinct, precinct), eq(issues.issue, number)))
-					.get()
-			: orm
-					.select({ body: pulls.body })
-					.from(pulls)
-					.where(and(eq(pulls.precinct, precinct), eq(pulls.number, number)))
-					.get();
+	const table = kind === "issue" ? issues : pulls;
+	const id = kind === "issue" ? issues.issue : pulls.number;
+	const row = drizzle(db)
+		.select({ body: table.body })
+		.from(table)
+		.where(and(eq(table.precinct, precinct), eq(id, number)))
+		.get();
 	return row?.body ?? null;
 }
 
@@ -292,7 +283,7 @@ export async function printCached(
 	});
 }
 
-// The comments of an issue or a pull request, in the same order. An older version may
+// The comments of an issue or a pull request, by time and then by id. An older version may
 // have cleaned the kept ones, so the character layer of this version reads them again.
 async function commentsOf(db: Database, key: TextKey): Promise<CommentRow[]> {
 	const cached = cachedComments(db, key);

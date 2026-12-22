@@ -304,7 +304,8 @@ type CaseStage = {
 };
 
 // The stage of one cached issue. An issue missing from the cache fails with code 1.
-// The command's argument goes to the lookup as it came, as before.
+// The lookup takes the argument as it came, and param() lets a string past the column's type:
+// SQLite finds no issue for 0x5, where Number() would name issue 5.
 export function caseStage(
 	db: Database,
 	name: string,

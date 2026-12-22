@@ -36,7 +36,7 @@ import { entryKind, treeFile, treeFiles } from "./precedent";
 import { rotationOrder } from "./rotation";
 import { dispatches, precincts, ticks } from "./schema";
 import { JOBS } from "./settings";
-import { openTick, stageFor } from "./tick-start";
+import { openTickOf, stageFor } from "./tick-start";
 
 const START_USAGE =
 	"tick start --role <r> --order <id>|tick start --role duty-desk";
@@ -77,12 +77,7 @@ const firstLine = (r: Operated) =>
 const weighted = () =>
 	withDb((db) =>
 		drizzle(db)
-			.select({
-				name: precincts.name,
-				repo: precincts.repo,
-				synced_at: precincts.synced_at,
-				pulls_synced_at: precincts.pulls_synced_at,
-			})
+			.select()
 			.from(precincts)
 			.where(gt(precincts.weight, 0))
 			.orderBy(precincts.name)
@@ -597,7 +592,7 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 export async function dutyDeskContinue(args: string[]): Promise<number> {
 	const { pos } = parseArgs(args, 1, [], CONTINUE_USAGE);
 	const id = count(pos[0], "id", 1);
-	const row = openTick(id);
+	const row = openTickOf(id);
 	if (row === undefined || row.role !== DUTY_DESK)
 		throw new Fail(EXIT.USAGE, `no open tick with id ${id} for this role`);
 	const t: Tick = { id, started: row.started_at };

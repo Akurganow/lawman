@@ -3,7 +3,6 @@ import {
 	and,
 	count,
 	eq,
-	exists,
 	gt,
 	gte,
 	isNotNull,
@@ -235,15 +234,7 @@ const WAITS_FOR_VOTE = "pull request waits for a vote on its newest spec";
 const WAITS_FOR_PRECEDENT =
 	"pull request waits for a decision on its precedent";
 
-// a precinct of weight 0 is never synced, so its cached pull requests go stale
-const onWeightedPrecinct = (db: Database) =>
-	exists(
-		drizzle(db)
-			.select({ name: precincts.name })
-			.from(precincts)
-			.where(and(eq(precincts.name, pulls.precinct), gt(precincts.weight, 0))),
-	);
-
+// Both waits skip a precinct of weight 0: it is never synced, so its cached pull requests go stale.
 function decisionWaiting(db: Database): Candidate[] {
 	const waiting = drizzle(db)
 		.select({
@@ -253,10 +244,11 @@ function decisionWaiting(db: Database): Candidate[] {
 			work: pulls.work,
 		})
 		.from(pulls)
+		.innerJoin(precincts, eq(precincts.name, pulls.precinct))
 		.where(
 			and(
 				or(eq(pulls.spec, "waiting"), eq(pulls.work, "ready")),
-				onWeightedPrecinct(db),
+				gt(precincts.weight, 0),
 			),
 		)
 		.orderBy(pulls.precinct, pulls.number)
@@ -296,7 +288,8 @@ function precedentWaiting(db: Database): Waiting[] {
 	const open = drizzle(db)
 		.select({ precinct: pulls.precinct, number: pulls.number })
 		.from(pulls)
-		.where(onWeightedPrecinct(db))
+		.innerJoin(precincts, eq(precincts.name, pulls.precinct))
+		.where(gt(precincts.weight, 0))
 		.all();
 	const waiting = new Map(
 		[...new Set(open.map((p) => p.precinct))].map((precinct) => [
@@ -360,12 +353,7 @@ export function reconcileAlarms(
 		.flatMap((detect) => detect(db, nowMs))
 		.filter(mine);
 	const open = orm
-		.select({
-			id: alarms.id,
-			kind: alarms.kind,
-			ref: alarms.ref,
-			detail: alarms.detail,
-		})
+		.select()
 		.from(alarms)
 		.where(isNull(alarms.cleared_at))
 		.orderBy(alarms.id)

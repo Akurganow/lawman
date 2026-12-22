@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
 import { count, eq } from "drizzle-orm";
-import { type BunSQLiteDatabase, drizzle } from "drizzle-orm/bun-sqlite";
+import { drizzle } from "drizzle-orm/bun-sqlite";
 import { answerOf, hasMarkerLine, MARKER_PREFIX } from "./answer";
 import { check, parseArgs, usage } from "./args";
 import {
@@ -84,13 +84,14 @@ function repliedAt(issue: SyncIssue): string | null {
 type Trust = { trusted: ReadonlySet<string>; writers: Set<string> };
 
 function storeMarkers(
-	orm: BunSQLiteDatabase,
+	db: Database,
 	name: string,
 	issue: SyncIssue,
 	trusted: ReadonlySet<string>,
 	stats: SyncStats,
 ): void {
 	const { markers, leadOrigin } = collectIssueMarkers(issue, trusted);
+	const orm = drizzle(db);
 	for (const { ord, marker } of markers) {
 		const isLead = marker.stage === "lead";
 		orm
@@ -128,7 +129,7 @@ const issueText = (issue: SyncIssue): HostText => ({
 });
 
 function storeIssue(
-	orm: BunSQLiteDatabase,
+	db: Database,
 	name: string,
 	issue: SyncIssue,
 	text: TextDone,
@@ -136,7 +137,7 @@ function storeIssue(
 	stats: SyncStats,
 ): void {
 	const answer = answerOf(issue, trust.trusted, trust.writers);
-	orm
+	drizzle(db)
 		.insert(issuesTable)
 		.values({
 			precinct: name,
@@ -155,8 +156,8 @@ function storeIssue(
 			withheld: Number(text.body.withheld),
 		})
 		.run();
-	storeComments(orm, name, "issue", issue.number, text.comments, syncInput);
-	storeMarkers(orm, name, issue, trust.trusted, stats);
+	storeComments(db, name, "issue", issue.number, text.comments, syncInput);
+	storeMarkers(db, name, issue, trust.trusted, stats);
 	stats.issues++;
 }
 
@@ -186,9 +187,9 @@ function replaceCache(
 		throw syncInput("empty list over a filled cache needs --reset");
 	orm.delete(markersTable).where(eq(markersTable.precinct, name)).run();
 	orm.delete(issuesTable).where(eq(issuesTable.precinct, name)).run();
-	dropComments(orm, name, "issue");
+	dropComments(db, name, "issue");
 	for (const [issue, text] of texts)
-		storeIssue(orm, name, issue, text, trust, stats);
+		storeIssue(db, name, issue, text, trust, stats);
 	orm
 		.update(precincts)
 		.set({ synced_at: now(), foreign_markers: stats.foreign })

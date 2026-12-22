@@ -5,7 +5,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 import { check, count, fits, parsePart, printPart, usage } from "./args";
-import { CleanFailed, cleaning } from "./cache-text";
+import { bodyOf, CleanFailed, cleaning } from "./cache-text";
 import { leadPlace, rulingCommentOf } from "./cases";
 import { cleanCharacters } from "./clean";
 import { approvedSpec } from "./closed-specs";
@@ -247,13 +247,7 @@ function leadText(db: Database, precinct: string, c: Case): string | null {
 	if (c.lead === null || c.withheld) return null;
 	if (leadPlace(c.lead.ord) === "comment")
 		return rulingCommentOf(db, precinct, c.issue, c.lead.ord)?.body ?? null;
-	return (
-		drizzle(db)
-			.select({ body: issues.body })
-			.from(issues)
-			.where(and(eq(issues.precinct, precinct), eq(issues.issue, c.issue)))
-			.get()?.body ?? null
-	);
+	return bodyOf(db, { precinct, kind: "issue", number: c.issue });
 }
 
 const TOKEN = /[A-Za-z0-9._/:-]+/g;
