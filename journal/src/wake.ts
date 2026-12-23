@@ -6,9 +6,9 @@ import { takeableOrders } from "./dispatch";
 import { DUTY_DESK } from "./input-roles";
 import { roles } from "./schema";
 
-// One run may wake twice, minutes apart, so a check soon after the previous one is not counted.
-// 15 minutes covers such repeats, and half the interval still counts a role on a short schedule.
-// The interval alone is no base, because roles run more often than it records.
+// The harness and the session of one run both call `wake`, minutes apart.
+// A check within 15 minutes of the recorded one is a repeat.
+// A short recorded interval lowers the limit to its half.
 const REPEAT_MS = 15 * MINUTE_MS;
 
 // No work prints nothing and loads nothing, so the idle check stays the same
@@ -23,13 +23,14 @@ export function wake(args: string[]): number | Promise<number> {
 		const orm = drizzle(db);
 		const role = orm.select().from(roles).where(eq(roles.name, roleName)).get();
 		const repeat =
+			orders.length > 0 &&
 			role?.checked_at != null &&
 			Date.parse(stamp) - Date.parse(role.checked_at) <
 				Math.min(REPEAT_MS, (role.every_minutes * MINUTE_MS) / 2);
-		// a check that finds an order counts toward no-progress unless it is a repeat,
-		// one that finds none starts again
-		const counted = repeat ? undefined : sql`${roles.checks} + 1`;
-		const checks = orders.length > 0 ? counted : 0;
+		// a repeat writes nothing, so close checks in a row still add up from the recorded one
+		if (repeat) return orders;
+		// a check that finds an order counts toward no-progress, one that finds none starts again
+		const checks = orders.length > 0 ? sql`${roles.checks} + 1` : 0;
 		orm
 			.update(roles)
 			.set({

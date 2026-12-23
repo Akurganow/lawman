@@ -138,7 +138,7 @@ journal role unset <role>
 
 - `dispatch`: `add` writes an order for a role by hand. A repeated open order exits 2. The duty desk writes the other orders.
 - `tick`: `start` opens a tick. With `--order`, it takes that order and prints the tick's input, as [the role entry](#the-role-entry) says. With `--role duty-desk` and no order, it starts the tick of the duty desk, as [the duty desk](#the-duty-desk-tick) says. Another role without `--order` exits 1. `continue` carries on an open tick of the duty desk. `input` prints a part of an input. `end` closes a tick with an outcome and a report from stdin, and closes the order it names. It then removes the folder `runs/<id>` of the installation and the folders `runs/sync-<role>-<first seven characters of the commit>` of the tick's role. The removal follows no link, and a failed removal leaves the folder. The start of a duty desk tick removes the folders of ticks the journal ends itself, as [the duty desk](#the-duty-desk-tick) says. `list` prints ticks newest first with their reports.
-- `wake`: the role entry. It prints nothing when the role has no takeable order, and the first part of the role's input otherwise. It also records the check, which counts as activity for `role-silent` and, except for the duty desk, toward `no-progress`. See [the role entry](#the-role-entry).
+- `wake`: the role entry. It prints nothing when the role has no takeable order, and the first part of the role's input otherwise. It also records the check, except a repeat. A recorded check counts as activity for `role-silent` and, except for the duty desk, toward `no-progress`. See [the role entry](#the-role-entry).
 
 ```
 journal dispatch add --precinct <p> --role <r> [--department <d>] [--issue <n>]
@@ -442,7 +442,7 @@ The role entry tells whether a role has work and gives the role what it reads at
 
 ### No work and work
 
-`journal wake --role <r>` records the check of the role. A role has work when it has an order it can take. A taken order stays takeable; orders nobody took come first. An order of patrol or of oversight on a precinct with weight 0 cannot be taken. The check counts as activity for the alarm `role-silent`. It also counts toward the alarm `no-progress`. A check that finds an order it can take adds one, unless the role's previous check is recent. Recent means younger than both 15 minutes and half of the role's `every_minutes`. A check that finds none starts the count again. `tick input --role <r> --part <k>` counts nothing.
+`journal wake --role <r>` records the check of the role. A role has work when it has an order it can take. A taken order stays takeable; orders nobody took come first. An order of patrol or of oversight on a precinct with weight 0 cannot be taken. The check counts as activity for the alarm `role-silent`. It also counts toward the alarm `no-progress`. A check that finds an order it can take adds one, unless it is a repeat. A repeat comes less than 15 minutes, and less than half of the role's recorded interval, after the recorded check. It is not recorded. A check that finds none starts the count again. `tick input --role <r> --part <k>` counts nothing.
 
 - No work: the journal prints nothing and exits 0. The output is the same at every check, and a broken `config.yaml` does not change it.
 - Work: the journal prints the first part of the role group. The first line carries the check time, so the output changes at every check.

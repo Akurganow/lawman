@@ -41,21 +41,22 @@ async function wakes(n: number, role = "clerk") {
 const raised = () => alarm(BASE).out.includes(DETAIL);
 
 describe("the no-progress alarm", () => {
-	test("fires at 3 checks that found an order, not at 2", async () => {
-		setUp();
-		await wakes(2);
+	test("fires at 3 checks that found an order, not at 2, also for checks 10 minutes apart", async () => {
+		setUp("", 10080);
+		// each second check is a repeat, and the others add up
+		for (const minutes of [0, 10, 20, 30]) await wake(later(0, minutes * 60));
 		expect(rows(OPEN)).toEqual([{ checks: 2 }]);
 		expect(raised()).toBe(false);
-		await wakes(1);
+		await wake(later(0, 40 * 60));
 		expect(alarm(BASE).out).toBe(`${DETAIL}\n`);
 	});
 
 	test("repeats a few minutes apart count once, and three runs with no take raise the alarm", async () => {
 		// the recorded interval is far longer than the time between two runs
 		setUp("", 10080);
-		for (const day of [0, 24, 48]) {
+		for (const hours of [0, 24, 48]) {
 			expect(raised()).toBe(false);
-			for (const minutes of [0, 2, 5]) await wake(later(day, minutes * 60));
+			for (const minutes of [0, 2, 5]) await wake(later(hours, minutes * 60));
 		}
 		expect(rows(OPEN)).toEqual([{ checks: 3 }]);
 		expect(raised()).toBe(true);
