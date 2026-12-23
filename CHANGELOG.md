@@ -4,6 +4,18 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.4 - 2026-12-23
+#### Bug Fixes
+- (**assembly**) find an old history command by its proof (201b9e9)
+- (**assembly**) prove history on paths the journal can ask for (c4b0631)
+- (**assembly**) prove a history command on a folder and a binary file (c58baeb)
+- (**journal**) refuse a path of one dot everywhere (5821c67)
+- (**journal**) take no path from a lead path of one dot (a876878)
+- (**law**) say what a relations block without a path line lacks (721fb5c)
+
+- - -
+
+
 ## v4.11.3 - 2026-12-23
 #### Bug Fixes
 - (**journal**) take the type of a link entry from the links reader (4815b68)
