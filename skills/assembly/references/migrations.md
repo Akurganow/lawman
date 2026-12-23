@@ -60,10 +60,10 @@ Moves.
 
 ## 4. `history` commands that fail for a folder or a binary file
 
-A `history` command written before this release may fail for such a path. The journal then loses the history of the path.
+The proof of a `history` command used to try no folder and no binary file. The command may fail for one, and the journal then has no history of that path.
 
-Find. For each precinct with a `history` command, run `bin/journal run <precinct> history <revision> <path>` at the tip of the default branch. Run it for one folder and one binary file of the repository, when it has one. A run that prints `history failed` shows an old record. The add path of `references/precinct.md` skips this entry, because it proves the command that it writes.
+Find. For each precinct with a `history` command, run `bin/journal run <precinct> history <revision> <path>` at the fetched commit for one folder and one binary file whose paths pass the path class of `docs/journal.md`, when the repository has them. A run that prints `history failed` shows an old record. The add path of `references/precinct.md` skips this entry, because it proves the command that it writes.
 
-Moves. Write the command again and prove it, as "Commands of a precinct" in `references/commands.md` says. Replace the file after the proof.
+Moves. Prove a new command as "Commands of a precinct" in `references/commands.md` says. Then run "Write the commands" in `references/precinct.md` for it.
 
 "Skip" keeps the command. The relations of a case then lack the history of such a path.
