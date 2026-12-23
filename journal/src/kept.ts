@@ -120,8 +120,6 @@ export async function historyOf(
 export type LinkEntry = {
 	commit: string;
 	pulls: LinkedPull[];
-	// from the store
-	kept: boolean;
 };
 export type LinksReading = {
 	// the asked commits that have a link, in the order asked
@@ -147,7 +145,7 @@ export async function linksOf(
 	for (const [commit, answer] of stored) {
 		const entry = again(() => readLinks(answer, [commit]).commits[0]);
 		if (entry !== undefined && entry !== null && entry.pulls.length > 0)
-			found.set(commit, { ...entry, kept: true });
+			found.set(commit, entry);
 	}
 	const missing = asked.filter((commit) => !found.has(commit));
 	const stale = new Set([...stored.keys()].filter((key) => !found.has(key)));
@@ -171,7 +169,7 @@ export async function linksOf(
 		const read = readLinks(ran.text, batch);
 		for (const entry of read.commits)
 			if (entry.pulls.length === 0) none.add(entry.commit);
-			else found.set(entry.commit, { ...entry, kept: false });
+			else found.set(entry.commit, entry);
 		reading.unread.push(...read.unread);
 		keep(
 			precinct,

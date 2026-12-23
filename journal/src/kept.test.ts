@@ -49,7 +49,7 @@ describe("link facts", () => {
 		answering("links", answer);
 		const first = await linksOf("main", [A, B, C]);
 		expect(first).toEqual({
-			entries: [{ commit: A, pulls: [PULL], kept: false }],
+			entries: [{ commit: A, pulls: [PULL] }],
 			empty: [B],
 			unread: [C],
 			blocks: [],
@@ -60,7 +60,7 @@ describe("link facts", () => {
 			JSON.stringify({ commits: [{ commit: B, pulls: [] }] }),
 		);
 		const second = await linksOf("main", [A, B, C]);
-		expect(second.entries).toEqual([{ commit: A, pulls: [PULL], kept: true }]);
+		expect(second.entries).toEqual([{ commit: A, pulls: [PULL] }]);
 		expect(second).toMatchObject({ empty: [B], unread: [C] });
 		expect(lines("asked")).toEqual([`${A} ${B} ${C}`, `${B} ${C}`]);
 		expect(keptRows()).toEqual([{ key: A }]);
@@ -77,7 +77,7 @@ describe("link facts", () => {
 	test("a commit that is not a full id is never kept", async () => {
 		answering("links", { commits: [{ commit: "main", pulls: [PULL] }] });
 		await linksOf("main", ["main"]);
-		expect((await linksOf("main", ["main"])).entries[0]?.kept).toBe(false);
+		await linksOf("main", ["main"]);
 		expect(starts()).toBe(2);
 		expect(keptRows()).toEqual([]);
 	});
@@ -100,8 +100,8 @@ describe("link facts", () => {
 		seed((db) => {
 			db.run("UPDATE kept SET answer = '{'");
 		});
-		expect((await linksOf("main", [A])).entries[0]?.kept).toBe(false);
-		expect((await linksOf("main", [A])).entries[0]?.kept).toBe(true);
+		await linksOf("main", [A]);
+		await linksOf("main", [A]);
 		expect(starts()).toBe(2);
 	});
 
@@ -154,7 +154,8 @@ describe("link facts", () => {
 			"links",
 			`${recording("cat links.json")}\n# a new version`,
 		);
-		expect((await linksOf("main", [A])).entries[0]?.kept).toBe(false);
+		await linksOf("main", [A]);
+		expect(starts()).toBe(2);
 		expect(rows("SELECT DISTINCT checksum FROM kept")).toHaveLength(2);
 	});
 
