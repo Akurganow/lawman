@@ -119,11 +119,7 @@ function counts(db: Database, precinct: string, kind: "issue" | "pull") {
 function idPlace(id: string): { path: string | null; symbol: string } {
 	const [pathPart = "", symbol = ""] = symbolOf(id).split("::");
 	const path = decodeIdPart(pathPart);
-	// `.` names no single file; as a path it would take in the whole repository
-	return {
-		path: path !== null && path !== "." && fits("path", path) ? path : null,
-		symbol,
-	};
+	return { path: path !== null && fits("path", path) ? path : null, symbol };
 }
 
 // One read of the caches: the case facts, the lead texts and the rulings' links come from the

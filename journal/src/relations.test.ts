@@ -328,13 +328,16 @@ describe("the paths of the work", () => {
 		]);
 	});
 
-	test("a lead path `.` names no single file, so it is no path of the work and joins no case", async () => {
+	test("a path `.` of a lead or of a marker is no path of the work and joins no case", async () => {
 		seed((db) => {
 			addIssue(db, 1, {
 				lead: ".::a::text-residue",
-				comments: [{ at: day(2), marker: withPaths("src/b.ts") }],
+				comments: [{ at: day(2), marker: withPaths(".+src/b.ts") }],
 			});
-			addIssue(db, 2, { lead: ".::a::text-residue" });
+			addIssue(db, 2, {
+				lead: ".::a::text-residue",
+				comments: [{ at: day(2), marker: withPaths(".") }],
+			});
 		});
 		histories({});
 		const r = await ask();

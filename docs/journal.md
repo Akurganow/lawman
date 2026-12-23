@@ -393,7 +393,7 @@ The journal checks every argument against its class before the command runs. An 
 - A name of a precedent is a string of ASCII letters, digits, `.`, `_` and `-`. It starts with a letter or a digit.
 - [The law](../skills/lawman-law/references/LAW.md#one-tick-one-case-exit) names the outcomes of `tick end --outcome`. The journal checks only that a token starts with a lowercase letter and holds lowercase letters, digits and `-`.
 - A revision is one string of ASCII letters, digits and `.` `_` `-` `/` `:` `+`. It does not start with `-`. Its length and shape are free, so a Git hash of 40 or 64 characters and a Subversion number both pass.
-- A path of a precinct file is a string of ASCII letters, digits and `.` `_` `-` `/`. It has no `..` segment and does not start with `/` or `-`. The command reads `./a` and `a//b` itself. A file whose name lies outside the class shows in the list of `files`, but `file` does not read it.
+- A path of a precinct file is a string of ASCII letters, digits and `.` `_` `-` `/`. It has no `..` segment, is not `.` and does not start with `/` or `-`. The command reads `./a` and `a//b` itself. A file whose name lies outside the class shows in the list of `files`, but `file` does not read it.
 - A number of an issue or a pull request is a positive integer without a leading zero.
 - A link is an `https` or `http` address with no space and no control character. No operation takes a link yet.
 - The word of `decider` is exactly `issue` or `pull`.
@@ -682,7 +682,7 @@ A merged pull request prints in the relations block with its number, merge time,
 
 ### The relations block
 
-The block relates the work of a role to the records of its precinct. The journal builds it by its own code from the caches, the kept links and the operations `history` and `links`. The work's paths are its lead path, the `paths` of the newest marker of each role that carries one, and for a pull request the paths of its source cases, the `paths` of its newest spec and its own `files`. A lead path `.` names no single file and is no path of the work. Every name a path had in its history counts, compared as whole paths. The prosecutor, the defender and the court read at the case's `sha`, the other roles at the fetched commit, and the tip is the fetched commit. A case without a `sha` reads at the fetched commit.
+The block relates the work of a role to the records of its precinct. The journal builds it by its own code from the caches, the kept links and the operations `history` and `links`. The work's paths are its lead path, the `paths` of the newest marker of each role that carries one, and for a pull request the paths of its source cases, the `paths` of its newest spec and its own `files`. A lead path `.` stands for the whole repository and is no path of the work. Every name a path had in its history counts, compared as whole paths. The prosecutor, the defender and the court read at the case's `sha`, the other roles at the fetched commit, and the tip is the fetched commit. A case without a `sha` reads at the fetched commit.
 
 Each line starts with its kind. Lists join with `,`. The value after `text=` is one JSON value of third-party text, after the character layer, and stands last. The groups and their lines, in this order:
 

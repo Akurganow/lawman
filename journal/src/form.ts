@@ -90,12 +90,12 @@ A clone that lacks part of the history makes the command exit non-zero.
 Fields:
   present: true when the path exists at the revision, false when it does not
   changes: every change that touched the path up to the revision, a rename followed to the names the path had before. One entry per change, in any order
-  owners: the lines of the path at the revision, as runs. One entry per run of consecutive lines that the same change last wrote. Empty when the path is not present, is a folder, or holds no lines of text. The changes of such a path are still listed
+  owners: the lines of the path at the revision, as runs. One entry per run of consecutive lines that the same change last wrote. Empty when the path is not present, a folder or a binary file
 
 Each change:
   id: the full id of the change, 40 or 64 lowercase hexadecimal characters
   time: when the change was made, a time
-  path: the name the path had in that change
+  path: the name that the asked file or folder had in that change, never the name of a file inside the folder
   subject: the first line of the change's message, without its line break
 
 Each owner:

@@ -181,12 +181,21 @@ describe("the classes of a command argument", () => {
 		expect(passes("path", value)).toBe(true);
 	});
 
-	test.each(["", "..", "a/../b", "a/..", "/a", "-a", "a b", "a;b", "a$b", "é"])(
-		"a path rejects %j",
-		(value) => {
-			expect(passes("path", value)).toBe(false);
-		},
-	);
+	test.each([
+		"",
+		".",
+		"..",
+		"a/../b",
+		"a/..",
+		"/a",
+		"-a",
+		"a b",
+		"a;b",
+		"a$b",
+		"é",
+	])("a path rejects %j", (value) => {
+		expect(passes("path", value)).toBe(false);
+	});
 
 	test.each(["1", "42"])("a number accepts %s", (value) => {
 		expect(passes("number", value)).toBe(true);
