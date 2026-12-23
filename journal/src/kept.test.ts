@@ -100,6 +100,7 @@ describe("link facts", () => {
 		seed((db) => {
 			db.run("UPDATE kept SET answer = '{'");
 		});
+		// the first of these calls asks again, and the second reuses its answer
 		await linksOf("main", [A]);
 		await linksOf("main", [A]);
 		expect(starts()).toBe(2);

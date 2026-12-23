@@ -1349,7 +1349,7 @@ describe("the relations command", () => {
 	test("--part picks a part of the block, and a part past the last exits 1", async () => {
 		config("input_chars: 250\n");
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
-		// the first call stores this link, and the next one finds it stored
+		// the id must stay the same when the next call finds this link stored
 		links({ [A]: [pullOf(5, "Fifth")] });
 		const first = await run(...base, "src/a.ts");
 		const n = Number(/ of (\d+)\n/.exec(first.out)?.[1]);

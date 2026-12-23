@@ -6,7 +6,7 @@ import { Fail, withDb } from "./db";
 import {
 	type History,
 	isFullCommit,
-	type LinkedPull,
+	type Links,
 	readHistory,
 	readLinks,
 } from "./history";
@@ -117,10 +117,7 @@ export async function historyOf(
 	return { history: readHistory(ran.text), blocks: [] };
 }
 
-export type LinkEntry = {
-	commit: string;
-	pulls: LinkedPull[];
-};
+export type LinkEntry = Links["commits"][number];
 export type LinksReading = {
 	// the asked commits that have a link, in the order asked
 	entries: LinkEntry[];
