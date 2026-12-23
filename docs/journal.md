@@ -682,7 +682,7 @@ A merged pull request prints in the relations block with its number, merge time,
 
 ### The relations block
 
-The block relates the work of a role to the records of its precinct. The journal builds it by its own code from the caches, the kept links and the operations `history` and `links`. The work's paths are its lead path, the `paths` of the newest marker of each role that carries one, and for a pull request the paths of its source cases, the `paths` of its newest spec and its own `files`. Every name a path had in its history counts, compared as whole paths. The prosecutor, the defender and the court read at the case's `sha`, the other roles at the fetched commit, and the tip is the fetched commit. A case without a `sha` reads at the fetched commit.
+The block relates the work of a role to the records of its precinct. The journal builds it by its own code from the caches, the kept links and the operations `history` and `links`. The work's paths are its lead path, the `paths` of the newest marker of each role that carries one, and for a pull request the paths of its source cases, the `paths` of its newest spec and its own `files`. A lead path `.` names no single file and is no path of the work. Every name a path had in its history counts, compared as whole paths. The prosecutor, the defender and the court read at the case's `sha`, the other roles at the fetched commit, and the tip is the fetched commit. A case without a `sha` reads at the fetched commit.
 
 Each line starts with its kind. Lists join with `,`. The value after `text=` is one JSON value of third-party text, after the character layer, and stands last. The groups and their lines, in this order:
 
