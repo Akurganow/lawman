@@ -57,3 +57,13 @@ Moves.
 2. Add the section to `host.md`. Keep every other line, and write no credential value.
 
 "Skip" leaves the clerk and the executor stopped until "Host" in the menu writes the record.
+
+## 4. `history` commands that fail for a folder or a binary file
+
+A `history` command written before this release may fail for such a path. The journal then loses the history of the path.
+
+Find. For each precinct with a `history` command, run `bin/journal run <precinct> history <revision> <path>` at the tip of the default branch. Run it for one folder and one binary file of the repository, when it has one. A run that prints `history failed` shows an old record. The add path of `references/precinct.md` skips this entry, because it proves the command that it writes.
+
+Moves. Write the command again and prove it, as "Commands of a precinct" in `references/commands.md` says. Replace the file after the proof.
+
+"Skip" keeps the command. The relations of a case then lack the history of such a path.
