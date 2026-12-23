@@ -5,6 +5,7 @@ import {
 	alarm,
 	BASE,
 	call,
+	later,
 	order,
 	precinct,
 	rows,
@@ -18,19 +19,24 @@ const DETAIL =
 	"ALARM no-progress clerk checks found a takeable order and the role took none";
 const OPEN = "SELECT checks FROM roles WHERE name = 'clerk'";
 
-function setUp(extra = "", roleRow = true) {
+function setUp(extra = "", every: number | null = 30) {
 	installation(`${CONFIG}${extra}`);
 	seed((d) => {
 		precinct(d, "main");
 		order(d, "main", "clerk", { issue: 1 });
-		if (roleRow)
-			d.run("INSERT INTO roles (name, every_minutes) VALUES ('clerk', 30)");
+		if (every !== null)
+			d.run("INSERT INTO roles (name, every_minutes) VALUES ('clerk', ?)", [
+				every,
+			]);
 	});
 }
 
-const wake = (role = "clerk") => inprocAsync(BASE, ["wake", "--role", role]);
+const wake = (at: string, role = "clerk") =>
+	inprocAsync(at, ["wake", "--role", role]);
+// an hour between two wakes, so each is a check of its own
+let hour = 0;
 async function wakes(n: number, role = "clerk") {
-	for (let i = 0; i < n; i++) await wake(role);
+	for (let i = 0; i < n; i++) await wake(later(hour++), role);
 }
 const raised = () => alarm(BASE).out.includes(DETAIL);
 
@@ -42,6 +48,24 @@ describe("the no-progress alarm", () => {
 		expect(raised()).toBe(false);
 		await wakes(1);
 		expect(alarm(BASE).out).toBe(`${DETAIL}\n`);
+	});
+
+	test("repeats a few minutes apart count once, and three runs with no take raise the alarm", async () => {
+		// the recorded interval is far longer than the time between two runs
+		setUp("", 10080);
+		for (const day of [0, 24, 48]) {
+			expect(raised()).toBe(false);
+			for (const minutes of [0, 2, 5]) await wake(later(day, minutes * 60));
+		}
+		expect(rows(OPEN)).toEqual([{ checks: 3 }]);
+		expect(raised()).toBe(true);
+	});
+
+	test("a role with a short interval is counted at each of its runs", async () => {
+		setUp("", 10);
+		// runs 10 minutes apart, the first of which wakes twice
+		for (const minutes of [0, 1, 10, 20]) await wake(later(0, minutes * 60));
+		expect(rows(OPEN)).toEqual([{ checks: 3 }]);
 	});
 
 	test("the alarm stays open while the checks go on and prints once", async () => {
@@ -160,7 +184,7 @@ describe("the no-progress alarm", () => {
 	});
 
 	test("a role without a row has no count and no alarm", async () => {
-		setUp("", false);
+		setUp("", null);
 		await wakes(5);
 		expect(rows("SELECT * FROM roles")).toEqual([]);
 		expect(alarm(BASE).out).toBe("");
