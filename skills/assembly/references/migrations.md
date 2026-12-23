@@ -62,8 +62,8 @@ Moves.
 
 The proof of a `history` command used to try no folder and no binary file. The command may fail for one, and the journal then has no history of that path.
 
-Find. For each precinct with a `history` command, run `bin/journal run <precinct> history <revision> <path>` at the fetched commit for one folder and one binary file whose paths pass the path class of `docs/journal.md`, when the repository has them. A run that prints `history failed` shows an old record. The add path of `references/precinct.md` skips this entry, because it proves the command that it writes.
+Find. Prove the `history` command of each precinct again, as "Commands of a precinct" in `references/commands.md` says. A command that fails the proof is an old record. The add path of `references/precinct.md` skips this entry, because it proves the command that it writes.
 
-Moves. Prove a new command as "Commands of a precinct" in `references/commands.md` says. Then run "Write the commands" in `references/precinct.md` for it.
+Moves. Prove a new command the same way. Then run "Write the commands" in `references/precinct.md` for it.
 
 "Skip" keeps the command. The relations of a case then lack the history of such a path.

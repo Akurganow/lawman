@@ -162,7 +162,7 @@ For each screen, run this cycle: find, propose, prove.
 3. Prove each command by "Prove a command".
 4. After the approval, write each command that passed its proof, and keep one that already exists. The approval names the files. "Change" there asks for a new proof.
 
-**The screen of version control.** Operations `fetch`, `file`, `files` and `history`. Prove `history` on a text file, and on a folder and a binary file whose paths pass the path class of `docs/journal.md`, when the repository has them. Take paths that no commit renamed. The proof passes when every change carries the asked path and their count up to a revision equals the host's count of commits on that path up to the same revision.
+**The screen of version control.** Operations `fetch`, `file`, `files` and `history`. Prove `history` on a text file, and on a folder and a binary file whose paths pass the path class of `docs/journal.md`, when the repository has them. Take paths that no commit renamed. The proof passes when every change carries the asked path, their count up to a revision equals the host's count of commits on that path up to the same revision, and `owners` is empty for the folder and the binary file.
 
 **The relations of a path.** After `history` and `links` pass their proofs, run `bin/journal relations <precinct> --ref <revision> --tip <revision> <path>` on the throwaway base for the proven text file, with the fetched commit as both revisions, and show the size of its output in characters in the summary. The size is a measure, not a limit.
 
