@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.3 - 2026-12-23
+#### Bug Fixes
+- (**journal**) take the type of a link entry from the links reader (4815b68)
+- (**journal**) record no repeated wake, so steady checks still add up (f6a96e6)
+- (**journal**) keep the relations id between the parts of one answer (145077c)
+- (**journal**) count a repeated wake of one run once (19bce9b)
+
+- - -
+
+
 ## v4.11.2 - 2026-12-22
 #### Bug Fixes
 - (**journal**) close an untaken order whose issue left the cache (5a0b455)
