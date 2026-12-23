@@ -9,7 +9,7 @@
 		"fix": "biome check --write .."
 	},
 	"dependencies": {
-		"@secretlint/core": "14.1.0",
+		"@secretlint/core": "15.1.0",
 		"drizzle-orm": "0.45.4",
 		"rehype-raw": "7.0.0",
 		"rehype-remark": "10.0.1",
