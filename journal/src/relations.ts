@@ -974,10 +974,9 @@ function readLines(f: Facts): string[] {
 			lines.push(historyLine(path, req.tip, f.heard.atTip.get(path), true));
 	}
 	if (f.links !== null) {
-		const kept = f.links.entries.filter((e) => e.kept).length;
 		lines.push(
 			reads.links
-				? `read links asked=${f.asked.length} kept=${kept} empty=${f.links.empty.length} unread=${f.links.unread.length}`
+				? `read links asked=${f.asked.length} empty=${f.links.empty.length} unread=${f.links.unread.length}`
 				: "unread links",
 		);
 	}

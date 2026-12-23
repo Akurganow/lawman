@@ -156,7 +156,7 @@ The key `jobs` sets how many orders a session of a role takes, one tick for each
 - The value `none`, a missing key and a role with no readable pair give the default of the table.
 - The journal reads the key at every role entry, so a change acts at once.
 
-The key `progress_checks` is a whole number above zero. The alarm `no-progress` rises when that many checks of a role entry in a row find a takeable order and no take. A take, a start that stops before its take, or a check that finds no takeable order starts the count again. A value outside the form reads as 3, which is the default. See [the pipeline](pipeline.md#alarms).
+The key `progress_checks` is a whole number above zero. The alarm `no-progress` rises when that many checks of a role entry in a row find a takeable order and no take. A repeat adds nothing, as [no work and work](journal.md#no-work-and-work) says. A take, a start that stops before its take, or a check that finds no takeable order starts the count again. A value outside the form reads as 3, which is the default. See [the pipeline](pipeline.md#alarms).
 
 ## Who writes it
 

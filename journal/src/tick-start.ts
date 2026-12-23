@@ -549,7 +549,7 @@ export async function tickStart(args: string[]): Promise<number> {
 	const o = opening(config, t, order);
 	// The journal alarms need no host data: every output of the start carries them first.
 	// They are judged once, in the take transaction or at a stop before it. A take or a
-	// stop ends the count of no-progress first, so a repeated wake of this run never counts.
+	// stop ends the count of no-progress first.
 	const judge = (db: Database) =>
 		o.prepend(
 			...reconcileAlarms(db, now(), false, "journal").map((line) => ({ line })),

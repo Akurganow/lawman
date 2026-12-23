@@ -829,7 +829,7 @@ describe("the changes after <ref>", () => {
 });
 
 describe("what was read", () => {
-	test("each source with its time or its count, and the kept links of a second build", async () => {
+	test("each source with its time or its count, the same at a second build", async () => {
 		seed((db) => workIssue(db));
 		histories({
 			[`${REF} src/a.ts`]: history(
@@ -847,13 +847,9 @@ describe("what was read", () => {
 			`read issues synced=${SYNCED}`,
 			"unread pulls",
 			`read history src/a.ts at=${REF}`,
-			"read links asked=2 kept=0 empty=1 unread=0",
+			"read links asked=2 empty=1 unread=0",
 		]);
-		const second = await ask();
-		expect(second.lines.slice(-2)).toEqual([
-			`read history src/a.ts at=${REF}`,
-			"read links asked=2 kept=1 empty=1 unread=0",
-		]);
+		expect((await ask()).lines).toEqual(first.lines);
 		// a history is read each time, and the empty link is asked again
 		expect(starts("history")).toBe(2);
 		expect(starts("links")).toBe(2);
@@ -1353,14 +1349,14 @@ describe("the relations command", () => {
 	test("--part picks a part of the block, and a part past the last exits 1", async () => {
 		config("input_chars: 250\n");
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
+		// the id must stay the same when the next call finds this link stored
+		links({ [A]: [pullOf(5, "Fifth")] });
 		const first = await run(...base, "src/a.ts");
 		const n = Number(/ of (\d+)\n/.exec(first.out)?.[1]);
 		expect(n).toBeGreaterThan(1);
 		const second = await run(...base, "--part", "2", "src/a.ts");
-		expect(second.out.split("\n")[0]).toMatch(
-			new RegExp(
-				`^lawman input 1 relations=main id=[0-9a-f]{8} part 2 of ${n}$`,
-			),
+		expect(second.out.split("\n")[0]).toBe(
+			first.out.split("\n")[0]?.replace("part 1 of", "part 2 of"),
 		);
 		const past = await run(...base, "--part", String(n + 1), "src/a.ts");
 		expect(past.code).toBe(1);
