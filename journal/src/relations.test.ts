@@ -328,6 +328,23 @@ describe("the paths of the work", () => {
 		]);
 	});
 
+	test("a path `.` of a lead or of a marker is no path of the work and joins no case", async () => {
+		seed((db) => {
+			addIssue(db, 1, {
+				lead: ".::a::text-residue",
+				comments: [{ at: day(2), marker: withPaths(".+src/b.ts") }],
+			});
+			addIssue(db, 2, {
+				lead: ".::a::text-residue",
+				comments: [{ at: day(2), marker: withPaths(".") }],
+			});
+		});
+		histories({});
+		const r = await ask();
+		expect(group(r, "path").map((l) => l.split(" ")[1])).toEqual(["src/b.ts"]);
+		expect(group(r, "case")).toEqual([]);
+	});
+
 	test("with no work the given paths stand alone", async () => {
 		histories({ [`${REF} src/a.ts`]: NAMES_OF_A });
 		const r = await ask({ work: null, paths: ["src/a.ts"] });

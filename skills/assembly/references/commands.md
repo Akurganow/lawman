@@ -162,9 +162,9 @@ For each screen, run this cycle: find, propose, prove.
 3. Prove each command by "Prove a command".
 4. After the approval, write each command that passed its proof, and keep one that already exists. The approval names the files. "Change" there asks for a new proof.
 
-**The screen of version control.** Operations `fetch`, `file`, `files` and `history`. The proof of `history` passes when, for a path that no commit renamed, its count of changes up to a revision equals the host's count of commits on that path up to the same revision.
+**The screen of version control.** Operations `fetch`, `file`, `files` and `history`. Prove `history` on a text file, and on a folder and a binary file whose paths pass the path class of `docs/journal.md`, when the repository has them. Take paths that no commit renamed. The proof passes when every change carries the asked path, their count up to a revision equals the host's count of commits on that path up to the same revision, and `owners` is empty for the folder and the binary file.
 
-**The relations of a path.** After `history` and `links` pass their proofs, run `bin/journal relations <precinct> --ref <revision> --tip <revision> <path>` on the throwaway base for the proven path, with the fetched commit as both revisions, and show the size of its output in characters in the summary. The size is a measure, not a limit.
+**The relations of a path.** After `history` and `links` pass their proofs, run `bin/journal relations <precinct> --ref <revision> --tip <revision> <path>` on the throwaway base for the proven text file, with the fetched commit as both revisions, and show the size of its output in characters in the summary. The size is a measure, not a limit.
 
 **The screen of the tracker.** Operations `identity`, `issues`, `pulls`, `decider` and `links`. The `pulls` command gives the `files` of each open pull request when the host can list them whole. The proof of `links` passes when, for a commit that a merged pull request brought in, it gives the number and the merge time that the host reports for that pull request. The place of the issues and the pull requests is the repository's host. Ask first where they live only when the host notes name no place or the developer named another place. The list of answers is open. For example:
 

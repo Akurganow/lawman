@@ -57,3 +57,13 @@ Moves.
 2. Add the section to `host.md`. Keep every other line, and write no credential value.
 
 "Skip" leaves the clerk and the executor stopped until "Host" in the menu writes the record.
+
+## 4. `history` commands that fail for a folder or a binary file
+
+The proof of a `history` command used to try no folder and no binary file. The command may fail for one, and the journal then has no history of that path.
+
+Find. Prove the `history` command of each precinct again, as "Commands of a precinct" in `references/commands.md` says. A command that fails the proof is an old record. The add path of `references/precinct.md` skips this entry, because it proves the command that it writes.
+
+Moves. Prove a new command the same way. Then run "Write the commands" in `references/precinct.md` for it.
+
+"Skip" keeps the command. The relations of a case then lack the history of such a path.
