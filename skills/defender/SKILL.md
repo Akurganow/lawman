@@ -89,7 +89,7 @@ Read the related issues as the `tick.md#the-judging-roles` section says.
 Decide one of three. The tick outcome equals the decision.
 
 - `defence`: when neither other outcome holds. Outcome `defended`.
-- `return`: one precise question for investigation. Allowed only when `round` is less than 3 and `returned` does not contain `defender`. Outcome `returned`.
+- `return`: one precise question for investigation, as the law's `LAW.md#returns-instead-of-stops` section says. Allowed only when `round` is less than 3 and `returned` does not contain `defender`. Outcome `returned`.
 - `refute`: a class of the law's `LAW.md#closure-classes` section holds, except `declined by the owner`, which only a decider's act gives. The class is shown by an exhibit you re-read in step 4 or by a recorded reason you read in step 2. Name the class in the defence as a proposal to the court. A refute closes nothing, and the case goes to the court. Outcome `refuted`.
 
 The law's `LAW.md#precedents` section says how a precedent weighs in the decision.

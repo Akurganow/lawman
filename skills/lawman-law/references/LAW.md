@@ -35,7 +35,7 @@ Read a word of this table as its Meaning says, in the law and in every skill. Wh
 - A decider is a login that may write to the precinct's repository, as the host reports it, access inherited from a group included. Only a decider's reaction, close or reopen is a decision. The acting login may be a decider.
 - A pair is a pull request and its source issues. A source is an issue of the same repository that the pull request closes, or that a fingerprint line in its body names.
 - A department is one subject of judgement, defined by a page.
-- A lead is a claim filed for investigation to test. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. The lead origin is the earliest `stage=lead` marker.
+- A lead is a claim filed for investigation to test. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. Work that a trusted author adds to the issue in a comment without a marker, such as the text of an issue merged into it, belongs to the lead. A claim of a lead is one thing that the lead says is wrong or lacking, not a fact that supports it. Each claim is tested and judged on its own. A claim that a closure class fits leaves the case, and the roles decide on the rest. A decline, a refute or an acquittal needs a class for every claim. The lead origin is the earliest `stage=lead` marker.
 
 Do an act of the table below as its Meaning says, in the law and in every skill. A sentence that means one of these acts uses its phrase as written, and no synonym.
 
@@ -409,7 +409,7 @@ A stage that doubts a case does not stop. It returns the case.
 
 The court never returns. For a defect, its doubt is an acquittal. For a requirement with no answer of a decider, its doubt about an undecided part is a referral.
 
-- A return carries one precise question to the previous stage.
+- A return carries one precise question to the previous stage. A role that may return does so when the newest `Case` comment leaves out a claim of the lead. A role that decides without a claim of the lead names it in its comment.
 - The journal counts rounds. A round is one plus the number of returns to investigation by the prosecutor and the defender together. The prosecutor and the defender perform returns, and each of the two returns at most once per issue. A return is possible in rounds 1 and 2. In round 3 nobody returns. When the prosecutor may not return, its remaining doubt about a defect is a decline. Its remaining doubt about a requirement is a charge. When the defender may not return, it writes its defence or refutes.
 - No case has a fourth round.
 - A stop is only for an external cause outside the case: a failed credential, a failed fetch, a rate limit, a drifted installation.
@@ -439,7 +439,7 @@ Before a candidate is filed, the journal is asked whether the finding was seen. 
 
 ## Closure classes
 
-A role that closes a case, or proposes a closure to the court, names exactly one class:
+A role that closes a case, or proposes a closure to the court, names exactly one class. When the claims of the lead have different classes, it is the first of them in this list:
 
 - `not confirmed`: the exhibits do not establish the claim. For a requirement, an exhibit refutes one of its parts. An undecided part is never this class. An acquittal on a protecting precedent that the court follows has this class, and its Grounds name the precedent.
 - `recorded reason`: a recorded reason explains the current shape.

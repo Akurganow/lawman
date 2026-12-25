@@ -105,12 +105,13 @@ The question of an `ask` names the missing items of this list and nothing else.
 
 ## Lead format
 
-Choose the kind first. Write `reported` when the code breaks what the tree itself promises: the README, the docs, a test, or an obvious error such as a crash. Write `required` for everything else the issue asks for. A documented command that crashes is `reported`, and a feature that nothing in the tree promises is `required`.
+Choose the kind first. Write `reported` when each claim of the lead says that the code breaks what the tree itself promises: the README, the docs, a test, or an obvious error such as a crash. Write `required` for every other lead. A fix that the issue proposes is no claim of its own. A documented command that crashes is `reported`, and a feature that nothing in the tree promises is `required`.
 
 A question, a discussion or a request for help that names a subject is `required`. A subject is what the person tries to do, know or change. Reframe it as what the repository lacks, such as an answer in the documentation. "How do I configure the proxy?" names what the person tries to do, so write `required`. An issue that says something is broken, with no path and symbol found, is ask. So is "Doesn't work" with an empty body.
 
 Write the body as the law's `LAW.md#the-lead-body` section says, with these differences:
 
+- `## What` names each claim of the issue and of the comments that the law's `LAW.md#terms` section counts to the lead. A claim that the unit did not check stays there, and `## Not checked` names it.
 - `## Evidence` names each precedent that fits, by name and `kind`.
 - For a requirement, `## What` says what the repository lacks or which thing has the wrong shape. `## Evidence` holds the claim of absence with its control search, or the lines of the shape. A request with no place quotes the search for its own terms.
 - The unit has no page Anchors. It sets each value from its own evidence in `## Evidence`.

@@ -84,7 +84,7 @@ Read the related issues as the `tick.md#the-judging-roles` section says.
 Decide one of three. The tick outcome equals the decision.
 
 - `charge`: for a defect, the claim is established and every ground is an exhibit you re-read. For a requirement, no exhibit you re-read refutes a part, and you state every doubt on fact, need or safety in the charge. The issue stays open. Outcome `charged`.
-- `return`: one precise question for investigation. Allowed only when `round` is less than 3 and `returned` does not contain `prosecutor`. Outcome `returned`.
+- `return`: one precise question for investigation, as the law's `LAW.md#returns-instead-of-stops` section says. Allowed only when `round` is less than 3 and `returned` does not contain `prosecutor`. Outcome `returned`.
 - `decline`: outcome `declined`. The decline proposes one of the law's closure classes to the court, as its `LAW.md#closure-classes` section defines them. It closes nothing, and the case goes to the court.
 
 When a return is not allowed, any remaining doubt about a defect is a decline. Any remaining doubt about a requirement is a charge.
