@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.6 - 2026-12-25
+#### Bug Fixes
+- (**court**) remove the label after every answered referral (4af1e04)
+- (**law**) test each added claim for a request (b3dc1b2)
+- (**law**) keep a proven defect after a thumbs down (40686d8)
+- (**law**) judge an added request as a requirement (0a9fcf0)
+
+- - -
+
+
 ## v4.11.5 - 2026-12-25
 #### Bug Fixes
 - (**law**) say what a claim of a lead is (6abff00)
