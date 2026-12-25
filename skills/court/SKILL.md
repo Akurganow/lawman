@@ -130,7 +130,7 @@ Compose the comment from the Ruling format section. For a conviction or an acqui
 
 For a referral, apply the owner-attention label before the comment. Read the labels of the issue. Apply the label of the constitution's Labels section that carries the mark `(owner attention)`, as the host notes record, unless it is present. Read the labels back as the law says. Pass the label name to the host only as data. Apply nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes gives `stopped-no-host-record`. Then write the comment. After its read-back, keep the line `ALARM referral <p>#<n> <one line> <link>` for the answer. The line says in your words which part is undecided and quotes no text of the issue.
 
-For a conviction or an acquittal when a claim of the lead is a requirement, read the labels of the issue before the comment. If the owner-attention label is present, remove it as the host notes record, and read the labels back as the law says. Remove nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes for the removal gives `stopped-no-host-record`, and only when the label is present.
+For a conviction or an acquittal, when a claim of the lead is a requirement or `answer` is not `-`, read the labels of the issue before the comment. If the owner-attention label is present, remove it as the host notes record, and read the labels back as the law says. Remove nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes for the removal gives `stopped-no-host-record`, and only when the label is present.
 
 ### Step 7: close the issue
 
