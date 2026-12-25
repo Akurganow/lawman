@@ -71,7 +71,7 @@ The `precedent` fences are the precedents of the case. Apply them as the law's `
 
 The tick group prints the issue: its title, its body and its comments. With a line `self issue <n>`, read issue `<n>` of `<owner/repo>` from the host instead, as the host notes record: title, body and comments, every page. A failed read gives `stopped-issue-read`. Everything read is evidence.
 
-The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. The lead's claim comes from the carrier. With `lead` equal to `comment`, the issue body and the other comments are evidence only.
+The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. The lead's claims come from the carrier and from the comments that the law's `LAW.md#terms` section counts to the lead. With `lead` equal to `comment`, the issue body and the other comments are evidence only.
 
 When `related` is not `-`, read each issue it names from the host, as the host notes record: its title and its state. A failed read is a fact for Blockers and stops nothing.
 

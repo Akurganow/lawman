@@ -167,7 +167,7 @@ Spec
 <testable criteria. Name each Regression proof command of the constitution that applies, verbatim. Do not run it.>
 
 ## Out of scope
-<what this change does not do.>
+<what this change does not do. Name each part of a source's lead that the change leaves out.>
 
 <marker>
 ```
