@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.5 - 2026-12-25
+#### Bug Fixes
+- (**law**) say what a claim of a lead is (6abff00)
+- (**law**) keep the claims that stand when another one falls (672285b)
+- (**law**) judge each claim of a lead on its own (17cfe56)
+- (**law**) count work that a comment adds to the lead (19fbbf9)
+
+- - -
+
+
 ## v4.11.4 - 2026-12-23
 #### Bug Fixes
 - (**assembly**) find an old history command by its proof (201b9e9)
