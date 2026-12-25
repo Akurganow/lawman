@@ -35,7 +35,7 @@ Read a word of this table as its Meaning says, in the law and in every skill. Wh
 - A decider is a login that may write to the precinct's repository, as the host reports it, access inherited from a group included. Only a decider's reaction, close or reopen is a decision. The acting login may be a decider.
 - A pair is a pull request and its source issues. A source is an issue of the same repository that the pull request closes, or that a fingerprint line in its body names.
 - A department is one subject of judgement, defined by a page.
-- A lead is a claim filed for investigation to test. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. Work that a trusted author adds to the issue in a comment without a marker, such as the text of an issue merged into it, belongs to the lead. A claim of a lead is one thing that the lead says is wrong or lacking, not a fact that supports it. Each claim is tested and judged on its own. A claim that a closure class fits leaves the case, and the roles decide on the rest. A decline, a refute or an acquittal needs a class for every claim. The lead origin is the earliest `stage=lead` marker.
+- A lead is a claim filed for investigation to test. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. Work that a trusted author adds to the issue in a comment without a marker, such as the text of an issue merged into it, belongs to the lead. An added claim that asks for something new, which no text of the tree promises, is a requirement, whatever the `kind=` line says. A claim of a lead is one thing that the lead says is wrong or lacking, not a fact that supports it. Each claim is tested and judged on its own. A claim that a closure class fits leaves the case, and the roles decide on the rest. A decline, a refute or an acquittal needs a class for every claim. The lead origin is the earliest `stage=lead` marker.
 
 Do an act of the table below as its Meaning says, in the law and in every skill. A sentence that means one of these acts uses its phrase as written, and no synonym.
 
@@ -418,7 +418,7 @@ The court never returns. For a defect, its doubt is an acquittal. For a requirem
 ## Write discipline
 
 - Never create a label.
-- One role applies a label. The court applies the owner-attention label to a requirement it refers to a decider. It removes the label before it convicts or acquits a requirement. The constitution's Labels section names that label. It applies no other label. A person may remove the label by hand at any time, and no role applies it again to restore it. A new referral applies it again.
+- One role applies a label. The court applies the owner-attention label to a requirement it refers to a decider. It removes the label before it convicts or acquits on that issue. The constitution's Labels section names that label. It applies no other label. A person may remove the label by hand at any time, and no role applies it again to restore it. A new referral applies it again.
 - Read back every write. Read back an issue or a comment as the Acts table says, by the number or the id that the write printed. For a close, a reopen or a pull request body edit, read the state or the body back. For a label, read the labels of the issue back. After an apply, find the label among them. After a removal, find it absent. A label that is already absent needs no removal and is no failure. For a ready or a return to draft, read the draft flag back, and after a ready the head of the pull request too. A difference ends the tick with `stopped-readback`, with no further writes. The number of the created issue goes into the report.
 - On a 403 or 429 reply to any write, stop with `stopped-rate-limit`. No retry. No further writes in that tick.
 - Writes go only to the precinct's tracker. The other writes are the clerk's branch and pull request and the executor's pushes to its pull request.
@@ -444,7 +444,7 @@ A role that closes a case, or proposes a closure to the court, names exactly one
 - `not confirmed`: the exhibits do not establish the claim. For a requirement, an exhibit refutes one of its parts. An undecided part is never this class. An acquittal on a protecting precedent that the court follows has this class, and its Grounds name the precedent.
 - `recorded reason`: a recorded reason explains the current shape.
 - `gone at <tip>`: the defect is gone, or the requirement is met, at a later commit. The clerk names the merge commit in place of the tip.
-- `declined by the owner`: a decider closed the pull request, so the clerk closes its source issues. Or a decider answered a referral with a thumbs down, so the court closes the issue.
+- `declined by the owner`: a decider closed the pull request, so the clerk closes its source issues. Or a decider answered a referral with a thumbs down, which declines every requirement of the case.
 
 `not confirmed`, `recorded reason` and `declined by the owner` close as not planned. `gone at <tip>` closes as completed.
 

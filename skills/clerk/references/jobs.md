@@ -126,7 +126,7 @@ Run it when the decider check said `no`, or when `action` is `kept`.
 
 ## settle
 
-A source reopened after the merge or the close of the pull request stays open. Read the time of its newest reopen from the host and compare it with the time of the merge or the close. A source with no reopen, or one reopened earlier, is closed as below. The marker of each `<s>` carries `issue=<the state in which you leave it>`, with the sentence of the row for that state.
+A source reopened after the merge or the close of the pull request stays open. Read the time of its newest reopen from the host and compare it with the time of the merge or the close. A source with no reopen, or one reopened earlier, is closed as below. The marker of each `<s>` carries `issue=<the state in which you leave it>`, with the sentence of the row that fits.
 
 1. Read the pull request state.
 2. `OPEN`: the cache is stale. End the tick with `silent` and the report `Order stale: pull request #<pull> is open`.

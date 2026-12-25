@@ -67,7 +67,7 @@ Oversight takes an order that names a precinct and no issue or department. One o
 
 A visit delivers two things.
 
-- A fault in a precedent, the constitution or a department page becomes a lead. Examples are a precedent that repeats or contradicts another, and a precedent that names what the tree no longer holds. Oversight files the lead as an issue in the precinct's tracker. Its marker is `role=oversight stage=lead` with `department=-`. A lead cites only the files and the host objects of the precinct and holds nothing from a session record. The lead goes the ordinary way as a defect, so the court never refers it. A conviction ends in a pull request that you merge. A lead with the department `-` counts in no department, so no cap limits oversight.
+- A fault in a precedent, the constitution or a department page becomes a lead. Examples are a precedent that repeats or contradicts another, and a precedent that names what the tree no longer holds. Oversight files the lead as an issue in the precinct's tracker. Its marker is `role=oversight stage=lead` with `department=-`. A lead cites only the files and the host objects of the precinct and holds nothing from a session record. The lead goes the ordinary way as a defect. A conviction ends in a pull request that you merge. A lead with the department `-` counts in no department, so no cap limits oversight.
 - A fact about how the roles work becomes an alarm line. Examples are an act that the law or a skill forbids, a required act that a role left out, and a queue that grew over the window. Oversight prints `ALARM oversight <precinct> <one line>` and writes nothing public. The line states the fact and names no cause. Oversight prints a fact once. A fact that still stands goes into its report and not into a new line.
 
 Oversight edits no file, comments on nothing and closes nothing. It judges neither this law nor a skill, neither the substance of a ruling nor its own ticks. It states no fact of its own that an alarm of the journal already covers. Each alarm line of its input still goes into its answer. A visit that finds nothing is a success.
@@ -139,13 +139,13 @@ The court refers a requirement that it cannot decide to a decider. A decider is 
 
 The issue stays open and no role works it until a decider answers. A decider answers in one of three ways. Each alone is enough.
 
-- **👍 on a comment of the court.** The court convicts, and the clerk then acts as for any conviction. The court acquits instead when a closure class holds. The requirement may already be met, a recorded reason may explain the code, or an exhibit may refute a part. A precedent is no recorded reason. It is evidence of the need. The ruling says why.
-- **👎 on a comment of the court.** The court acquits with the class `declined by the owner` and closes the issue as not planned.
+- **👍 on a comment of the court.** The court convicts, and the clerk then acts as for any conviction. The court acquits instead when a closure class holds for every claim. The requirement may already be met, a recorded reason may explain the code, or an exhibit may refute a part. A precedent is no recorded reason. It is evidence of the need. The ruling says why.
+- **👎 on a comment of the court.** Every request in the case is declined with the class `declined by the owner`. The court acquits and closes the issue, unless a proven defect is left. That defect is convicted.
 - **A comment of a decider.** The court rules again with the comment as evidence. It may convict, acquit or refer again.
 
 Closing the issue ends the case, whoever closes it. A 👎 outranks a 👍, and a reaction outranks a comment. The journal derives the answer when it syncs the tracker. See [the journal](journal.md#the-tracker-cache).
 
-The court removes the owner-attention label before it convicts or acquits a requirement. A person may remove the label by hand at any time. The journal reads no label, so a removal by hand changes no state. No role applies the label again to restore it. A new referral applies it.
+The court removes the owner-attention label before it convicts or acquits on that issue. A person may remove the label by hand at any time. The journal reads no label, so a removal by hand changes no state. No role applies the label again to restore it. A new referral applies it.
 
 ## Experts
 
@@ -271,7 +271,7 @@ The full report of every tick lives in the journal. `bin/journal tick list` prin
 The funnel runs without you until a decision needs a person. On a pull request, only a decider's reaction to a comment of a role, a close or a reopen counts as a decision. On a precedent pull request, only a merge or a close counts. A decider is a login that may write to the precinct's repository, access inherited from a group included.
 
 - **Close a lead as not planned to decline it.** A close with no reason declines it too. A close as completed counts as a fix, and any other close counts as no fix. A close leaves no dismissal, so patrol may file the finding again.
-- **Add work to an issue.** Say in a comment what to add, such as the text of an issue that you merged into it, without its marker line. The comment of a [trusted author](configuration.md#trusted-authors) joins the lead, and the roles test it with the rest. Until the `Spec` comment, a role that can no longer test it names what it left out. After that comment, or once the issue is closed, open a new issue.
+- **Add work to an issue.** Say in a comment what to add, such as the text of an issue that you merged into it, without its marker line. The comment of a [trusted author](configuration.md#trusted-authors) joins the lead, and the roles test it with the rest. A request for something new is judged as a requirement, also in a case about a defect. Until the `Spec` comment, a role that can no longer test it names what it left out. After that comment, or once the issue is closed, open a new issue.
 - **Answer a referral.** React with 👍 or 👎 to a comment of the court, or write a comment. Close the issue to end the case. See [Referrals](#referrals).
 - **Vote on a spec.** React with 👍 or 👎 to the newest `Spec` comment. A 👎 wins, even beside a 👍. A reaction from a login that is no decider counts for nothing. A 👍 approves exactly the text that was read, because a spec is never edited.
 - **Send finished work back.** React with 👎 to the newest `Executor` comment, or submit a Request changes review after it. Approvals, dismissed reviews and bot remarks return nothing.
