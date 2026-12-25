@@ -67,7 +67,7 @@ Oversight takes an order that names a precinct and no issue or department. One o
 
 A visit delivers two things.
 
-- A fault in a precedent, the constitution or a department page becomes a lead. Examples are a precedent that repeats or contradicts another, and a precedent that names what the tree no longer holds. Oversight files the lead as an issue in the precinct's tracker. Its marker is `role=oversight stage=lead` with `department=-`. A lead cites only the files and the host objects of the precinct and holds nothing from a session record. The lead goes the ordinary way as a defect, so the court never refers it. A conviction ends in a pull request that you merge. A lead with the department `-` counts in no department, so no cap limits oversight.
+- A fault in a precedent, the constitution or a department page becomes a lead. Examples are a precedent that repeats or contradicts another, and a precedent that names what the tree no longer holds. Oversight files the lead as an issue in the precinct's tracker. Its marker is `role=oversight stage=lead` with `department=-`. A lead cites only the files and the host objects of the precinct and holds nothing from a session record. The lead goes the ordinary way as a defect. A conviction ends in a pull request that you merge. A lead with the department `-` counts in no department, so no cap limits oversight.
 - A fact about how the roles work becomes an alarm line. Examples are an act that the law or a skill forbids, a required act that a role left out, and a queue that grew over the window. Oversight prints `ALARM oversight <precinct> <one line>` and writes nothing public. The line states the fact and names no cause. Oversight prints a fact once. A fact that still stands goes into its report and not into a new line.
 
 Oversight edits no file, comments on nothing and closes nothing. It judges neither this law nor a skill, neither the substance of a ruling nor its own ticks. It states no fact of its own that an alarm of the journal already covers. Each alarm line of its input still goes into its answer. A visit that finds nothing is a success.
@@ -140,12 +140,12 @@ The court refers a requirement that it cannot decide to a decider. A decider is 
 The issue stays open and no role works it until a decider answers. A decider answers in one of three ways. Each alone is enough.
 
 - **👍 on a comment of the court.** The court convicts, and the clerk then acts as for any conviction. The court acquits instead when a closure class holds. The requirement may already be met, a recorded reason may explain the code, or an exhibit may refute a part. A precedent is no recorded reason. It is evidence of the need. The ruling says why.
-- **👎 on a comment of the court.** The court acquits with the class `declined by the owner` and closes the issue as not planned.
+- **👎 on a comment of the court.** Every request in the case is declined. The court acquits with the class `declined by the owner` and closes the issue as not planned, unless a proven defect is left. That defect is convicted.
 - **A comment of a decider.** The court rules again with the comment as evidence. It may convict, acquit or refer again.
 
 Closing the issue ends the case, whoever closes it. A 👎 outranks a 👍, and a reaction outranks a comment. The journal derives the answer when it syncs the tracker. See [the journal](journal.md#the-tracker-cache).
 
-The court removes the owner-attention label before it convicts or acquits a requirement. A person may remove the label by hand at any time. The journal reads no label, so a removal by hand changes no state. No role applies the label again to restore it. A new referral applies it.
+The court removes the owner-attention label before it convicts or acquits on that issue. A person may remove the label by hand at any time. The journal reads no label, so a removal by hand changes no state. No role applies the label again to restore it. A new referral applies it.
 
 ## Experts
 

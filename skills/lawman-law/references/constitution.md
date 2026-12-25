@@ -83,7 +83,7 @@ The labels of the repository that mean something to a person or to a role, as th
 - ``- `<label>`: <purpose>``
 - ``- `<label>` (owner attention): <purpose>``
 
-The mark `(owner attention)` stands right after the label's closing backtick. It names the label that tells a person an issue waits for them. The court applies that label to a requirement it refers to a decider. It removes the label before it convicts or acquits a requirement. When no line or more than one line carries the mark, it applies and removes no label. No role acts on a line without the mark. Those lines are reference for people. The check reads no label line and checks no mark. A section with no label holds `none`.
+The mark `(owner attention)` stands right after the label's closing backtick. It names the label that tells a person an issue waits for them. The court applies that label to a requirement it refers to a decider. It removes the label before it convicts or acquits on that issue. When no line or more than one line carries the mark, it applies and removes no label. No role acts on a line without the mark. Those lines are reference for people. The check reads no label line and checks no mark. A section with no label holds `none`.
 
 ## Precedent files
 

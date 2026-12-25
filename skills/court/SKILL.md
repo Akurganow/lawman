@@ -78,7 +78,7 @@ A missing `Case` comment, or a missing decision that the form of the case needs,
 | refuted  | `charge`, `refute`  | the `## Grounds` of the charge against the `## Holes in the charge` of the refute and the class that its `## Defence` names |
 | declined | `decline`           | the claims of the `Case` comment against the `## Decision` and the `## Grounds` of the decline                              |
 
-The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Do not read the line under the `## Cost and risk` heading of the lead carrier. Everything else in the issue is evidence: the body, the comments that the law's `LAW.md#terms` section does not count to the lead, and the earlier decisions.
+The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Do not read the line under the `## Cost and risk` heading of the lead carrier. The comments that the law's `LAW.md#terms` section counts to the lead hold claims of the lead. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
 
 Read the related issues as the `tick.md#the-judging-roles` section says.
 
@@ -98,13 +98,13 @@ When `answer` is `comment`, read the comment with the id `answer_id`. The tick g
 
 ### Step 5: decide
 
-Decide one of two for a defect. Decide one of three for a requirement. The tick outcome equals the decision. The same rules hold for the three forms of case.
+Decide a conviction or an acquittal, or a referral when a claim still in the case is a requirement. The tick outcome equals the decision. The same rules hold for the three forms of case.
 
 The grounds of the charge are the `## Grounds` of the charge in a defended or a refuted case. In a declined case, they are the claims of the `Case` comment's `## Claims checked` section marked `confirmed`. No other mark gives a ground. Read every condition below for the claims still in the case, as the law's `LAW.md#terms` section says. For a requirement in a declined case, judge fact, need and safety on the `Case` comment and the decline, as on a charge.
 
 - `conviction`: for a defect, every ground of the charge stands at `<ref>`. The court's own re-read or the record of the parties shows it. No recorded reason explains the shape. In a refuted case, the class that the refute's `## Defence` names does not hold either. In a declined case, the class of the decline does not hold either. For a requirement, `answer` is not `down`, and fact, need and safety are all established, or `answer` is `up` and no closure class holds. A thumbs up settles every undecided part. The law's `LAW.md#requirement-parts` section defines the parts and their statuses, and its `LAW.md#recorded-reasons` section lists the sources of a recorded reason. The issue stays open. Outcome `convicted`.
-- `acquittal`: for a defect, every other situation. For a requirement, a part is refuted, a closure class holds, or `answer` is `down`. Name exactly one class from the law's `LAW.md#closure-classes` section. `recorded reason` is shown by one of the law's sources. The court read that source in step 2 or step 4, or a decision of a party quotes it. `gone at <tip>` is shown by the court's own read at `<tip>`. `not confirmed` is the class otherwise, and for every doubt about a defect. For a requirement, it names a refuted part and never an undecided one. When `answer` is `down`, the class is `declined by the owner`, even when another class holds. Otherwise, when more than one class holds, name the first in the law's list. Outcome `acquitted`.
-- `referral`: for a requirement, `answer` is neither `up` nor `down`. No part is refuted, and at least one is undecided, as the law's `LAW.md#requirement-parts` section defines. It is the ruling also when another claim stands. Name each part with its status and its exhibits. The issue stays open. Outcome `referred`.
+- `acquittal`: for a defect, every other situation. For a requirement, a part is refuted, a closure class holds, or `answer` is `down`. Name exactly one class from the law's `LAW.md#closure-classes` section. `recorded reason` is shown by one of the law's sources. The court read that source in step 2 or step 4, or a decision of a party quotes it. `gone at <tip>` is shown by the court's own read at `<tip>`. `not confirmed` is the class otherwise, and for every doubt about a defect. For a requirement, it names a refuted part and never an undecided one. When `answer` is `down`, every requirement leaves the case with the class `declined by the owner`, even when another class holds for it. Otherwise, when more than one class holds, name the first in the law's list. Outcome `acquitted`.
+- `referral`: for a requirement, also when another claim stands, `answer` is neither `up` nor `down`. No part is refuted, and at least one is undecided, as the law's `LAW.md#requirement-parts` section defines. Name each part with its status and its exhibits. The issue stays open. Outcome `referred`.
 
 The court judges on the whole decision of each party. The law's `LAW.md#precedents` section says how a precedent weighs in the ruling. The Grounds name each precedent that the court follows or departs from.
 
@@ -113,7 +113,7 @@ Before writing a conviction, attack it once, as the law's `LAW.md#exhibits` sect
 For a conviction, run these items in order:
 
 1. Decide alone whether the conviction is `P0`. Never raise this decision later.
-2. Jev is allowed only when the `consent` line of the tick group holds `jev=yes`. When Jev is allowed, write the brief by the "Brief" section. Use `--kind p0` for the court's own `P0`. Otherwise use `--kind grade` for a defect and `--kind requirement` for a requirement. For a requirement at `P0`, `defect` in the `p0` brief says what the repository lacks and what the lack exposes.
+2. Jev is allowed only when the `consent` line of the tick group holds `jev=yes`. When Jev is allowed, write the brief by the "Brief" section. Use `--kind p0` for the court's own `P0`. Otherwise use `--kind requirement` when a claim still in the case is a requirement, and `--kind grade` when none is. For a requirement at `P0`, `defect` in the `p0` brief says what the repository lacks and what the lack exposes.
 3. Follow the Send section of this skill once. A `jev none reason=brief` line is a rejected brief and does not count as a send. Fix the line or the field that the journal names, and follow the section once more.
 4. Choose one priority from the law's `LAW.md#role-court` section: `P0`, `P1`, `P2` or `P3`. Use `P2` when none of the other meanings fits. The printed Jev line is evidence only. The court may differ from it without giving a reason.
    - After a `grade` line or a `requirement` line, choose among `P1`, `P2` and `P3` only.
@@ -130,7 +130,7 @@ Compose the comment from the Ruling format section. For a conviction or an acqui
 
 For a referral, apply the owner-attention label before the comment. Read the labels of the issue. Apply the label of the constitution's Labels section that carries the mark `(owner attention)`, as the host notes record, unless it is present. Read the labels back as the law says. Pass the label name to the host only as data. Apply nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes gives `stopped-no-host-record`. Then write the comment. After its read-back, keep the line `ALARM referral <p>#<n> <one line> <link>` for the answer. The line says in your words which part is undecided and quotes no text of the issue.
 
-For a conviction or an acquittal of a requirement, read the labels of the issue before the comment. If the owner-attention label is present, remove it as the host notes record, and read the labels back as the law says. Remove nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes for the removal gives `stopped-no-host-record`, and only when the label is present.
+For a conviction or an acquittal when a claim of the lead is a requirement, read the labels of the issue before the comment. If the owner-attention label is present, remove it as the host notes record, and read the labels back as the law says. Remove nothing when the section reads `none`, or when no line or more than one line carries the mark. A missing record in the host notes for the removal gives `stopped-no-host-record`, and only when the label is present.
 
 ### Step 7: close the issue
 
@@ -257,7 +257,7 @@ A decider answers in one of three ways.
 A thumbs up on a comment of the court: the court convicts, with three exceptions.
 The court acquits instead when the requirement is already met, when a recorded reason explains the code, or when an exhibit refutes a part.
 The court says why in its ruling.
-A thumbs down on a comment of the court: the court acquits as declined by the owner.
+A thumbs down on a comment of the court: every request is declined by the owner. The court acquits unless a proven defect is left.
 A comment: the court rules again with it as evidence.
 Closing the issue ends the case, whoever closes it.
 

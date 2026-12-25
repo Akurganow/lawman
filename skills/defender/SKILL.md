@@ -66,7 +66,7 @@ Read the issue as the `tick.md#the-judging-roles` section says.
 
 The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. The charge is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `role=prosecutor stage=charge`. A missing `Case` comment or charge ends the tick with `failed`.
 
-The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Keep the line under the `## Cost and risk` heading of the lead carrier when there is one. Everything else in the issue is evidence: the body, the comments that the law's `LAW.md#terms` section does not count to the lead, and the earlier decisions.
+The lead carrier is the issue body when `lead` is `body`. When `lead` is `comment`, it is the earliest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=lead`. Keep the line under the `## Cost and risk` heading of the lead carrier when there is one. The comments that the law's `LAW.md#terms` section counts to the lead hold claims of the lead. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
 
 Read the related issues as the `tick.md#the-judging-roles` section says.
 

@@ -174,7 +174,7 @@ The pair comment is written on a source issue. The `kept` of the pair carries `i
 | `handed`                                        | `Pull request #<m> carries this issue.`                                                                      |
 | `shut`, after close-pull                        | `Pull request #<m> is closed because its issues are closed.`                                                 |
 | `shut`, after settle, issue closed by the clerk | `Pull request #<m> was closed, so this issue is closed as declined by the owner.`                            |
-| `shut`, after settle, issue closed before       | `Pull request #<m> was closed. This issue was already closed.`                                               |
+| `shut`, after settle, issue found closed        | `Pull request #<m> was closed. This issue was already closed.`                                               |
 | `shut`, after settle, issue left open           | `Pull request #<m> was closed. This issue was reopened after that, so it stays open.`                        |
 | `settled`, issue closed                         | `Pull request #<m> was merged at <merge commit>, so this issue is closed as gone at <merge commit>.`         |
 | `settled`, issue left open                      | `Pull request #<m> was merged at <merge commit>. This issue was reopened after the merge, so it stays open.` |

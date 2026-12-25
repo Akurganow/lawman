@@ -62,7 +62,7 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related` and `kind`. The
 
 Read the issue as the `tick.md#the-judging-roles` section says.
 
-The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. Everything else in the issue is evidence: the body, the comments that the law's `LAW.md#terms` section does not count to the lead, and the earlier decisions.
+The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. The comments that the law's `LAW.md#terms` section counts to the lead hold claims of the lead. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
 
 Read the related issues as the `tick.md#the-judging-roles` section says.
 
