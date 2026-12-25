@@ -255,7 +255,7 @@ Tip at ruling: <tip>
 <only for a referral, this text word for word. Otherwise leave the section out.>
 A decider answers in one of three ways.
 A thumbs up on a comment of the court: the court convicts, with three exceptions.
-The court acquits instead when the requirement is already met, when a recorded reason explains the code, or when an exhibit refutes a part.
+A request falls instead when it is already met, when a recorded reason explains the code, or when an exhibit refutes a part. The court acquits when no claim is left.
 The court says why in its ruling.
 A thumbs down on a comment of the court: every request is declined by the owner. The court acquits unless a proven defect is left.
 A comment: the court rules again with it as evidence.

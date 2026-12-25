@@ -139,8 +139,8 @@ The court refers a requirement that it cannot decide to a decider. A decider is 
 
 The issue stays open and no role works it until a decider answers. A decider answers in one of three ways. Each alone is enough.
 
-- **👍 on a comment of the court.** The court convicts, and the clerk then acts as for any conviction. The court acquits instead when a closure class holds. The requirement may already be met, a recorded reason may explain the code, or an exhibit may refute a part. A precedent is no recorded reason. It is evidence of the need. The ruling says why.
-- **👎 on a comment of the court.** Every request in the case is declined. The court acquits with the class `declined by the owner` and closes the issue as not planned, unless a proven defect is left. That defect is convicted.
+- **👍 on a comment of the court.** The court convicts, and the clerk then acts as for any conviction. The court acquits instead when a closure class holds for every claim. The requirement may already be met, a recorded reason may explain the code, or an exhibit may refute a part. A precedent is no recorded reason. It is evidence of the need. The ruling says why.
+- **👎 on a comment of the court.** Every request in the case is declined with the class `declined by the owner`. The court acquits and closes the issue, unless a proven defect is left. That defect is convicted.
 - **A comment of a decider.** The court rules again with the comment as evidence. It may convict, acquit or refer again.
 
 Closing the issue ends the case, whoever closes it. A 👎 outranks a 👍, and a reaction outranks a comment. The journal derives the answer when it syncs the tracker. See [the journal](journal.md#the-tracker-cache).
