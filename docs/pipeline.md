@@ -55,7 +55,7 @@ The response unit takes an order on an issue. It reads the issue and its comment
 Every ticket that holds a statable claim becomes a lead. The lead has one of two kinds:
 
 - A defect is code that breaks what the tree itself promises: its README, its docs, its tests. An obvious error such as a crash is a defect too. The lead id ends in `reported`. Its path and symbol must exist at the tip.
-- A requirement is everything else the issue asks for. The lead id ends in `required`. It needs no place, so the path or the symbol is `-` when the unit cannot name it.
+- A requirement is every other lead, also one that holds a defect beside a request. The lead id ends in `required`. It needs no place, so the path or the symbol is `-` when the unit cannot name it.
 
 A question, a discussion or a request for help that names a subject becomes a requirement. The subject is what the person tries to do, know or change. The unit asks the author of the issue one question when the issue names no subject. It also asks when the issue reports something broken and the unit finds no place for it.
 
@@ -271,7 +271,7 @@ The full report of every tick lives in the journal. `bin/journal tick list` prin
 The funnel runs without you until a decision needs a person. On a pull request, only a decider's reaction to a comment of a role, a close or a reopen counts as a decision. On a precedent pull request, only a merge or a close counts. A decider is a login that may write to the precinct's repository, access inherited from a group included.
 
 - **Close a lead as not planned to decline it.** A close with no reason declines it too. A close as completed counts as a fix, and any other close counts as no fix. A close leaves no dismissal, so patrol may file the finding again.
-- **Add work to an issue.** Say in a comment what to add, such as the text of an issue that you merged into it. The comment of a decider or a trusted author joins the lead, and the roles test it with the rest. When the case is too far along for that, the role names the part that it left out.
+- **Add work to an issue.** Say in a comment what to add, such as the text of an issue that you merged into it, without its marker line. The comment of a [trusted author](configuration.md#trusted-authors) joins the lead, and the roles test it with the rest. Until the `Spec` comment, a role that can no longer test it names what it left out. After that, open a new issue.
 - **Answer a referral.** React with 👍 or 👎 to a comment of the court, or write a comment. Close the issue to end the case. See [Referrals](#referrals).
 - **Vote on a spec.** React with 👍 or 👎 to the newest `Spec` comment. A 👎 wins, even beside a 👍. A reaction from a login that is no decider counts for nothing. A 👍 approves exactly the text that was read, because a spec is never edited.
 - **Send finished work back.** React with 👎 to the newest `Executor` comment, or submit a Request changes review after it. Approvals, dismissed reviews and bot remarks return nothing.
