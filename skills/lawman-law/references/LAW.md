@@ -35,7 +35,7 @@ Read a word of this table as its Meaning says, in the law and in every skill. Wh
 - A decider is a login that may write to the precinct's repository, as the host reports it, access inherited from a group included. Only a decider's reaction, close or reopen is a decision. The acting login may be a decider.
 - A pair is a pull request and its source issues. A source is an issue of the same repository that the pull request closes, or that a fingerprint line in its body names.
 - A department is one subject of judgement, defined by a page.
-- A lead is a claim filed for investigation to test. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. Work that a trusted author adds to the issue in a comment without a marker, such as the text of an issue merged into it, belongs to the lead. Each claim of a lead is tested and judged on its own. The lead origin is the earliest `stage=lead` marker.
+- A lead is a claim filed for investigation to test. Patrol and oversight file it in an issue body. The response unit files it in a comment on an issue. Work that a trusted author adds to the issue in a comment without a marker, such as the text of an issue merged into it, belongs to the lead. Each claim of a lead is tested and judged on its own. A claim that a closure class fits leaves the case, and the roles decide on the rest. A decline, a refute or an acquittal needs a class for every claim. The lead origin is the earliest `stage=lead` marker.
 
 Do an act of the table below as its Meaning says, in the law and in every skill. A sentence that means one of these acts uses its phrase as written, and no synonym.
 
