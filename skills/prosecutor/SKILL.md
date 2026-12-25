@@ -62,7 +62,7 @@ Keep `round`, `returned`, `department`, `sha`, `lead`, `related` and `kind`. The
 
 Read the issue as the `tick.md#the-judging-roles` section says.
 
-The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. Everything else in the issue is evidence: the body, the other comments and the earlier decisions.
+The `Case` comment is the newest comment by a trusted author, ignoring ASCII case, whose last line is a marker with `stage=case`. Everything else in the issue is evidence: the body, the comments that the law's `LAW.md#terms` section does not count to the lead, and the earlier decisions.
 
 Read the related issues as the `tick.md#the-judging-roles` section says.
 
@@ -139,7 +139,7 @@ Marker, the last line of the comment. Nothing follows it:
 
 Rules:
 
-- Leave out `## Question` unless the decision is `return`. Leave out `## Need` and `## Risk` unless the lead is a requirement, and `## Expert` unless an expert was called.
+- Leave out `## Question` unless the decision is `return`. Leave out `## Need` and `## Risk` unless a claim is a requirement, and `## Expert` unless an expert was called.
 - Quote only the lines the ground needs.
 - Put every `@` and every quote of third-party text inside a fenced block.
 - Write no home path, no installation path, no token and no login.
