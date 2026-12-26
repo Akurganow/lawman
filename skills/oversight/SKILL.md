@@ -108,7 +108,7 @@ Add a new worktree of the clone `precincts/<p>` at `<ref>`, at the path on the `
    5. Read again yourself each departure or fact on which you raise an alarm.
    6. Where the harness page names no means in Handing a reading, read each record yourself, as Run records says.
 4. Look for a departure of a role. It is an act of a tick that the law or the skill of that role forbids, or the lack of an act that they require.
-   1. Quote the line it departs from as the tick read it, from its session record. The record holds the law and the skill of that role. The installation's law folder can hold a later law. Quote from the folder only for a tick whose session record you did not read: `lawman/skills/lawman-law/references/` for the law, `lawman/skills/<role>/SKILL.md` for a skill.
+   1. Quote the line of the law or the skill that the act departs from. Take it from the session record of the tick, which holds both as the tick read them. The installation's law folder can hold a later law. Quote from the folder only for a tick whose session record was not read: `lawman/skills/lawman-law/references/` for the law, `lawman/skills/<role>/SKILL.md` for a skill.
    2. With no quoted line, there is no departure.
    3. Count the ticks of that role in the window that show the act, and the ticks of that role that you read.
    4. Name no cause.
