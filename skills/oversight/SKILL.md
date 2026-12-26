@@ -103,13 +103,13 @@ Add a new worktree of the clone `precincts/<p>` at `<ref>`, at the path on the `
 3. Read the session records of the ticks of the window. A failed read goes to Blockers, and the visit goes on. Coverage names each source you used and each source you lacked, with the reason.
    1. Open the file of the harness page and read its subsections Run records and Handing a reading yourself. Where the file has no Run records subsection, read no session record.
    2. Find the session of each tick of the window as Run records says.
-   3. Hand the session record of each tick of the window to another context, one record to each. Pass the tick id, the role, the session id, the export command of Run records and the paths of the law and the skill of that role.
+   3. Hand the session record of each tick of the window to another context, one record to each. Pass the tick id, the role, the session id and the export command of Run records.
    4. The other context reads the record whole, every message of the export. It returns each departure of the tick, as item 4 defines it, with the quoted line, the command and its message index. It also returns each other fact, as item 7 defines it, with the role, what the record shows, the command and its message index.
    5. Read again yourself each departure or fact on which you raise an alarm.
    6. Where the harness page names no means in Handing a reading, read each record yourself, as Run records says.
 4. Look for a departure of a role. It is an act of a tick that the law or the skill of that role forbids, or the lack of an act that they require.
-   1. Read the law or the skill of that role in the installation's law folder: `lawman/skills/lawman-law/references/` for the law, `lawman/skills/<role>/SKILL.md` for a skill.
-   2. Quote the line it departs from. With no quoted line, there is no departure.
+   1. Quote the line of the law or the skill that the role departs from. Take it from the session record of the tick, which holds both as the tick read them. The installation's law folder can hold a later law. Quote from the folder only for a tick whose session record was not read: `lawman/skills/lawman-law/references/` for the law, `lawman/skills/<role>/SKILL.md` for a skill.
+   2. With no quoted line, there is no departure.
    3. Count the ticks of that role in the window that show the act, and the ticks of that role that you read.
    4. Name no cause.
 5. Count the open orders of each role on the precinct. The status output lists each open order as `order <id> <precinct> <role> <department|-> <issue|-> since <time> …`. Coverage names the count of each role.
