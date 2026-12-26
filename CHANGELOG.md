@@ -4,6 +4,18 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.7 - 2026-12-26
+#### Bug Fixes
+- (**assembly**) leave the form of the host notes as it is (1186252)
+- (**law**) put the second read into the Acts table (126395d)
+- (**law**) read an author again before a mismatch (5ed5ad6)
+- (**oversight**) quote the rule for a missing act too (f54c080)
+- (**oversight**) name the case that uses the law folder (1bf30cb)
+- (**oversight**) judge a tick by the law that it read (863e475)
+
+- - -
+
+
 ## v4.11.6 - 2026-12-25
 #### Bug Fixes
 - (**court**) remove the label after every answered referral (4af1e04)
