@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.11.8 - 2026-12-27
+#### Bug Fixes
+- (**law**) let one tool result hold at most one part (9b14fd5)
+- (**law**) read each part of a journal output in its own tool call (f122f8a)
+
+- - -
+
+
 ## v4.11.7 - 2026-12-26
 #### Bug Fixes
 - (**assembly**) leave the form of the host notes as it is (1186252)
