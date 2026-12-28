@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import {
+	addPrecincts,
 	BASE,
 	call,
 	dbFile,
@@ -39,6 +40,7 @@ describe("ticks", () => {
 			]).out.trim();
 
 		test("end stores outcome, precinct, department and the stdin report", () => {
+			addPrecincts({ a: 1 });
 			const id = start("patrol");
 			const end = call(
 				later(1),

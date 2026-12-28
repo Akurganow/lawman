@@ -194,6 +194,8 @@ function tickEnd(db: Database, args: string[]): void {
 	const report = readStdin();
 	const orm = drizzle(db);
 	const role = inTransaction(db, () => {
+		// a run that outlives the removal of its precinct must not end a later tick with its id
+		if (precinct !== undefined) requirePrecinct(db, precinct);
 		const ended = orm
 			.update(ticks)
 			.set({

@@ -265,7 +265,9 @@ describe("precinct remove", () => {
 				name,
 				rows(`SELECT 1 FROM ${name} WHERE precinct = '${GONE}'`).length > 0,
 			]).toEqual([name, true]);
-		expect(rows("SELECT ref FROM alarms").length).toBe(8);
+		expect(rows("SELECT ref FROM alarms WHERE id > 4 ORDER BY ref")).toEqual(
+			["6", `court/${GONE}`, GONE, `${GONE}#2`].map((ref) => ({ ref })),
+		);
 
 		const removed = run(["precinct", "remove", GONE]);
 		expect([removed.code, removed.out, removed.err]).toEqual([0, "", ""]);
@@ -282,7 +284,7 @@ describe("precinct remove", () => {
 		);
 	});
 
-	test("a later tick with a reused id finds no folder of the removed tick", () => {
+	test("a later tick with a reused id finds no folder of the removed tick and outlives its late end", () => {
 		addPrecincts({ [KEPT]: 1, [GONE]: 1 });
 		const folder = (id: number) => join(dir, "runs", String(id));
 		seed((db) => {
@@ -292,8 +294,13 @@ describe("precinct remove", () => {
 			mkdirSync(join(folder(id), "tree"), { recursive: true });
 		expect(run(["precinct", "remove", GONE]).code).toBe(0);
 		seed((db) => tick(db, "court", BASE, null, null, KEPT));
-		expect(rows("SELECT id FROM ticks")).toEqual([{ id: 1 }, { id: 2 }]);
 		expect([1, 2].map((id) => existsSync(folder(id)))).toEqual([true, false]);
+		const late = ["tick", "end", "2", "--outcome", "entry"];
+		expect(run([...late, "--precinct", GONE]).code).toBe(1);
+		expect(rows("SELECT id, precinct, outcome FROM ticks")).toEqual([
+			{ id: 1, precinct: KEPT, outcome: null },
+			{ id: 2, precinct: KEPT, outcome: null },
+		]);
 	});
 });
 

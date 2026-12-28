@@ -92,7 +92,7 @@ const RECORDS = [
 	comments,
 	kept,
 	closedSpecs,
-] as const;
+];
 
 function precinctRemove(db: Database, args: string[]): void {
 	const { pos } = parseArgs(args, 1, [], PRECINCT_USAGE);

@@ -56,7 +56,7 @@ export function removeRuns(remove: (name: string) => boolean): void {
 		try {
 			if (isRealDir(folder)) rmSync(folder, { recursive: true, force: true });
 		} catch {
-			// a folder that stays is no reason to fail the command; the next sweep tries again
+			// a folder that stays is no reason to fail the command
 		}
 	}
 }
