@@ -4,6 +4,16 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.0 - 2026-12-28
+#### Features
+- remove a precinct from the journal and the assembly (0abe0a9)
+#### Bug Fixes
+- (**assembly**) let a stopped removal of a precinct be finished (dcbfaae)
+- refuse the late end of a tick whose precinct was removed (63f9b81)
+
+- - -
+
+
 ## v4.11.8 - 2026-12-27
 #### Bug Fixes
 - (**law**) let one tool result hold at most one part (9b14fd5)
