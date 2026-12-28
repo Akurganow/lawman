@@ -304,6 +304,17 @@ function precedentWaiting(db: Database): Waiting[] {
 		.map((p) => ({ ...p, detail: WAITS_FOR_PRECEDENT }));
 }
 
+// Deletes every alarm about the precinct, open or cleared, before its ticks go: `tick-hung` names
+// only the tick. The ref of the two kinds left out is a role, whose name a precinct may share.
+export function deleteAlarms(db: Database, precinct: string): void {
+	db.query(
+		`DELETE FROM alarms
+     WHERE (kind = 'tick-hung' AND ref IN (SELECT CAST(id AS TEXT) FROM ticks WHERE precinct = ?1))
+        OR (kind NOT IN ('no-progress', 'role-silent')
+            AND (ref = ?1 OR ref LIKE ?1 || '#%' OR ref LIKE '%/' || ?1))`,
+	).run(precinct);
+}
+
 type Detector = (db: Database, nowMs: number) => Candidate[];
 // the alarms that read the journal's own records
 const JOURNAL: Detector[] = [noProgress, tickHung, roleSilent, tickFailing];

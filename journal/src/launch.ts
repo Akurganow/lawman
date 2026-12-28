@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, statSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { dbPath } from "./db";
 
@@ -31,6 +31,35 @@ export const syncFolder = (role: string, revision: string) =>
 export const isSyncFolder = (name: string, role: string) =>
 	name.startsWith(`sync-${role}-`) &&
 	/^[0-9a-f]{7}$/.test(name.slice(`sync-${role}-`.length));
+
+const isRealDir = (path: string) => {
+	try {
+		return lstatSync(path).isDirectory();
+	} catch {
+		return false;
+	}
+};
+
+// Removes the folders of runs/ whose names pass the test. A link is never
+// followed: only a real folder is a target.
+export function removeRuns(remove: (name: string) => boolean): void {
+	const runs = join(commandFolder(), "runs");
+	if (!isRealDir(runs)) return;
+	let names: string[];
+	try {
+		names = readdirSync(runs);
+	} catch {
+		return;
+	}
+	for (const name of names.filter(remove)) {
+		const folder = join(runs, name);
+		try {
+			if (isRealDir(folder)) rmSync(folder, { recursive: true, force: true });
+		} catch {
+			// a folder that stays is no reason to fail the command
+		}
+	}
+}
 
 // a folder, a dangling link or a place that is a file holds no command
 export function hasCommand(place: string, operation: string): boolean {

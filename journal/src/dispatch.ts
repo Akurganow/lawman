@@ -1,6 +1,4 @@
 import type { Database } from "bun:sqlite";
-import { lstatSync, readdirSync, rmSync } from "node:fs";
-import { join } from "node:path";
 import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { check, count, parseArgs, subcommand, usage } from "./args";
@@ -16,7 +14,7 @@ import {
 	withDb,
 } from "./db";
 import { orderPriority, PULL_ROLES } from "./due";
-import { commandFolder, isSyncFolder } from "./launch";
+import { isSyncFolder, removeRuns } from "./launch";
 import { creditVisit } from "./precincts";
 import { dispatches, roles, ticks } from "./schema";
 
@@ -159,35 +157,6 @@ export function dispatch(args: string[]): void {
 const TICK_USAGE =
 	"tick <start --role <r> [--order <id>]|continue <id>|input (<id> [--part <k>]|--role <r> --part <k>)|end <id> --outcome <token> [--precinct <p>] [--department <d>] [--dispatch <id>]|list (--limit <n>|--id <n>) [--role <r>] [--precinct <p>]>";
 
-const isRealDir = (path: string) => {
-	try {
-		return lstatSync(path).isDirectory();
-	} catch {
-		return false;
-	}
-};
-
-// Removes the folders of runs/ whose names pass the test. A link is never
-// followed: only a real folder is a target.
-function removeRuns(remove: (name: string) => boolean): void {
-	const runs = join(commandFolder(), "runs");
-	if (!isRealDir(runs)) return;
-	let names: string[];
-	try {
-		names = readdirSync(runs);
-	} catch {
-		return;
-	}
-	for (const name of names.filter(remove)) {
-		const folder = join(runs, name);
-		try {
-			if (isRealDir(folder)) rmSync(folder, { recursive: true, force: true });
-		} catch {
-			// a folder that stays is no reason to fail the command; the next sweep tries again
-		}
-	}
-}
-
 // The duty desk start removes the folders of ended ticks and its own sync
 // folders. The sync folders of other roles stay: their sync runs before their
 // tick opens, so nothing here tells a finished one from a running one.
@@ -225,6 +194,8 @@ function tickEnd(db: Database, args: string[]): void {
 	const report = readStdin();
 	const orm = drizzle(db);
 	const role = inTransaction(db, () => {
+		// a run that outlives the removal of its precinct must not end a later tick with its id
+		if (precinct !== undefined) requirePrecinct(db, precinct);
 		const ended = orm
 			.update(ticks)
 			.set({
