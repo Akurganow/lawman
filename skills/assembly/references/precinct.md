@@ -419,12 +419,12 @@ This job ends the watch of one or several repositories. For a pause, take "Raise
 Ask in the question tool.
 
 1. Choose the precincts from `bin/journal precinct list`, with several-choice. Ask nothing when the list holds one precinct or the user named them.
-2. Fetch the latest state of each repository into its clone. When a fetch fails, go on with the state fetched last and say so, because the account may have lost its access.
+2. Fetch the latest state of each repository into its clone. When a fetch fails, go on with the state fetched last and say so, because the account may have lost its access. When an earlier pass already removed the clone, make no new one and skip items 2 and 3.
 3. Find the work that exists nowhere else: the uncommitted changes, the changes set aside and the unpublished commits. Look in the clone and in each working copy linked to it.
 4. Find the open ticks, whose outcome reads `running`. Run `bin/journal tick list --limit 20 --precinct <precinct name>`, and `bin/journal tick list --limit 1 --role duty-desk`. A tick of the duty desk covers every precinct.
 5. Show one proposal, with these rows for each precinct.
    - Journal: every order, tick, alarm and cached text of the precinct goes, with its history.
-   - Clone: `precincts/<precinct name>/` goes, with each working copy in `runs/` that is linked to it.
+   - Clone: `precincts/<precinct name>/` goes, with each working copy in `runs/` that is linked to it and the folder `runs/<tick id>` of each of its ticks.
    - Commands: the folder `configs/<precinct name>/` goes.
    - Settings: its pairs go from `typesafe_precincts`, `catalog_precincts`, `license_precincts`, `excluded_authors` and `precinct_languages` in `config.yaml`.
    - Host notes: its lines under `## Dependency reading` and `## License reading` in `host.md` go, nested lines included. Each other record that serves only this precinct goes too.
@@ -433,12 +433,14 @@ Ask in the question tool.
    - Stays: everything in the repository and on its host, such as `LAWMAN.md`, `.lawman/`, labels, issues and pull requests. Lawman changes nothing there.
 6. Say that the removal cannot be undone, and that a later "Add a precinct" starts with an empty history.
 7. Ask once for all the chosen precincts, and offer "Keep as is", "Remove" and "Change". A skip, an empty answer or a cancel removes nothing.
-8. After the approval, run these steps for each precinct. A failed step ends the pass for that precinct. Name the step and what is left, then go on with the next precinct.
-   1. Run `bin/journal precinct remove <precinct name>`. It comes first, so that no role gets an order while the files go.
-   2. Remove the working copies in `runs/` that are linked to the clone, then the clone.
-   3. Remove the folder `configs/<precinct name>/`.
-   4. Read `config.yaml` again and remove the pairs of the precinct. A key that loses its last pair becomes `none`.
-   5. Remove the lines of the precinct from `host.md`, and keep every other line.
+8. After the approval, run these steps for each precinct. A part that is already gone counts as removed. Any other failed step ends the pass for that precinct. Name the step and what is left, say that "Remove a precinct", run again, finishes it, and go on with the next precinct.
+   1. Repeat items 3 and 4, because the roles kept working while the question waited. Show anything new and ask again, as item 7 says.
+   2. Run `bin/journal precinct set <precinct name> --weight 0`, so that the duty desk writes no new order while the files go.
+   3. Remove the working copies in `runs/` that are linked to the clone, then the clone.
+   4. Remove the folder `configs/<precinct name>/`.
+   5. Read `config.yaml` again and remove the pairs of the precinct. A key that loses its last pair becomes `none`.
+   6. Remove the lines of the precinct from `host.md`, and keep every other line.
+   7. Run `bin/journal precinct remove <precinct name>`. It comes last, so that a removal that stopped stays in the list.
 9. Skip the rest while `bin/journal precinct list` shows a weight above zero, the third field of a line.
 10. Run the list command from the harness page, and take the `[lawman]` jobs that are not paused. Skip the rest when there is none.
 11. Ask in the question tool which jobs pause, because no precinct has a weight. Offer the choices as items 12 and 13 of "Raise a weight" do, and pause nothing on an empty answer.

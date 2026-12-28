@@ -182,7 +182,7 @@ After an update, the session that synced the law prints one line that starts wit
 
 ## Stop watching a repository
 
-Run the assembly, choose "Precincts" and then "remove a precinct". You can choose several. The assembly shows what goes and names work in the clone that exists nowhere else. After your approval it removes the precinct's records in the journal, its clone, its folder in `configs/`, its pairs in `config.yaml` and its lines in `host.md`. A key that loses its last pair becomes `none`. The removal cannot be undone. Everything in the repository and on its host stays.
+Run the assembly, choose "Precincts" and then "remove a precinct". You can choose several. The assembly shows what goes and names work in the clone that exists nowhere else. After your approval it removes the precinct's clone, its folder in `configs/`, its pairs in `config.yaml`, its lines in `host.md` and, last, its records in the journal. When a removal stops halfway, run the same job again. A key that loses its last pair becomes `none`. The removal cannot be undone. Everything in the repository and on its host stays.
 
 Weight 0 is a pause and not a removal. The duty desk writes no new order on the precinct, and patrol and oversight take none. The other roles still take the orders that are already open there, and the duty desk no longer closes the stale ones. All records stay.
 
