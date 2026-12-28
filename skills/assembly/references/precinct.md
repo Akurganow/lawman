@@ -412,6 +412,38 @@ Ask in the question tool.
 13. Take the jobs beyond the limit as free text, and resume nothing on an empty answer.
 14. Run the resume command from the harness page for each chosen job, and touch no other job.
 
+## Remove a precinct
+
+This job ends the watch of one or several repositories. For a pause, take "Raise a weight" with the weight 0.
+
+Ask in the question tool.
+
+1. Choose the precincts from `bin/journal precinct list`, with several-choice. Ask nothing when the list holds one precinct or the user named them.
+2. Fetch the latest state of each repository into its clone. A failed fetch is no stop, because the account may have lost its access. Then compare with the state fetched last, and say so.
+3. Find the work that exists nowhere else: the uncommitted changes and the unpublished commits in the clone and in each working copy linked to it.
+4. Run `bin/journal status`. An `order` line of the precinct that ends in `taken <time>` shows an open tick there. The line `last-tick duty-desk running` shows an open tick that covers every precinct.
+5. Show one proposal, with these rows for each precinct.
+   - Journal: every order, tick, alarm and cached text of the precinct goes, with its history.
+   - Clone: `precincts/<precinct name>/` goes, with each working copy in `runs/` that is linked to it.
+   - Commands: the folder `configs/<precinct name>/` goes.
+   - Settings: its pairs go from `typesafe_precincts`, `catalog_precincts`, `license_precincts`, `excluded_authors` and `precinct_languages` in `config.yaml`.
+   - Host notes: its lines under `## Dependency reading` and `## License reading` in `host.md` go, nested lines included. Each other record that serves only this precinct goes too.
+   - Lost work: each find of item 3 with its place, or none. A linked working copy outside the installation stays, and it stops working without the clone.
+   - Open tick: the role and the time, or none. The removal does not stop a run, so the user may wait until the tick ends.
+   - Stays: everything in the repository and on its host, such as `LAWMAN.md`, `.lawman/`, labels, issues and pull requests. Lawman changes nothing there.
+6. Say that the removal cannot be undone, and that a later "Add a precinct" starts with an empty history.
+7. Ask once for all the chosen precincts, and offer "Keep as is", "Remove" and "Change". A skip, an empty answer or a cancel removes nothing.
+8. After the approval, run these steps for each precinct. A failed step ends the pass for that precinct. Name the step and what is left, then go on with the next precinct.
+   1. Run `bin/journal precinct remove <precinct name>`. It comes first, so that no role gets an order while the files go.
+   2. Remove the working copies in `runs/` that are linked to the clone, then the clone.
+   3. Remove the folder `configs/<precinct name>/`.
+   4. Read `config.yaml` again and remove the pairs of the precinct. A key that loses its last pair becomes `none`.
+   5. Remove the lines of the precinct from `host.md`, and keep every other line.
+9. Skip the rest while `bin/journal precinct list` shows a weight above zero, the third field of a line.
+10. Run the list command from the harness page, and take the `[lawman]` jobs that are not paused. Skip the rest when there is none.
+11. Ask in the question tool which jobs pause, because no precinct has a weight. Offer the choices as items 12 and 13 of "Raise a weight" do, and pause nothing on an empty answer.
+12. Run the pause command from the harness page for each chosen job, and touch no other job. Say that "Raise a weight" resumes them.
+
 ## Add a department
 
 Ask in the question tool.

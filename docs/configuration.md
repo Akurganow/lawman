@@ -180,6 +180,12 @@ The assembly sets `license_precincts` per precinct in the same way. It also writ
 
 After an update, the session that synced the law prints one line that starts with `Licenses:`. In your language, it asks you to run the Lawman assembly and answer the license question for the precincts it names. It names each precinct that has weight and no pair in `license_precincts`. A yes or a no removes the line.
 
+## Stop watching a repository
+
+Run the assembly, choose "Precincts" and then "remove a precinct". You can choose several. The assembly shows what goes and names work in the clone that exists nowhere else. After your approval it removes the precinct's records in the journal, its clone, its folder in `configs/`, its pairs in `config.yaml` and its lines in `host.md`. A key that loses its last pair becomes `none`. The removal cannot be undone. Everything in the repository and on its host stays.
+
+Weight 0 is a pause and not a removal. The duty desk writes no new order on the precinct, and patrol and oversight take none. The other roles still take the orders that are already open there, and the duty desk no longer closes the stale ones. All records stay.
+
 ## What leaves the machine
 
 Roles read no network. Four exceptions exist: the catalog check of the patrol, the record read of the investigation, the license reading of both, and TypeSafe Jev for the court and the clerk. All are off until you say yes.
@@ -253,7 +259,7 @@ See [the pipeline](pipeline.md) for the checks that open every tick.
 - [assembly skill](../skills/assembly/SKILL.md): the key list and the rules for the file.
 - [install](../skills/assembly/references/install.md): the steps that write the keys.
 - [commands](../skills/assembly/references/commands.md): how the assembly proves and writes a command.
-- [precinct](../skills/assembly/references/precinct.md): the commands of a precinct and the move of the old precedents.
+- [precinct](../skills/assembly/references/precinct.md): the commands of a precinct, the move of the old precedents and the removal of a precinct.
 - [amend](../skills/assembly/references/amend.md): the steps that update the contract keys.
 - [catalog](../skills/assembly/references/catalog.md): the mode that asks the missing catalog answers.
 - [migrations](../skills/assembly/references/migrations.md): the mode that brings the records of an older release to the new form and writes `record_migrations`.

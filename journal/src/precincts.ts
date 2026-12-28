@@ -1,6 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
+import { deleteAlarms } from "./alarms";
 import { check, count, parseArgs, subcommand, usage } from "./args";
 import {
 	EXIT,
@@ -11,10 +12,22 @@ import {
 	requirePrecinct,
 	withDb,
 } from "./db";
-import { precincts, roles } from "./schema";
+import { removeRuns } from "./launch";
+import {
+	closedSpecs,
+	comments,
+	dispatches,
+	issues,
+	kept,
+	markers,
+	precincts,
+	pulls,
+	roles,
+	ticks,
+} from "./schema";
 
 const PRECINCT_USAGE =
-	"precinct <add <name> --repo <owner/repo> --weight <n>|set <name> [--weight <n>] [--repo <owner/repo>]|list>";
+	"precinct <add <name> --repo <owner/repo> --weight <n>|set <name> [--weight <n>] [--repo <owner/repo>]|remove <name>|list>";
 
 function precinctAdd(db: Database, args: string[]): void {
 	const { pos, opt } = parseArgs(args, 1, ["repo", "weight"], PRECINCT_USAGE);
@@ -70,6 +83,38 @@ function precinctSet(db: Database, args: string[]): void {
 	});
 }
 
+// Ticks stand apart, because their run folders go with them.
+const RECORDS = [
+	dispatches,
+	issues,
+	markers,
+	pulls,
+	comments,
+	kept,
+	closedSpecs,
+] as const;
+
+function precinctRemove(db: Database, args: string[]): void {
+	const { pos } = parseArgs(args, 1, [], PRECINCT_USAGE);
+	const name = check("precinct", pos[0]);
+	const orm = drizzle(db);
+	const removed = inTransaction(db, () => {
+		requirePrecinct(db, name);
+		deleteAlarms(db, name);
+		for (const table of RECORDS)
+			orm.delete(table).where(eq(table.precinct, name)).run();
+		const gone = orm
+			.delete(ticks)
+			.where(eq(ticks.precinct, name))
+			.returning({ id: ticks.id })
+			.all();
+		orm.delete(precincts).where(eq(precincts.name, name)).run();
+		return new Set(gone.map((t) => String(t.id)));
+	});
+	// a later tick may get the id of a removed one and must not find its folder
+	removeRuns((folder) => removed.has(folder));
+}
+
 function precinctList(db: Database, args: string[]): void {
 	if (args.length > 0) throw usage(PRECINCT_USAGE);
 	const rows = drizzle(db)
@@ -88,6 +133,7 @@ const PRECINCT_COMMANDS: Record<
 > = {
 	add: precinctAdd,
 	set: precinctSet,
+	remove: precinctRemove,
 	list: precinctList,
 };
 

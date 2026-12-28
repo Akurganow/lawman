@@ -1,6 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { open } from "./db";
 import { takeableOrders, takeOrder } from "./dispatch";
 import { inproc } from "./inproc";
@@ -10,12 +11,14 @@ import {
 	alarm,
 	BASE,
 	dbFile,
+	dir,
 	later,
 	must,
 	order,
 	rows,
 	run,
 	seed,
+	tables,
 	tempDb,
 	tick,
 } from "./test-helpers";
@@ -120,6 +123,7 @@ describe("precinct and role commands", () => {
 			],
 			["precinct", "set", "missing", "--weight", "1"],
 			["precinct", "set", "Bad", "--weight", "1"],
+			["precinct", "remove", "missing"],
 			["precinct", "bogus"],
 			["role", "set", "patrol", "--every", "0"],
 			["role", "set", "patrol", "--every", "-5"],
@@ -196,6 +200,100 @@ describe("precinct and role commands", () => {
 		expect(run(["precinct", "list"]).out).toContain("b\to/moved\t1\t");
 		expect(run(["precinct", "set", "b", "--repo", "o/a"]).code).toBe(1);
 		expect(run(["precinct", "set", "b"]).code).toBe(1);
+	});
+});
+
+describe("precinct remove", () => {
+	const GONE = "old";
+	// starts and ends with the removed name
+	const KEPT = "old-old";
+
+	// a row in every table that names a precinct, three failed ticks, a hung one and an alarm of each ref form
+	function fill(db: Database, p: string): void {
+		const insert = (table: string, columns: string, values: string) =>
+			db.run(
+				`INSERT INTO ${table} (precinct, ${columns}) VALUES ('${p}', ${values})`,
+			);
+		order(db, p, "court", { issue: 1 });
+		tick(db, "clerk", BASE, null, null, p);
+		tick(db, "clerk", BASE, BASE, "entry", p);
+		for (let i = 0; i < 3; i++) tick(db, "court", BASE, BASE, "failed", p);
+		insert("issues", "issue, state, title, created_at", "1, 'OPEN', '', ''");
+		insert(
+			"markers",
+			"issue, ord, role, stage, fields, raw",
+			"1, '', 'patrol', 'lead', '{}', ''",
+		);
+		insert("pulls", "number, issues, spec", "2, '1', 'none'");
+		insert("comments", "kind, number, id, at, body", "'issue', 1, '', '', ''");
+		insert("kept", "checksum, key, answer", "'', '', ''");
+		insert(
+			"closed_specs",
+			"number, id, at, body, approved",
+			"3, '', '', '', 1",
+		);
+		db.run(`UPDATE precincts SET foreign_markers = 1 WHERE name = '${p}'`);
+		db.run(
+			`INSERT INTO alarms (kind, ref, detail, raised_at, notified_at) VALUES ('decision-waiting', '${p}#2', '', '', '')`,
+		);
+	}
+
+	function joinPrecinct(p: string): void {
+		addPrecincts({ [p]: 1 });
+		seed((db) => fill(db, p));
+		alarm(BASE);
+	}
+
+	const everything = () => {
+		const db = open(dbFile);
+		const names = tables(db);
+		db.close();
+		return Object.fromEntries(
+			names.map((t) => [t, rows(`SELECT * FROM ${t}`)]),
+		);
+	};
+
+	test("leaves the journal as if the precinct had never joined, and it can join again", () => {
+		joinPrecinct(KEPT);
+		const before = everything();
+		joinPrecinct(GONE);
+		const naming = rows(
+			"SELECT m.name FROM sqlite_master m, pragma_table_info(m.name) c WHERE m.type = 'table' AND c.name = 'precinct'",
+		);
+		for (const { name } of naming)
+			expect([
+				name,
+				rows(`SELECT 1 FROM ${name} WHERE precinct = '${GONE}'`).length > 0,
+			]).toEqual([name, true]);
+		expect(rows("SELECT ref FROM alarms").length).toBe(8);
+
+		const removed = run(["precinct", "remove", GONE]);
+		expect([removed.code, removed.out, removed.err]).toEqual([0, "", ""]);
+		expect(everything()).toEqual(before);
+		expect(alarm(BASE).out).toBe("");
+
+		addPrecincts({ [GONE]: 1 });
+		expect({ ...everything(), precincts: [] }).toEqual({
+			...before,
+			precincts: [],
+		});
+		expect(run(["precinct", "list"]).out).toContain(
+			`${GONE}\to/${GONE}\t1\t0\t\n`,
+		);
+	});
+
+	test("a later tick with a reused id finds no folder of the removed tick", () => {
+		addPrecincts({ [KEPT]: 1, [GONE]: 1 });
+		const folder = (id: number) => join(dir, "runs", String(id));
+		seed((db) => {
+			for (const p of [KEPT, GONE]) tick(db, "court", BASE, null, null, p);
+		});
+		for (const id of [1, 2])
+			mkdirSync(join(folder(id), "tree"), { recursive: true });
+		expect(run(["precinct", "remove", GONE]).code).toBe(0);
+		seed((db) => tick(db, "court", BASE, null, null, KEPT));
+		expect(rows("SELECT id FROM ticks")).toEqual([{ id: 1 }, { id: 2 }]);
+		expect([1, 2].map((id) => existsSync(folder(id)))).toEqual([true, false]);
 	});
 });
 
