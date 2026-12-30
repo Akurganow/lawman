@@ -109,11 +109,12 @@ describe("ticks", () => {
 			]);
 		});
 
-		test("end without --dispatch closes the order its tick took, unless a later tick took it again", () => {
+		test("end without --dispatch closes the order its tick took, unless another open tick took it too", () => {
 			seed((db) => precinct(db, "a"));
 			const order = Number(addOrder());
 			const [killed, again] = [start("patrol"), start("patrol")];
 			seed((db) => db.run("UPDATE ticks SET dispatch = ?", [order]));
+			start("patrol"); // an open tick without this order
 			const end = (id: string, outcome: string) =>
 				call(later(1), ["tick", "end", id, "--outcome", outcome]).code;
 			const outcomes = () => rows("SELECT outcome FROM dispatches");

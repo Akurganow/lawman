@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { and, desc, eq, isNotNull, isNull, max } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { check, count, parseArgs, subcommand, usage } from "./args";
 import {
@@ -222,13 +222,13 @@ function tickEnd(db: Database, args: string[]): void {
 			if (!closeOrder(order))
 				throw new Fail(EXIT.USAGE, `no open order with id ${order}`);
 		} else if (ended.taken !== null) {
-			// a later tick can hold the order of a killed run, and that tick closes it
-			const last = orm
-				.select({ id: max(ticks.id) })
+			// another open tick can work on the same order, and that tick closes it
+			const holder = orm
+				.select({ id: ticks.id })
 				.from(ticks)
-				.where(eq(ticks.dispatch, ended.taken))
+				.where(and(eq(ticks.dispatch, ended.taken), isNull(ticks.ended_at)))
 				.get();
-			if (last?.id === id) closeOrder(ended.taken);
+			if (holder === undefined) closeOrder(ended.taken);
 		}
 		return ended.role;
 	});
