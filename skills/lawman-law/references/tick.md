@@ -62,7 +62,7 @@ Each part runs between its first line and its last. The first line is `lawman in
 
 Read a group to its last part. The `self` lines stand at the end of the tick group.
 
-Ask for one part per tool call, with `--part <k>` on `tick input`. The commands `wake` and `tick start` take no `--part`.
+Print one part per tool call and nothing else. Ask for part `<k>` with `--part <k>` on `tick input`. The commands `wake` and `tick start` print the first part and take no `--part`.
 
 A part whose last line is not `end part <k> of <n>` was cut by the harness. Ask for the same part again.
 
