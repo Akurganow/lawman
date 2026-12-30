@@ -208,17 +208,27 @@ function tickEnd(db: Database, args: string[]): void {
 				department,
 			})
 			.where(and(eq(ticks.id, id), isNull(ticks.ended_at)))
-			.returning({ role: ticks.role })
+			.returning({ role: ticks.role, taken: ticks.dispatch })
 			.get();
 		if (!ended) throw new Fail(EXIT.USAGE, `no open tick with id ${id}`);
-		if (order !== null) {
-			const closed = orm
+		const closeOrder = (dispatch: number) =>
+			orm
 				.update(dispatches)
 				.set({ outcome, closed_at: now() })
-				.where(and(eq(dispatches.id, order), isNull(dispatches.outcome)))
+				.where(and(eq(dispatches.id, dispatch), isNull(dispatches.outcome)))
 				.returning({ id: dispatches.id })
+				.get() !== undefined;
+		if (order !== null) {
+			if (!closeOrder(order))
+				throw new Fail(EXIT.USAGE, `no open order with id ${order}`);
+		} else if (ended.taken !== null) {
+			// another open tick can work on the same order, and that tick closes it
+			const holder = orm
+				.select({ id: ticks.id })
+				.from(ticks)
+				.where(and(eq(ticks.dispatch, ended.taken), isNull(ticks.ended_at)))
 				.get();
-			if (!closed) throw new Fail(EXIT.USAGE, `no open order with id ${order}`);
+			if (holder === undefined) closeOrder(ended.taken);
 		}
 		return ended.role;
 	});

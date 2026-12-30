@@ -109,6 +109,21 @@ describe("ticks", () => {
 			]);
 		});
 
+		test("end without --dispatch closes the order its tick took, unless another open tick took it too", () => {
+			seed((db) => precinct(db, "a"));
+			const order = Number(addOrder());
+			const [killed, again] = [start("patrol"), start("patrol")];
+			seed((db) => db.run("UPDATE ticks SET dispatch = ?", [order]));
+			start("patrol"); // an open tick without this order
+			const end = (id: string, outcome: string) =>
+				call(later(1), ["tick", "end", id, "--outcome", outcome]).code;
+			const outcomes = () => rows("SELECT outcome FROM dispatches");
+			expect(end(killed, "stopped-run-killed")).toBe(0);
+			expect(outcomes()).toEqual([{ outcome: null }]);
+			expect(end(again, "filed")).toBe(0);
+			expect(outcomes()).toEqual([{ outcome: "filed" }]);
+		});
+
 		test("an unknown or closed order exits 1 and leaves the tick unended", () => {
 			seed((db) => precinct(db, "a"));
 			const order = addOrder();
