@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.1 - 2026-12-30
+#### Bug Fixes
+- leave the order open while another open tick works on it (49c282c)
+- close the order of a killed run with its tick (de741b7)
+
+- - -
+
+
 ## v4.12.0 - 2026-12-28
 #### Features
 - remove a precinct from the journal and the assembly (0abe0a9)
