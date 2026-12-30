@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.2 - 2026-12-30
+#### Bug Fixes
+- (**law**) shorten the rule on one part per tool call (9ce65bc)
+- (**law**) let a tool result with a part hold nothing else (6f3fe9f)
+
+- - -
+
+
 ## v4.12.1 - 2026-12-30
 #### Bug Fixes
 - leave the order open while another open tick works on it (49c282c)
