@@ -555,9 +555,9 @@ The model is chosen per job with `--model`. Each role has its own model. The doc
 
 ### The token
 
-The host tool uses its own stored login. The probe measured that it read a login stored in the keychain from a cron session, with no variable set.
+The host tool uses its own stored login. The probe measured this in a cron session: the tool read the login from the keychain, with no variable set.
 
-A token variable is no substitute. Hermes removes `GH_TOKEN` and `GITHUB_TOKEN` from every local terminal command, and `terminal.env_passthrough` cannot let them through (read in the harness code: `terminal_backends/local_env_policy.py`, `_ALWAYS_STRIP_KEYS`).
+`GH_TOKEN` and `GITHUB_TOKEN` cannot replace that login. Hermes removes both from the environment of local terminal commands, and `terminal.env_passthrough` cannot let them through (read in the harness code: `terminal_backends/local_env_policy.py`, `_ALWAYS_STRIP_KEYS`). The token variable of another host tool is not on that list. It reaches the commands from `~/.hermes/.env`, so add it when the keychain is unavailable.
 
 ### The TypeSafe key
 
@@ -565,11 +565,13 @@ The key may live in any place that a scheduled session can read. The assembly re
 
 `~/.hermes/.env` is one such place. The docs say `.env` values are exported to the process environment. A run of the court's Send step with the key there returned a `jev model=` line (seen in scheduled runs).
 
-Hermes withholds from terminal commands every variable that an installed plugin declares as a secret. The shell then finds the variable unset and cannot read the key. Such a variable gets through when `terminal.env_passthrough` lists its name (stated by the docs, `apps/docs/content/en/user-guide/security.md` of the harness repository; read in the harness code: `terminal_backends/plugin_secret_env.py`).
+Hermes withholds from terminal commands every variable that an installed plugin declares as a secret, unless `terminal.env_passthrough` lists its name (stated by the docs, `apps/docs/content/en/user-guide/security.md` of the harness repository; read in the harness code: `terminal_backends/plugin_secret_env.py`). A withheld variable stands in `.env` and is unset in a terminal command. The developer then adds its name to the list:
 
 - Read the list with `hermes config get terminal.env_passthrough --json`.
-- `hermes config set terminal.env_passthrough '<list>'` replaces the whole list. So the write carries every entry read before plus the name, as one JSON array.
-- A running gateway keeps the list it read first. A change takes effect after `hermes gateway restart` (read in the harness code: `terminal_backends/env_passthrough.py`, `_load_config_passthrough`).
+- Write it with `hermes config set terminal.env_passthrough '<list>'`. This replaces the whole list, so the write carries every entry read before plus the name, as one JSON array (read in the harness code: `hermes_cli/config.py`, `_coerce_config_set_value`).
+- Run `hermes gateway restart`, because a running process keeps the list it read first. The restart ends every running job (read in the harness code: `terminal_backends/env_passthrough.py`, `_load_config_passthrough`; `approval/detection/patterns.py`).
+
+The list has no effect on a variable that Hermes counts as its own credential, such as one that a key field of the Hermes `config.yaml` refers to (read in the harness code: `terminal_backends/env_passthrough.py`, `_is_hermes_provider_credential`).
 
 Hand the key to a request on standard input, or through a process substitution that feeds a header. The page lists process substitution as accepted under "Commands in scheduled runs". Never put the key in the text of a command.
 
