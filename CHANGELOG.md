@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.3 - 2027-01-01
+#### Bug Fixes
+- (**law**) name who lists a withheld variable and where the list stops (b16198f)
+- (**law**) say which variables Hermes withholds from commands (b5d66bf)
+
+- - -
+
+
 ## v4.12.2 - 2026-12-30
 #### Bug Fixes
 - (**law**) shorten the rule on one part per tool call (9ce65bc)
