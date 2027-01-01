@@ -119,7 +119,7 @@ File at most `cap` leads from step 1, one issue for each, in order of value. Rep
 
 ### Step 6: end the tick
 
-Run the `tick.md#end-the-tick` section. Add `--department <d>` to `tick end`.
+Run the `tick.md#end-the-tick` section.
 
 ## The alarm check
 

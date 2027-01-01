@@ -529,9 +529,9 @@ The means of the act "hand a reading to another context" is the `delegate_task` 
 
 The working directory of every job is the installation. It is never a precinct clone.
 
-File and terminal tools also start there. A directory change outside a subshell stays for the session's later commands, and a precinct's files then become the session's project (seen in scheduled runs). A subshell's change does not stay (read in the harness code: `tools/terminal_tool.py`, `get_session_cwd`).
+File and terminal tools also start there. A directory change outside a subshell stays for the session's later commands (seen in scheduled runs). A subshell's change does not stay (read in the harness code: `tools/terminal_tool.py`, `get_session_cwd`).
 
-The working directory keeps a precinct's files out of the session. It does not keep out what the harness adds from its own home and settings. The items below reach the scheduled session of every role.
+The job's working directory keeps a precinct's files out of the session's start context. It does not keep out what the harness adds from its own home and settings. The items below reach the scheduled session of every role.
 
 - The persona file of the harness home takes the first slot of the system prompt. The scheduler loads it for every job (read in the harness code: `cron/scheduler.py`, `load_soul_identity=True`, and `agent/system_prompt.py`, `_identity_parts`). Every recorded system prompt of a scheduled session began with the text of that file (seen in scheduled runs). The code of `cron/` has no switch that drops it. `--ignore-rules` exists for `hermes chat`, and `cron/` does not use it (read in the harness code: `hermes_cli/cli_init_mixin.py`).
 - The built-in memory blocks `MEMORY` and `USER PROFILE` enter the system prompt when the profile enables them (read in the harness code: `agent/system_prompt.py`, `_memory_parts`). The scheduler passes `skip_memory=False` (read in the harness code: `cron/scheduler.py`). The scheduler's own guide says that cron sessions skip memory (read in the harness code: `cron/AGENTS.md`). The code decides.

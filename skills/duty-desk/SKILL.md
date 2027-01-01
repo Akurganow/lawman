@@ -111,7 +111,7 @@ Go to Answer.
 
 End the tick here after a failed `law-version` step, a failed `identity` step or a failed `continue`. The journal ends every other tick itself.
 
-First remove each worktree and its record in the clone, in the way the section Answer says. Then send the report on stdin to `tick end`. Pass no `--precinct` and no `--department`. The outcome is the token that the step names.
+First remove each worktree and its record in the clone, in the way the section Answer says. Then send the report on stdin to `tick end`. Pass no `--precinct`. The outcome is the token that the step names.
 
 ```
 bin/journal tick end <id> --outcome <token> <<'<delimiter>'
