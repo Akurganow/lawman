@@ -107,7 +107,7 @@ Only read. List each claim of the lead, then check each one. Count and quote onl
    - The reply is an HTTP 404, 410 or 422 error, or the journal printed `reason=missing`: the source goes to Not established. The host's last error line, or the journal's line, is the exhibit. The `Case` comment is written.
    - Any other failure, or `reason=failed`: end the tick with `stopped-source-read`. Write no `Case` comment.
 6. For each source command that the lead carrier quotes under Evidence, and for each other source command a claim needs, run the `exhibits.md#run-a-source` section. Its output is an exhibit in Claims checked. A failed run is a fact for Not established and Blockers. It stops nothing.
-7. Reproduce only when a command listed verbatim under Regression proof decides the outcome of a claim. Run it verbatim in a subshell with the worktree as its working directory. Quote its output and its exit code. A non-zero exit changes no outcome.
+7. Reproduce only when a command listed verbatim under Regression proof decides the outcome of a claim. Run it verbatim with the worktree as its working directory. Quote its output and its exit code. A non-zero exit changes no outcome.
    When Execution reads `none`, run nothing and write `not run: Execution allows no run`. When the command is not listed under Regression proof, run nothing and write `not run: <reason>`.
 8. Attack each `confirmed` claim once. Look for a caller-side guarantee, an invariant, an upstream check or a pinning test. If one holds, record it as a fact.
 9. Mark a claim `confirmed` only with an exhibit. A claim with none is `not confirmed`. A claim whose facts differ from the lead's wording is `changed`.
