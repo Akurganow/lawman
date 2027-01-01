@@ -4,6 +4,14 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.4 - 2027-01-01
+#### Bug Fixes
+- (**law**) say that an earlier directory change can still hold (ecc9b51)
+- (**law**) drop three demands that protect nothing (f91206b)
+
+- - -
+
+
 ## v4.12.3 - 2027-01-01
 #### Bug Fixes
 - (**law**) name who lists a withheld variable and where the list stops (b16198f)
