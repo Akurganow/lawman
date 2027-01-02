@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.7 - 2027-01-02
+#### Miscellaneous Chores
+- (**deps**) update dependency jscpd to v5.5.0 (4c6e427)
+
+- - -
+
+
 ## v4.12.6 - 2027-01-02
 #### Bug Fixes
 - (**deps**) update @secretlint/core to v15.5.0 and its notices (995e6b3)
