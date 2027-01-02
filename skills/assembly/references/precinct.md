@@ -121,7 +121,7 @@ The rows for an absent constitution:
 - Departments: the lines with a judging document, the count of the other departments, which run with no line, the names of the `Required:` departments that get no patrol order until a line names their document, and the reason for each missing path (recommended).
 - Owner-attention label: `<label>`, created at approval, or found on the host, or none (recommended, found or yours).
 - Pull request: the branch lawman/constitution and the title "Add the Lawman constitution" (default).
-- Weight: 0. The duty desk does not cover a precinct of weight 0. No role gets an order there, and no patrol visits it. That holds until the constitution merges and you raise the weight (default).
+- Weight: 0. The duty desk does not cover a precinct of weight 0. It writes no new order there, and no patrol visits it. That holds until the constitution merges and you raise the weight (default).
 - TypeSafe: on or off, as `typesafe` says in `config.yaml` (current).
 - Catalog: yes or no, as `catalog` says in `config.yaml` (current).
 - Lint: the result of the lint step (found).
@@ -429,7 +429,7 @@ Ask in the question tool.
    - Settings: its pairs go from `typesafe_precincts`, `catalog_precincts`, `license_precincts`, `excluded_authors` and `precinct_languages` in `config.yaml`.
    - Host notes: its lines under `## Dependency reading` and `## License reading` in `host.md` go, nested lines included. Each other record that serves only this precinct goes too.
    - Lost work: each find of item 3 with its place, or none. A linked working copy outside the installation stays, and it stops working without the clone.
-   - Open tick: the role and the time, or none. Advise the user to wait until it ends. Its run goes on after the removal and can record no result. An open tick of the duty desk may lose the new orders of every precinct.
+   - Open tick: the role and the time, or none. Advise the user to wait until it ends. Its run goes on after the removal and can record no result.
    - Stays: everything in the repository and on its host, such as `LAWMAN.md`, `.lawman/`, labels, issues and pull requests. Lawman changes nothing there.
 6. Say that the removal cannot be undone, and that a later "Add a precinct" starts with an empty history.
 7. Ask once for all the chosen precincts, and offer "Keep as is", "Remove" and "Change". A skip, an empty answer or a cancel removes nothing.
