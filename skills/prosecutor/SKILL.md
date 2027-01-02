@@ -73,7 +73,7 @@ Read the related issues as the `tick.md#the-judging-roles` section says.
    - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. A command output quoted in the `Case` comment counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 3. For the class gone at a later commit, read the exhibit paths at `<tip>`.
-4. Search with a pattern from the `Case` comment only through the heredoc form.
+4. Search with a pattern from the `Case` comment only as the `tick.md#working-rules` section says.
 5. A path that the `Case` comment reports missing in its Not established section:
    - Re-read the commit that the `Case` comment names, with item 2 of the `exhibits.md#follow-a-missing-path` section.
    - If the `Case` comment names no commit, run the whole section.

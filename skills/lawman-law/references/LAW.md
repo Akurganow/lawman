@@ -119,7 +119,7 @@ The clerk takes one order, a job on an issue. It is the only role that opens a p
 - `handed`: the clerk opened a draft pull request, took one up, or brought a pair back open.
 - `shut`: the clerk closed a pull request or the source issues of a closed one, except a source reopened after the close. It also recorded a decider's close of a precedent pull request, which has no sources.
 - `settled`: the clerk closed the source issues of a merged pull request, except a source reopened after the merge, or recorded the merge of a precedent pull request, which has no sources.
-- `kept`: the clerk recorded a close or reopen by a non-decider, or the close of a precedent pull request by one, and changed nothing.
+- `kept`: the clerk recorded a close or reopen and changed nothing. This holds when someone who decides nothing made it, also on a precedent pull request. It holds too when a decider made it and nothing was left to carry, as the Pairs section says.
 - `briefed`: the clerk wrote a brief on the owner's pull request.
 
 ## Role spec writer
@@ -344,7 +344,7 @@ Each role applies them so:
 
 The outcome of a tick is one token from the role's own section, `Role duty desk` through `Role oversight`, or from the shared forms of this grammar (`LAW.md#one-tick-one-case-exit`):
 
-- `silent`: the tick ran and has nothing to deliver. No order, a duplicate order, no candidate survived, or a precedent job that changed no file. A stale order also counts when its stage moved on, or when the issue is closed. A closed issue makes no order stale for the clerk. A spec writer order is stale when the pull request is closed or needs no spec. An executor order is stale when the pull request is closed or needs no executor, or when its approved spec is gone. A response unit order is stale when the issue needs no intake.
+- `silent`: the tick ran and has nothing to deliver. No order, a duplicate order, no candidate survived, or a precedent job that changed no file. A patrol that filed no lead and printed alarms counts too. A stale order also counts when its stage moved on, or when the issue is closed. A closed issue makes no order stale for the clerk. A spec writer order is stale when the pull request is closed or needs no spec. An executor order is stale when the pull request is closed or needs no executor, or when its approved spec is gone. A response unit order is stale when the issue needs no intake.
 - `returned`: the prosecutor or the defender returned the case.
 - `failed`: the role says it could not finish, and no external cause explains it.
 - `skipped-<slug>`: the precinct or the department cannot be worked now. The duty desk writes no order for the precinct or the department, and a role that took an order closes it with this outcome. For a precinct whose constitution is missing or fails its check, the duty desk writes no order for a role that needs the constitution. It still writes the orders of the clerk, which does not read the constitution. The slot is the order's place. It is spent: the order does not repeat. Other precincts are not blocked.
@@ -378,7 +378,8 @@ A new slug is added to this list before any role uses it.
 ## Alarms a role prints
 
 - A role that meets a critical condition in its case (a live secret, a vulnerability, a serious violation) prints a line `ALARM case <precinct>#<issue> <one line> <link>`. The role prints the line in its reply, in the same tick. The line names a path and a line, never a value. Such alarms have no cap. The journal records nothing for them. Nothing repeats them, except the patrol alarm below. A match with a catalog record is not a critical condition by itself. A finding of the `licenses` department and a match with the text of a source are not critical conditions by themselves. Only the court's P0 raises an alarm for any of the three.
-- Patrol that finds a live secret prints `ALARM sweep <precinct> <path>:<line> <one line>` in its reply, in the same tick. It writes no finding about the secret to the tracker. The other findings of the run are filed as usual. The line holds no value.
+- Patrol that finds a live secret prints `ALARM sweep <precinct> <path>:<line> <one line>` in its reply, in the same tick. It writes no finding about the secret to the tracker. The other findings of the run are filed as usual, unless the next rule forbids it. The line holds no value.
+- Patrol of the department `security` files no lead when the precinct asks for private reports of vulnerabilities. The precinct asks when its judging document or a security policy in the tree does, or names a private channel for them. A policy that cannot be read counts as asking. A lead would publish a way in before the fix. Patrol prints each site of such a finding that no open lead holds as `ALARM sweep <precinct> <path>:<line> <one line>` in its reply, in the same tick. The line names the kind and the missing guard. Only the tick report keeps the finding, and nothing holds back a later alarm. A later sweep that finds it prints it again.
 - A secret found only in history is named `<path>@<hash>`, with the short commit hash in place of the line.
 - A live secret is a credential in the tree or in the history of `<ref>`. A placeholder is never a live secret. The department page says how to recognise one. Patrol decides by the look of the value.
 - Patrol never uses a found value and never checks whether it works.
@@ -455,7 +456,7 @@ A role that closes a case, or proposes a closure to the court, names exactly one
 - A pull request of a trusted author carries a trace of a role when a line of its body is a fingerprint line or `<!-- pull request of the Lawman clerk -->`. Every body the clerk writes for a pair ends with that line. Any other pull request of a trusted author or of a decider is the owner's, unless a pair marker of the issue names it.
 - An open pull request with a trace of a role that closes an open issue is adopted at once. It happens at any stage of the funnel, with no court. Its priority is the best priority among the convictions of its sources, otherwise P2. The clerk puts no precedent file of a ruling into it. The clerk replaces the body with fixed text, sets the pull request back to draft, and keeps the old body in the hand-over comment. An adopted pull request counts as not started, even when it holds a spec or code.
 - The owner's pull request is never adopted. No role changes its body, its draft state or its code. After each ruling on an issue that it closes, the clerk writes one brief on it while it is open. The brief links the `Case` comment, the charge, the defence and the ruling. The brief marker on the issue is no pair marker.
-- The pair stays in the state in which the clerk left it, and a change of that state by someone else is the clerk's job. A close or reopen by a decider is carried to the other side. A close or reopen by anyone else is recorded and changes nothing. That close or reopen is not undone on the host.
+- The pair stays in the state in which the clerk left it, and a change of that state by someone else is the clerk's job. A close or reopen by a decider is carried to the other side. One that leaves nothing to carry is only recorded, as `kept`. Examples are a closed source while another source stays open, and a closed source whose pull request has already closed or merged. In the second example, the clerk settles the pull request in a later job. A close or reopen by anyone else is recorded and changes nothing. That close or reopen is not undone on the host.
   - All sources closed by a decider: the clerk closes the pull request. One source closed while others stay open is no refusal.
   - Pull request closed by a decider: the clerk closes the open sources as not planned, class `declined by the owner`. A source reopened after the close stays open and counts as reopened.
   - Pull request merged: the clerk closes the open sources as completed, class `gone at <tip>` with the merge commit as `<tip>`. A source reopened after the merge stays open and counts as reopened.
@@ -503,9 +504,9 @@ This table is the only place in the law that states the cap. The journal's cap c
 Every patrol tick that analyses ends with a report in this shape, so reports compare across ticks. The tick end record stores it. Roles never read it back, except through a source command of a department page.
 
 1. Coverage: the analysed commit, what was swept, and what was not reached, each with the reason it was not reached.
-2. Candidates: how many were found, how many the analyst cut and how many dedupe dropped. Then how many a precedent kept out, each named with its precedent, and how many were handed to filing.
+2. Candidates: how many were found, how many the analyst cut and how many dedupe dropped. Then how many a precedent kept out, each named with its precedent, and how many were handed to filing. Last, each finding printed as an alarm, with its kind, its sites and the quoted path that shows it.
 3. Filed: the issues with links. When nothing was filed, exactly one line: `Filed nothing at <sha>.`
-4. Strongest rejected: up to three of the best unfiled candidates, each with the reason it was not filed. This is the most useful part of a quiet tick.
+4. Strongest rejected: up to three of the best unfiled candidates, each with the reason it was not filed. A finding printed as an alarm is not one of them. This is the most useful part of a quiet tick.
 5. Blockers, as the "Terms" section says.
 
 ## Oversight report

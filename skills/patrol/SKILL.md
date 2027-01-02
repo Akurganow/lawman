@@ -33,7 +33,7 @@ Patrol uses the Read first files, the department page from any of its places and
   | path or pathspec | `^[A-Za-z0-9._/-]+$`, no `..` segment, no leading `/` |
 
 - The path class covers every path that a read, a listing or a history query takes.
-- A search pattern from such text reaches a search only as data on standard input, one pattern per line. It goes through the quoted heredoc of the `tick.md#working-rules` section. The search matches each pattern as fixed text and shows each hit with its path and line number.
+- A search pattern from such text goes to the search as the `tick.md#working-rules` section says.
 - A source command of the department page runs as the `exhibits.md#run-a-source` section says. Read that file once, when the page holds one. The source command of a page that passes its check stays allowed, and its values follow the table of that file.
 - History queries are read-only and run on the precinct clone.
   - A commit listing gives each commit's short hash, date and subject. It may stop at a count. It may add the names of the changed files. It may keep only the commits whose change added or removed a given string, or a line that matches a given regex. It may keep only the commits that touch a pathspec.
@@ -108,14 +108,16 @@ A page whose Proof sends a list through the journal sweeps by "The catalog check
 8. Score value and risk with the page's Anchors. Keep only candidates whose value meets the threshold the page states. Risk cuts none.
 9. Drop a candidate you rate `plausible`, and any you cannot confirm.
 10. Join the candidates that remain and are one defect repeated. They are one defect when their leads would differ only in the place. The kind, the reason and the change that the finding calls for are the same at every site. One wrong call written the same way at several sites is one defect. Things that each need their own judgement stay separate, even when each calls for the same sort of change. Several unused units are separate. Where the page says to keep things apart, keep them apart. A cluster or a concept that the page defines is one candidate from the start of the sweep. The joined candidate is one candidate. It takes the highest value among its sites. Its lead lists every site. When the page's Identity gives an id for this candidate, as for a cluster or a concept, use it. Otherwise the id is that of the first site. Sort the sites by path and then by symbol, by byte and before encoding. The title takes the symbol of the id before encoding.
-11. Check each candidate against the journal. Encode its id (see Lead format) and run `bin/journal seen <p> --id <id>`. `open` drops it. `fixed #<n>` keeps it for filing with `of=<n>`. For a joined candidate without an id from the page, run `seen` for the id of every site. One `open` drops the whole candidate. With no `open`, a `fixed #<n>` keeps it with the highest `<n>`. For each candidate that remains, run the command of the `tick.md#read-the-relations` section on the paths of all its sites, with the fetched commit as `--ref` and `--tip`, and read the block before you file.
+11. Check each candidate against the journal. Encode its id (see Lead format) and run `bin/journal seen <p> --id <id>`. `open` drops it. `fixed #<n>` keeps it for filing with `of=<n>`. For a joined candidate without an id from the page, run `seen` for the id of every site. One `open` drops the whole candidate. Where step 5 files no lead, an `open` drops only its own site, and the other sites stay. With no `open`, a `fixed #<n>` keeps it with the highest `<n>`. For each candidate that remains, run the command of the `tick.md#read-the-relations` section on the paths of all its sites, with the fetched commit as `--ref` and `--tip`, and read the block before you file.
 12. Apply the precedents to each candidate that remains, as the law's `LAW.md#precedents` section says for patrol. The `finding` of a dismissal is an id, encoded as in item 11. For a joined candidate without an id from the page, the id of each site counts, as that section says.
 13. A kind with an external source is filed as a lead when the tree gives the hook the page names. Add its `Source:` lines to Not checked, as the Lead format says. Read no external source, except a source command of the page, the catalog check and the license reading.
 14. Sort the survivors by value, highest first.
 
 ### Step 5: file the leads
 
-File at most `cap` leads from step 1, one issue for each, in order of value. Repeat the substeps of the `tick.md#file-a-lead` section for each lead.
+For the department `security`, read first the judging document and every security policy that the tree holds. When the precinct asks for private reports of vulnerabilities, as `LAW.md#alarms-a-role-prints` says, file no lead. Print each finding as an alarm, as that section says. Name them in the Candidates part of the report. Go on with step 6, with the outcome `silent`. The answer still holds every `ALARM` line.
+
+Otherwise file at most `cap` leads from step 1, one issue for each, in order of value. Repeat the substeps of the `tick.md#file-a-lead` section for each lead.
 
 ### Step 6: end the tick
 
