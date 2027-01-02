@@ -8,7 +8,7 @@ Each entry gives the name, the version, the licence and the licence
 text with its copyright notice, as the package ships it.
 
 ========================================================================
-@secretlint/core 14.1.0
+@secretlint/core 15.5.0
 License: MIT
 
 Copyright (c) 2020 azu
@@ -32,7 +32,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========================================================================
-@secretlint/profiler 14.1.0
+@secretlint/profiler 15.5.0
 License: MIT
 
 Copyright (c) 2020 azu
@@ -56,7 +56,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========================================================================
-@secretlint/types 14.1.0
+@secretlint/types 15.5.0
 License: MIT
 
 Copyright (c) 2020 azu
@@ -3154,7 +3154,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
-unist-util-visit-parents 6.0.2
+unist-util-visit-parents 6.1.0
 License: MIT
 
 (The MIT License)
