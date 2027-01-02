@@ -115,7 +115,7 @@ A page whose Proof sends a list through the journal sweeps by "The catalog check
 
 ### Step 5: file the leads
 
-For the department `security`, read the precinct's security policy first. It is the judging document, or without one the security policy that the tree holds. When it asks for private reports of vulnerabilities, file no lead. Print each finding as an alarm, as `LAW.md#alarms-a-role-prints` says. Count them in the Candidates part of the report and go on with step 6.
+For the department `security`, read first the judging document and every security policy that the tree holds. When the precinct asks for private reports of vulnerabilities, as `LAW.md#alarms-a-role-prints` says, file no lead. Print each finding as an alarm, as that section says. Name them in the Candidates part of the report. Go on with step 6, with the outcome `silent`. The answer still holds every `ALARM` line.
 
 Otherwise file at most `cap` leads from step 1, one issue for each, in order of value. Repeat the substeps of the `tick.md#file-a-lead` section for each lead.
 
