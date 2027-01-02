@@ -74,15 +74,13 @@ const call = (args: string[], author = "") => ({ args, author, reset: false });
 const firstLine = (r: Operated) =>
 	r.blocks[0] !== undefined && "line" in r.blocks[0] ? r.blocks[0].line : "";
 
-const weighted = () =>
-	withDb((db) =>
-		drizzle(db)
-			.select()
-			.from(precincts)
-			.where(gt(precincts.weight, 0))
-			.orderBy(precincts.name)
-			.all(),
-	);
+const weighted = (db: Database) =>
+	drizzle(db)
+		.select()
+		.from(precincts)
+		.where(gt(precincts.weight, 0))
+		.orderBy(precincts.name)
+		.all();
 
 function print(t: Tick, alarms: string[], lines: string[]): number {
 	out(
@@ -431,12 +429,12 @@ async function finish(
 	known: string[] = [],
 	handed = new Map<string, Read>(),
 ): Promise<number> {
-	const targets = weighted();
+	const walked = withDb(weighted);
 	const blockers: string[] = [...known];
 	const visits = new Map<string, Visit>();
 	const fresh = new Set<string>();
 	const shared = sharedPages(blockers);
-	for (const p of targets) {
+	for (const p of walked) {
 		if (!isFresh(p, t.started)) {
 			blockers.push(
 				`${p.name}: not synced in this tick, issues ${p.synced_at ?? "never"}, pulls ${p.pulls_synced_at ?? "never"}`,
@@ -463,6 +461,15 @@ async function finish(
 	const done = withDb((db) =>
 		inTransaction(db, () => {
 			const orm = drizzle(db);
+			// the walk takes time, and a precinct that was removed or paused meanwhile gets no order
+			const targets = weighted(db).filter((p) =>
+				walked.some((w) => w.name === p.name),
+			);
+			for (const { name } of walked)
+				if (!targets.some((p) => p.name === name)) {
+					visits.delete(name);
+					fresh.delete(name);
+				}
 			// the cause stays as it was where a failed command hid the constitution
 			for (const [name, v] of visits)
 				if (v.reading !== null || v.cause !== null)
@@ -556,7 +563,7 @@ export async function dutyDeskStart(args: string[]): Promise<number> {
 	const failures: string[] = [];
 	const handed = new Map<string, Read>();
 	const notes: string[] = [];
-	for (const p of weighted()) {
+	for (const p of withDb(weighted)) {
 		const step = (name: string) =>
 			selfs.push(`self ${name} ${p.name} ${p.repo}`);
 		const who = await operate(p.name, "identity", call([]));
