@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.8 - 2027-01-02
+#### Miscellaneous Chores
+- (**deps**) update dependency @biomejs/biome to v2.6.12 (1a0e8b7)
+
+- - -
+
+
 ## v4.12.7 - 2027-01-02
 #### Miscellaneous Chores
 - (**deps**) update dependency jscpd to v5.5.0 (4c6e427)
