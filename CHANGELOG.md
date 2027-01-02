@@ -4,6 +4,15 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.10 - 2027-01-02
+#### Bug Fixes
+- (**law**) alarm the new sites of a finding whose other site has a lead (5e4cfaa)
+- (**law**) close the gaps that two reviews of the new rules found (4433990)
+- (**law**) repair four rules that roles could not keep as written (bdf713a)
+
+- - -
+
+
 ## v4.12.9 - 2027-01-02
 #### Bug Fixes
 - (**harness**) correct the OpenClaw steps from a live run (28844c3)
