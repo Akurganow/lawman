@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.6 - 2027-01-02
+#### Bug Fixes
+- (**deps**) update @secretlint/core to v15.5.0 and its notices (995e6b3)
+
+- - -
+
+
 ## v4.12.5 - 2027-01-02
 #### Bug Fixes
 - (**assembly**) say that a weight of 0 leaves open orders to the roles (35c78d0)
