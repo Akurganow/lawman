@@ -138,7 +138,8 @@ automation definitions, configuration and every script. Give each site as
 that defines the unit. List each with its short hash, date, subject and changed
 file names. Find the commit that last changed the lines around its
 last use. Quote the
-commit that removed the last caller. Say whether the unit was ever wired in or
+commit that removed the last caller. When these reads do not name it, put the
+missing commit in `Not checked`. Say whether the unit was ever wired in or
 was cut loose.
 
 **What counts as a caller.** Where the judging document gives a rule, take it. An

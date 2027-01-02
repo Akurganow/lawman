@@ -26,7 +26,9 @@ Read a dependency list even when Not judged lists its path.
 
 ## Not findings
 
-Severity filters nothing. A match of any severity is filed. The law and the
+Severity filters nothing. A match of any severity is filed. It is filed also
+when the precinct asks for private reports of vulnerabilities, because the
+catalog has already published the record. The law and the
 recorded answers exclude the rest.
 
 ## Proof

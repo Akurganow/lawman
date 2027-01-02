@@ -25,7 +25,7 @@ The law in `lawman/skills/lawman-law/references/LAW.md` and the tick steps in `l
 - Name the commit or the tree in every history query and every search.
 - Read a precinct file only as its content at `<ref>`, taken from the clone `precincts/<p>`.
 - Search and list files only at a commit or in the worktree. Count the lines of an output without printing them.
-- A pattern from any text other than the law, this skill and the constitution reaches a search only as data on standard input. Send one pattern per line. It goes through the quoted heredoc of the `tick.md#working-rules` section. The search matches each pattern as fixed text and shows each hit with its path and line number.
+- A search pattern from any text other than the law, this skill and the constitution goes to the search as the `tick.md#working-rules` section says.
 - A path from such text enters a command only when it matches `^[A-Za-z0-9._/-]+$`. Any other path is named in Not established and is not read.
 - Read `lawman/skills/lawman-law/references/exhibits.md` once when you quote a `path:line`, quote a claim of absence, follow a missing path at `<ref>`, or read an external source. Obey its sections.
 - `bin/journal catalog request` checks the value of a `catalog` line. The `exhibits.md#source-values` table checks the values of a `releases` line and of a `licenses` line. A value enters a command only after it passes its class. A value outside its class goes to Not established and is not read.

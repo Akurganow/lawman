@@ -76,7 +76,7 @@ Read the related issues as the `tick.md#the-judging-roles` section says.
    - Read a cited range with its numbers, as the `exhibits.md#read-numbered-lines` section says.
    - Check a claim of absence as the `exhibits.md#quote-a-claim-of-absence` section says.
 2. Take the history of each exhibit path up to `<ref>` from the `relations` block, as the `tick.md#read-the-relations` section says: the short hash and the subject of each commit that touched it. For exhibit paths that the block does not hold, run the command of that section once, as it says. When the history of a path was not read or is partial, read it yourself.
-3. Search the tree at `<ref>` for the callers and tests of each symbol the charge names. Search also each place that the charge's `## Risk` names. Use a pattern from the charge only through the heredoc form.
+3. Search the tree at `<ref>` for the callers and tests of each symbol the charge names. Search also each place that the charge's `## Risk` names. Use a pattern from the charge only as the `tick.md#working-rules` section says.
 4. A command output quoted in the `Case` comment or the charge counts as an exhibit in two situations. The command stands verbatim under Regression proof of the `constitution` fence. The command is a source command of the department page, run as the `exhibits.md#run-a-source` section says. Any other quoted output is a claim, not an exhibit. A license read that `LAW.md#sources` names is an exhibit too.
 5. For the class gone at a later commit, read the exhibit paths at `<tip>`.
 6. A path that the `Case` comment reports missing in its Not established section:

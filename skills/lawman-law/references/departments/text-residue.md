@@ -136,7 +136,8 @@ input to the assertion. Nothing runs here.
 
 **History.** Date the text by the commit that last changed its line. Find the
 commit that changed the thing it describes in the history of that path, with the
-names of the files each commit changed. One pattern serves `residue`:
+names of the files each commit changed. When that history does not name a commit
+that the Kinds table asks for, put the missing commit in `Not checked`. One pattern serves `residue`:
 `no longer|used to|previously|formerly`. It is a regular expression, an
 alternation. It matches added or removed lines, so it lists the commits that
 added a narrated past. History dates a finding. It never is one.

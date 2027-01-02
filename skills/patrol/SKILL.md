@@ -33,7 +33,7 @@ Patrol uses the Read first files, the department page from any of its places and
   | path or pathspec | `^[A-Za-z0-9._/-]+$`, no `..` segment, no leading `/` |
 
 - The path class covers every path that a read, a listing or a history query takes.
-- A search pattern from such text reaches a search only as data on standard input, one pattern per line. It goes through the quoted heredoc of the `tick.md#working-rules` section. The search matches each pattern as fixed text and shows each hit with its path and line number.
+- A search pattern from such text goes to the search as the `tick.md#working-rules` section says.
 - A source command of the department page runs as the `exhibits.md#run-a-source` section says. Read that file once, when the page holds one. The source command of a page that passes its check stays allowed, and its values follow the table of that file.
 - History queries are read-only and run on the precinct clone.
   - A commit listing gives each commit's short hash, date and subject. It may stop at a count. It may add the names of the changed files. It may keep only the commits whose change added or removed a given string, or a line that matches a given regex. It may keep only the commits that touch a pathspec.
@@ -115,7 +115,9 @@ A page whose Proof sends a list through the journal sweeps by "The catalog check
 
 ### Step 5: file the leads
 
-File at most `cap` leads from step 1, one issue for each, in order of value. Repeat the substeps of the `tick.md#file-a-lead` section for each lead.
+For the department `security`, read the precinct's security policy first. It is the judging document, or without one the security policy that the tree holds. When it asks for private reports of vulnerabilities, file no lead. Print each finding as an alarm, as `LAW.md#alarms-a-role-prints` says. Count them in the Candidates part of the report and go on with step 6.
+
+Otherwise file at most `cap` leads from step 1, one issue for each, in order of value. Repeat the substeps of the `tick.md#file-a-lead` section for each lead.
 
 ### Step 6: end the tick
 
