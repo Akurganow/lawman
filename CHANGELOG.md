@@ -4,6 +4,15 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.5 - 2027-01-02
+#### Bug Fixes
+- (**assembly**) say that a weight of 0 leaves open orders to the roles (35c78d0)
+- (**duty-desk**) end the tick when a precinct leaves during the walk (fc9e0ca)
+- (**sync**) store no pull request of a precinct removed during the cleaning (202d46c)
+
+- - -
+
+
 ## v4.12.4 - 2027-01-01
 #### Bug Fixes
 - (**law**) say that an earlier directory change can still hold (ecc9b51)
