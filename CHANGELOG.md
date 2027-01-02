@@ -4,6 +4,13 @@ All notable changes to Lawman are listed here, newest first. The bump workflow w
 
 - - -
 
+## v4.12.9 - 2027-01-02
+#### Bug Fixes
+- (**harness**) correct the OpenClaw steps from a live run (28844c3)
+
+- - -
+
+
 ## v4.12.8 - 2027-01-02
 #### Miscellaneous Chores
 - (**deps**) update dependency @biomejs/biome to v2.6.12 (1a0e8b7)
