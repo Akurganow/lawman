@@ -13,6 +13,7 @@ import {
 	dir,
 	mark,
 	rows,
+	run,
 	SHA,
 	seed,
 	tempDb,
@@ -204,6 +205,20 @@ describe("syncPulls in process", () => {
 		expect(await keptAfterSync("main", withSpec("IC_b"))).toEqual([]);
 		expect(await keptAfterSync("main")).toEqual(kept("IC_b"));
 		expect(await keptAfterSync("other")).toEqual(keptElsewhere);
+	});
+
+	test("a precinct removed while the texts are cleaned leaves no row", async () => {
+		const input = JSON.stringify(
+			hostPulls([{ number: 3, comments: [{ body: SPEC }] }]),
+		);
+		const r = await capturedAsync("2026-05-01T00:00:00Z", async () => {
+			const synced = syncPulls("main", BOT, input);
+			expect(run(["precinct", "remove", "main"]).code).toBe(0);
+			out(await synced);
+		});
+		expect(rows("SELECT number FROM pulls")).toEqual([]);
+		expect(rows("SELECT id FROM comments")).toEqual([]);
+		expect([r.code, r.err]).toEqual([1, "unknown precinct: main"]);
 	});
 
 	test("a repeated number is rejected and a valid replacement wins", async () => {

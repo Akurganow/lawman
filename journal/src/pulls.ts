@@ -11,7 +11,14 @@ import {
 	withheldCount,
 } from "./cache-text";
 import { keepingSpecs } from "./closed-specs";
-import { inTransaction, isConstraint, now, registered, withDb } from "./db";
+import {
+	inTransaction,
+	isConstraint,
+	now,
+	registered,
+	requirePrecinct,
+	withDb,
+} from "./db";
 import {
 	authorLogin,
 	inputRejected,
@@ -317,6 +324,8 @@ export async function syncPulls(
 	return withDb((db) => {
 		try {
 			inTransaction(db, () => {
+				// the cleaning takes time, and a removal meanwhile must leave no row
+				requirePrecinct(db, name);
 				keepingSpecs(db, name, () => replacePulls(db, name, read));
 				drizzle(db)
 					.update(precincts)

@@ -45,6 +45,7 @@ import {
 	call,
 	dbFile,
 	dir,
+	JOURNAL,
 	later,
 	order,
 	rows,
@@ -330,6 +331,31 @@ const WAITING = {
 		},
 	],
 };
+
+describe("a precinct that leaves the watch while the tick reads the pages", () => {
+	test.each([
+		["removed", "remove alpha"],
+		["paused", "set alpha --weight 0"],
+	])(
+		"%s: it gets no order, the other precinct gets its own and the tick ends",
+		(_name, change) => {
+			setUp({ alpha: 1, main: 1 });
+			for (const name of ["alpha", "main"]) hostOf(name, WORK);
+			// main comes after alpha in the walk, and its page is read after the start read both constitutions
+			command(
+				configs("main"),
+				"file",
+				`case "$2" in .lawman/*) "${process.execPath}" "${JOURNAL}/src/journal.ts" precinct ${change} || exit 1;; esac\ncat "tree/$2"`,
+			);
+			const r = startDesk();
+			expect(r.code).toBe(0);
+			expectOrderedForMainOnly(r.out, "Blockers: none");
+			expect(openOrders().some((o) => o.role === "patrol")).toBe(true);
+			expect(reportOf(r.out, "Coverage")).toEndWith("precincts: main");
+			expect(ticks()[0]?.outcome).toBe("ordered");
+		},
+	);
+});
 
 describe("the sync", () => {
 	test("a failed tracker command is a self step and stops no tick: the other precinct gets its orders, Blockers names the failed one, its host alarms stay as they were", () => {
