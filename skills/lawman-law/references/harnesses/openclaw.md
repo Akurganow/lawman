@@ -15,13 +15,13 @@ Terms used below:
 
 ## Installing the plugin
 
-Detection: `openclaw --version` prints the installed version. The assembly runs it to detect this harness. The CLI treats `--version` as a help-class flag (read in the harness code, openclaw/src/cli/program/preaction.ts). That it exits 0 on success is (not verified).
+Detection: `openclaw --version` prints the installed version. The assembly runs it to detect this harness. The CLI treats `--version` as a help-class flag (read in the harness code, openclaw/src/cli/program/preaction.ts). It exits 0 on success (seen in a run).
 
 Scheduler check: `openclaw cron status` reports whether the scheduler runs. The assembly runs it before creating any job and stops when `enabled` is false or no gateway answers. The start instruction is `openclaw gateway start` (stated by `openclaw gateway --help`).
 
-- The command is an alias of `openclaw automations status`. It asks the gateway for `cron.status`, and the reply holds `enabled` (read in the harness code, openclaw/src/cli/cron-cli/register.cron-add.ts).
-- Every cron command needs a running gateway (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
-- The setting `cron.enabled: false` and the variable `OPENCLAW_SKIP_CRON` in the gateway's environment turn the scheduler off (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/troubleshooting.md; not verified).
+- The command is an alias of `openclaw automations status`. It asks the gateway for `cron.status`, and the reply holds `enabled` (read in the harness code, openclaw/src/cli/cron-cli/register.cron-add.ts). The live reply is JSON with `enabled`, `triggersEnabled` and `jobs` (seen in a run).
+- Every cron command needs a running gateway (stated by the docs, https://docs.openclaw.ai/cli/cron.md). With no gateway `openclaw cron status` exits 1 (seen in a run).
+- The setting `cron.enabled: false` and the variable `OPENCLAW_SKIP_CRON` in the gateway's environment turn the scheduler off (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/troubleshooting.md). With the variable set, `openclaw cron status` exits 0 and prints `enabled` as false (seen in a run). The setting is (not verified).
 - `openclaw gateway status --require-rpc` exits non-zero when the read check fails. Without the flag, exit 0 does not mean healthy (stated by the docs, https://docs.openclaw.ai/cli/gateway/query.md; not verified).
 
 Install the plugin from the marketplace of its repository.
@@ -30,19 +30,20 @@ Install the plugin from the marketplace of its repository.
 openclaw plugins install lawman --marketplace Akurganow/lawman
 ```
 
-- The command reads the marketplace file `.claude-plugin/marketplace.json` at the root of the repository and copies the plugin (read in the harness code, openclaw/src/plugins/marketplace.ts). The entry of Lawman has `source` set to `"./"`. That OpenClaw accepts that source is (not verified).
+- The command reads the marketplace file `.claude-plugin/marketplace.json` at the root of the repository and copies the plugin (read in the harness code, openclaw/src/plugins/marketplace.ts). The entry of Lawman has `source` set to `"./"`, and OpenClaw accepts it (seen in a run).
 - A ref after the repository, `Akurganow/lawman#<ref>`, picks a branch, a tag or a commit (read in the harness code, openclaw/src/plugins/marketplace.ts).
 - The command detects a bundle with a root `plugin.json` (read in the harness code, openclaw/src/plugins/install-package.ts).
 - The route `git:<owner>/lawman` is closed. It needs a root `package.json` with `openclaw.extensions`, and the repository has none (read in the harness code, openclaw/src/plugins/install-installed-package.ts).
 - The root of the repository holds no `package.json`. A bundle has no dependency step, so the install asks no dependency question (read in the harness code, openclaw/src/plugins/install-package.ts).
-- A bundle goes through a source scan under `security.installPolicy` (read in the harness code, openclaw/src/plugins/install-package.ts). That the scan accepts the journal sources is (not verified).
-- A non-interactive install needs `--force` and `--accept-capabilities`. A policy warning needs `--acknowledge-install-policy-warning` (stated by the docs, https://docs.openclaw.ai/cli/plugins/install.md; not verified).
-- The install enables the plugin unless `--no-enable` is set. A restrictive `plugins.allow` blocks enabling (stated by the docs, https://docs.openclaw.ai/cli/plugins/install.md; not verified).
-- The install runs through a running local gateway, or is saved for the next start (stated by the docs, https://docs.openclaw.ai/cli/plugins/install.md; not verified).
-- The copy is made from the repository folder with no filter. The copy should then hold the `.git` folder (read in the harness code, openclaw/src/infra/install-package-dir.ts). That it does is (not verified).
-- A branch or tag ref clones one commit deep, so only that ref carries a tag. A commit ref clones the whole history (read in the harness code, openclaw/src/plugins/marketplace.ts). Which tags the copy holds is (not verified).
+- A bundle goes through a source scan under `security.installPolicy` (read in the harness code, openclaw/src/plugins/install-package.ts). With no policy set, the install passes with the journal sources in it (seen in a run). What a set policy says to them is (not verified).
+- In a terminal the install asks two questions, each with No as the default. The first accepts a source outside ClawHub. The second accepts the capabilities of the plugin, which are its skills (seen in a run).
+- A non-interactive install needs `--force` and `--accept-capabilities`. Without either one it installs nothing and exits 1 (seen in a run). A policy warning needs `--acknowledge-install-policy-warning` (stated by the docs, https://docs.openclaw.ai/cli/plugins/install.md; not verified).
+- The install enables the plugin (seen in a run), unless `--no-enable` is set. A restrictive `plugins.allow` blocks enabling (stated by the docs, https://docs.openclaw.ai/cli/plugins/install.md; not verified).
+- The install runs through a running local gateway and applies at once. With no gateway it is saved for the next start (seen in a run).
+- The copy is made from the repository folder with no filter. So the copy holds the `.git` folder (read in the harness code, openclaw/src/infra/install-package-dir.ts; seen in a run).
+- A branch or tag ref clones one commit deep, so only that ref carries a tag. A commit ref clones the whole history (read in the harness code, openclaw/src/plugins/marketplace.ts). With no ref the copy holds one commit and the release tag on it. A tag ref gives the same for its tag. A commit ref gives every tag (seen in a run).
 
-The plugin folder is the field `install.installPath` of the output of this command (read in the harness code, openclaw/src/cli/plugins-inspect-command.ts).
+The plugin folder is the field `install.installPath` of the output of this command (read in the harness code, openclaw/src/cli/plugins-inspect-command.ts; seen in a run).
 
 ```
 openclaw plugins inspect lawman --json
@@ -64,8 +65,8 @@ ln -sfn "<install path>" "<installation>/lawman"
 ```
 
 - `-f` replaces an old link. `-n` stops `ln` from following it (`man ln`).
-- `openclaw plugins uninstall lawman` removes the plugin folder and leaves the link dangling (stated by the docs, https://docs.openclaw.ai/cli/plugins/uninstall-and-update.md; not verified).
-- The folder name is the plugin id, so the link should survive an update. That it does is (not verified).
+- `openclaw plugins uninstall lawman` removes the plugin folder and leaves the link dangling (seen in a run).
+- The folder name is the plugin id, so the link survives an update (seen in a run).
 
 Check the install in this order.
 
@@ -77,7 +78,7 @@ openclaw plugins list
 
 - The first line proves that the link reaches the plugin.
 - The second line prints the commit that the assembly records as `law_commit`. It fails when the copy has no `.git` folder. The version of the law then comes from the `law-version` step of the journal (not verified).
-- The third line should list `lawman` as enabled. What it prints is (not verified).
+- The third line prints a table. The row `lawman` shows the format `bundle` and the status `enabled` (seen in a run).
 
 The Lawman agent. One agent serves every role of the installation, and its workspace is the installation. A job cannot set its own working folder (read in the harness code, openclaw/src/cron/isolated-agent/run-workspace.ts). The assembly shows the lines and waits.
 
@@ -86,29 +87,30 @@ openclaw agents add <agent id> --workspace "<installation>" --non-interactive
 openclaw agents list --json
 ```
 
-- The first line creates the agent. It needs a name and a workspace (stated by the docs, https://docs.openclaw.ai/cli/agents.md; not verified).
-- The second line lists the agents with their workspaces (read in the harness code, openclaw/src/commands/agents.commands.list.ts). The fields of the output are (not verified).
+- The first line creates the agent (seen in a run). It needs a name and a workspace (stated by the docs, https://docs.openclaw.ai/cli/agents.md).
+- The second line lists the agents with their workspaces (read in the harness code, openclaw/src/commands/agents.commands.list.ts). The output is an array. Each agent holds `id`, `name` and `workspace` (seen in a run).
 - The agent gets no list of skills. A list would replace the default set (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified).
-- The harness puts the files of its start context into the workspace (stated by the docs, https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap.md; not verified). The files are `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md` and `BOOTSTRAP.md`. It does so when it makes the workspace and when it evaluates a script (read in the harness code, openclaw/src/cron/trigger-script.ts). The create line of "Scheduling" carries the light-context form, so these files do not enter a role's run.
+- The harness puts the files of its start context into the workspace (stated by the docs, https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap.md; not verified). The files are `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md` and `BOOTSTRAP.md`. It does so when it makes the workspace (seen in a run) and when it evaluates a script (read in the harness code, openclaw/src/cron/trigger-script.ts). `openclaw agents add` also runs `git init` in the installation, as "Isolation" says. The create line of "Scheduling" carries the light-context form, so these files do not enter a role's run.
 
-Skill names are bare. A plugin skill of `lawman` is `patrol`, `court` and so on, with no plugin prefix (stated by the docs, https://docs.openclaw.ai/plugins/bundles.md; not verified). A same-named bundled, managed, agent or workspace skill overrides a plugin skill (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified). The installation holds no `skills/` folder.
+Skill names are bare. A plugin skill of `lawman` is `patrol`, `court` and so on, with no plugin prefix (seen in a run). `lawman-law` appears in the list too. A same-named bundled, managed, agent or workspace skill overrides a plugin skill (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified). The installation holds no `skills/` folder.
 
 Each run gets an `<available_skills>` block with the name, description and location of every eligible skill (read in the harness code, openclaw/src/skills/runtime/cron-snapshot.ts). The model reads a `SKILL.md` with the tool `read`. No flag binds a skill to a job (read in the harness code, openclaw/src/cli/cron-cli/register.cron-options.ts). A `$<skill name>` reference is not expanded in a cron run (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified). In a chat, the docs name `$<skill name>` and `/<skill name>` as the forms that run a skill (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified).
 
-A disabled plugin loads no skills (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified). What a job then sees is (not verified). Treat a missing skill as a stop and enable the plugin.
+A disabled plugin loads no skills (seen in a run). What a job then sees is (not verified). Treat a missing skill as a stop and enable the plugin.
 
 The official TypeSafe skill is named `typesafe-ai`. Skills install from ClawHub with `openclaw skills` (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified). The route for `typesafe-ai` is (not verified).
 
-The skill listing commands are `openclaw skills list` and `openclaw skills check` (stated by the docs, https://docs.openclaw.ai/tools/skills.md; not verified). Their output is (not verified).
+The skill listing commands are `openclaw skills list` and `openclaw skills check`. `openclaw skills list --agent <agent id> --json` prints an object whose `skills` array holds `name`, `eligible` and `modelVisible` for each skill (seen in a run).
 
 ## Syncing the law
 
 The sync's steps are in `tick.md#sync-the-law` of `tick.md`. For how a scheduled run executes them, see "Isolation" and "Commands in scheduled runs".
 
-- Update the plugin with `openclaw plugins update lawman`, after the gateway is stopped by its service owner, a person (stated by the docs, https://docs.openclaw.ai/cli/plugins/uninstall-and-update.md; not verified). The stop commands are `openclaw gateway stop` and `openclaw gateway start` (stated by the docs, https://docs.openclaw.ai/cli/gateway/service.md; not verified).
+- Update the plugin with `openclaw plugins update lawman`, after the gateway is stopped by its service owner, a person. While the gateway runs, the command changes nothing and exits 1 (seen in a run). The stop commands are `openclaw gateway stop` and `openclaw gateway start` (stated by the docs, https://docs.openclaw.ai/cli/gateway/service.md; not verified).
+- Every update asks again to accept the capabilities, also when they did not change. With no terminal it needs `--accept-capabilities`, or it changes nothing and exits 1 (seen in a run).
 - No session runs while the gateway is stopped. After the restart, overdue agent jobs are rescheduled and not replayed at once (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified).
-- The update installs again from the recorded source. A branch ref moves. A tag or commit ref stays (read in the harness code, openclaw/src/plugins/update-attempt.ts).
-- The update runs no `git pull`. A local edit in the installed folder is overwritten.
+- The update installs again from the recorded source. A branch ref moves. A tag or commit ref stays (read in the harness code, openclaw/src/plugins/update-attempt.ts). An install with no ref moves to the newest commit, and a tag ref stays (seen in a run).
+- The update runs no `git pull`. A local edit in the installed folder is overwritten (seen in a run).
 - A job holds a copy of its script. An update changes no stored script. A new script reaches a job only through `openclaw cron edit <job id> --trigger-script <script file>`.
 
 ## Running a role once
@@ -119,13 +121,14 @@ Jobs are addressed by id only (read in the harness code, openclaw/src/cron/servi
 openclaw cron run <job id> --wait
 ```
 
-- `run` forces the payload and skips the entry script (read in the harness code, openclaw/src/cron/service/run-queue-execution.ts). The role runs `wake` itself as its first call, as "Role entry" says.
+- `run` evaluates the entry script first, also for a disabled job (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/schedules.md; seen in a run). With work, the run goes on to the model turn (seen in a run). That the model then sees the role's input is (not verified).
+- With no work, the run ends with the status `skipped` and the text `trigger condition not met`. `--wait` then exits 1, and this is no fault (seen in a run).
 - Without `--wait` the command returns after the gateway queues the run, with `ok`, `enqueued` and a `runId`. The job may still wait for a slot (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
-- `--wait` blocks until the run ends. It exits 0 only when the run succeeded. `--wait-timeout` and `--poll-interval` tune the wait (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
+- `--wait` blocks until the run ends. It exits 0 only when the run succeeded (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). It exits 1 on a skipped and on a failed run (seen in a run). `--wait-timeout` and `--poll-interval` tune the wait (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
 - `Ctrl-C` stops the wait and the run goes on in the gateway. Closing the terminal does not kill a queued run (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
-- A disabled job runs by hand and stays disabled (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
+- A disabled job runs by hand and stays disabled (seen in a run).
 - Read the result with `openclaw cron runs <job id> --run-id <run id>` (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
-- From an agent session, the tool `automations` starts a run with `action` set to `run` and `runMode` set to `force`. The default `runMode` is `due`, which honors the entry script (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). A run aimed at the requesting conversation starts after that turn ends (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified).
+- From an agent session, the tool `automations` starts a run with `action` set to `run` and `runMode` set to `force`. The default `runMode` is `due`, which runs the job only when it is due (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). A run aimed at the requesting conversation starts after that turn ends (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified).
 - The run is recorded like a scheduled one. `openclaw cron runs <job id>` lists it, and its output lands in the run history.
 - A killed run leaves a tick open. The journal's `tick-hung` alarm reports it when a later tick of the role starts. The tick id is the number in the alarm. The operator removes the run's worktree as item 1 of the `tick.md#end-the-tick` section of `tick.md` says. Then the operator ends the tick with `bin/journal tick end <tick id> --outcome stopped-run-killed`. Send one line on stdin that names the cause and any failed remove.
 
@@ -196,7 +199,7 @@ Schedule forms:
 
 - A five-field cron expression with `--cron`, such as `0 * * * *`, recurs until removed. A six-field one adds seconds.
 - `--every <duration>` recurs at that interval.
-- `--at <when>` fires once. A job with `--at` cannot carry an entry script (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/troubleshooting.md; not verified).
+- `--at <when>` fires once. A job with `--at` cannot carry an entry script, and `add` refuses the pair (seen in a run).
 - A job with an entry script runs on `--cron` and `--every` schedules (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/schedules.md; not verified).
 
 Manage jobs with these commands:
@@ -214,7 +217,7 @@ Manage jobs with these commands:
 
 The commands exist (read in the harness code, openclaw/src/cli/cron-cli/register.cron-simple.ts and openclaw/src/cli/cron-cli/register.cron-add.ts). Jobs are addressed by id. The list also shows the developer's other jobs. Touch only the jobs named after Lawman roles.
 
-The list hides disabled jobs without `--all` (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). Every job of Lawman is created disabled, so every list form carries `--all`. A role's job name starts with `[lawman] `. `--json` prints the list for a program to read. Its fields are (not verified).
+The list hides disabled jobs without `--all` (seen in a run). Every job of Lawman is created disabled, so every list form carries `--all`. A role's job name starts with `[lawman] `. `--json` prints an object whose `jobs` array holds one entry for each job. An entry holds, among others, `id`, `agentId`, `name`, `enabled`, `schedule`, `payload` and `trigger` (seen in a run).
 
 To find the installation, take the agent of the first job named `[lawman] <role>`. Then read that agent's workspace from `openclaw agents list --json` (read in the harness code, openclaw/src/cli/cron-cli/shared.ts and openclaw/src/commands/agents.commands.list.ts). The workspace is the installation. No agent, or an agent with no workspace, means there is no installation.
 
@@ -224,7 +227,7 @@ There is no output folder. The result of each run lies in the run history, which
 
 `openclaw cron edit <job id>` changes one job with the flags of `add`. `--trigger-script <script file>` replaces the script. `--clear-trigger`, `--clear-model`, `--clear-fallbacks`, `--clear-thinking`, `--clear-tools` and `--clear-agent` clear one field. A set flag and its clear flag together are refused (read in the harness code, openclaw/src/cli/cron-cli/register.cron-edit.ts). `--enable` and `--disable` exist.
 
-`openclaw cron show <job id> --json` prints one job, with the field `trigger.script` holding the stored script (read in the harness code, openclaw/src/cli/cron-cli/register.cron-simple.ts, openclaw/src/cron/job-read-view.ts, openclaw/src/cron/public-job.ts and openclaw/packages/gateway-protocol/src/schema/cron.ts). A job with a `trigger.script` has an entry. A job without one has none. The live output is (not verified).
+`openclaw cron show <job id> --json` prints one job, with the field `trigger.script` holding the stored script (read in the harness code, openclaw/src/cli/cron-cli/register.cron-simple.ts, openclaw/src/cron/job-read-view.ts, openclaw/src/cron/public-job.ts and openclaw/packages/gateway-protocol/src/schema/cron.ts). A job with a `trigger.script` has an entry. A job without one has none. The live output holds the field (seen in a run).
 
 none: OpenClaw has one kind of entry. No job holds a monitor. A job with no entry stays as it is, because adding an entry to such a job is (not verified).
 
@@ -238,12 +241,12 @@ Day of month and day of week combine with OR. A schedule that names both fires o
 
 ### Models
 
-A job takes `--model <provider/model>` or an alias. A model that is not allowed or cannot be resolved fails the run with a validation error. OpenClaw substitutes no other model (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). Check names with `openclaw models list [--agent <id>] [--provider <id>] [--json]` (stated by the docs, https://docs.openclaw.ai/cli/models.md; not verified). That `cron add` rejects an unknown name at creation is (not verified).
+A job takes `--model <provider/model>` or an alias. A model that is not allowed or cannot be resolved fails the run with a validation error. OpenClaw substitutes no other model (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). Check names with `openclaw models list [--agent <id>] [--provider <id>] [--json]` (stated by the docs, https://docs.openclaw.ai/cli/models.md; not verified). `cron add` accepts an unknown model name and stores it, so check the name first (seen in a run).
 
 - At run time the job's `--model` wins over the agent's model and the default (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
 - `--fallbacks ""` makes the run strict. A job with `--model` and no fallback list gets an empty fallback list (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
 - `--thinking <level>` sets the reasoning level. `--help` lists the levels (read in the harness code, openclaw/src/cli/cron-cli/register.cron-options.ts).
-- The list shows the agent and the model of each job (read in the harness code, openclaw/src/cli/cron-cli/shared.ts). That the `--json` list holds a model field is (not verified).
+- The list shows the agent and the model of each job (read in the harness code, openclaw/src/cli/cron-cli/shared.ts). The `--json` list holds the model in `payload.model` (seen in a run).
 - A model needs a context window of at least 200 000 tokens. The assembly says so when it offers models, and it rejects no model. "Role entry" gives the cause.
 
 ### Paused jobs
@@ -254,9 +257,9 @@ A job takes `--model <provider/model>` or an alias. A model that is not allowed 
 openclaw cron enable <job id>
 ```
 
-- A manual run of a disabled job works and does not enable it (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified).
+- A manual run of a disabled job works and does not enable it (seen in a run).
 - A job that failures disabled needs `enable` too. Enabling resets its failure counters (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/managing-jobs.md; not verified).
-- The first run after `enable` of a job created paused is (not verified). It may run at once or wait for the next slot.
+- After `enable`, a job created paused waits for its next slot. It does not run at once (seen in a run).
 
 ### Role entry
 
@@ -288,18 +291,18 @@ return { fire: true, message: response.aggregated };
 
 How the entry works:
 
-- The script returns `{ fire, message }`. `fire: false` runs no model turn and writes no run record. `fire: true` runs the turn, and `message` joins the job's message (read in the harness code, openclaw/src/cron/trigger-script-result.ts and openclaw/src/cron/service/timer-execution.ts).
+- The script returns `{ fire, message }`. `fire: false` runs no model turn and writes no run record for a scheduled slot (seen in a run). `fire: true` runs the turn, and `message` joins the job's message (read in the harness code, openclaw/src/cron/trigger-script-result.ts and openclaw/src/cron/service/timer-execution.ts).
 - The answer holds `status`, `exitCode` and `aggregated` (read in the harness code, openclaw/src/agents/bash-tools.exec-result.types.ts).
-- The working folder of the script is the workspace of the Lawman agent, which is the installation (read in the harness code, openclaw/src/cron/trigger-script.ts). So `bin/journal` resolves. That `exec` from a script behaves so is (not verified). So is what it returns for a command that runs past the 10-second yield.
+- The working folder of the script is the workspace of the Lawman agent, which is the installation (read in the harness code, openclaw/src/cron/trigger-script.ts). So `bin/journal` resolves. A scheduled script ran a stand-in for `bin/journal` in that folder. A command of 14 seconds, past the 10-second yield, still came back complete (seen in a run).
 - The assembly writes the script into a file in `runs/` of the installation. It passes the file to `--trigger-script` and removes the file. `--trigger-script -` reads the script from standard input, but the assembly uses a file. The CLI reads at most 65 536 bytes of UTF-8. It stores the text in the job (read in the harness code, openclaw/src/cli/cron-cli/trigger-options.ts, openclaw/src/cli/cron-cli/register.cron-add.ts and openclaw/src/cli/cron-cli/register.cron-edit.ts).
 - The job keeps a copy of the text in `trigger.script`. Editing the file later changes nothing (read in the harness code, openclaw/src/cli/cron-cli/register.cron-add.ts and openclaw/src/cli/cron-cli/register.cron-edit.ts). Run `openclaw cron edit <job id> --trigger-script <script file>` again.
 - Without work the journal prints nothing, and the script returns `fire: false`. The turn and the delivery are skipped.
 - With work the journal prints the first part of the role's input. The output is appended to the job's message after a blank line, as raw text. No fence is added and no secret masking or injection scan runs on it (read in the harness code, openclaw/src/cron/stream-schedule.ts and openclaw/src/cron/run-prompt.ts). Every line of the law in the input starts with `| `. That prefix is the only guard against the model taking those lines as instructions.
 - The script bounds are 30 seconds of wall time, 5 tool calls and 3 evaluations at once. A fourth evaluation is deferred, not failed (read in the harness code, openclaw/src/cron/trigger-script.ts).
-- A schedule with a script has a minimum interval of 30 seconds (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/schedules.md; not verified).
+- A schedule with a script has a minimum interval of 30 seconds, and `add` refuses a shorter one (seen in a run).
 - A script runs with the job's tool policy, `exec` included. The setting `cron.triggers.enabled: false` removes triggers (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/schedules.md; not verified).
-- A forced run skips the script (read in the harness code, openclaw/src/cron/service/run-queue-execution.ts). The role then runs `bin/journal wake --role <role>` itself as its first call. That is the fallback.
-- Creating a job and a forced run do not evaluate the script, so its first run is the first scheduled slot. A failure shows in the run history with the status `error`. (read in the harness code, openclaw/src/cron/service/run-queue-execution.ts for the forced run; stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified).
+- A forced run evaluates the script first, as "Running a role once" says. A job with no entry script gives the role no input. The role then runs `bin/journal wake --role <role>` itself as its first call. That is the fallback.
+- Creating a job does not evaluate the script. Its first run is the first scheduled slot or a forced run. A failure of either shows in the run history with the status `error` (seen in a run).
 - A run with `--due` checks the script only for a job that is due (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). The script's environment is checked by such a run and by the live run.
 
 **The failure of the entry.** The script throws when the command does not finish with status `completed` and code 0. The throw is an error, not a quiet skip.
@@ -308,8 +311,8 @@ How the entry works:
 - Each error adds to a count of consecutive errors. The retry backoff is 30 seconds, 1 minute, 5 minutes, 15 minutes and 60 minutes (read in the harness code, openclaw/src/cron/service/jobs-scheduling.ts).
 - An alert goes out after 2 consecutive failures, with a cooldown of one hour. It goes only when the job has a failure route or an announce route (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/delivery.md; not verified).
 - A recurring job is disabled after 10 consecutive failures. Re-enable it with `openclaw cron enable <job id>` (read in the harness code, openclaw/src/cron/service/auto-disable.ts). The conditions of the alert and the disable are (not verified).
-- A script that outlives 30 seconds fails the same way, so a slow journal ends in an error.
-- No fallback exists for a failure by schedule. The failure is loud. The fallback is a manual run, or a job with no entry script.
+- A script that outlives 30 seconds fails the same way, so a slow journal ends in an error (seen in a run).
+- No fallback exists for a failure by schedule. The failure is loud. A manual run evaluates the same script and fails the same way (seen in a run). The fallback is a job with no entry script. `openclaw cron edit <job id> --clear-trigger` removes the script from a job.
 - Output whose first line is not `lawman input` still starts the turn. The script reads no line. The role then does the section `tick.md#sync-the-law-with-an-older-journal` of `tick.md`.
 
 **The size of a part.** The model sees at most one cap of characters per tool result. Weighted characters count: each CJK character weighs 4, and the list of heavy characters is open (read in the harness code, openclaw/src/agents/tool-result-limits.ts and openclaw/packages/normalization-core/src/cjk-chars.ts). Cyrillic and Latin weigh 1.
@@ -378,7 +381,7 @@ The sources disagree on the token. One page says capitals only and says a token 
 
 A one-off run is a job that is created, run once, read and removed, in this order.
 
-1. Create the job under the Lawman agent. The agent exists first. The create line is below. The job id is in its output, in a form that is (not verified).
+1. Create the job under the Lawman agent. The agent exists first. The create line is below. The job id is the field `id` of its JSON output (seen in a run).
 2. Run it with `openclaw cron run <job id> --wait`. It exits 0 only when the run succeeded.
 3. Read the result. "Proof of a command" and "Check of the delivery" say where.
 4. Remove the job with `openclaw cron rm <job id>`. A one-shot job that succeeded deletes itself. A failed one stays, disabled (stated by the docs, https://docs.openclaw.ai/automation/cron-jobs/how-it-works.md; not verified). So remove it on every outcome.
@@ -473,7 +476,7 @@ The harness injects the files of the workspace into the system prompt, where the
 
 - `--light-context` keeps the start context empty for the run. It applies to isolated agent-turn jobs only (stated by the docs, https://docs.openclaw.ai/cli/cron.md; not verified). The code drops these files from the run (read in the harness code, openclaw/src/cron/isolated-agent/run-prompt-executor.ts and openclaw/src/agents/bootstrap-files.ts).
 - `agents.defaults.contextInjection: "never"` stops the injection for the whole agent (stated by the docs, https://docs.openclaw.ai/gateway/config-agents/workspace-and-bootstrap.md; not verified).
-- Creating a workspace in a brand-new empty folder runs `git init` when git is installed (read in the harness code, openclaw/src/agents/workspace-git.ts). The installation is not new when the agent is created.
+- Creating the agent runs `git init` in the installation, also when the folder already holds files (seen in a run). The installation is then a git repository with no commit. The law folder is a link to another folder and keeps its own history.
 
 none: OpenClaw has no bare mode for a stored job. `--light-context` and `contextInjection` are the closest. Isolation rests on the working folder and the light context.
 
