@@ -34,7 +34,7 @@ Each role is an Agent Skill. The scheduler starts a role. The role takes a few o
 
 ### Harnesses
 
-Lawman installs as an Agent Plugins package, with one manifest at the repository root and one skill folder per role. Only Hermes Agent is Supported. Every other harness in the table of the harnesses page is TBD. OpenClaw has a page and install steps that no live run has proved yet.
+Lawman installs as an Agent Plugins package, with one manifest at the repository root and one skill folder per role. Only Hermes Agent is Supported. Every other harness in the table of the harnesses page is TBD. OpenClaw has a page and install steps. A live run proved the install, the agent and a paused job. No live run has proved the assembly or a role yet.
 
 [Harnesses and layout](docs/harnesses.md)
 
@@ -134,13 +134,15 @@ TBD
 
 ### OpenClaw
 
-OpenClaw runs each role as a scheduled job with an entry script. It needs its gateway running. These steps rest on OpenClaw's documentation, and no live run has proved them yet.
+OpenClaw runs each role as a scheduled job with an entry script. It needs its gateway running. A live run proved steps 1 and 3 and the update command. No live run has proved the assembly or a role yet.
 
 1. Install and enable the plugin in a terminal:
 
    ```bash
    openclaw plugins install lawman --marketplace Akurganow/lawman
    ```
+
+   OpenClaw asks whether you accept a source outside ClawHub, then whether you accept the skills of the plugin. Answer yes to both. Without a terminal, add `--force --accept-capabilities`.
 
 2. In an OpenClaw chat, run the skill `assembly`. The OpenClaw docs name the forms `$assembly` and `/assembly` (not verified).
 
@@ -162,7 +164,7 @@ openclaw plugins update lawman
 openclaw gateway start
 ```
 
-No tick runs while the gateway is stopped. Then run the assembly, as after a Hermes update.
+OpenClaw refuses the update while the gateway runs. It asks again whether you accept the skills of the plugin. Without a terminal, add `--accept-capabilities` to the update. No tick runs while the gateway is stopped. Then run the assembly, as after a Hermes update.
 
 #### Uninstall
 
